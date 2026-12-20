@@ -1,0 +1,135 @@
+"""Design parameters for Huta Król.
+
+Every number traces back to research/MEASUREMENTS.md, which in turn comes off
+the perspective-corrected photograph, cross-checked against the twelve
+reference castings in source/refs/.
+
+The two axes are mechanical, not typographic habit:
+
+  wght  how deep the letters are cut and how much hot scale and paint have
+        filled them in.  Drives stroke width only.
+
+  CAST  the cutter and the roll.  0 = a small, sharp cutter on a fresh roll.
+        100 = a worn roll with a large radius: joins fillet out, terminals
+        round over, the whole stroke swells.  This is the axis that carries
+        the artefact's identity, so it is the one the specimen leads with.
+
+  wdth  the mill cut marks at several sizes; the beam's own rhythm is held
+        (the narrow K, the wide T and A keep their *ratios* at every width).
+"""
+from dataclasses import dataclass, field, replace
+
+UPM = 1000
+CAP = 700
+ASC = 760
+DESC = -220
+XH = 500           # small-cap height, used for the lowercase slots
+OVERSHOOT = 10
+
+# --- axis extremes ---------------------------------------------------------
+WGHT = (300, 400, 900)        # min, default, max
+CAST = (0, 55, 100)           # min, default (the beam's own state), max
+WDTH = (85, 100, 115)
+
+
+def lerp(a, b, t):
+    return a + (b - a) * t
+
+
+@dataclass
+class Params:
+    # weight
+    stroke: float = 88.0           # measured 0.125 * cap
+    diag_boost: float = 1.03       # measured: diagonals run ~3% heavier
+
+    # the cast / cutter axis
+    join_radius: float = 32.0      # minimum INTERNAL radius. The roll-cracking
+                                   # constraint. Never zero.
+    term_radius: float = 15.0      # outer corner softening at terminals
+    swell: float = 1.0             # stroke multiplier from roll wear
+
+    # proportion
+    cap: float = CAP
+    xh: float = XH
+    overshoot: float = OVERSHOOT
+    width_scale: float = 1.0       # the wdth axis
+
+    # vertical landmarks, as fractions of cap
+    h_bar: float = 0.52            # H, E, F crossbar centre
+    a_bar: float = 0.37            # A crossbar centre — low
+    k_joint: float = 0.50          # where K's arm and leg meet the stem
+    r_bowl: float = 0.53           # R bowl bottom, above baseline
+    p_bowl: float = 0.50
+    b_waist: float = 0.50
+    g_bar: float = 0.42            # G's bar, above baseline
+
+    # spacing, in units (see MEASUREMENTS.md: cuts too close weaken the roll)
+    sb_flat: float = 66.0
+    sb_round: float = 56.0
+    sb_diag: float = 42.0
+
+    def at_cap(self, f):
+        return f * self.cap
+
+    @property
+    def s(self):
+        return self.stroke * self.swell
+
+    @property
+    def sd(self):
+        """Diagonal stroke."""
+        return self.s * self.diag_boost
+
+
+def params_for(wght=400, cast=55, wdth=100) -> Params:
+    """Build the parameter set for a point in the design space."""
+    # weight: 300 -> 900 maps to stroke 0.075 .. 0.205 of cap
+    if wght <= 400:
+        t = (wght - 300) / 100.0
+        stroke = lerp(0.075, 0.125, t) * CAP
+    else:
+        t = (wght - 400) / 500.0
+        stroke = lerp(0.125, 0.205, t) * CAP
+
+    c = cast / 100.0
+    stroke_at_cast0 = stroke
+    p = Params(
+        stroke=stroke_at_cast0,
+        # a fresh, small cutter leaves a tight fillet; a worn roll a fat one
+        join_radius=lerp(0.016, 0.085, c) * CAP,
+        term_radius=lerp(0.004, 0.072, c) * CAP,
+        swell=lerp(1.0, 1.16, c),
+        width_scale=wdth / 100.0,
+    )
+    return p
+
+
+# --- width table -----------------------------------------------------------
+# Black width of the glyph as a fraction of cap height. The narrow/wide split
+# is the artefact's own rhythm, not a normalised grid: straight-sided letters
+# cluster at 0.58-0.64, T and A jump to ~0.80. See MEASUREMENTS.md.
+W = {
+    "A": 0.80, "B": 0.62, "C": 0.62, "D": 0.64, "E": 0.55, "F": 0.53,
+    "G": 0.64, "H": 0.63, "I": 0.00, "J": 0.50, "K": 0.575, "L": 0.55,
+    "M": 0.80, "N": 0.63, "O": 0.64, "P": 0.60, "Q": 0.64, "R": 0.62,
+    "S": 0.56, "T": 0.80, "U": 0.58, "V": 0.74, "W": 1.02, "X": 0.68,
+    "Y": 0.70, "Z": 0.58,
+    "zero": 0.62, "one": 0.30, "two": 0.60, "three": 0.60, "four": 0.64,
+    "five": 0.60, "six": 0.62, "seven": 0.58, "eight": 0.60, "nine": 0.62,
+}
+
+# sidebearing class per glyph
+SB = {
+    "flat": "BDEFHIKLMNPRU",
+    "round": "CGJOQS",
+    "diag": "AVWXYZT",
+}
+
+
+def sidebearing(name, p: Params):
+    ch = name if len(name) == 1 else ""
+    if ch and ch in SB["diag"]:
+        return p.sb_diag
+    if ch and ch in SB["round"]:
+        return p.sb_round
+    return p.sb_flat
