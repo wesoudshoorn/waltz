@@ -87,7 +87,7 @@ SPECIAL = [("Lslash", 0x0141), ("lslash.sc", 0x0142)]
 LIGATURES = [
     # (name, components, feature, why)
     ("N_P", ["N", "P"], "dlig",
-     "the artefact's own form: HUTA KRoL. N.P. 28"),
+     "the artefact's own form: HUTA KRÓL. N.P. 28"),
     ("I_J", ["I", "J"], "dlig", "Dutch digraph"),
     ("K_R", ["K", "R"], "dlig",
      "the narrow K leaves a hole against R's stem"),

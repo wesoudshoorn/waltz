@@ -421,7 +421,7 @@ footer {{ padding: 60px 0 90px; color: var(--dim); font-size: 13px; }}
 
 <section>
   <h2>The mill's own marks</h2>
-  <h3>Four things the castings have that a text face does not.</h3>
+  <h3>Six things the castings have that a text face does not.</h3>
   <div class="grid3">
     <div class="card">
       <div class="big ss02">20</div>
@@ -502,7 +502,7 @@ footer {{ padding: 60px 0 90px; color: var(--dim); font-size: 13px; }}
 
 <section>
   <h2>Named instances</h2>
-  <h3>Nine of them, plus the whole continuous space between.</h3>
+  <h3>Ten of them, plus the whole continuous space between.</h3>
   <div class="grid3">
     <div class="card"><div class="big" style="font-variation-settings:'wght' 300,'CAST' 55,'wdth' 100">Light</div></div>
     <div class="card"><div class="big" style="font-variation-settings:'wght' 400,'CAST' 55,'wdth' 100">Regular</div></div>
@@ -513,6 +513,7 @@ footer {{ padding: 60px 0 90px; color: var(--dim); font-size: 13px; }}
     <div class="card"><div class="big" style="font-variation-settings:'wght' 400,'CAST' 55,'wdth' 85">Condensed</div></div>
     <div class="card"><div class="big" style="font-variation-settings:'wght' 400,'CAST' 55,'wdth' 115">Expanded</div></div>
     <div class="card"><div class="big" style="font-variation-settings:'wght' 900,'CAST' 100,'wdth' 100">Black Worn</div></div>
+    <div class="card"><div class="big" style="font-variation-settings:'wght' 300,'CAST' 0,'wdth' 100">Light Crisp</div></div>
   </div>
 </section>
 
