@@ -9,17 +9,29 @@ Every "curve" here is a straight run plus a corner radius, because that is all a
 milling cutter in a hardened roll can make. `smooth()` is the whole vocabulary:
 give it a polyline and a radius per corner and it hands back the cutter path.
 
-Direct evidence covers A B C D E G H I J K L N O P R S T U Z Ł Ó Ö Ü,
-0 1 2 3 4 5 7 8 9, `.` `%` `×` `→` and both framed works numbers — from the beam
-plus the twelve reference castings, 1900 to 1958.
+Direct evidence, checked letter by letter against the twelve plates and their
+index (.context/PROMPT.md), covers A B C D E G H I J K L N O P R S T U Z,
+Ś Ł Ó Ö Ü, ALL TEN DIGITS, `.` `%` `✕` `→` and both framed works numbers.
 
-No evidence for F M Q V W Y and 6. Those are extrapolated by the rules in
-README.md, and listed there by name so nobody mistakes them for findings.
+No evidence at all for F M Q V W X Y. Those seven are extrapolated by the
+index's own inheritance rules, and named in README.md so nobody mistakes them
+for findings.
 
-The letter X is a special case: the ✕ mark IS evidenced (it is a Roman-numeral
-month, October, on the 1934 and 1936 castings), so X's skeleton — the crossing
-height, the central node, the blunt terminals — is measured. Only its width is
-fitted, to sit beside H and N in running text.
+Two entries on those lists moved this pass, both on evidence:
+
+  6  came OFF the invented list. Plate 03 reads 1936 and the 6 is legible.
+     Every digit 0-9 now has a casting behind it.
+
+  X  went ON it. The ✕ MARK is evidenced — it is a Roman-numeral month,
+     October, on the 1934 and 1936 castings — but no word on any plate
+     contains a letter X. So the mark is measured (95 x 81 px on plate 03:
+     cap height, 1.17x as wide) and the letter is the index's extrapolation
+     from it, "the same crossing brought down to cap height and slightly
+     narrowed". Measured skeleton, invented letter. Both are true at once.
+
+C and Z are a third case worth naming: they appear only on plate 08, the same
+works fifteen years later under its postwar name. Their SHAPES are evidence;
+their proportions come from the 1930s stock, per the plate authority order.
 """
 import math
 
@@ -31,6 +43,39 @@ TAU = math.pi * 2
 # height off the 1936 casting. Type convention is to drop it slightly BELOW
 # centre; this mark does the opposite, and that is a signature worth keeping.
 X_CROSS = 0.535
+
+# The ✕ mark, measured off plate 03 (the index's authority for this mark).
+# Segmented bbox: 95 x 81 px, against letter and digit caps of 81-89 px in the
+# same line. So it is NOT taller than the capitals -- it is the same height and
+# about 1.17x as WIDE, which is twice the width of an ordinary capital here.
+# That corrects both of the written sources: the research document called it
+# square (0.95-1.05) and the plate index called it "taller than the cap
+# height". The photograph says same height, wider than square.
+X_MARK_W = 1.17
+
+# Glyphs whose diagonals run past the line they end on and are then cut square
+# to it, as (lo, hi) in cap fractions -- None where that end needs no clip.
+# "The feet are cut square to the baseline, not square to the diagonal."
+SQUARE_ENDS = {
+    "A": (0.0, None),
+    "K": (0.0, 1.0),
+    "R": (0.0, None),
+    "V": (None, 1.0),
+    "W": (None, 1.0),
+    "X": (0.0, 1.0),
+    "Y": (None, 1.0),
+    "multiply": (0.0, 1.0),
+}
+
+
+def clip_for(name, cap):
+    """Absolute clip levels for `name`, or None. Fed to pen.cut(clip=...)."""
+    band = SQUARE_ENDS.get(name.split(".")[0])
+    if band is None:
+        return None
+    lo, hi = band
+    return (None if lo is None else lo * cap,
+            None if hi is None else hi * cap)
 
 
 # --------------------------------------------------------------------------
@@ -173,6 +218,17 @@ def build(name, p: Params, cap=None, wkey=None):
     def P(*pts):
         X.append(list(pts))
 
+    # How far a diagonal is run PAST the line it ends on, before pen.cut clips
+    # the glyph back to that line. Enough that the slanted butt cap is entirely
+    # outside the clip; scaled on the stroke so it holds at every weight.
+    over = s * 1.10
+
+    def ext(a, b):
+        """`b`, pushed `over` further along a->b. See pen.half_plane."""
+        (x0, y0), (x1, y1) = a, b
+        L = math.hypot(x1 - x0, y1 - y0) or 1.0
+        return (x1 + (x1 - x0) / L * over, y1 + (y1 - y0) / L * over)
+
     # round-letter corner radius: big, but the sides stay straight in the middle
     def safe_r(base, *limits):
         """A corner radius that is honest about the cutter.
@@ -203,7 +259,10 @@ def build(name, p: Params, cap=None, wkey=None):
         apexl = (w * 0.46 - flat * 0.5, cap)
         apexr = (w * 0.46 + flat * 0.5, cap)
         fl, fr = (dg * 0.46, 0.0), (w - dg * 0.56, 0.0)
-        P(fl, apexl); P(apexl, apexr); P(apexr, fr)
+        # The feet run past the baseline and get cut square to it, because
+        # that is what plate 03 shows: a horizontal foot, not a slanted one.
+        # See SQUARE_ENDS and pen.half_plane.
+        P(ext(apexl, fl), apexl); P(apexl, apexr); P(apexr, ext(apexr, fr))
         # The bar sits LOW (28-33% of cap). A mid-height bar under a wide apex
         # would leave a thin land of roll surface between bar and apex, grooved
         # both sides -- the weakest geometry there is, and the first to break.
@@ -254,10 +313,14 @@ def build(name, p: Params, cap=None, wkey=None):
         P(*smooth([(xr, cap), (xr, h), (xl, h)], [0, r, 0], 10))
 
     elif name == "K":
+        # Arm and leg meet the stem at ONE node above centre, and both are cut
+        # square to the line they end on -- flat at the cap, flat at the
+        # baseline. Plate 03 is the clearest read of this letter in the pack.
         j = p.k_joint * cap
+        nd = (xl + s * 0.30, j)
         P((xl, 0), (xl, cap))
-        P((xl + s * 0.30, j), (w - dg * 0.5, cap))
-        P((xl + s * 0.30, j), (w - dg * 0.5, 0))
+        P(nd, ext(nd, (w - dg * 0.5, cap)))
+        P(nd, ext(nd, (w - dg * 0.5, 0)))
 
     elif name == "L":
         P((xl, cap), (xl, 0), (w, 0))
@@ -298,7 +361,9 @@ def build(name, p: Params, cap=None, wkey=None):
                        safe_r((xrb - xl) * 0.70, (xrb - xl) * 0.99,
                               (cap - h - yb) * 0.49)))
         # straight leg kicking out from the bowl's base — see IDENTIFICATION.md
-        P((xl + s * 0.30, yb), (w - dg * 0.42, 0))
+        # Cut square to the baseline, like the A's feet and the K's leg.
+        rn = (xl + s * 0.30, yb)
+        P(rn, ext(rn, (w - dg * 0.42, 0)))
 
     elif name == "S":
         r = min((w - s) * 0.58, cap * 0.27)
@@ -312,15 +377,27 @@ def build(name, p: Params, cap=None, wkey=None):
         P((0, cap - h), (w, cap - h)); P((w / 2, cap - h), (w / 2, 0))
 
     elif name == "U":
-        r = min((w - s) * 0.46, cap * 0.30)
+        # A TROUGH, not a bowl. Plate 03 shows a clear flat run along the
+        # baseline between two large-radius turns -- the index calls it
+        # "flatter than a half-circle". At 0.46 the two radii met in the
+        # middle and ate the flat, leaving what was effectively a half-round.
+        # 0.36 keeps about a third of the inner span straight.
+        r = min((w - s) * 0.36, cap * 0.30)
         P(*smooth([(xl, cap), (xl, h), (xr, h), (xr, cap)], [0, r, r, 0], 9))
 
     elif name == "V":
-        P((dg * 0.52, cap), (w / 2, h * 0.55), (w - dg * 0.52, cap))
+        # The A inverted: the flat cut moves to the bottom, and the two arms
+        # are cut square to the CAP line rather than square to the diagonal.
+        a, b = (dg * 0.52, cap), (w - dg * 0.52, cap)
+        v = (w / 2, h * 0.55)
+        P(ext(v, a), v, ext(v, b))
 
     elif name == "W":
-        P((dg * 0.5, cap), (w * 0.27, h * 0.55), (w * 0.5, cap * 0.74),
-          (w * 0.73, h * 0.55), (w - dg * 0.5, cap))
+        # Two V's sharing a wide stance, not two narrow ones.
+        a, b = (dg * 0.5, cap), (w - dg * 0.5, cap)
+        P(ext((w * 0.27, h * 0.55), a), (w * 0.27, h * 0.55),
+          (w * 0.5, cap * 0.74), (w * 0.73, h * 0.55),
+          ext((w * 0.73, h * 0.55), b))
 
     elif name == "X":
         # The crossing sits ABOVE optical centre, at 53% of cap. That is the
@@ -331,13 +408,16 @@ def build(name, p: Params, cap=None, wkey=None):
         # so the node is a rounded blob and the arms stop at it.
         # The letter X is extrapolated from the evidenced multiply mark; only
         # its WIDTH is fitted (to sit beside H and N), the skeleton is measured.
-        cx, cy = w * 0.5, cap * X_CROSS
-        P((dg * 0.50, cap), (cx, cy)); P((cx, cy), (w - dg * 0.50, 0))
-        P((dg * 0.50, 0), (cx, cy)); P((cx, cy), (w - dg * 0.50, cap))
+        c = (w * 0.5, cap * X_CROSS)
+        for e in ((dg * 0.50, cap), (w - dg * 0.50, 0),
+                  (dg * 0.50, 0), (w - dg * 0.50, cap)):
+            P(c, ext(c, e))          # all four arms cut square to their line
 
     elif name == "Y":
-        P((dg * 0.52, cap), (w / 2, cap * 0.46), (w - dg * 0.52, cap))
-        P((w / 2, cap * 0.46), (w / 2, 0))
+        a, b = (dg * 0.52, cap), (w - dg * 0.52, cap)
+        j = (w / 2, cap * 0.46)
+        P(ext(j, a), j, ext(j, b))
+        P(j, (w / 2, 0))
 
     elif name == "Z":
         P((0, cap - h), (w, cap - h))
@@ -536,14 +616,23 @@ def build_mark(name, p: Params, cap=None):
     if name == "multiply":
         # NOT a maths sign. This is the Roman numeral X -- the production
         # MONTH, October -- set between the mill name and the year on the 1934
-        # Sperenberg and 1936 castings. So it is drawn at the digits' own cap
-        # height and essentially SQUARE (width 0.95-1.05 of its own height),
-        # not at the narrow width the other maths signs share.
-        # Crossing above centre and a rounded central node, as the letter X.
-        w = cap * 1.00 * p.width_scale
-        cx, cy = w * 0.5, cap * X_CROSS
-        P((h, cap), (cx, cy)); P((cx, cy), (w - h, 0))
-        P((h, 0), (cx, cy)); P((cx, cy), (w - h, cap))
+        # Sperenberg and 1936 castings.
+        #
+        # Measured off plate 03 rather than guessed: 95 x 81 px beside letters
+        # of 81-89. Same height as the capitals, 1.17x as wide. That is "the
+        # big X" -- big in WIDTH. It is twice the width of an ordinary capital
+        # in this alphabet, which is why it reads as oversized without being
+        # tall. Crossing above centre, rounded central node, as the letter X.
+        w = cap * X_MARK_W * p.width_scale
+        c = (w * 0.5, cap * X_CROSS)
+        ov = s * 1.10
+
+        def xt(a, b):
+            L = math.hypot(b[0] - a[0], b[1] - a[1]) or 1.0
+            return (b[0] + (b[0] - a[0]) / L * ov, b[1] + (b[1] - a[1]) / L * ov)
+
+        for e in ((h, cap), (w - h, 0), (h, 0), (w - h, cap)):
+            P(c, xt(c, e))           # cut square top and bottom, as the letter
         return X, E, w
     if name == "percent":
         # The rings TOUCH the bar, deliberately, at every master. Keeping them

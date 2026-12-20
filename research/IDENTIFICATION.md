@@ -99,3 +99,38 @@ That last row is the variable axis. See `research/MEASUREMENTS.md`.
 - [DIN 1451, en.wikipedia](https://en.wikipedia.org/wiki/DIN_1451) and [Typography.Guru on DIN 1451](https://typography.guru/journal/traffic-sign-typefaces-din-1451-germany-r33/) — the 1905 *Musterzeichnung IV 44* lineage
 - [Stahlseite — Huta Krolewska](http://www.stahlseite.de/krolewska.htm) — plant context
 - Twelve reference photographs supplied by Wes, in `source/refs/`.
+
+---
+
+## Plate authority
+
+Twelve plates, spanning two mill names, two other mills and fifty-eight years.
+They do not all carry equal weight, and where they disagree this is the order
+that wins:
+
+**02 → 01 → 03 → 05 → everything else.**
+
+| plate | what it is | use it for | do not use it for |
+|---|---|---|---|
+| **02** | Königshütte beam offcut, 1900, museum stand, near head-on | stroke weight, fillet radius, letter proportion, the bar-shaped umlaut | 1930s proportion — it is a generation earlier |
+| **01** | the project's own beam, `HUTA KRÓL. N.P. 28`, c. 1934–38 | the 1930s metrics, and the only `N.P.` designation in the pack | exact widths — thick paint and an oblique view read slightly narrow |
+| **03** | rail, `HUTA KRÓL ⨯ 1936`, chalk-filled | the narrow **K**, the **✕**, the **A**'s flat apex, the flat feet, the **6** | stroke weight — the chalk fill exaggerates it |
+| **04** | rail, `HUTA KRÓL. ⨯ 1934`, raking winter light | the A's apex, the X | edges — heavy rust pitting, one-sided lighting |
+| **05** | rail, `P.K.P. [20▭] 1937. S. HUTA KRÓL. →` | the **boxed 20** and the **fletched arrow**, both best here | fine fillets — the relief is shallow |
+| **06** | two rails, 1934 and 1935, `KRÓL. HUTA` | corroboration: the **round ⑳**, two more arrows | primary evidence — the lower rail is washed out |
+| **07** | rail, 1939, `S. HUTA J. PIŁSUDSKI →` | the only **J**, **D** and **Ł**; the boxed 20; the arrow's paired barbs | horizontal proportion — shot at an angle |
+| **09** | rail, `KÖNIGSHÜTTE 1941` | a second opinion on the Königshütte letterforms | — |
+| **10** | girder, 1901, hazard stripes | corroboration only | anything — many coats of paint have filled the counters |
+| **08** | 1950, `HUTA KOŚCIUSZKO` — same works, postwar name | **symbols and extra letters** (C, Ś, Z), the round ⑳ | **proportion.** The style has drifted fifteen years |
+| **11** | Blankensee, `H. K. 78 ⨯ S.49` — **another mill** | **symbols only**: the plain unfletched arrow, corroboration of the X | **proportion** |
+| **12** | 1958, `B.N.D.B. … A.S.C.E. Ⓚ 58` — **another mill** | **symbols only**: the glyph-in-a-circle, cousin of the boxed 20 | **proportion** |
+
+Two eras are present. The Königshütte plates (02, 09, 10) run 1900–1941; the
+Huta Królewska plates (01, 03, 04, 05, 06, 07) run 1934–1939. They are
+recognisably the same house style. Where a choice has to be made, the **1930s
+Huta Królewska form wins** — that is the beam this project is built on.
+
+Applied, this is why the round `ss03` surround is kept on the evidence of 06
+and 08 but is *sized* for the two-digit case those plates show, rather than
+tightened onto a single glyph the way plate 12's Ⓚ is. Plate 12 lends the
+symbol. It does not lend the proportion.

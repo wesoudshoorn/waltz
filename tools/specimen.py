@@ -65,10 +65,11 @@ REFS = [
      "Gives E, 4, 5, 7, 0."),
 ]
 
-# X came OFF this list. The castings carry a big ✕ -- the Roman numeral for
-# the production month -- so X's skeleton is measured, not guessed. Only its
-# width is fitted, to sit beside H and N in running text.
-EXTRAPOLATED = set("FMQVWY") | {"6"}
+# Checked letter by letter against the twelve plates and their index, not
+# assumed. 6 came off (plate 03 reads 1936, so every digit is evidenced) and
+# the LETTER X went on: the ✕ mark is evidenced, but no word on any plate
+# contains an X. Seven letters, no digits.
+EXTRAPOLATED = set("FMQVWXY")
 
 ROWS = [
     ("Capitals", "ABCDEFGHIJKLMNOPQRSTUVWXYZ"),
@@ -385,6 +386,34 @@ footer {{ padding: 60px 0 90px; color: var(--dim); font-size: 13px; }}
 </section>
 
 <section>
+  <h2>Two things the plates corrected</h2>
+  <h3>Both were wrong in a way that only shows when you go back to the
+  photograph instead of trusting the written description of it.</h3>
+  <div class="grid2">
+    <div class="card">
+      <div class="big">AKVWXY</div>
+      <p class="note"><b class="k">Feet square to the baseline.</b> A milling
+      cutter leaves a butt end, square to the <i>stroke</i>, so a diagonal
+      drawn down to the baseline stops on a slant. The castings do not: plate
+      03 shows flat, horizontal feet on the A and the K. So every diagonal is
+      now run <i>past</i> the line it ends on and the glyph is clipped back to
+      it. Seven letters changed; nothing else did.</p>
+    </div>
+    <div class="card">
+      <div class="big">HHHH&nbsp;SASSAFRAS</div>
+      <p class="note"><b class="k">A millimetre of wander.</b> The castings
+      wander about 4.5% of cap — baselines not level, heights varying, the odd
+      letter a degree off vertical. Keeping all of it gives an unusable face;
+      keeping none gives a dead one. So each letter carries a fixed wobble of
+      its own: ±1% in height, ±0.4°. <b>Per letter, not per occurrence</b> —
+      the toolmaker cut each letter into the roll exactly once, so every beam
+      that roll stamped carried the same letter with the same wobble. A random
+      jitter would be the lie here.</p>
+    </div>
+  </div>
+</section>
+
+<section>
   <h2>The axis that matters</h2>
   <h3>CAST is not a weight axis. It is the state of the roll: a small sharp
   cutter on fresh steel at one end, a worn roll with a large radius at the
@@ -418,8 +447,12 @@ footer {{ padding: 60px 0 90px; color: var(--dim); font-size: 13px; }}
   brand has no lowercase; inventing one would be fiction dressed as revival.</h3>
   {charset}
   <div class="legend note"><span><span class="swatch"></span> no evidence in
-  any of the thirteen castings — extrapolated by stated rule, and named here so
-  nobody mistakes it for a finding.</span></div>
+  any of the twelve plates — extrapolated by stated rule, and named here so
+  nobody mistakes it for a finding. Seven letters, no digits: the plate index
+  was checked letter by letter rather than taken on trust, which put <b>6</b>
+  back on the evidence (plate 03 reads 1936) and moved the <b>letter X</b> off
+  it — the ✕ <i>mark</i> is evidenced, but no word on any plate contains
+  an X.</span></div>
 </section>
 
 <section>
@@ -430,16 +463,21 @@ footer {{ padding: 60px 0 90px; color: var(--dim); font-size: 13px; }}
       <div class="big ss02">20</div>
       <p class="note"><b class="k">ss02</b> — the works number Huta Królewska
       was given by the Ministry of Railways. The elongated <b>two-cell</b>
-      frame of 1937–38: an inner cell tight around the digits and a second,
+      frame of 1937–39: an inner cell tight around the digits and a second,
       empty cell beside it. Contextual, so a run of any length gets one
-      frame. The frame is cut lighter than the digits, as on the rails.</p>
+      frame. The frame is cut lighter than the digits, as on the rails. The
+      empty cell is sized from the digits, not guessed: on plate 05 the void
+      measures 39px against a 38px number.</p>
     </div>
     <div class="card">
       <div class="big ss03">20</div>
       <p class="note"><b class="k">ss03</b> — the same number in the oval
       ring of 1934–35. The <i>date</i> decides which surround, not taste, so
-      neither is a variant of the other. A true ellipse: the ring curves over
-      the digits rather than running straight across them.</p>
+      neither is a variant of the other — plates 05 and 07 carry the boxed
+      form, plates 06 and 08 the round one. A true ellipse: the ring curves
+      over the digits rather than running straight across them, and its
+      height is solved for, so the curve still clears the 2 and the 0 where
+      it passes their outer edges.</p>
     </div>
     <div class="card">
       <div class="big">1937 →</div>
@@ -453,8 +491,10 @@ footer {{ padding: 60px 0 90px; color: var(--dim); font-size: 13px; }}
       <div class="big">HUTA × 1936</div>
       <p class="note"><b class="k">U+00D7</b> — not a maths sign. It is the
       Roman numeral <b>X, the production month</b> — October — set between
-      name and year on the 1934 and 1936 castings. Drawn square at the
-      digits' height, with the crossing <i>above</i> centre.</p>
+      name and year on the 1934 and 1936 castings. Measured off plate 03 at
+      <b>95 × 81 px</b> beside caps of 81–89: the same height as the capitals
+      and <b>1.17× as wide</b>, which is twice the width of an ordinary
+      letter here. Crossing <i>above</i> centre.</p>
     </div>
     <div class="card">
       <div class="big ss01">TA TA</div>
@@ -529,7 +569,7 @@ footer {{ padding: 60px 0 90px; color: var(--dim); font-size: 13px; }}
 
 <section>
   <h2>The evidence</h2>
-  <h3>Thirteen castings, 1900 to 1958. The letterforms barely move in half a
+  <h3>Twelve plates, 1900 to 1958. The letterforms barely move in half a
   century, because the constraint never moved.</h3>
   <div class="grid2">{refs}</div>
 </section>

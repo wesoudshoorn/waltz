@@ -29,7 +29,8 @@ import glyphs as G
 import pen
 from dataclasses import replace
 
-from params import ASC, CAP, DESC, UPM, XH, Params, W, params_for, sidebearing
+from params import (ASC, CAP, DESC, UPM, XH, Params, W, params_for,
+                    sidebearing, wander)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "sources")
@@ -80,9 +81,47 @@ def draw_master(wght, cast, wdth):
     q = sc_params(p)
     out = {}
 
+    def wobble(name, cs, pp):
+        """The per-letter hand wander, applied to the finished outline.
+
+        After the fillet pass and identical at every master, so it is invisible
+        to interpolation: it shifts, tilts and stretches an outline that is
+        already topologically fixed. See params.wander for why it is per letter
+        rather than per occurrence.
+        """
+        dy, deg, sy = wander(name)
+        if not (dy or deg or sy):
+            return cs
+        cy = pp.cap * 0.5
+        a = math.radians(deg)
+        ca, sa = math.cos(a), math.sin(a)
+
+        def t(x, y):
+            y = cy + (y - cy) * (1.0 + sy) + dy * pp.cap
+            return (x * ca - (y - cy) * sa, cy + x * sa + (y - cy) * ca)
+
+        return [[(s[0],) + tuple(t(x, y) for x, y in s[1:]) for s in c]
+                for c in cs]
+
     def put(name, paths, extra, black_w, pp, sb_name=None):
-        cs = pen.cut(paths, stroke_for(sb_name or name.split(".")[0], pp), pp,
-                     extra=extra)
+        base = sb_name or name.split(".")[0]
+        # The clip keys on the glyph's OWN name, upper-cased for the small-cap
+        # slots (a.sc -> A), and NOT on sb_name. sb_name would be wrong twice
+        # over: it would miss the ✕, which borrows the H's sidebearings, and it
+        # would drag every accent in on the A's ticket. The clip is not free
+        # even where it changes nothing -- it re-runs simplify, which at
+        # wght 900 / CAST 0 closed the ring accent's counter and cost the
+        # build its interpolation compatibility.
+        own = name.split(".")[0]
+        ck = own.upper() if len(own) == 1 else own
+        # The STROKE keys on `ck` too, not on sb_name. Diagonals are cut ~3%
+        # heavier (measured), and routing the lookup through sb_name quietly
+        # denied that to every glyph that borrows another's sidebearings --
+        # the ✕, the %, the 4 and the 7 were all coming out at the plain
+        # stroke and reading visibly lighter than the letters beside them.
+        cs = pen.cut(paths, stroke_for(ck, pp), pp, extra=extra,
+                     clip=G.clip_for(ck, pp.cap))
+        cs = wobble(name, cs, pp)
         sb = sidebearing(sb_name or name, pp)
         cs = [[(s[0],) + tuple((x + sb, y) for x, y in s[1:]) for s in c]
               for c in cs]
@@ -130,44 +169,7 @@ def draw_master(wght, cast, wdth):
     # arrow shaft -- 0.6-0.8 of the digit stroke -- which is why it is the
     # first thing to vanish as the roll wears.
     fr_w = s * 0.70
-    # Clearance measured off the 1937 and 1939 rails: ~0.4 stroke at the
-    # sides, ~0.3 top and bottom. Tight.
-    y0, y1 = -s * 0.30 - fr_w / 2, cap * 0.82 + s * 0.30 + fr_w / 2
 
-    # Form 2 (ss02), 1937-38: the elongated TWO-CELL frame. Not a plain
-    # rounded rectangle -- an inner cell tight around the digits, and a
-    # second, EMPTY cell to its right sharing the dividing stroke. The empty
-    # cell is slightly wider than the occupied one, and walzzeichen.de dates
-    # the form to 1937-38 only, though our 1939 rail still carries it.
-    fh = y1 - y0
-    r = fh * 0.30                      # corner radius, measured
-    # The end cap must be at least as wide as its own corner radius. At
-    # cap*0.15 it was NARROWER than r, so the two corner arcs overlapped and
-    # the cap bulged sideways straight over the first digit.
-    fw = r * 1.08
-    empty = fw + cap * 0.46            # the empty right cell, wider than the left
-    for nm, side in (("framestart", -1), ("frameend", 1)):
-        if side < 0:
-            path = [(fw, y1), (r * 0.2, y1), (0, y1 - r * 0.2),
-                    (0, y0 + r * 0.2), (r * 0.2, y0), (fw, y0)]
-            path = G.smooth(path, [0, r, 0, r, 0, 0], 7)
-            # advance carries the half-stroke so the cap does not bleed
-            out[nm] = (pen.cut([path], fr_w, p), round(fw + fr_w / 2))
-        else:
-            # right end cap, then the divider, then the empty cell
-            tot = fw + empty
-            path = [(0, y1), (tot - r * 0.2, y1), (tot, y1 - r * 0.2),
-                    (tot, y0 + r * 0.2), (tot - r * 0.2, y0), (0, y0)]
-            path = G.smooth(path, [0, r, 0, r, 0, 0], 7)
-            divider = [(fw * 0.72, y0), (fw * 0.72, y1)]
-            out[nm] = (pen.cut([path, divider], fr_w, p), round(tot + fr_w / 2))
-
-    # Form 1 (ss03), 1934-35 and again post-war: a true oval RING, slightly
-    # wider than tall, hugging the digits. Drawn as two half-ellipses that
-    # meet over the middle of a two-digit number -- the documented case --
-    # so the top and bottom are genuinely CURVED, not a stadium's straight
-    # rules. That is why the oval needs its own digits, below: a straight
-    # rule across the top would turn the ring back into a stadium.
     # Digits inside either surround are SMALLER than the main line, 0.75-0.85
     # of cap height, and sit on the surround's own centre.
     # The digits inside a surround are the SECONDARY weight tier: the mill
@@ -176,13 +178,42 @@ def draw_master(wght, cast, wdth):
     # the stroke is also what closed the counters of 8 and 1 at the black
     # masters -- a 0.82 cap carrying a 1.00 stroke is 22% heavier in effect.
     inner = replace(p, cap=cap * 0.82, stroke=p.stroke * 0.78)
-    # Side clearance between digit and frame: ~0.4 of the digit stroke. The
-    # framed digits bypass `put()`, so they carry this themselves -- the
-    # first version forgot it and the frame cut straight through the 2.
-    # 0.4-0.6 of the digit stroke is the measured range; the top of it
-    # is what actually reads, because the frame is cut lighter than the
-    # digits and a tight gap closes up optically at text sizes.
-    clear = inner.s * 0.60
+    # Clearance between a digit and the surround. The framed digits bypass
+    # `put()`, so they carry this themselves -- the first version forgot it
+    # and the frame cut straight through the 2. Rendered at text size, 0.6 of
+    # the digit stroke still read as a collision; plate 05 has visible air on
+    # every side of the number inside its cell.
+    clear = inner.s * 1.00
+
+    # The band is DERIVED from the digits' real ink, not set to a fraction of
+    # cap and hoped for. Set by hand it came out negative: the rules were
+    # centred where the digit outlines already were, so the 2 and the 0 were
+    # welded to the top and bottom of their own frame at every weight.
+    #   ink  = digit cap + half a stroke each side (the cutter's own width)
+    #   band = ink + clearance + half the frame stroke (its centreline)
+    d_hi = cap * 0.82 + inner.s / 2
+    d_lo = -inner.s / 2
+    y0 = d_lo - clear * 0.85 - fr_w / 2
+    y1 = d_hi + clear * 0.85 + fr_w / 2
+
+    # Form 2 (ss02), 1937-39: the elongated TWO-CELL frame. Zoomed on plates
+    # 05 (1937) and 07 (1939): a rounded-cornered rectangle with a generous
+    # radius, the digits in the LEFT cell, a vertical DIVIDER stroke, and an
+    # empty cell to the right of about the same width as the digit cell.
+    #
+    # Wes's plate catalogue describes this as "a stadium shape with the
+    # numeral pushed into the left-hand half, right-hand half empty", with no
+    # mention of the divider. The divider is plainly visible on both plates,
+    # and otherwise the two descriptions are the same object -- left-pushed
+    # numeral, generous radius, void to the right. So nothing here changes
+    # shape; the empty cell gets sized from the digits instead of guessed.
+    fh = y1 - y0
+    r = fh * 0.30                      # corner radius, measured ~0.28 on 05
+    # The end cap must be at least as wide as its own corner radius. At
+    # cap*0.15 it was NARROWER than r, so the two corner arcs overlapped and
+    # the cap bulged sideways straight over the first digit.
+    fw = r * 1.08
+
     for dn in CS.DIGITS:
         paths, extra, _bw = G.build(dn, inner, cap=cap * 0.82)
         # MEASURE the ink, do not trust the builder's black width. That width
@@ -208,6 +239,32 @@ def draw_master(wght, cast, wdth):
         # ss03: the same digit with no rules -- the ellipse carries the top
         out[dn + ".oval"] = (pen.cut(shift, inner.s, p, extra=shext), round(adv))
 
+    # Mean framed-digit advance. Both surrounds size themselves off this, so
+    # they hug the real digits rather than a guess at how big they are.
+    dadv = (out["two.oval"][1] + out["zero.oval"][1]) * 0.5
+
+    # The Form 2 end caps, now that the digit width is known. On plate 05 the
+    # empty right cell measures 39px against a 38px digit cell -- so the void
+    # is about as wide as the whole number, not a fixed slab. Sized on the
+    # two-digit case, which is the documented one: the works number is 20 and
+    # both plates carry exactly that.
+    empty = fw + 2 * dadv
+    for nm, side in (("framestart", -1), ("frameend", 1)):
+        if side < 0:
+            path = [(fw, y1), (r * 0.2, y1), (0, y1 - r * 0.2),
+                    (0, y0 + r * 0.2), (r * 0.2, y0), (fw, y0)]
+            path = G.smooth(path, [0, r, 0, r, 0, 0], 7)
+            # advance carries the half-stroke so the cap does not bleed
+            out[nm] = (pen.cut([path], fr_w, p), round(fw + fr_w / 2))
+        else:
+            # right end cap, then the divider, then the empty cell
+            tot = fw + empty
+            path = [(0, y1), (tot - r * 0.2, y1), (tot, y1 - r * 0.2),
+                    (tot, y0 + r * 0.2), (tot - r * 0.2, y0), (0, y0)]
+            path = G.smooth(path, [0, r, 0, r, 0, 0], 7)
+            divider = [(fw * 0.72, y0), (fw * 0.72, y1)]
+            out[nm] = (pen.cut([path, divider], fr_w, p), round(tot + fr_w / 2))
+
     # Form 1 (ss03), 1934-35 and again post-war: a true oval RING, slightly
     # wider than tall, hugging the digits. Drawn as two half-ellipses that
     # meet over the middle of a two-digit number -- the documented case --
@@ -223,14 +280,32 @@ def draw_master(wght, cast, wdth):
     # small advance, letting it OVERHANG the digits. The overhang is where
     # the ring passes above and below them -- which is exactly what the ring
     # does on the casting.
-    dadv = (out["two.oval"][1] + out["zero.oval"][1]) * 0.5
+    #
+    # Evidence for keeping this form, against the catalogue's claim that the
+    # surround is always the stadium: plates 06 (1934 and 1935) and 08 (1950)
+    # carry a ROUND ⑳, not the boxed one, and plate 12's Ⓚ -- a different
+    # mill, borrowed for its symbol only -- is a clean circle drawn tight
+    # around a single glyph. Two surrounds, and the date picks which.
+    #
+    # The ring is sized for TWO digits and left there. Plate 12 shows it
+    # tightening onto a single glyph, but 12 is another mill and the authority
+    # order says borrow its symbol, never its proportions. The documented Huta
+    # Królewska round form is ⑳ and nothing else, so a one-digit ring would be
+    # machinery built for a case no plate in this pack actually shows.
     # The ring is an ELLIPSE, so it closes in above and below as it nears
     # each end. The bulge has to be generous enough that the digits sit
     # inside the part of the curve that is still tall enough for them.
     bulge = dadv * 0.95                # how far the ring stands proud of 20
     rx = bulge + dadv                  # half the whole ring, for two digits
-    ry = fh / 2
     cy = (y0 + y1) / 2
+    # ry is DERIVED, not chosen. An ellipse closes in as it runs out to its
+    # end, so a ring only as tall as the stadium is already too low by the
+    # time it passes the outer edge of the 2 and the 0 -- which is exactly
+    # what it did: both digits stuck out through the curve. Solve for the ry
+    # that still clears the digits at x = ±dadv, then keep it.
+    #   half-height at x  =  ry * sqrt(1 - (x/rx)^2)
+    need = (d_hi - d_lo) / 2 + clear * 0.85
+    ry = max(fh / 2, need / math.sqrt(max(1e-6, 1 - (dadv / rx) ** 2)))
     for nm, side in (("ovalstart", -1), ("ovalend", 1)):
         a0, a1 = (G.TAU / 4, G.TAU * 3 / 4) if side < 0 else (-G.TAU / 4, G.TAU / 4)
         cx = rx if side < 0 else -dadv

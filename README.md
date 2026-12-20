@@ -23,7 +23,7 @@ tools/                                 the parametric drawing system
 
 **Vernacular toolmaker lettering, not a typeface.** ~90% confidence that no
 foundry face was involved at any point; high confidence on the 1934–38 dating,
-which comes from the mark sequence across thirteen castings, not from the beam
+which comes from the mark sequence across twelve plates, not from the beam
 alone.
 
 The closest honest relatives are the Prussian railway's *Musterzeichnung IV 44*
@@ -109,12 +109,31 @@ mattered most was not kept as a constant, it was turned into the thing you can
 move. Minimum internal radius is a real parameter (`join_radius`), because a
 sharp internal corner is a stress riser that cracks the roll and traps scale.
 
+**The feet, cut square to the baseline.** A milling cutter leaves a butt end,
+square to the *stroke* — so a diagonal drawn down to the baseline stops on a
+slant, and for a long time ours did. The castings do not: plate 03 shows flat,
+horizontal feet on the A and the K. Every diagonal now runs *past* the line it
+ends on and the glyph is clipped back to it. `A K R V W X Y` and the `✕`.
+
+**A millimetre of hand wander — kept, at a fifth of its measured size.**
+±1% of cap in height, ±0.4° of rotation, ±0.6% in letter height.
+
+The important part is that it is **per letter, not per occurrence**. Every `H`
+in a line is identical; the `H` and the `A` beside it are not. That is not a
+compromise on realism, it is what the medium does: the toolmaker cut each
+letter into the face of the roll exactly once, so a letter's wobble is a
+property of that letter, and every beam the roll ever stamped carried it
+identically. A random jitter would be the lie here. Seeded from the glyph name
+so it is the same on every build, and applied to the finished outline so it
+cannot touch interpolation.
+
 ### Regularised
 
-**Baseline and cap-line wander, ±4.5%.** After rectification the residual is
-±12px on a 270px cap. That is the letterforms' own vertical wander, not
-measurement noise. It was flattened. A font that wobbles its baseline is
-unusable at text sizes and the wobble reads as a gimmick within two lines.
+**The other four fifths of the wander.** After rectification the residual is
+±12px on a 270px cap — the letterforms' own vertical wander, not measurement
+noise. Reproducing all of it is unusable at text size and reads as a gimmick
+within two lines. Reproducing none of it reads as interpolated on a screen.
+A fifth is the number.
 
 **Stroke variation, ±5%.** Measured: vertical 0.125, horizontal 0.122, diagonal
 0.128 of cap. That is monoline with a spread, and the spread is cutter deflection,
@@ -122,33 +141,46 @@ not intent. Flattened to true monoline, with one exception: diagonals keep a +3%
 boost (`diag_boost`), because that one is an optical correction a human eye makes
 and a monoline cutter does not.
 
-**Per-letter rotation, ±2°.** Dropped entirely. Rotating each glyph a degree or
-two is the cheapest fake-vernacular trick there is, it makes kerning impossible,
-and it fools nobody at 16px.
+**Per-letter rotation, from ±2° down to ±0.4°.** *Random* rotation is the
+cheapest fake-vernacular trick there is: it makes kerning impossible and fools
+nobody at 16px. A fixed, per-letter rotation is a different thing, and ±2° was
+still too much to read as type. A fifth of it is visible side by side and
+invisible in a paragraph, which is the right place to land.
 
 ---
 
 ## What is invented
 
-Eight characters appear in **none** of the thirteen castings and were
-extrapolated by stated rule from the letters that do appear. They are marked in
-red in the specimen so nobody mistakes them for a finding:
+**Seven letters. No digits.**
 
-**F · M · Q · V · W · Y · 6**
+**F · M · Q · V · W · X · Y**
 
-The rules used: F takes E's arms minus the foot; M is two stems with a V between
-them reaching the baseline; Q is O plus a tail that starts clear of the bowl
-floor; V, W, Y take the A's diagonal angle and the diagonal stroke boost; 6 is
-9 rotated and redrawn, not actually rotated.
+That list was not taken on trust. Every letter was looked for in the plates
+before being declared absent, using the per-plate index of legible glyphs at
+`.context/PROMPT.md`. Two entries moved as a result:
 
-**X came off this list.** The `✕` on the 1934 and 1936 castings is evidence —
-it is the Roman numeral for the production month, October — so the letter X now
-takes its skeleton from a measured mark: the crossing at 53.5% of cap, the
-rounded central node, the blunt terminals. Only its *width* is fitted, so it can
-sit beside H and N in running text. That is the single fitted number in the
-glyph, and it is called out as fitted rather than measured.
+- **`6` came off.** Plate 03 reads `1936` and the 6 is legible. Every digit
+  0–9 now has a casting behind it.
+- **The letter `X` went on.** The `✕` *mark* is evidenced — it is the Roman
+  numeral for the production month, October, on the 1934 and 1936 castings —
+  but no word on any plate contains a letter X. So the mark is **measured**
+  (95 × 81 px on plate 03: cap height, 1.17× as wide, crossing at 53.5%) and
+  the letter is the index's own extrapolation from it, "the same crossing
+  brought down to cap height and slightly narrowed". Measured skeleton,
+  invented letter. Both are true at once, and the specimen says so.
 
-The × (U+00D7) and the → (U+2192) are evidenced too, and drawn to their own
+The rules used for the other six: F takes E's arms minus the foot; M is two
+stems with a V between them reaching the baseline; Q is O plus a tail that
+starts clear of the bowl floor; V, W, Y take the A's splayed stance, its
+diagonal angle and its flat cut, now at the top.
+
+**A third category worth naming.** `C`, `Z` and `Ś` appear only on plate 08 —
+the same works fifteen years later under its postwar name, where the style has
+drifted. Their *shapes* are evidence. Their *proportions* come from the 1930s
+stock, because the plate authority order says 08 is good for extra letters and
+not for proportion.
+
+The × (U+00D7) and the → (U+2192) are evidenced, and drawn to their own
 measurements rather than to type convention.
 
 ## Lowercase

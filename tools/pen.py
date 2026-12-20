@@ -397,9 +397,47 @@ def offset_polyline(path, w, closed=False, mitre_limit=2.4):
 
 
 # --------------------------------------------------------------------------
+# cutting a diagonal off square
+# --------------------------------------------------------------------------
+def half_plane(c, y, keep_above):
+    """Sutherland-Hodgman: the part of polygon `c` on one side of a level.
+
+    Why this exists. A cutter leaves a BUTT cap, square to the stroke, so a
+    diagonal drawn down to the baseline ends on a slant. The castings do not:
+    "the feet are cut square to the baseline, not square to the diagonal."
+    Plate 03 shows it on the A and the K. So each such diagonal is drawn PAST
+    the line it ends on and the whole glyph is then clipped back to the line,
+    which squares the foot off horizontally.
+
+    Done on the polygon rather than with a boolean op on purpose. The clip is
+    exact for straight edges, deterministic, and adds the same two points per
+    crossing at every master, so it cannot move a glyph's contour or point
+    count off the other 26 masters' and break interpolation.
+
+    Each foot crosses the level twice and those two crossings are adjacent in
+    contour order, so the segment the clip inserts between them runs across
+    that one foot -- not between two feet, which is the usual way this
+    algorithm goes wrong on a concave shape.
+    """
+    def inside(pt):
+        return pt[1] >= y if keep_above else pt[1] <= y
+
+    out = []
+    for i in range(len(c)):
+        a, b = c[i - 1], c[i]
+        ia, ib = inside(a), inside(b)
+        if ia != ib and abs(b[1] - a[1]) > 1e-12:
+            t = (y - a[1]) / (b[1] - a[1])
+            out.append((a[0] + (b[0] - a[0]) * t, y))
+        if ib:
+            out.append(b)
+    return out
+
+
+# --------------------------------------------------------------------------
 # the one entry point
 # --------------------------------------------------------------------------
-def cut(paths, w, p, discs=True, caps=(), extra=()):
+def cut(paths, w, p, discs=True, caps=(), extra=(), clip=None):
     """Run a cutter of width `w` along each centreline in `paths`.
 
     paths  list of polylines [[(x,y), ...], ...]. An entry may instead be a
@@ -410,6 +448,8 @@ def cut(paths, w, p, discs=True, caps=(), extra=()):
            works-number frame, month dots and arrow shaft at 0.3-0.5.
     extra  extra solid polygons to union in (dots, bars already in outline form)
     caps   indices of paths whose ENDPOINTS also get a disc (fully round caps)
+    clip   (lo, hi) levels to cut the glyph square against; either may be None.
+           See half_plane -- this is what gives the A and the K flat feet.
     """
     shapes = [[e] for e in extra]
     for path in paths:
@@ -427,6 +467,15 @@ def cut(paths, w, p, discs=True, caps=(), extra=()):
     else:
         contours = union(shapes)
         contours = [simplify(c) for c in contours]
+    if clip:
+        lo, hi = clip
+        if lo is not None:
+            contours = [half_plane(c, lo, True) for c in contours]
+        if hi is not None:
+            contours = [half_plane(c, hi, False) for c in contours]
+        # The clip leaves collinear runs along the level it cut; simplify
+        # folds them away so the fillet pass sees one corner, not three.
+        contours = [simplify(c) for c in contours if len(c) >= 3]
     contours = [c for c in contours if len(c) >= 3]
     contours = canonicalise(contours)
     return [fillet(c, p.join_radius, p.term_radius) for c in contours]

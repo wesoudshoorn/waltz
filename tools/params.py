@@ -21,13 +21,18 @@ from dataclasses import dataclass, field, replace
 
 UPM = 1000
 CAP = 700
-ASC = 1100         # The accents are DETACHED from the letter by half a stroke
+ASC = 1120         # The accents are DETACHED from the letter by half a stroke
                    # (two grooves that approach each other leave a thin land
                    # of roll surface, which spalls). That gap scales with the
                    # stroke, so the heavier the master the higher the accent
                    # sits: measured yMax is 1097 at Black Worn. The ascender
-                   # has to cover the HEAVIEST master, not the default one.
-DESC = -220
+                   # has to cover the HEAVIEST master, not the default one,
+                   # plus the per-letter wander below, which can lift a glyph
+                   # another 1% of cap. 1100 was not enough once WANDER went in.
+DESC = -280     # The deepest thing in the font is not a descender at all: it
+                # is the bottom of the ss03 works-number RING, which has to
+                # stand clear of digits set at 0.82 cap. Measured yMin is -269
+                # at Black Worn. Like ASC, this covers the heaviest master.
 XH = 500           # small-cap height, used for the lowercase slots
 OVERSHOOT = 10
 
@@ -145,7 +150,12 @@ W = {
     "A": 0.80, "B": 0.62, "C": 0.62, "D": 0.64, "E": 0.55, "F": 0.53,
     "G": 0.64, "H": 0.63, "I": 0.00, "J": 0.50, "K": 0.575, "L": 0.55,
     "M": 0.80, "N": 0.63, "O": 0.64, "P": 0.60, "Q": 0.64, "R": 0.62,
-    "S": 0.56, "T": 0.80, "U": 0.58, "V": 0.74, "W": 1.02, "X": 0.68,
+    # X: the ✕ mark measures 1.17 of its height on plate 03. The LETTER is the
+    # index's extrapolation from it -- "the same crossing, brought down to
+    # normal cap height and slightly narrowed" -- so it is narrowed, to 0.72,
+    # and not one step further to sit level with H. It stays the widest letter
+    # in the alphabet after W, T, A and M, which is the point.
+    "S": 0.56, "T": 0.80, "U": 0.58, "V": 0.74, "W": 1.02, "X": 0.72,
     "Y": 0.70, "Z": 0.58,
     "zero": 0.62, "one": 0.30, "two": 0.60, "three": 0.60, "four": 0.64,
     "five": 0.60, "six": 0.62, "seven": 0.58, "eight": 0.60, "nine": 0.62,
@@ -166,3 +176,47 @@ def sidebearing(name, p: Params):
     if ch and ch in SB["round"]:
         return p.sb_round
     return p.sb_flat
+
+
+# --------------------------------------------------------------------------
+# a millimetre of hand wander
+# --------------------------------------------------------------------------
+# The castings wander by about 4.5% of cap height: baselines not level, letter
+# heights varying, the odd letter a degree or two off vertical. Reproducing all
+# of it gives an unusable typeface; reproducing none of it gives a dead one.
+# So keep roughly a millimetre of it at cap-height scale -- but keep it PER
+# LETTER, not per occurrence.
+#
+# That is not a compromise, it is how the medium behaves. The toolmaker cut
+# each letter into the face of the roll exactly once. Every beam that roll ever
+# stamped carried that same letter with that same wobble. A random jitter would
+# be the lie here; a fixed one per letter is the truth, and it is the only
+# version a font can express anyway.
+#
+# The wobble is IDENTICAL at all 27 masters -- it is applied to the finished
+# outline, after the fillet pass -- so it cannot touch interpolation.
+WANDER_DY = 0.010          # vertical placement, +/- fraction of cap
+WANDER_ROT = 0.40          # rotation, +/- degrees
+WANDER_SY = 0.006          # letter height, +/- fraction
+
+# Frames, rules and the works-number digits are excluded: a frame that wobbled
+# would not join up with the next one, and the rules would step at every digit.
+NO_WANDER = ("framestart", "frameend", "ovalstart", "ovalend", "space")
+
+
+def wander(name):
+    """(dy_fraction, degrees, sy_fraction) for a glyph. Deterministic.
+
+    Keyed on the base glyph name with crc32 -- Python's own hash() is salted
+    per process, so it would give a different font on every build.
+    """
+    import zlib
+    base = name.split(".")[0]
+    if base in NO_WANDER or name.endswith((".frame", ".oval")):
+        return (0.0, 0.0, 0.0)
+    v = zlib.crc32(base.encode())
+
+    def pick(shift, amp):
+        return (((v >> shift) & 0x3FF) / 1023.0 * 2.0 - 1.0) * amp
+
+    return (pick(0, WANDER_DY), pick(10, WANDER_ROT), pick(20, WANDER_SY))
