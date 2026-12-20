@@ -329,27 +329,59 @@ feature ss01 {{
     sub T by T.worn;
 }} ss01;
 
-# The mill stamped its works number inside a rounded-rectangle frame —
-# ⑳ on the 1934, 1935, 1937 and 1939 rails. ss02 puts a run of digits in one.
-feature ss02 {{
-    featureNames {{ name "Works-number frame"; }};
+# The mill stamped its works number inside a surround — ⑳ on the 1934,
+# 1935, 1937 and 1939 rails. A run of digits gets one frame, however many
+# digits.
+#
+# Two things about the shape of this code are load-bearing:
+#
+# 1. The open and close rules are in SEPARATE lookups. In one lookup the
+#    opening guard ("skip a digit that follows a digit") also suppressed the
+#    closing rule everywhere but the first position, so the frame opened on
+#    the left and never closed on the right.
+# 2. Every lookup is named and defined in the order it has to run. OpenType
+#    applies lookups in the order they are DEFINED, not the order a feature
+#    lists them, so an inline rule would have run after these and the frame
+#    pieces would have had nothing to match.
+lookup toFrame {{
 {to_frame}
+}} toFrame;
+
+lookup rectOpen {{
     ignore sub @digitframe @digitframe';
 {open_rule}
+}} rectOpen;
+
+lookup rectClose {{
     ignore sub @digitframe' @digitframe;
 {close_rule}
+}} rectClose;
+
+lookup ovalOpen {{
+    ignore sub @digitframe @digitframe';
+{open_oval}
+}} ovalOpen;
+
+lookup ovalClose {{
+    ignore sub @digitframe' @digitframe;
+{close_oval}
+}} ovalClose;
+
+feature ss02 {{
+    featureNames {{ name "Works-number frame"; }};
+    lookup toFrame;
+    lookup rectOpen;
+    lookup rectClose;
 }} ss02;
 
 # The same number in the round surround — the other form on the castings.
 # Two features, because the mill used both and neither is a variant of the
-# other: 1934/35/37/39 rails carry the round one, the beams the rectangle.
+# other: the P.K.P. rails carry the round one, the beams the rectangle.
 feature ss03 {{
     featureNames {{ name "Works-number, round surround"; }};
-{to_frame}
-    ignore sub @digitframe @digitframe';
-{open_oval}
-    ignore sub @digitframe' @digitframe;
-{close_oval}
+    lookup toFrame;
+    lookup ovalOpen;
+    lookup ovalClose;
 }} ss03;
 """
 
