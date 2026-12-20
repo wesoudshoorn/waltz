@@ -11,6 +11,7 @@ whole master set before any UFO is written:
 """
 import copy
 import glob
+import math
 import os
 import shutil
 import subprocess
@@ -26,6 +27,8 @@ import charset as CS
 import compat
 import glyphs as G
 import pen
+from dataclasses import replace
+
 from params import ASC, CAP, DESC, UPM, XH, Params, W, params_for, sidebearing
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -118,36 +121,122 @@ def draw_master(wght, cast, wdth):
          [(tw - h * 0.45, cap - h), (tw - h * 0.45, cap - h - cap * 0.12)]],
         [], tw, p, sb_name="T")
 
-    # works-number frame pieces (ss02)
-    y0, y1 = -cap * 0.11, cap * 1.11
-    fw = cap * 0.17
-    r = cap * 0.24
+    # ---- the works number, both documented surrounds ---------------------
+    # Huta Królewska's works number from the Polish Ministry of Railways is
+    # 20. It appears in two different surrounds and the DATE decides which,
+    # so neither is a stylistic variant of the other.
+    #
+    # The frame is the LIGHTEST element in the whole mark apart from the
+    # arrow shaft -- 0.6-0.8 of the digit stroke -- which is why it is the
+    # first thing to vanish as the roll wears.
+    fr_w = s * 0.70
+    # Clearance measured off the 1937 and 1939 rails: ~0.4 stroke at the
+    # sides, ~0.3 top and bottom. Tight.
+    y0, y1 = -s * 0.30 - fr_w / 2, cap * 0.82 + s * 0.30 + fr_w / 2
+
+    # Form 2 (ss02), 1937-38: the elongated TWO-CELL frame. Not a plain
+    # rounded rectangle -- an inner cell tight around the digits, and a
+    # second, EMPTY cell to its right sharing the dividing stroke. The empty
+    # cell is slightly wider than the occupied one, and walzzeichen.de dates
+    # the form to 1937-38 only, though our 1939 rail still carries it.
+    fh = y1 - y0
+    r = fh * 0.30                      # corner radius, measured
+    # The end cap must be at least as wide as its own corner radius. At
+    # cap*0.15 it was NARROWER than r, so the two corner arcs overlapped and
+    # the cap bulged sideways straight over the first digit.
+    fw = r * 1.08
+    empty = fw + cap * 0.46            # the empty right cell, wider than the left
     for nm, side in (("framestart", -1), ("frameend", 1)):
         if side < 0:
             path = [(fw, y1), (r * 0.2, y1), (0, y1 - r * 0.2),
                     (0, y0 + r * 0.2), (r * 0.2, y0), (fw, y0)]
+            path = G.smooth(path, [0, r, 0, r, 0, 0], 7)
+            # advance carries the half-stroke so the cap does not bleed
+            out[nm] = (pen.cut([path], fr_w, p), round(fw + fr_w / 2))
         else:
-            path = [(0, y1), (fw - r * 0.2, y1), (fw, y1 - r * 0.2),
-                    (fw, y0 + r * 0.2), (fw - r * 0.2, y0), (0, y0)]
-        path = G.smooth(path, [0, r, 0, r, 0, 0], 7)
-        cs = pen.cut([path], s * 0.80, p)
-        out[nm] = (cs, round(fw))
-    # the round surround (ss03): the other form the same works number takes.
-    # A stadium, not a true circle — two half-round ends with the digits'
-    # straight rules between them, which is what a two-digit number in a round
-    # frame actually is once it has been rolled.
-    ro = (y1 - y0) / 2
-    for nm, side in (("ovalstart", -1), ("ovalend", 1)):
-        if side < 0:
-            path = G.arc(ro, (y0 + y1) / 2, ro, G.TAU / 4, G.TAU * 3 / 4, 18)
-        else:
-            path = G.arc(0, (y0 + y1) / 2, ro, -G.TAU / 4, G.TAU / 4, 18)
-        out[nm] = (pen.cut([path], s * 0.80, p), round(ro))
+            # right end cap, then the divider, then the empty cell
+            tot = fw + empty
+            path = [(0, y1), (tot - r * 0.2, y1), (tot, y1 - r * 0.2),
+                    (tot, y0 + r * 0.2), (tot - r * 0.2, y0), (0, y0)]
+            path = G.smooth(path, [0, r, 0, r, 0, 0], 7)
+            divider = [(fw * 0.72, y0), (fw * 0.72, y1)]
+            out[nm] = (pen.cut([path, divider], fr_w, p), round(tot + fr_w / 2))
 
+    # Form 1 (ss03), 1934-35 and again post-war: a true oval RING, slightly
+    # wider than tall, hugging the digits. Drawn as two half-ellipses that
+    # meet over the middle of a two-digit number -- the documented case --
+    # so the top and bottom are genuinely CURVED, not a stadium's straight
+    # rules. That is why the oval needs its own digits, below: a straight
+    # rule across the top would turn the ring back into a stadium.
+    # Digits inside either surround are SMALLER than the main line, 0.75-0.85
+    # of cap height, and sit on the surround's own centre.
+    # The digits inside a surround are the SECONDARY weight tier: the mill
+    # name was cut heaviest and deepest, the codes and works-number digits at
+    # 0.6-0.8 of it, the frame lighter still. Scaling the cap without scaling
+    # the stroke is also what closed the counters of 8 and 1 at the black
+    # masters -- a 0.82 cap carrying a 1.00 stroke is 22% heavier in effect.
+    inner = replace(p, cap=cap * 0.82, stroke=p.stroke * 0.78)
+    # Side clearance between digit and frame: ~0.4 of the digit stroke. The
+    # framed digits bypass `put()`, so they carry this themselves -- the
+    # first version forgot it and the frame cut straight through the 2.
+    # 0.4-0.6 of the digit stroke is the measured range; the top of it
+    # is what actually reads, because the frame is cut lighter than the
+    # digits and a tight gap closes up optically at text sizes.
+    clear = inner.s * 0.60
     for dn in CS.DIGITS:
-        adv = out[dn][1]
-        cs = pen.cut([[(0, y0), (adv, y0)], [(0, y1), (adv, y1)]], s * 0.80, p)
-        out[dn + ".frame"] = (cs, adv)
+        paths, extra, _bw = G.build(dn, inner, cap=cap * 0.82)
+        # MEASURE the ink, do not trust the builder's black width. That width
+        # is the centreline span; the cutter adds half a stroke on each side,
+        # and for some digits the drawn extent runs well past it. Taking it on
+        # trust made the digits overflow their own advance and sit on top of
+        # the frame.
+        xs = [x for pth in paths for x, _y in pth] + [x for e in extra for x, _y in e]
+        x_lo, x_hi = min(xs) - inner.s / 2, max(xs) + inner.s / 2
+        shift = [[(x - x_lo + clear, y) for x, y in pth] for pth in paths]
+        shext = [[(x - x_lo + clear, y) for x, y in e] for e in extra]
+        adv = (x_hi - x_lo) + 2 * clear
+        # ss02: the straight top and bottom rules span the whole advance, so
+        # a run of any length gets one unbroken frame. They are cut at the
+        # FRAME weight, not the digit weight -- visibly different on the rails.
+        # The rules span the FULL advance: the cutter leaves butt ends, so
+        # the ink stops exactly on the advance and consecutive framed digits
+        # join into one unbroken rule however many of them are set.
+        cs = pen.cut(shift
+                     + [([(0, y0), (adv, y0)], fr_w), ([(0, y1), (adv, y1)], fr_w)],
+                     inner.s, p, extra=shext)
+        out[dn + ".frame"] = (cs, round(adv))
+        # ss03: the same digit with no rules -- the ellipse carries the top
+        out[dn + ".oval"] = (pen.cut(shift, inner.s, p, extra=shext), round(adv))
+
+    # Form 1 (ss03), 1934-35 and again post-war: a true oval RING, slightly
+    # wider than tall, hugging the digits. Drawn as two half-ellipses that
+    # meet over the middle of a two-digit number -- the documented case --
+    # so the top and bottom are genuinely CURVED, not a stadium's straight
+    # rules. That is why the oval needs its own digits above: a straight rule
+    # across the top would turn the ring straight back into a stadium.
+    # The half-width comes from the actual framed-digit advance, so the ring
+    # really does hug `20` rather than a guess at its size.
+    # Two half-ellipses cannot simply butt onto the digits and still be one
+    # ring: each half would only be as wide as its own advance, and you get
+    # two parentheses with a gap between them, which is what the first
+    # version drew. So each half is cut at the FULL ring radius and given a
+    # small advance, letting it OVERHANG the digits. The overhang is where
+    # the ring passes above and below them -- which is exactly what the ring
+    # does on the casting.
+    dadv = (out["two.oval"][1] + out["zero.oval"][1]) * 0.5
+    # The ring is an ELLIPSE, so it closes in above and below as it nears
+    # each end. The bulge has to be generous enough that the digits sit
+    # inside the part of the curve that is still tall enough for them.
+    bulge = dadv * 0.95                # how far the ring stands proud of 20
+    rx = bulge + dadv                  # half the whole ring, for two digits
+    ry = fh / 2
+    cy = (y0 + y1) / 2
+    for nm, side in (("ovalstart", -1), ("ovalend", 1)):
+        a0, a1 = (G.TAU / 4, G.TAU * 3 / 4) if side < 0 else (-G.TAU / 4, G.TAU / 4)
+        cx = rx if side < 0 else -dadv
+        path = [(cx + rx * math.cos(a0 + (a1 - a0) * i / 28),
+                 cy + ry * math.sin(a0 + (a1 - a0) * i / 28)) for i in range(29)]
+        out[nm] = (pen.cut([path], fr_w, p), round(bulge))
 
     return out, p
 
@@ -203,10 +292,11 @@ def make_ufo(loc, geo, p: Params):
         if name in uni:
             g.unicodes = uni[name]
 
-    # --- .frame digits are the digit plus the two rules --------------------
-    for dn in CS.DIGITS:
-        g = f[dn + ".frame"]
-        g.getPen().addComponent(dn, (1, 0, 0, 1, 0, 0))
+    # NOTE: `.frame` and `.oval` digits draw their OWN digit, at 0.82 cap and
+    # the secondary weight. They used to be rules only, with the full-size
+    # digit added here as a component -- which, once they started drawing the
+    # digit themselves, stamped a second full-size one straight on top. That
+    # component is gone on purpose; do not put it back.
 
     # --- composites --------------------------------------------------------
     def compose(name, base, acc, u, where, small):
@@ -285,15 +375,17 @@ def feature_text():
     dig = " ".join(CS.DIGITS)
     digf = " ".join(d + ".frame" for d in CS.DIGITS)
     digsc = " ".join(d + ".sc" for d in CS.DIGITS)
+    digo = " ".join(d + ".oval" for d in CS.DIGITS)
     to_frame = "\n".join(f"    sub {d} by {d}.frame;" for d in CS.DIGITS)
+    to_oval = "\n".join(f"    sub {d} by {d}.oval;" for d in CS.DIGITS)
     open_rule = "\n".join(
         f"    sub {d}.frame' by framestart {d}.frame;" for d in CS.DIGITS)
     close_rule = "\n".join(
         f"    sub {d}.frame' by {d}.frame frameend;" for d in CS.DIGITS)
     open_oval = "\n".join(
-        f"    sub {d}.frame' by ovalstart {d}.frame;" for d in CS.DIGITS)
+        f"    sub {d}.oval' by ovalstart {d}.oval;" for d in CS.DIGITS)
     close_oval = "\n".join(
-        f"    sub {d}.frame' by {d}.frame ovalend;" for d in CS.DIGITS)
+        f"    sub {d}.oval' by {d}.oval ovalend;" for d in CS.DIGITS)
     return f"""
 languagesystem DFLT dflt;
 languagesystem latn dflt;
@@ -303,6 +395,7 @@ languagesystem latn DEU;
 
 @digit = [{dig}];
 @digitframe = [{digf}];
+@digitoval = [{digo}];
 @uc = [{sc_up}];
 @sc = [{sc_lo}];
 @digitsc = [{digsc}];
@@ -357,13 +450,17 @@ lookup rectClose {{
 {close_rule}
 }} rectClose;
 
+lookup toOval {{
+{to_oval}
+}} toOval;
+
 lookup ovalOpen {{
-    ignore sub @digitframe @digitframe';
+    ignore sub @digitoval @digitoval';
 {open_oval}
 }} ovalOpen;
 
 lookup ovalClose {{
-    ignore sub @digitframe' @digitframe;
+    ignore sub @digitoval' @digitoval;
 {close_oval}
 }} ovalClose;
 
@@ -379,7 +476,7 @@ feature ss02 {{
 # other: the P.K.P. rails carry the round one, the beams the rectangle.
 feature ss03 {{
     featureNames {{ name "Works-number, round surround"; }};
-    lookup toFrame;
+    lookup toOval;
     lookup ovalOpen;
     lookup ovalClose;
 }} ss03;

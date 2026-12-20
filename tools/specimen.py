@@ -65,7 +65,10 @@ REFS = [
      "Gives E, 4, 5, 7, 0."),
 ]
 
-EXTRAPOLATED = set("FMQVWXY") | {"6"}
+# X came OFF this list. The castings carry a big ✕ -- the Roman numeral for
+# the production month -- so X's skeleton is measured, not guessed. Only its
+# width is fitted, to sit beside H and N in running text.
+EXTRAPOLATED = set("FMQVWY") | {"6"}
 
 ROWS = [
     ("Capitals", "ABCDEFGHIJKLMNOPQRSTUVWXYZ"),
@@ -425,26 +428,33 @@ footer {{ padding: 60px 0 90px; color: var(--dim); font-size: 13px; }}
   <div class="grid3">
     <div class="card">
       <div class="big ss02">20</div>
-      <p class="note"><b class="k">ss02</b> — works number in the rectangular
-      surround. Contextual: a run of digits gets one frame, however many
-      digits.</p>
+      <p class="note"><b class="k">ss02</b> — the works number Huta Królewska
+      was given by the Ministry of Railways. The elongated <b>two-cell</b>
+      frame of 1937–38: an inner cell tight around the digits and a second,
+      empty cell beside it. Contextual, so a run of any length gets one
+      frame. The frame is cut lighter than the digits, as on the rails.</p>
     </div>
     <div class="card">
       <div class="big ss03">20</div>
-      <p class="note"><b class="k">ss03</b> — the round surround. Both forms
-      occur on the castings, so both are here; neither is a variant of the
-      other.</p>
+      <p class="note"><b class="k">ss03</b> — the same number in the oval
+      ring of 1934–35. The <i>date</i> decides which surround, not taste, so
+      neither is a variant of the other. A true ellipse: the ring curves over
+      the digits rather than running straight across them.</p>
     </div>
     <div class="card">
       <div class="big">1937 →</div>
-      <p class="note"><b class="k">U+2192</b> — the rolling-direction arrow
-      that closes every P.K.P. brand. Open chevron, no barbs: a barb is a sharp
-      internal corner, and that cracks the roll.</p>
+      <p class="note"><b class="k">U+2192</b> — the rolling direction, pointing
+      at the head end of the ingot, which is the inferior end. A <b>drawn
+      archery arrow</b>, 5–7× cap long: three paired barbs of fletching, a
+      hairline shaft at a third of the letter stroke, and an open two-barb
+      head. Not a symbol, and not short.</p>
     </div>
     <div class="card">
       <div class="big">HUTA × 1936</div>
-      <p class="note"><b class="k">U+00D7</b> — the separator the mill set
-      between name and year, on the 1934 and 1936 castings.</p>
+      <p class="note"><b class="k">U+00D7</b> — not a maths sign. It is the
+      Roman numeral <b>X, the production month</b> — October — set between
+      name and year on the 1934 and 1936 castings. Drawn square at the
+      digits' height, with the crossing <i>above</i> centre.</p>
     </div>
     <div class="card">
       <div class="big ss01">TA TA</div>

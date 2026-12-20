@@ -131,3 +131,49 @@ What the artefact actually does, and what this typeface does about it.
 The principle: **keep what the hand and the machine decided, drop what the
 accident of one casting decided.** A letterform is a decision. A wobble is an
 accident.
+
+---
+
+## Revision 2 — the Walzzeichen research document
+
+A dedicated research pass (`.context/walzzeichen-research.md`) went back to all
+thirteen castings and derived letterform characteristics **cause first**. It
+corrected several things this file had guessed at. Every correction below is
+now in the parametric model.
+
+### What it corrected
+
+| Thing | Was | Now | Why |
+|---|---|---|---|
+| `A` apex | pointed at 0.43w | **flat**, 1.35 × stroke long | A rotating cutter stalls one radius short of an acute vertex. Truncating turns one impossible internal corner into two obtuse ones. The flat is the cutter's footprint, not a stylistic clip. |
+| `A` crossbar | 0.37 cap | **0.305 cap** | A mid-height bar under a wide apex leaves a thin land of roll surface, grooved both sides. That is the weakest geometry available and the first to break away. |
+| Why `A` is wide | "the mill's rhythm" | **a consequence of the apex problem** | Spreading the feet opens the included angle at the vertex, so the cutter gets proportionally closer to the point. Widening was free — there is 2.67 m of roll circumference per mark. |
+| `K` junction | 0.50 cap | **0.57 cap** | Measured across the castings: arm and leg meet the stem at one node at 55–60%. |
+| Accents | sat on the cap line | **detached by 0.5 × stroke** | Two grooves that approach each other leave a thin land between them, which spalls. The toolmaker left air. |
+| Acute weight | full stroke | **0.90 × stroke** | Measured. |
+| The `×` | a maths separator | **Roman numeral X — the month, October** | Slot order matches the 2018 rolls (`HK 18 VII …`). Drawn square at digit height, crossing at 53.5%. |
+| `X` crossing | 50% | **53.5%, ABOVE centre** | The reverse of the type convention of dropping it below centre. A signature worth keeping. |
+| The arrow | short open chevron | **a drawn archery arrow, 5–7 × cap** | Three paired fletching barbs, hairline shaft at 0.3–0.5 stroke, open two-barb head at 20–25°. The old justification — "a barb is a sharp internal corner" — was a guess the photographs disprove. |
+| `20` surround, form 2 | plain rounded rectangle | **two-cell frame with an empty right cell** | Documented by walzzeichen.de for 1937–38, and visible on the 1937 and 1939 rails. |
+| `20` surround, form 1 | a stadium | **a true oval ring** | The ring curves over the digits. A stadium's straight rules are a different object. |
+| Weight | one weight throughout | **three tiers** | Mill name 1.00, codes and works-number digits 0.6–0.8, frame and arrow shaft 0.3–0.5. Cut in separate passes at separate times. |
+
+### What it confirmed
+
+- Stroke : cap of 0.12–0.16 (this file measured 0.122–0.128).
+- Minimum internal radius ≥ 0.5 × stroke, applied to every junction.
+- `U` is a rectangle with large corner radii, not a semicircle.
+- `O`, `Q`, `D`, `0` are superellipses, not circles.
+- Spacing is wide because adjacent cuts weaken the roll face between them.
+- Worn is **wider and shallower at the same time** — a fatter letter with a
+  weaker shadow, not a blur and not a lighter weight.
+
+### Where it disagrees with itself, and what was done
+
+The `✕` geometry table gives width : own height as 0.95–1.05 (essentially
+square) while the prose adds "not as wide as the `A`". Those cannot both hold,
+since the `A` is 0.80 cap. The measured table was followed for the `×` mark,
+which is drawn square. The **letter** `X` keeps the same skeleton — crossing
+height, central node, blunt terminals — but its width is fitted so it can sit
+beside `H` and `N` in running text. That is the one fitted number in the glyph,
+and it is called out as fitted rather than measured.

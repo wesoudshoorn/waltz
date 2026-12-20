@@ -89,6 +89,20 @@ every casting where both are legible. Kept as a fixed asymmetry, not randomised.
 stems, not a semicircle. It is what you get when a cutter runs down, across and
 up rather than swinging an arc.
 
+**The flat apex of the A.** Not a clip, a machining outcome: a rotating cutter
+stalls one radius short of an acute vertex, so truncating it converts one
+impossible internal corner into two obtuse ones with a short straight run
+between. The flat is sized to the stroke — it is the cutter's footprint — and
+the bar sits low at 0.305 cap because a mid-height bar under a wide apex leaves
+a thin land of roll surface, grooved on both sides, which is the first thing to
+break away. The width and the flat and the low bar are one decision, not three.
+
+**The detached accents.** The acute never touches the O. Two grooves that
+approach each other leave a thin land between them, and a thin land under cyclic
+load spalls, so the toolmaker left air — about half a stroke of it. The gap is
+computed from the stroke, not fixed, because at the black masters a fixed height
+welded the acute onto the letter and made a blob of it.
+
 **The rounded joins — promoted into the CAST axis** rather than frozen at one
 value. This is the biggest single judgement in the project: the irregularity that
 mattered most was not kept as a constant, it was turned into the thing you can
@@ -120,16 +134,22 @@ Eight characters appear in **none** of the thirteen castings and were
 extrapolated by stated rule from the letters that do appear. They are marked in
 red in the specimen so nobody mistakes them for a finding:
 
-**F · M · Q · V · W · X · Y · 6**
+**F · M · Q · V · W · Y · 6**
 
 The rules used: F takes E's arms minus the foot; M is two stems with a V between
 them reaching the baseline; Q is O plus a tail that starts clear of the bowl
-floor; V, W, X, Y take the A's diagonal angle and the diagonal stroke boost; 6 is
+floor; V, W, Y take the A's diagonal angle and the diagonal stroke boost; 6 is
 9 rotated and redrawn, not actually rotated.
 
-The × (U+00D7) and the → (U+2192) are **not** in this list. Both are evidenced:
-the multiplication sign separates name from year on the 1934 and 1936 castings,
-and the rolling-direction arrow closes every P.K.P. railway brand.
+**X came off this list.** The `✕` on the 1934 and 1936 castings is evidence —
+it is the Roman numeral for the production month, October — so the letter X now
+takes its skeleton from a measured mark: the crossing at 53.5% of cap, the
+rounded central node, the blunt terminals. Only its *width* is fitted, so it can
+sit beside H and N in running text. That is the single fitted number in the
+glyph, and it is called out as fitted rather than measured.
+
+The × (U+00D7) and the → (U+2192) are evidenced too, and drawn to their own
+measurements rather than to type convention.
 
 ## Lowercase
 
@@ -146,6 +166,22 @@ for setting — without claiming evidence that does not exist.
 
 ---
 
+## Three weights in one line
+
+The castings do not carry one weight. Three were cut in separate passes, at
+separate times, and they are visibly different in depth:
+
+| tier | what | relative weight |
+|---|---|---|
+| primary | the mill name — `HUTA KRÓL`, `HK` | 1.00 |
+| secondary | profile code, year, works-number digits | 0.6–0.8 |
+| hairline | the works-number frame, the month dots, the arrow shaft | 0.3–0.5 |
+
+This is why `pen.cut` takes a per-path width, why the framed digits are drawn at
+0.78 stroke, and why the arrow's shaft is a third of the letter stroke and is
+the first thing to disappear as the roll wears. Setting everything at one weight
+reads flatter than any real mark.
+
 ## Two rules the drawing system learned the hard way
 
 **No stroke edge may be exactly tangent to another.** Always overlap, or clear by
@@ -155,6 +191,14 @@ centreline, so the tail's upper offset edge landed exactly on the counter floor.
 a 3437-unit sliver hole, and at exactly one master it swallowed the counter
 entirely, which broke interpolation and stopped the build. Tangency was the cause
 of every non-monotone topology bug in this project.
+
+**Never add the same ink twice.** The framed digits began life as rules only,
+with the full-size digit added as a *component* at assembly time. When they
+started drawing their own digit at 0.82 cap, that component stayed — so every
+framed digit carried a second, full-size digit stamped on top of the small one.
+The UFO looked right when measured, because a contour count does not include
+components. It took measuring the compiled `glyf` table to see four contours
+where the source had three.
 
 **Clamp a mitre by the mitre limit alone.** The offset routine also clamped mitre
 length by `0.95 × max(segment_in, segment_out)`, which looks prudent. It is

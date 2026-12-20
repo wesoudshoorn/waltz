@@ -402,14 +402,23 @@ def offset_polyline(path, w, closed=False, mitre_limit=2.4):
 def cut(paths, w, p, discs=True, caps=(), extra=()):
     """Run a cutter of width `w` along each centreline in `paths`.
 
-    paths  list of polylines [[(x,y), ...], ...]
+    paths  list of polylines [[(x,y), ...], ...]. An entry may instead be a
+           `(polyline, width)` pair, for the marks that genuinely carry more
+           than one cutter in a single glyph. That is not a style flourish:
+           the castings show three distinct weights cut in separate passes --
+           the mill name heaviest, codes and digits at 0.6-0.8, and the
+           works-number frame, month dots and arrow shaft at 0.3-0.5.
     extra  extra solid polygons to union in (dots, bars already in outline form)
     caps   indices of paths whose ENDPOINTS also get a disc (fully round caps)
     """
     shapes = [[e] for e in extra]
     for path in paths:
+        if path and isinstance(path[-1], (int, float)):
+            path, pw = path[0], path[1]
+        else:
+            pw = w
         closed = len(path) > 2 and math.dist(path[0], path[-1]) < 1e-6
-        rings = offset_polyline(path, w, closed=closed)
+        rings = offset_polyline(path, pw, closed=closed)
         if rings:
             shapes.append(rings)
     if len(shapes) == 1:

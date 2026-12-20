@@ -10,17 +10,27 @@ milling cutter in a hardened roll can make. `smooth()` is the whole vocabulary:
 give it a polyline and a radius per corner and it hands back the cutter path.
 
 Direct evidence covers A B C D E G H I J K L N O P R S T U Z Ł Ó Ö Ü,
-0 1 2 3 4 5 7 8 9, `.` `%` `×` and the framed works number — from the beam plus
-the twelve reference castings, 1900 to 1958.
+0 1 2 3 4 5 7 8 9, `.` `%` `×` `→` and both framed works numbers — from the beam
+plus the twelve reference castings, 1900 to 1958.
 
-No evidence for F M Q V W X Y and 6. Those are extrapolated by the rules in
+No evidence for F M Q V W Y and 6. Those are extrapolated by the rules in
 README.md, and listed there by name so nobody mistakes them for findings.
+
+The letter X is a special case: the ✕ mark IS evidenced (it is a Roman-numeral
+month, October, on the 1934 and 1936 castings), so X's skeleton — the crossing
+height, the central node, the blunt terminals — is measured. Only its width is
+fitted, to sit beside H and N in running text.
 """
 import math
 
 from params import Params, W
 
 TAU = math.pi * 2
+
+# The crossing of X and × sits ABOVE optical centre, measured at 52-55% of
+# height off the 1936 casting. Type convention is to drop it slightly BELOW
+# centre; this mark does the opposite, and that is a signature worth keeping.
+X_CROSS = 0.535
 
 
 # --------------------------------------------------------------------------
@@ -181,11 +191,24 @@ def build(name, p: Params, cap=None, wkey=None):
                       (cap - s) * 0.46)
 
     if name == "A":
-        apex = (w * 0.43, cap)
-        fl, fr = (dg * 0.52, 0.0), (w - dg * 0.52, 0.0)
-        P(fl, apex); P(apex, fr)
+        # FLAT apex, not a point. A rotating cutter stalls one radius short of
+        # an acute vertex, so the toolmaker stopped pretending the point was
+        # reachable: truncating it turns one impossible internal corner into
+        # two obtuse ones with a short straight run between. The flat is sized
+        # to the CUTTER, not chosen by eye -- 1.2-1.5 stroke widths.
+        # This is also why the A is wide: spreading the feet opens the included
+        # angle at the vertex so the tool gets closer to the point. The width
+        # is a consequence of the apex problem, not a style choice.
+        flat = s * 1.35
+        apexl = (w * 0.46 - flat * 0.5, cap)
+        apexr = (w * 0.46 + flat * 0.5, cap)
+        fl, fr = (dg * 0.46, 0.0), (w - dg * 0.56, 0.0)
+        P(fl, apexl); P(apexl, apexr); P(apexr, fr)
+        # The bar sits LOW (28-33% of cap). A mid-height bar under a wide apex
+        # would leave a thin land of roll surface between bar and apex, grooved
+        # both sides -- the weakest geometry there is, and the first to break.
         yb = p.a_bar * cap
-        P((xat(fl, apex, yb), yb), (xat(apex, fr, yb), yb))
+        P((xat(fl, apexl, yb), yb), (xat(apexr, fr, yb), yb))
 
     elif name == "B":
         yw = p.b_waist * cap - cap * 0.015
@@ -300,8 +323,17 @@ def build(name, p: Params, cap=None, wkey=None):
           (w * 0.73, h * 0.55), (w - dg * 0.5, cap))
 
     elif name == "X":
-        P((dg * 0.52, cap), (w - dg * 0.52, 0))
-        P((dg * 0.52, 0), (w - dg * 0.52, cap))
+        # The crossing sits ABOVE optical centre, at 53% of cap. That is the
+        # reverse of the type-design convention of dropping it slightly below,
+        # and it is the single most identifying thing about this mark's X.
+        # Measured off the 1936 HUTA KROL casting. Four segments radiating from
+        # a central node, no overshoot: the cutter cannot cut a clean four-way,
+        # so the node is a rounded blob and the arms stop at it.
+        # The letter X is extrapolated from the evidenced multiply mark; only
+        # its WIDTH is fitted (to sit beside H and N), the skeleton is measured.
+        cx, cy = w * 0.5, cap * X_CROSS
+        P((dg * 0.50, cap), (cx, cy)); P((cx, cy), (w - dg * 0.50, 0))
+        P((dg * 0.50, 0), (cx, cy)); P((cx, cy), (w - dg * 0.50, cap))
 
     elif name == "Y":
         P((dg * 0.52, cap), (w / 2, cap * 0.46), (w - dg * 0.52, cap))
@@ -388,8 +420,9 @@ def build_mark(name, p: Params, cap=None):
     h = s / 2
     X, E = [], []
 
-    def P(*pts):
-        X.append(list(pts))
+    def P(*pts, width=None):
+        # `width` cuts this one path with a different cutter -- see pen.cut.
+        X.append(list(pts) if width is None else (list(pts), width))
 
     if name == "space":
         return [], [], cap * 0.44
@@ -464,20 +497,53 @@ def build_mark(name, p: Params, cap=None):
         P((0, cap * 0.32), (w, cap * 0.32)); P((0, cap * 0.60), (w, cap * 0.60))
         return X, E, w
     if name == "arrowright":
-        # The rolling-direction arrow that closes every P.K.P. mark
-        # (1934, 1935, 1937, 1939 rails). Open chevron head, no barbs: a barb
-        # is a sharp internal corner, and that cracks the roll.
-        w = cap * 1.08 * p.width_scale
-        my = cap * 0.46
-        hd = cap * 0.30 * (1.0 - 0.12 * p.wear_late)  # the head blunts as it wears
-        P((h, my), (w - h, my))
-        P((w - h - hd, my + hd * 0.80), (w - h, my), (w - h - hd, my - hd * 0.80))
+        # The rolling-direction arrow on the 1934, 1935, 1937 and 1939 P.K.P.
+        # rails. It points at the head end of the ingot -- the metallurgically
+        # inferior end -- so it is a quality-orientation marker, not decoration.
+        #
+        # It is a DRAWN ARCHERY ARROW, not an arrow symbol, and it is long:
+        # 5-7x cap height, about as wide as HUTA KROL. A substantial object in
+        # the line. An earlier version of this glyph was a short chevron with
+        # no fletching, justified by a guess that barbs would crack the roll.
+        # The photographs disprove the guess: the barbs are there, three above
+        # and three below, and they are cut as separate strokes meeting the
+        # shaft at an angle, which is not a sharp internal corner at all.
+        w = cap * 5.60 * p.width_scale
+        my = cap * 0.46                       # optical centreline, not baseline
+        # Shaft is a HAIRLINE: 0.3-0.5 of the letter stroke. It is the lightest
+        # element in the mark apart from the works-number frame, and under wear
+        # it is the first thing to go.
+        shaft = s * (0.40 - 0.10 * p.wear_late)
+        P((h, my), (w - h, my), width=shaft)
+        # Open head: two barbs, 20-25 degrees included, NOT a filled triangle.
+        hd = cap * 1.25 * (1.0 - 0.10 * p.wear_late)
+        spread = hd * math.tan(math.radians(11.5))
+        P((w - h - hd, my + spread), (w - h, my), width=shaft)
+        P((w - h - hd, my - spread), (w - h, my), width=shaft)
+        # Fletching: three paired barbs swept back 40 degrees, each 0.65 cap
+        # long, occupying the first ~20% of the length. These read as a triple
+        # chevron at text sizes, which is how they get mistaken for one.
+        # SWEPT BACK: each barb leaves the shaft and runs toward the nock, so
+        # the pair reads as a chevron pointing the way the arrow points. The
+        # first version ran them forward and the fletching pointed backwards.
+        bl = cap * 0.65
+        bx, by = bl * math.cos(math.radians(40)), bl * math.sin(math.radians(40))
+        for k in range(3):
+            x0 = h + bx + cap * 0.30 * k
+            P((x0, my), (x0 - bx, my + by), width=shaft)
+            P((x0, my), (x0 - bx, my - by), width=shaft)
         return X, E, w
     if name == "multiply":
-        # the mark the mill set between the name and the year.
-        # Same width as plus/minus/equal: mixed math widths look broken.
-        w = cap * 0.58
-        P((h, cap * 0.19), (w - h, cap * 0.73)); P((h, cap * 0.73), (w - h, cap * 0.19))
+        # NOT a maths sign. This is the Roman numeral X -- the production
+        # MONTH, October -- set between the mill name and the year on the 1934
+        # Sperenberg and 1936 castings. So it is drawn at the digits' own cap
+        # height and essentially SQUARE (width 0.95-1.05 of its own height),
+        # not at the narrow width the other maths signs share.
+        # Crossing above centre and a rounded central node, as the letter X.
+        w = cap * 1.00 * p.width_scale
+        cx, cy = w * 0.5, cap * X_CROSS
+        P((h, cap), (cx, cy)); P((cx, cy), (w - h, 0))
+        P((h, 0), (cx, cy)); P((cx, cy), (w - h, cap))
         return X, E, w
     if name == "percent":
         # The rings TOUCH the bar, deliberately, at every master. Keeping them
@@ -553,41 +619,73 @@ def build_accent(name, p: Params, cap=None):
     h = s / 2
     X, E = [], []
 
-    def P(*pts):
-        X.append(list(pts))
+    def P(*pts, width=None):
+        X.append(list(pts) if width is None else (list(pts), width))
 
-    top = cap * 1.17        # tight, as on the castings; also keeps the
-                           # accents inside a sane ascender
+    # The accent is ALWAYS DETACHED from the letter, by about half a stroke.
+    # This is not an optical nicety, it is the cutter again: two grooves that
+    # approach each other leave a thin land of roll surface between them, and
+    # a thin land under cyclic load is what spalls first. So the toolmaker
+    # left air. Measured gap on the castings: ~0.5 x stroke.
+    #
+    # The gap is therefore computed from the STROKE, not set as a fixed
+    # height -- at the black masters a fixed height welded the acute onto
+    # the O and made a blob of it.
+    gap = s * 0.50
+    acu_w = s * 0.90                   # the acute is cut lighter than the letter
+    floor = cap + gap + acu_w / 2      # centreline height of the accent's low end
     # Feature death, stage 3: the acute is the smallest cut on the roll, so it
     # is the first real letterform to go. It shortens and lies down.
     acu_rise = cap * (0.17 - 0.05 * p.wear_late)
+    top = floor + acu_rise
+    # `base` is the lowest EDGE any accent may reach, so the whole accent set
+    # clears the letter by the same gap.
+    base = cap + gap
+    # The feature-death shortening applies to the ACUTE only -- it is the
+    # smallest cut on the roll. The circumflex and caron keep a fixed rise;
+    # letting theirs vary with the axis swung their aspect ratio far enough
+    # to move the contour start point a quarter of the way round, which
+    # breaks interpolation.
+    # A share of the stroke is folded in so the bar stays geometrically
+    # similar across weights. With a purely fixed rise the heavy masters get
+    # a short fat bar and the light ones a long thin one, and the outline's
+    # start point migrates round the corner between them.
+    elif_rise = cap * 0.17 + s * 0.30
     if name == "acute":
-        P((0, top - acu_rise), (cap * 0.18, top)); w = cap * 0.18
+        # 40-50 degrees off horizontal, measured. Rise and run are matched to
+        # keep it in that band at every weight.
+        P((0, floor), (acu_rise * 1.06, top), width=acu_w)
+        w = acu_rise * 1.06
     elif name == "grave":
-        P((0, top), (cap * 0.18, top - cap * 0.17)); w = cap * 0.18
+        # fixed rise, for the same interpolation reason as the caron below
+        P((0, base + h + elif_rise), (elif_rise * 1.06, base + h), width=acu_w)
+        w = elif_rise * 1.06
     elif name == "dieresis":
-        E.append(sq(h, top - h, s)); E.append(sq(cap * 0.28 + h, top - h, s))
+        E.append(sq(h, base + h, s)); E.append(sq(cap * 0.28 + h, base + h, s))
         w = cap * 0.28 + s
     elif name == "dotaccent":
-        E.append(sq(h, top - h, s)); w = s
+        E.append(sq(h, base + h, s)); w = s
     elif name == "circumflex":
-        P((0, top - cap * 0.17), (cap * 0.15, top), (cap * 0.30, top - cap * 0.17))
+        P((0, base + h), (cap * 0.15, base + h + elif_rise),
+          (cap * 0.30, base + h))
         w = cap * 0.30
     elif name == "caron":
-        P((0, top), (cap * 0.15, top - cap * 0.17), (cap * 0.30, top))
+        P((0, base + h + elif_rise), (cap * 0.15, base + h),
+          (cap * 0.30, base + h + elif_rise))
         w = cap * 0.30
     elif name == "tilde":
-        P(*smooth([(0, top - cap * 0.13), (cap * 0.10, top),
-                   (cap * 0.24, top - cap * 0.13), (cap * 0.34, top)],
+        P(*smooth([(0, base + h), (cap * 0.10, base + h + cap * 0.13),
+                   (cap * 0.24, base + h), (cap * 0.34, base + h + cap * 0.13)],
                   [0, cap * 0.07, cap * 0.07, 0], 5))
         w = cap * 0.34
     elif name == "breve":
-        P(*smooth([(0, top), (0, top - cap * 0.15), (cap * 0.32, top - cap * 0.15),
-                   (cap * 0.32, top)], [0, cap * 0.12, cap * 0.12, 0], 6))
+        P(*smooth([(0, base + h + cap * 0.15), (0, base + h),
+                   (cap * 0.32, base + h), (cap * 0.32, base + h + cap * 0.15)],
+                  [0, cap * 0.12, cap * 0.12, 0], 6))
         w = cap * 0.32
     elif name == "ring":
         r = cap * 0.095
-        X.append(circle(r + h, top - r - h, r)); w = 2 * (r + h)
+        X.append(circle(r + h, base + h + r, r)); w = 2 * (r + h)
     elif name == "ogonek":
         P(*smooth([(cap * 0.14, 0), (cap * 0.14, -cap * 0.13), (0, -cap * 0.15)],
                   [0, cap * 0.07, 0], 5))

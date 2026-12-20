@@ -21,7 +21,12 @@ from dataclasses import dataclass, field, replace
 
 UPM = 1000
 CAP = 700
-ASC = 920          # the accents reach 916u at the heaviest master
+ASC = 1100         # The accents are DETACHED from the letter by half a stroke
+                   # (two grooves that approach each other leave a thin land
+                   # of roll surface, which spalls). That gap scales with the
+                   # stroke, so the heavier the master the higher the accent
+                   # sits: measured yMax is 1097 at Black Worn. The ascender
+                   # has to cover the HEAVIEST master, not the default one.
 DESC = -220
 XH = 500           # small-cap height, used for the lowercase slots
 OVERSHOOT = 10
@@ -59,8 +64,14 @@ class Params:
 
     # vertical landmarks, as fractions of cap
     h_bar: float = 0.52            # H, E, F crossbar centre
-    a_bar: float = 0.37            # A crossbar centre — low
-    k_joint: float = 0.50          # where K's arm and leg meet the stem
+    # A's bar sits LOW, 28-33% of cap. Not a style choice: a mid-height bar
+    # under a wide apex leaves a thin land of roll surface between bar and
+    # apex, grooved on both sides, and that is the first thing to break.
+    a_bar: float = 0.305
+    # K's arm and leg meet the stem at ONE node at 55-60% of cap, measured
+    # across the castings. The node is a rounded blob because a cutter cannot
+    # cut a clean three-way junction -- same phenomenon as the X's centre.
+    k_joint: float = 0.57
     r_bowl: float = 0.53           # R bowl bottom, above baseline
     p_bowl: float = 0.50
     b_waist: float = 0.50
