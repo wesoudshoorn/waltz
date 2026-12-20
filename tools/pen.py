@@ -224,7 +224,25 @@ def canonicalise(contours):
         want_ccw = depth % 2 == 0           # outer contours counter-clockwise
         if (area(c) > 0) != want_ccw:
             c = c[::-1]
-        i = min(range(len(c)), key=lambda j: (round(c[j][1], 3), round(c[j][0], 3)))
+        # Start at the point NEAREST the contour's own bottom-left bbox corner,
+        # not at the lowest-then-leftmost point. "Lowest, then leftmost" has
+        # exact ties along a flat bottom edge, and the tie broke differently at
+        # different CAST values — bracketleft's start jumped from the left end
+        # of its bottom edge to the right end at CAST 100, which scrambles the
+        # point correspondence and makes the glyph interpolate through a
+        # distorted intermediate. Distance to a corner has no such tie.
+        x0 = min(p[0] for p in c)
+        y0 = min(p[1] for p in c)
+        d = [math.hypot(p[0] - x0, p[1] - y0) for p in c]
+        per = sum(math.dist(c[k], c[k - 1]) for k in range(len(c)))
+        # Candidates are everything within a hair of the closest. The plus sign
+        # needs this: its bbox corner sits in empty space, and the two corners
+        # competing to be "nearest" differ by only half a stroke, so the winner
+        # flipped between masters. Inside the band, decide by position — that
+        # is a tie-break, not a search, so it cannot flip.
+        band = min(d) + 0.03 * per
+        cand = [j for j in range(len(c)) if d[j] <= band]
+        i = min(cand, key=lambda j: (round(c[j][1], 0), round(c[j][0], 0), j))
         c = c[i:] + c[:i]
         out.append(c)
     out.sort(key=lambda c: (round(min(p[1] for p in c), 2),

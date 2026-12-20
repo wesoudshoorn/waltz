@@ -69,6 +69,51 @@ def signature(contours):
     return tuple(len(c) for c in contours)
 
 
+def align_starts(per_master, ref_loc):
+    """Rotate every contour so its point INDEX 0 is the same structural point
+    as the reference master's.
+
+    A canonical start *position* is not enough. Two masters can start at the
+    same place on the shape and still have a different number of points before
+    it — the union emits points in whatever order it likes — and then every
+    point pairs with the wrong partner and the glyph interpolates through a
+    distorted intermediate. fontTools reports this as "start point differs:
+    0 in '', 40 in 'wght=900'", and it affected 48 glyphs here, 'A' included.
+
+    Point counts are already equal by the time this runs, so the fix is exact:
+    try every rotation and keep the one that matches the reference best.
+    """
+    ref = per_master[ref_loc]
+    moved = 0
+    for loc, cs in per_master.items():
+        if loc == ref_loc or len(cs) != len(ref):
+            continue
+        new = []
+        for i, c in enumerate(cs):
+            r = ref[i]
+            n = len(c)
+            if n != len(r) or n < 3:
+                new.append(c)
+                continue
+            rp = [s[-1] for s in r]
+            cp = [s[-1] for s in c]
+            best_k, best_d = 0, None
+            for k in range(n):
+                d = 0.0
+                for j in range(n):
+                    a, b = cp[(k + j) % n], rp[j]
+                    d += (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2
+                    if best_d is not None and d >= best_d:
+                        break
+                if best_d is None or d < best_d:
+                    best_k, best_d = k, d
+            if best_k:
+                moved += 1
+            new.append(c[best_k:] + c[:best_k])
+        per_master[loc] = new
+    return per_master, moved
+
+
 def harmonise(per_master, step=13.0, lo=28, hi=240):
     """per_master: {location: contours}. Returns the same dict, with every
     glyph that differs in structure resampled to a common point count."""

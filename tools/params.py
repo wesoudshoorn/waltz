@@ -21,7 +21,7 @@ from dataclasses import dataclass, field, replace
 
 UPM = 1000
 CAP = 700
-ASC = 760
+ASC = 920          # the accents reach 916u at the heaviest master
 DESC = -220
 XH = 500           # small-cap height, used for the lowercase slots
 OVERSHOOT = 10

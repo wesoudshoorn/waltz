@@ -453,9 +453,10 @@ def build_mark(name, p: Params, cap=None):
         P((w - h - hd, my + hd * 0.80), (w - h, my), (w - h - hd, my - hd * 0.80))
         return X, E, w
     if name == "multiply":
-        # the mark the mill set between the name and the year
-        w = cap * 0.54
-        P((h, cap * 0.17), (w - h, cap * 0.75)); P((h, cap * 0.75), (w - h, cap * 0.17))
+        # the mark the mill set between the name and the year.
+        # Same width as plus/minus/equal: mixed math widths look broken.
+        w = cap * 0.58
+        P((h, cap * 0.19), (w - h, cap * 0.73)); P((h, cap * 0.73), (w - h, cap * 0.19))
         return X, E, w
     if name == "percent":
         # Wide, because at the black end a narrow percent cannot have both rings
@@ -511,7 +512,8 @@ def build_accent(name, p: Params, cap=None):
     def P(*pts):
         X.append(list(pts))
 
-    top = cap * 1.25
+    top = cap * 1.17        # tight, as on the castings; also keeps the
+                           # accents inside a sane ascender
     # Feature death, stage 3: the acute is the smallest cut on the roll, so it
     # is the first real letterform to go. It shortens and lies down.
     acu_rise = cap * (0.17 - 0.05 * p.wear_late)

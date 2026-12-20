@@ -10,6 +10,7 @@ whole master set before any UFO is written:
   3. write the UFOs, composites, features and kerning, then call fontmake
 """
 import copy
+import glob
 import os
 import shutil
 import subprocess
@@ -40,10 +41,13 @@ MASTER_WDTH = [85, 100, 115]
 DEFAULT_LOC = (400, 55, 100)
 
 STYLE_MAP = [
-    ("Light", 300, 55, 100), ("Regular", 400, 55, 100), ("Bold", 900, 55, 100),
+    ("Light", 300, 55, 100), ("Regular", 400, 55, 100),
+    # "Bold" has to sit at wght 700 — apps bold a font by jumping to 700, and
+    # a Bold named anywhere else is simply not reachable by Cmd-B.
+    ("Bold", 700, 55, 100), ("Black", 900, 55, 100),
     ("Crisp", 400, 0, 100), ("Worn", 400, 100, 100),
     ("Condensed", 400, 55, 85), ("Expanded", 400, 55, 115),
-    ("Bold Worn", 900, 100, 100), ("Light Crisp", 300, 0, 100),
+    ("Black Worn", 900, 100, 100), ("Light Crisp", 300, 0, 100),
 ]
 
 SMALL = XH / CAP
@@ -90,6 +94,7 @@ def draw_master(wght, cast, wdth):
     for name, _uni in CS.MARKS:
         if name == "space":
             out["space"] = ([], round(p.cap * 0.44))
+            out["nbspace"] = ([], round(p.cap * 0.44))
             continue
         sbn = "O" if name in ("parenleft", "parenright", "question",
                               "percent", "degree") else "H"
@@ -163,7 +168,19 @@ def make_ufo(loc, geo, p: Params):
     f.info.copyright = ("Huta Krol. Drawn from a rolling mark on a steel beam "
                         "from Huta Krolewska (Koenigshuette), Chorzow, c.1935.")
     f.info.openTypeNameDesigner = "extrapolated from the artefact"
-    f.info.openTypeOS2Panose = [2, 11, 5, 9, 2, 2, 2, 2, 2, 4]
+    # family 2 latin text / 11 normal sans / weight any / 3 modern proportion.
+    # NOT 9 in the proportion slot: 9 means monospaced, and this is not.
+    f.info.openTypeOS2Panose = [2, 11, 5, 3, 2, 2, 2, 2, 2, 4]
+    # one set of vertical metrics, used by every table, so hhea and OS/2 agree
+    f.info.openTypeHheaAscender = ASC
+    f.info.openTypeHheaDescender = DESC
+    f.info.openTypeHheaLineGap = 0
+    f.info.openTypeOS2TypoAscender = ASC
+    f.info.openTypeOS2TypoDescender = DESC
+    f.info.openTypeOS2TypoLineGap = 0
+    f.info.openTypeOS2WinAscent = ASC
+    f.info.openTypeOS2WinDescent = -DESC
+    f.info.openTypeOS2Selection = [7]            # USE_TYPO_METRICS
 
     uni = {}
     for ch in CS.UPPER:
@@ -175,6 +192,7 @@ def make_ufo(loc, geo, p: Params):
         uni[name] = [u]
     uni["Lslash"] = [0x0141]
     uni["lslash.sc"] = [0x0142]
+    uni["nbspace"] = [0x00A0]
 
     for name, (contours, adv) in geo.items():
         g = f.newGlyph(name)
@@ -242,6 +260,23 @@ def make_ufo(loc, geo, p: Params):
 
 
 # --------------------------------------------------------------------------
+def add_prep(font):
+    """Smart dropout control. Without this prep program thin stems vanish at
+    small ppem on greyscale rasterisers — which matters here, because the Light
+    master's stroke is 52 units on a 1000 upm.
+
+    PUSHW 511 / SCANCTRL / PUSHB 4 / SCANTYPE
+    """
+    from fontTools.ttLib import newTable
+    from fontTools.ttLib.tables import ttProgram
+    prog = ttProgram.Program()
+    prog.fromBytecode([0xB8, 0x01, 0xFF, 0x85, 0xB0, 0x04, 0x8D])
+    t = newTable("prep")
+    t.program = prog
+    font["prep"] = t
+
+
+# --------------------------------------------------------------------------
 def feature_text():
     lig_rules = "\n".join(
         f"    sub {' '.join(c)} by {n};" for n, c, _f, _w in CS.LIGATURES)
@@ -249,6 +284,7 @@ def feature_text():
     sc_lo = " ".join(c.lower() + ".sc" for c in CS.UPPER)
     dig = " ".join(CS.DIGITS)
     digf = " ".join(d + ".frame" for d in CS.DIGITS)
+    digsc = " ".join(d + ".sc" for d in CS.DIGITS)
     to_frame = "\n".join(f"    sub {d} by {d}.frame;" for d in CS.DIGITS)
     open_rule = "\n".join(
         f"    sub {d}.frame' by framestart {d}.frame;" for d in CS.DIGITS)
@@ -269,15 +305,18 @@ languagesystem latn DEU;
 @digitframe = [{digf}];
 @uc = [{sc_up}];
 @sc = [{sc_lo}];
+@digitsc = [{digsc}];
 
 # Small caps sit in the lowercase slots, so typing lowercase already gives
 # them. c2sc turns capitals into them; smcp is there so the pair behaves.
 feature c2sc {{
     sub @uc by @sc;
+    sub @digit by @digitsc;
 }} c2sc;
 
 feature smcp {{
     sub @uc by @sc;
+    sub @digit by @digitsc;
 }} smcp;
 
 # Discretionary only. A caps face must never auto-ligate common pairs.
@@ -399,7 +438,7 @@ def main():
 
     print("pass 2: harmonising")
     names = list(raw[DEFAULT_LOC].keys())
-    fixed, broken = [], []
+    fixed, broken, rotated = [], [], []
     for name in names:
         per = {loc: raw[loc][name][0] for loc in raw}
         new, changed = compat.harmonise(per)
@@ -408,9 +447,17 @@ def main():
             continue
         if changed:
             fixed.append(name)
-            for loc in raw:
-                raw[loc][name] = (new[loc], raw[loc][name][1])
+            per = new
+        # index-align every glyph, not just the resampled ones: equal point
+        # counts are necessary but not sufficient, the points also have to
+        # pair up with the right partners
+        per, moved = compat.align_starts(per, DEFAULT_LOC)
+        if moved:
+            rotated.append(name)
+        for loc in raw:
+            raw[loc][name] = (per[loc], raw[loc][name][1])
     print(f"  resampled for compatibility: {len(fixed)} -> {sorted(fixed)}")
+    print(f"  start points re-indexed: {len(rotated)} glyphs")
     if broken:
         print(f"  !! contour count differs, cannot harmonise: {sorted(broken)}")
 
@@ -467,3 +514,67 @@ if __name__ == "__main__":
         print(r.stderr[-7000:])
         sys.exit(1)
     print("variable font ok ->", os.path.join(OUT, VF_NAME))
+
+    # fontmake leaves STAT with an empty AxisValueArray, so apps show the axes
+    # but cannot name a position on them. Fill it in, and name CAST in the
+    # mill's own terms rather than "low/high".
+    from fontTools.otlLib.builder import buildStatTable
+    from fontTools.ttLib import TTFont
+    path = os.path.join(OUT, VF_NAME)
+    font = TTFont(path)
+    buildStatTable(font, [
+        {"tag": "wght", "name": "Weight", "values": [
+            {"value": 300, "name": "Light"},
+            {"value": 400, "name": "Regular", "flags": 0x2,
+             "linkedValue": 700},
+            {"value": 700, "name": "Bold"},
+            {"value": 900, "name": "Black"},
+        ]},
+        {"tag": "CAST", "name": "Cast", "values": [
+            {"value": 0, "name": "Crisp"},
+            {"value": 55, "name": "Cast", "flags": 0x2},
+            {"value": 100, "name": "Worn"},
+        ]},
+        {"tag": "wdth", "name": "Width", "values": [
+            {"value": 85, "name": "Condensed"},
+            {"value": 100, "name": "Normal", "flags": 0x2},
+            {"value": 115, "name": "Expanded"},
+        ]},
+    ], elidedFallbackName="Regular")
+
+    # fontmake names the default instance after its master ("w400 c55 d100").
+    # The spec wants the default instance's subfamily to be name ID 2 or 17.
+    nt = font["name"]
+    nt.setName("Huta Krol", 1, 3, 1, 0x409)
+    nt.setName("Regular", 2, 3, 1, 0x409)
+    nt.setName("Huta Krol Regular", 4, 3, 1, 0x409)
+    nt.setName("HutaKrol-Regular", 6, 3, 1, 0x409)
+    nt.setName("Huta Krol", 16, 3, 1, 0x409)
+    nt.setName("Regular", 17, 3, 1, 0x409)
+    # Macintosh-platform name records are dead weight and fontbakery fails
+    # them; the Windows records are what every modern app reads.
+    nt.names = [r for r in nt.names if r.platformID != 1]
+
+    add_prep(font)
+    font.save(path)
+    font.flavor = "woff2"
+    font.save(path.replace(".ttf", ".woff2"))
+    print("STAT filled in; woff2 written")
+
+    print("\nbuilding static instances ...")
+    static = os.path.join(OUT, "static")
+    for f in glob.glob(os.path.join(static, "*.ttf")):
+        os.remove(f)
+    r = subprocess.run([sys.executable, "-m", "fontmake", "-m", dsp, "-i",
+                        "-o", "ttf", "--output-dir", static,
+                        "--verbose", "WARNING"],
+                       capture_output=True, text=True)
+    if r.returncode:
+        print(r.stderr[-4000:])
+        sys.exit(1)
+    for f in sorted(glob.glob(os.path.join(static, "*.ttf"))):
+        sf = TTFont(f)
+        sf["name"].names = [n for n in sf["name"].names if n.platformID != 1]
+        add_prep(sf)
+        sf.save(f)
+    print(f"  {len(glob.glob(os.path.join(static, '*.ttf')))} static instances")
