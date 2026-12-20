@@ -92,7 +92,7 @@ def params_for(wght=400, cast=55, wdth=100) -> Params:
         stroke = lerp(0.075, 0.125, t) * CAP
     else:
         t = (wght - 400) / 500.0
-        stroke = lerp(0.125, 0.190, t) * CAP
+        stroke = lerp(0.125, 0.178, t) * CAP
 
     # --- the wear physics, staged -----------------------------------------
     # A roll does not wear evenly in effect. What goes, goes in this order:

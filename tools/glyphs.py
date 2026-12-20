@@ -26,12 +26,12 @@ TAU = math.pi * 2
 # --------------------------------------------------------------------------
 # geometry
 # --------------------------------------------------------------------------
-def arc(cx, cy, r, a0, a1, n=7):
+def arc(cx, cy, r, a0, a1, n=12):
     return [(cx + r * math.cos(a0 + (a1 - a0) * i / n),
              cy + r * math.sin(a0 + (a1 - a0) * i / n)) for i in range(n + 1)]
 
 
-def circle(cx, cy, r, n=28):
+def circle(cx, cy, r, n=44):
     return [(cx + r * math.cos(TAU * i / n), cy + r * math.sin(TAU * i / n))
             for i in range(n)] + [(cx + r, cy)]
 
@@ -41,7 +41,7 @@ def sq(cx, cy, s):
     return [(cx - h, cy - h), (cx + h, cy - h), (cx + h, cy + h), (cx - h, cy + h)]
 
 
-def smooth(pts, radii, n=7):
+def smooth(pts, radii, n=11):
     """Replace each interior corner with a tangent circular arc.
 
     pts    polyline vertices
@@ -91,7 +91,7 @@ def smooth(pts, radii, n=7):
     return out
 
 
-def ring(x0, y0, x1, y1, r, n=7):
+def ring(x0, y0, x1, y1, r, n=13):
     """Closed rounded-rectangle centreline."""
     r = max(1.0, min(r, (x1 - x0) / 2, (y1 - y0) / 2))
     pts = (arc(x1 - r, y0 + r, r, -TAU / 4, 0, n)
@@ -101,7 +101,7 @@ def ring(x0, y0, x1, y1, r, n=7):
     return pts + [pts[0]]
 
 
-def dloop(x0, y0, x1, y1, r, n=7):
+def dloop(x0, y0, x1, y1, r, n=13):
     """Closed centreline with a flat left side and a rounded right side — the
     shape of every bowl in this alphabet (B, D, P, R)."""
     r = max(1.0, min(r, (x1 - x0), (y1 - y0) / 2))
@@ -164,8 +164,21 @@ def build(name, p: Params, cap=None, wkey=None):
         X.append(list(pts))
 
     # round-letter corner radius: big, but the sides stay straight in the middle
+    def safe_r(base, *limits):
+        """A corner radius that is honest about the cutter.
+
+        Too large and the letter stops being the rounded RECTANGLE the
+        castings show and turns into a lozenge. Too small — below half the
+        stroke — and the INNER offset of the corner folds back on itself,
+        which puts a tiny loop in the counter at every corner. Those loops are
+        invisible until a heavy narrow master suddenly has six contours
+        instead of two and the variable build refuses to interpolate.
+        """
+        return min(max(base, s * 0.62), *limits)
+
     def rr():
-        return min((w - s) * 0.5 * 0.80, (cap - s) * 0.40)
+        return safe_r((w - s) * 0.5 * 0.56, (w - s) * 0.5 * 0.98,
+                      (cap - s) * 0.46)
 
     if name == "A":
         apex = (w * 0.43, cap)
@@ -177,17 +190,17 @@ def build(name, p: Params, cap=None, wkey=None):
     elif name == "B":
         yw = p.b_waist * cap - cap * 0.015
         P((xl, 0), (xl, cap))
-        X.append(dloop(xl, yw, xr, cap - h, min((xr - xl) * 0.95, (cap - h - yw) * 0.5)))
-        X.append(dloop(xl, h, xr, yw, min((xr - xl) * 0.95, (yw - h) * 0.5)))
+        X.append(dloop(xl, yw, xr, cap - h, safe_r((xr - xl) * 0.72, (xr - xl) * 0.99, (cap - h - yw) * 0.49)))
+        X.append(dloop(xl, h, xr, yw, safe_r((xr - xl) * 0.72, (xr - xl) * 0.99, (yw - h) * 0.49)))
 
     elif name == "C":
-        r = min((w - s) * 0.5 * 0.95, (cap - s) * 0.47)
+        r = safe_r((w - s) * 0.5 * 0.70, (w - s) * 0.5 * 0.99, (cap - s) * 0.47)
         y0, y1 = h - o, cap - h + o
         P(*smooth([(xr, y1), (xl + r * 0.02, y1), (xl, y0 + r * 0.02), (xr, y0)],
                   [0, r, r, 0], 12))
 
     elif name == "D":
-        X.append(dloop(xl, h, xr, cap - h, min((xr - xl) * 0.62, (cap - s) * 0.30)))
+        X.append(dloop(xl, h, xr, cap - h, safe_r((xr - xl) * 0.58, (xr - xl) * 0.99, (cap - s) * 0.46)))
 
     elif name == "E":
         P((xl, 0), (xl, cap)); P((xl, cap - h), (w, cap - h))
@@ -198,7 +211,7 @@ def build(name, p: Params, cap=None, wkey=None):
         P((xl, p.h_bar * cap), (w * 0.92, p.h_bar * cap))
 
     elif name == "G":
-        r = min((w - s) * 0.5 * 0.95, (cap - s) * 0.47)
+        r = safe_r((w - s) * 0.5 * 0.70, (w - s) * 0.5 * 0.99, (cap - s) * 0.47)
         y0, y1 = h - o, cap - h + o
         P(*smooth([(xr, y1), (xl + r * 0.02, y1), (xl, y0 + r * 0.02), (xr, y0),
                    (xr, p.g_bar * cap),
@@ -241,7 +254,8 @@ def build(name, p: Params, cap=None, wkey=None):
         yb = p.p_bowl * cap
         P((xl, 0), (xl, cap))
         X.append(dloop(xl, yb, xr, cap - h,
-                       min((xr - xl) * 0.85, (cap - h - yb) * 0.5)))
+                       safe_r((xr - xl) * 0.70, (xr - xl) * 0.99,
+                              (cap - h - yb) * 0.49)))
 
     elif name == "Q":
         X.append(ring(xl, h - o, xr, cap - h + o, rr()))
@@ -258,7 +272,8 @@ def build(name, p: Params, cap=None, wkey=None):
         yb = p.r_bowl * cap
         P((xl, 0), (xl, cap))
         X.append(dloop(xl, yb, xrb, cap - h,
-                       min((xrb - xl) * 0.85, (cap - h - yb) * 0.5)))
+                       safe_r((xrb - xl) * 0.70, (xrb - xl) * 0.99,
+                              (cap - h - yb) * 0.49)))
         # straight leg kicking out from the bowl's base — see IDENTIFICATION.md
         P((xl + s * 0.30, yb), (w - dg * 0.42, 0))
 
@@ -345,13 +360,19 @@ def build(name, p: Params, cap=None, wkey=None):
     elif name == "eight":
         yw = cap * 0.52
         X.append(ring(xl + w * 0.045, yw + cap * 0.02, xr - w * 0.045, cap - h,
-                      min((w * 0.91 - s) * 0.42, (cap - h - yw) * 0.40)))
+                      safe_r((w * 0.91 - s) * 0.42,
+                             h + (w * 0.91 - 2 * s) * 0.46,
+                             h + (cap - h - yw - s) * 0.46)))
         X.append(ring(xl, h, xr, yw - cap * 0.02,
-                      min((w - s) * 0.42, (yw - h) * 0.40)))
+                      safe_r((w - s) * 0.42,
+                             h + (w - 2 * s) * 0.46,
+                             h + (yw - h - s) * 0.46)))
 
     elif name == "nine":
         yt = cap * 0.46
-        X.append(ring(xl, yt, xr, cap - h, min((w - s) * 0.44, (cap - h - yt) * 0.44)))
+        X.append(ring(xl, yt, xr, cap - h,
+                      safe_r((w - s) * 0.44, h + (w - 2 * s) * 0.46,
+                             h + (cap - h - yt - s) * 0.46)))
         P((xr, cap * 0.60), (xr, 0))          # straight tail (1900, 1936)
 
     else:
@@ -459,14 +480,24 @@ def build_mark(name, p: Params, cap=None):
         P((h, cap * 0.19), (w - h, cap * 0.73)); P((h, cap * 0.73), (w - h, cap * 0.19))
         return X, E, w
     if name == "percent":
-        # Wide, because at the black end a narrow percent cannot have both rings
-        # clear of the bar AND open counters. Solved for the worst master
-        # (wght 900, CAST 100): ring-to-bar clearance ~49u, counter radius ~42u.
-        w = cap * 1.20 * p.width_scale
-        r = cap * 0.17
-        X.append(circle(r + h, cap - r - h, r))
-        X.append(circle(w - r - h, r + h, r))
-        P((w * 0.88, cap), (w * 0.12, 0)); return X, E, w
+        # The rings TOUCH the bar, deliberately, at every master. Keeping them
+        # clear of it is impossible across the whole space — at the black
+        # narrow end there is not enough room for two open counters and two
+        # gaps — and a percent whose rings merge at some masters and not at
+        # others has a different contour count at each, which no amount of
+        # resampling can reconcile. Each ring centre sits exactly one radius
+        # off the bar's own line, so the stroke always crosses it.
+        w = cap * 1.12 * p.width_scale
+        r = max(cap * 0.165, s * 0.95)
+        a, b = (w * 0.88, cap), (w * 0.12, 0)
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        ln = math.hypot(dx, dy)
+        nx, ny = -dy / ln, dx / ln          # unit normal to the bar
+        for t, sgn in ((0.78, 1.0), (0.22, -1.0)):
+            cx = a[0] + dx * t + nx * r * sgn
+            cy = a[1] + dy * t + ny * r * sgn
+            X.append(circle(cx, cy, r))
+        P(a, b); return X, E, w
     if name == "degree":
         w = cap * 0.42
         r = (w - s) * 0.5
@@ -478,12 +509,25 @@ def build_mark(name, p: Params, cap=None):
         # the contour count and broke interpolation.
         npaths, _ne, nw = build("N", p, cap=cap)
         X.extend(npaths)
-        w = nw + cap * 0.56 * p.width_scale
-        ox0, ox1 = nw + cap * 0.10 * p.width_scale, w - h * 0.5
-        oy0, oy1 = cap * 0.52, cap - h
-        X.append(ring(ox0 + h * 0.8, oy0 + h * 0.8, ox1 - h * 0.8, oy1 - h * 0.8,
-                      (ox1 - ox0) * 0.30))
-        P((ox0 - h * 0.3, cap * 0.30), (ox1 + h * 0.3, cap * 0.30))
+        # The raised o has to stay open at the black narrow master too, so its
+        # box is sized from the stroke, not only from the cap height.
+        ow = max(cap * 0.40 * p.width_scale, s * 3.3)
+        oh = max(cap * 0.46, s * 3.3)
+        ox0 = nw + cap * 0.10 * p.width_scale
+        ox1 = ox0 + ow
+        oy1 = cap - h
+        oy0 = oy1 - oh
+        # the radius has to clear half the stroke on BOTH axes, or the inner
+        # offset of the corner folds and eats the counter
+        rad = min(max((ox1 - ox0) * 0.30, s * 0.62),
+                  h + (ox1 - ox0 - 2 * h) * 0.46,
+                  h + (oy1 - oy0 - 2 * h) * 0.46)
+        X.append(ring(ox0 + h, oy0 + h, ox1 - h, oy1 - h, rad))
+        # the rule sits clear of the o, measured from the o, not from the cap:
+        # at the black masters a fixed height put it straight through the bowl
+        ry = max(h * 1.05, oy0 - s * 1.15)
+        P((ox0 - h * 0.3, ry), (ox1 + h * 0.3, ry))
+        w = ox1 + h * 0.6
         return X, E, w
     if name in ("guillemotleft", "guillemotright"):
         w = cap * 0.56

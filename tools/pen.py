@@ -283,9 +283,16 @@ def fillet(c, r_concave, r_convex, max_frac=0.48):
             continue
         # cross > 0 means turning left on a CCW outer contour = a convex corner
         r = r_convex if cross > 0 else r_concave
+        # Only round what is actually a corner. A curve in this alphabet is a
+        # polyline approximating an arc, so most vertices turn by a few degrees
+        # — rounding those as if they were corners scallops every curve and
+        # gives the 8 a cloud-like silhouette. Fade the radius in between 12°
+        # and 52°, so arc vertices get nothing and a real corner gets all of it.
+        sharp = (abs(turn) - 0.21) / (0.91 - 0.21)
+        r *= max(0.0, min(1.0, sharp))
         # a shallow corner needs less tangent length than a right angle
         t = r * math.tan(min(abs(turn), math.pi * 0.98) / 2) / math.tan(math.pi / 4)
-        t = max(0.0, min(t, l0 * max_frac, l1 * max_frac))
+        t = max(0.25, min(t, l0 * max_frac, l1 * max_frac))
         a = (p1[0] - d0[0] * t, p1[1] - d0[1] * t)
         b = (p1[0] + d1[0] * t, p1[1] + d1[1] * t)
         k = K * t
@@ -370,10 +377,15 @@ def offset_polyline(path, w, closed=False, mitre_limit=2.4):
             bis = (bis[0] / bl, bis[1] / bl)
             cos_half = bl / 2.0
             L = h / max(cos_half, 1e-6)
-            lim = mitre_limit * h
-            l_in = math.dist(pts[(i - 1) % m], pts[i])
-            l_out = math.dist(pts[i], pts[(i + 1) % m])
-            L = min(L, lim, 0.95 * max(l_in, l_out))
+            # Clamp the mitre by the mitre limit ONLY. Clamping it by the
+            # adjacent segment lengths as well looks prudent and is actually
+            # catastrophic: a curve here is a polyline of short chords, so the
+            # clamp pulled every arc vertex in to a fraction of half the
+            # stroke while the long straight runs kept their full offset. The
+            # ring came out thin along its curves with a tab sticking out at
+            # the middle of each straight side. Raising the arc resolution
+            # made it worse, because the chords got shorter.
+            L = min(L, mitre_limit * h)
             out.append((pts[i][0] + bis[0] * L, pts[i][1] + bis[1] * L))
         return out
 
