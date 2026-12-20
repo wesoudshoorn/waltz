@@ -47,6 +47,9 @@ class Params:
                                    # constraint. Never zero.
     term_radius: float = 15.0      # outer corner softening at terminals
     swell: float = 1.0             # stroke multiplier from roll wear
+    wear: float = 0.55             # CAST as 0..1, for glyph-level staging
+    wear_late: float = 0.31        # the late stage only: 0 until the roll is a
+                                   # third gone, then rises to 1
 
     # proportion
     cap: float = CAP
@@ -89,18 +92,37 @@ def params_for(wght=400, cast=55, wdth=100) -> Params:
         stroke = lerp(0.075, 0.125, t) * CAP
     else:
         t = (wght - 400) / 500.0
-        stroke = lerp(0.125, 0.205, t) * CAP
+        stroke = lerp(0.125, 0.190, t) * CAP
 
+    # --- the wear physics, staged -----------------------------------------
+    # A roll does not wear evenly in effect. What goes, goes in this order:
+    #   1. outer corners round over      (term_radius, from the very first pass)
+    #   2. inner angles fill with scale  (join_radius, from the very first pass)
+    #   3. fine detail dies              (wear_late: nothing until the roll is a
+    #                                     third gone, then the arrow's head
+    #                                     blunts, G's bar pulls in, the acute
+    #                                     shortens and flattens)
+    #   4. the whole stroke swells       (swell, the last and coarsest effect)
     c = cast / 100.0
-    stroke_at_cast0 = stroke
+    late = max(0.0, (c - 0.35) / 0.65)
+    swell = lerp(1.0, 1.13, c)
     p = Params(
-        stroke=stroke_at_cast0,
+        stroke=stroke,
         # a fresh, small cutter leaves a tight fillet; a worn roll a fat one
         join_radius=lerp(0.016, 0.085, c) * CAP,
         term_radius=lerp(0.004, 0.072, c) * CAP,
-        swell=lerp(1.0, 1.16, c),
+        swell=swell,
+        wear=c,
+        wear_late=late,
         width_scale=wdth / 100.0,
     )
+    # Note what this does NOT do. The cutter positions on the roll do not move
+    # as it wears, so the black width of a letter is set by the width table and
+    # is independent of stroke: a letter gets fatter inwards, eating its own
+    # counter, and its outer box does not move. Advance widths are therefore
+    # constant along wght and CAST — text does not reflow when you pull either
+    # slider, only when you pull wdth. That is the artefact's behaviour, not a
+    # convenience.
     return p
 
 

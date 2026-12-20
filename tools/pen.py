@@ -104,13 +104,40 @@ def to_path(polys):
     return p
 
 
-def union(polys):
-    """Boolean union of polygons -> list of contours (lists of points)."""
-    b = OpBuilder(fix_winding=True, keep_starting_points=False)
-    for poly in polys:
-        if poly:
-            b.add(to_path([poly]), PathOp.UNION)
-    res = b.resolve()
+def union(shapes):
+    """Boolean union of shapes -> list of contours (lists of points).
+
+    A shape is a list of contours: a closed stroke contributes an outer ring
+    AND an inner ring, and they have to go into the same Path or the union
+    fills the counter.
+
+    Every contour is wound so that solid is counter-clockwise and a counter is
+    clockwise, then the whole lot goes into ONE path and is resolved by the
+    non-zero fill rule. That is the union, and it is why we do not use
+    skia-pathops' OpBuilder: with fix_winding it silently dropped the counter
+    of a correctly wound donut at isolated axis locations (q.sc at
+    wght 400 / CAST 100 / wdth 100 kept the outline and lost the hole), which
+    broke interpolation compatibility for that one master. Path.simplify() on a
+    single combined path is deterministic and gave the same answer everywhere.
+    """
+    allc = []
+    for shape in shapes:
+        cs = [c for c in shape if c and len(c) >= 3]
+        if not cs:
+            continue
+        if len(cs) > 1:
+            cs = sorted(cs, key=lambda c: -abs(area(c)))
+            fixed = [cs[0] if area(cs[0]) > 0 else cs[0][::-1]]
+            for c in cs[1:]:
+                fixed.append(c if area(c) < 0 else c[::-1])
+            cs = fixed
+        else:
+            cs = [cs[0] if area(cs[0]) > 0 else cs[0][::-1]]
+        allc.extend(cs)
+    if not allc:
+        return []
+    res = to_path(allc)
+    res.simplify(fix_winding=True, keep_starting_points=False)
     out, cur = [], None
     for verb, pts in res.segments:
         if verb == "moveTo":
@@ -271,6 +298,75 @@ def draw(segs, pen):
 
 
 # --------------------------------------------------------------------------
+# deterministic stroking
+# --------------------------------------------------------------------------
+def offset_polyline(path, w, closed=False, mitre_limit=2.4):
+    """Offset a centreline to a closed polygon with a FIXED vertex count.
+
+    Per-segment rectangles unioned together give pathops a different number of
+    intersections at different weights, which breaks interpolation. Offsetting
+    the whole polyline at once gives exactly one vertex per side per input
+    vertex, every time, so the masters correspond.
+
+    Mitres are clamped in LENGTH rather than switched to a bevel, because a
+    bevel would change the vertex count. A clamped mitre also happens to be
+    what a cutter leaves at an acute join.
+    """
+    n = len(path)
+    if closed and math.dist(path[0], path[-1]) < 1e-9:
+        pts = path[:-1]
+    else:
+        pts = list(path)
+    m = len(pts)
+    if m < 2:
+        return None
+    h = w / 2.0
+
+    def seg_dir(i, j):
+        dx, dy = pts[j][0] - pts[i][0], pts[j][1] - pts[i][1]
+        L = math.hypot(dx, dy)
+        return (dx / L, dy / L) if L > 1e-12 else (1.0, 0.0)
+
+    def side(sgn):
+        out = []
+        for i in range(m):
+            has_prev = closed or i > 0
+            has_next = closed or i < m - 1
+            d_in = seg_dir((i - 1) % m, i) if has_prev else None
+            d_out = seg_dir(i, (i + 1) % m) if has_next else None
+            if d_in is None:
+                d = d_out
+                out.append((pts[i][0] - d[1] * h * sgn, pts[i][1] + d[0] * h * sgn))
+                continue
+            if d_out is None:
+                d = d_in
+                out.append((pts[i][0] - d[1] * h * sgn, pts[i][1] + d[0] * h * sgn))
+                continue
+            n_in = (-d_in[1] * sgn, d_in[0] * sgn)
+            n_out = (-d_out[1] * sgn, d_out[0] * sgn)
+            bis = (n_in[0] + n_out[0], n_in[1] + n_out[1])
+            bl = math.hypot(*bis)
+            if bl < 1e-9:                      # 180 degree reversal
+                out.append((pts[i][0] + n_in[0] * h, pts[i][1] + n_in[1] * h))
+                continue
+            bis = (bis[0] / bl, bis[1] / bl)
+            cos_half = bl / 2.0
+            L = h / max(cos_half, 1e-6)
+            lim = mitre_limit * h
+            l_in = math.dist(pts[(i - 1) % m], pts[i])
+            l_out = math.dist(pts[i], pts[(i + 1) % m])
+            L = min(L, lim, 0.95 * max(l_in, l_out))
+            out.append((pts[i][0] + bis[0] * L, pts[i][1] + bis[1] * L))
+        return out
+
+    left = side(+1)
+    right = side(-1)
+    if closed:
+        return [left, right[::-1]]             # outer ring + inner ring
+    return [left + right[::-1]]
+
+
+# --------------------------------------------------------------------------
 # the one entry point
 # --------------------------------------------------------------------------
 def cut(paths, w, p, discs=True, caps=(), extra=()):
@@ -280,26 +376,18 @@ def cut(paths, w, p, discs=True, caps=(), extra=()):
     extra  extra solid polygons to union in (dots, bars already in outline form)
     caps   indices of paths whose ENDPOINTS also get a disc (fully round caps)
     """
-    polys = list(extra)
-    for pi, path in enumerate(paths):
-        for i in range(len(path) - 1):
-            r = seg_rect(path[i], path[i + 1], w)
-            if r:
-                polys.append(r)
+    shapes = [[e] for e in extra]
+    for path in paths:
         closed = len(path) > 2 and math.dist(path[0], path[-1]) < 1e-6
-        joints = list(range(1, len(path) - 1)) + ([0] if closed else [])
-        if discs:
-            for j in joints:
-                a = path[j - 1] if j > 0 else path[-2]
-                b = path[j + 1] if j + 1 < len(path) else path[1]
-                q = joint(a, path[j], b, w)
-                if q:
-                    polys.append(q)
-        if pi in caps:
-            polys.append(disc(path[0], w / 2.0, 16))
-            polys.append(disc(path[-1], w / 2.0, 16))
-    contours = union(polys)
-    contours = [simplify(c) for c in contours]
+        rings = offset_polyline(path, w, closed=closed)
+        if rings:
+            shapes.append(rings)
+    if len(shapes) == 1:
+        # a single stroke needs no union at all: fully deterministic
+        contours = list(shapes[0])
+    else:
+        contours = union(shapes)
+        contours = [simplify(c) for c in contours]
     contours = [c for c in contours if len(c) >= 3]
     contours = canonicalise(contours)
     return [fillet(c, p.join_radius, p.term_radius) for c in contours]

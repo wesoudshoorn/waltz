@@ -201,7 +201,9 @@ def build(name, p: Params, cap=None, wkey=None):
         r = min((w - s) * 0.5 * 0.95, (cap - s) * 0.47)
         y0, y1 = h - o, cap - h + o
         P(*smooth([(xr, y1), (xl + r * 0.02, y1), (xl, y0 + r * 0.02), (xr, y0),
-                   (xr, p.g_bar * cap), (w * 0.52, p.g_bar * cap)],
+                   (xr, p.g_bar * cap),
+                   # feature death, stage 3: the bar pulls back into the bowl
+                   (w * (0.52 + 0.07 * p.wear_late), p.g_bar * cap)],
                   [0, r, r, r * 0.85, s * 0.35, 0], 12))
 
     elif name == "H":
@@ -243,7 +245,12 @@ def build(name, p: Params, cap=None, wkey=None):
 
     elif name == "Q":
         X.append(ring(xl, h - o, xr, cap - h + o, rr()))
-        P((w * 0.60, cap * 0.26), (w * 0.98, -cap * 0.10))
+        # Start the tail BELOW the bottom run's centreline. On the centreline
+        # the tail's upper edge is exactly coincident with the counter floor,
+        # and pathops resolves coincident edges arbitrarily: most masters got a
+        # sliver hole, one master lost the counter entirely. Clearance scales
+        # with stroke, so it holds at every weight.
+        P((w * 0.50, h - o - p.s * 0.28), (w * 0.99, -cap * 0.13))
 
     elif name == "R":
         bw = w * 0.88
@@ -337,9 +344,10 @@ def build(name, p: Params, cap=None, wkey=None):
 
     elif name == "eight":
         yw = cap * 0.52
-        X.append(ring(xl + w * 0.04, yw, xr - w * 0.04, cap - h,
-                      min((w * 0.92 - s) * 0.42, (cap - h - yw) * 0.42)))
-        X.append(ring(xl, h, xr, yw, min((w - s) * 0.42, (yw - h) * 0.42)))
+        X.append(ring(xl + w * 0.045, yw + cap * 0.02, xr - w * 0.045, cap - h,
+                      min((w * 0.91 - s) * 0.42, (cap - h - yw) * 0.40)))
+        X.append(ring(xl, h, xr, yw - cap * 0.02,
+                      min((w - s) * 0.42, (yw - h) * 0.40)))
 
     elif name == "nine":
         yt = cap * 0.46
@@ -434,46 +442,60 @@ def build_mark(name, p: Params, cap=None):
         w = cap * 0.58
         P((0, cap * 0.32), (w, cap * 0.32)); P((0, cap * 0.60), (w, cap * 0.60))
         return X, E, w
+    if name == "arrowright":
+        # The rolling-direction arrow that closes every P.K.P. mark
+        # (1934, 1935, 1937, 1939 rails). Open chevron head, no barbs: a barb
+        # is a sharp internal corner, and that cracks the roll.
+        w = cap * 1.08 * p.width_scale
+        my = cap * 0.46
+        hd = cap * 0.30 * (1.0 - 0.12 * p.wear_late)  # the head blunts as it wears
+        P((h, my), (w - h, my))
+        P((w - h - hd, my + hd * 0.80), (w - h, my), (w - h - hd, my - hd * 0.80))
+        return X, E, w
     if name == "multiply":
         # the mark the mill set between the name and the year
         w = cap * 0.54
         P((h, cap * 0.17), (w - h, cap * 0.75)); P((h, cap * 0.75), (w - h, cap * 0.17))
         return X, E, w
     if name == "percent":
-        w = cap * 0.90
-        r = cap * 0.155
+        # Wide, because at the black end a narrow percent cannot have both rings
+        # clear of the bar AND open counters. Solved for the worst master
+        # (wght 900, CAST 100): ring-to-bar clearance ~49u, counter radius ~42u.
+        w = cap * 1.20 * p.width_scale
+        r = cap * 0.17
         X.append(circle(r + h, cap - r - h, r))
         X.append(circle(w - r - h, r + h, r))
-        P((w * 0.90, cap), (w * 0.10, 0)); return X, E, w
+        P((w * 0.88, cap), (w * 0.12, 0)); return X, E, w
     if name == "degree":
         w = cap * 0.42
         r = (w - s) * 0.5
         X.append(circle(w / 2, cap - h - r, r)); return X, E, w
     if name == "numero":
-        # N + raised o + the rule under it, drawn, not a scaled composite
-        nw = cap * 0.58
-        w = cap * 1.04
-        P((h, 0), (h, cap)); P((nw - h, 0), (nw - h, cap))
-        P((h, cap - h * 0.15), (nw - h, h * 0.15))
-        ox0, ox1 = nw + cap * 0.11, w - h * 0.5
+        # N + raised o + the rule under it, drawn, not a scaled composite.
+        # The N is the REAL N, reused: a narrower one left tiny sliver holes
+        # where the diagonal met the stems at the heavy masters, which changed
+        # the contour count and broke interpolation.
+        npaths, _ne, nw = build("N", p, cap=cap)
+        X.extend(npaths)
+        w = nw + cap * 0.56 * p.width_scale
+        ox0, ox1 = nw + cap * 0.10 * p.width_scale, w - h * 0.5
         oy0, oy1 = cap * 0.52, cap - h
         X.append(ring(ox0 + h * 0.8, oy0 + h * 0.8, ox1 - h * 0.8, oy1 - h * 0.8,
                       (ox1 - ox0) * 0.30))
         P((ox0 - h * 0.3, cap * 0.30), (ox1 + h * 0.3, cap * 0.30))
         return X, E, w
-    if name == "guillemotleft":
-        w = cap * 0.52
+    if name in ("guillemotleft", "guillemotright"):
+        w = cap * 0.56
+        gap = max(cap * 0.24, s * 1.45)
         for k in (0, 1):
-            x0 = h + k * cap * 0.20
-            P((x0 + cap * 0.14, cap * 0.68), (x0, cap * 0.42),
-              (x0 + cap * 0.14, cap * 0.16))
-        return X, E, w
-    if name == "guillemotright":
-        w = cap * 0.52
-        for k in (0, 1):
-            x0 = h + k * cap * 0.20
-            P((x0, cap * 0.68), (x0 + cap * 0.14, cap * 0.42), (x0, cap * 0.16))
-        return X, E, w
+            x0 = h + k * gap
+            if name == "guillemotleft":
+                P((x0 + cap * 0.13, cap * 0.66), (x0, cap * 0.42),
+                  (x0 + cap * 0.13, cap * 0.18))
+            else:
+                P((x0, cap * 0.66), (x0 + cap * 0.13, cap * 0.42),
+                  (x0, cap * 0.18))
+        return X, E, max(w, h + gap + cap * 0.13 + h)
     raise KeyError(name)
 
 
@@ -490,8 +512,11 @@ def build_accent(name, p: Params, cap=None):
         X.append(list(pts))
 
     top = cap * 1.25
+    # Feature death, stage 3: the acute is the smallest cut on the roll, so it
+    # is the first real letterform to go. It shortens and lies down.
+    acu_rise = cap * (0.17 - 0.05 * p.wear_late)
     if name == "acute":
-        P((0, top - cap * 0.17), (cap * 0.18, top)); w = cap * 0.18
+        P((0, top - acu_rise), (cap * 0.18, top)); w = cap * 0.18
     elif name == "grave":
         P((0, top), (cap * 0.18, top - cap * 0.17)); w = cap * 0.18
     elif name == "dieresis":

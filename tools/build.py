@@ -1,0 +1,469 @@
+"""Build Huta Król: UFO masters -> designspace -> variable TTF + statics.
+
+    .venv/bin/python tools/build.py
+
+Three passes, because interpolation compatibility has to be checked across the
+whole master set before any UFO is written:
+
+  1. draw every master's outlines into memory
+  2. harmonise the handful of glyphs whose union topology shifts (compat.py)
+  3. write the UFOs, composites, features and kerning, then call fontmake
+"""
+import copy
+import os
+import shutil
+import subprocess
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import ufoLib2
+from fontTools.designspaceLib import (AxisDescriptor, DesignSpaceDocument,
+                                      InstanceDescriptor, SourceDescriptor)
+
+import charset as CS
+import compat
+import glyphs as G
+import pen
+from params import ASC, CAP, DESC, UPM, XH, Params, W, params_for, sidebearing
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SRC = os.path.join(ROOT, "sources")
+OUT = os.path.join(ROOT, "fonts")
+
+FAMILY = "Huta Krol"
+VF_NAME = "HutaKrol[CAST,wdth,wght].ttf"
+
+MASTER_WGHT = [300, 400, 900]
+MASTER_CAST = [0, 55, 100]
+MASTER_WDTH = [85, 100, 115]
+DEFAULT_LOC = (400, 55, 100)
+
+STYLE_MAP = [
+    ("Light", 300, 55, 100), ("Regular", 400, 55, 100), ("Bold", 900, 55, 100),
+    ("Crisp", 400, 0, 100), ("Worn", 400, 100, 100),
+    ("Condensed", 400, 55, 85), ("Expanded", 400, 55, 115),
+    ("Bold Worn", 900, 100, 100), ("Light Crisp", 300, 0, 100),
+]
+
+SMALL = XH / CAP
+
+
+# --------------------------------------------------------------------------
+def sc_params(p: Params) -> Params:
+    """Small caps are a redraw at XH, not a scaled capital: the stroke is
+    compensated and the sidebearings open up, as a punchcutter would."""
+    q = copy.copy(p)
+    q.cap = XH
+    # same relative weight as the capitals, plus the usual small optical boost
+    q.stroke = p.stroke * SMALL * 1.07
+    q.sb_flat = p.sb_flat * 1.06
+    q.sb_round = p.sb_round * 1.06
+    q.sb_diag = p.sb_diag * 1.06
+    return q
+
+
+def stroke_for(name, p: Params):
+    return p.sd if name in G.DIAGONALS else p.s
+
+
+def draw_master(wght, cast, wdth):
+    """-> {glyph name: (contours, advance width)} for one master."""
+    p = params_for(wght, cast, wdth)
+    q = sc_params(p)
+    out = {}
+
+    def put(name, paths, extra, black_w, pp, sb_name=None):
+        cs = pen.cut(paths, stroke_for(sb_name or name.split(".")[0], pp), pp,
+                     extra=extra)
+        sb = sidebearing(sb_name or name, pp)
+        cs = [[(s[0],) + tuple((x + sb, y) for x, y in s[1:]) for s in c]
+              for c in cs]
+        out[name] = (cs, round(black_w + 2 * sb))
+
+    for ch in CS.UPPER:
+        put(ch, *G.build(ch, p), p)
+        put(ch.lower() + ".sc", *G.build(ch, q), q, sb_name=ch)
+    for dn in CS.DIGITS:
+        put(dn, *G.build(dn, p), p, sb_name="H")
+        put(dn + ".sc", *G.build(dn, q), q, sb_name="H")
+    for name, _uni in CS.MARKS:
+        if name == "space":
+            out["space"] = ([], round(p.cap * 0.44))
+            continue
+        sbn = "O" if name in ("parenleft", "parenright", "question",
+                              "percent", "degree") else "H"
+        put(name, *G.build_mark(name, p), p, sb_name=sbn)
+    for a in CS.ACCENTS:
+        put(a, *G.build_accent(a, p), p, sb_name="A")
+        put(a + ".sc", *G.build_accent(a, q), q, sb_name="A")
+
+    # Ł / ł: the bar cuts THROUGH the stem, so it is drawn, not composed
+    for nm, pp in (("Lslash", p), ("lslash.sc", q)):
+        paths, extra, w = G.build("L", pp)
+        bar = [(-pp.cap * 0.03, pp.cap * 0.30),
+               (W["L"] * pp.cap * pp.width_scale * 0.66, pp.cap * 0.54)]
+        put(nm, list(paths) + [bar], extra, w, pp, sb_name="L")
+
+    # the beam's own worn T, kept as an ss01 alternate rather than the default
+    cap, s, h = p.cap, p.s, p.s / 2
+    tw = W["T"] * cap * p.width_scale
+    put("T.worn",
+        [[(0, cap - h), (tw, cap - h)], [(tw / 2, cap - h), (tw / 2, 0)],
+         [(tw - h * 0.45, cap - h), (tw - h * 0.45, cap - h - cap * 0.12)]],
+        [], tw, p, sb_name="T")
+
+    # works-number frame pieces (ss02)
+    y0, y1 = -cap * 0.11, cap * 1.11
+    fw = cap * 0.17
+    r = cap * 0.24
+    for nm, side in (("framestart", -1), ("frameend", 1)):
+        if side < 0:
+            path = [(fw, y1), (r * 0.2, y1), (0, y1 - r * 0.2),
+                    (0, y0 + r * 0.2), (r * 0.2, y0), (fw, y0)]
+        else:
+            path = [(0, y1), (fw - r * 0.2, y1), (fw, y1 - r * 0.2),
+                    (fw, y0 + r * 0.2), (fw - r * 0.2, y0), (0, y0)]
+        path = G.smooth(path, [0, r, 0, r, 0, 0], 7)
+        cs = pen.cut([path], s * 0.80, p)
+        out[nm] = (cs, round(fw))
+    # the round surround (ss03): the other form the same works number takes.
+    # A stadium, not a true circle — two half-round ends with the digits'
+    # straight rules between them, which is what a two-digit number in a round
+    # frame actually is once it has been rolled.
+    ro = (y1 - y0) / 2
+    for nm, side in (("ovalstart", -1), ("ovalend", 1)):
+        if side < 0:
+            path = G.arc(ro, (y0 + y1) / 2, ro, G.TAU / 4, G.TAU * 3 / 4, 18)
+        else:
+            path = G.arc(0, (y0 + y1) / 2, ro, -G.TAU / 4, G.TAU / 4, 18)
+        out[nm] = (pen.cut([path], s * 0.80, p), round(ro))
+
+    for dn in CS.DIGITS:
+        adv = out[dn][1]
+        cs = pen.cut([[(0, y0), (adv, y0)], [(0, y1), (adv, y1)]], s * 0.80, p)
+        out[dn + ".frame"] = (cs, adv)
+
+    return out, p
+
+
+# --------------------------------------------------------------------------
+def make_ufo(loc, geo, p: Params):
+    wght, cast, wdth = loc
+    f = ufoLib2.Font()
+    f.info.unitsPerEm = UPM
+    f.info.ascender = ASC
+    f.info.descender = DESC
+    f.info.capHeight = CAP
+    f.info.xHeight = XH
+    f.info.italicAngle = 0
+    f.info.familyName = FAMILY
+    f.info.styleName = f"w{wght} c{cast} d{wdth}"
+    f.info.versionMajor, f.info.versionMinor = 1, 0
+    f.info.copyright = ("Huta Krol. Drawn from a rolling mark on a steel beam "
+                        "from Huta Krolewska (Koenigshuette), Chorzow, c.1935.")
+    f.info.openTypeNameDesigner = "extrapolated from the artefact"
+    f.info.openTypeOS2Panose = [2, 11, 5, 9, 2, 2, 2, 2, 2, 4]
+
+    uni = {}
+    for ch in CS.UPPER:
+        uni[ch] = [ord(ch)]
+        uni[ch.lower() + ".sc"] = [ord(ch.lower())]
+    for i, dn in enumerate(CS.DIGITS):
+        uni[dn] = [0x30 + i]
+    for name, u in CS.MARKS:
+        uni[name] = [u]
+    uni["Lslash"] = [0x0141]
+    uni["lslash.sc"] = [0x0142]
+
+    for name, (contours, adv) in geo.items():
+        g = f.newGlyph(name)
+        g.width = adv
+        gp = g.getPen()
+        for segs in contours:
+            pen.draw(segs, gp)
+        if name in uni:
+            g.unicodes = uni[name]
+
+    # --- .frame digits are the digit plus the two rules --------------------
+    for dn in CS.DIGITS:
+        g = f[dn + ".frame"]
+        g.getPen().addComponent(dn, (1, 0, 0, 1, 0, 0))
+
+    # --- composites --------------------------------------------------------
+    def compose(name, base, acc, u, where, small):
+        if base not in f or acc not in f or name in f:
+            return
+        g = f.newGlyph(name)
+        b, a = f[base], f[acc]
+        bb, ab = b.getBounds(f), a.getBounds(f)
+        if bb is None or ab is None:
+            return
+        g.width = b.width
+        hgt = XH if small else CAP
+        if where == "bottom" and acc.startswith("ogonek"):
+            dx = bb.xMax - ab.xMax - hgt * 0.05
+        else:
+            dx = (bb.xMin + bb.xMax) / 2 - (ab.xMin + ab.xMax) / 2
+        gp = g.getPen()
+        gp.addComponent(base, (1, 0, 0, 1, 0, 0))
+        gp.addComponent(acc, (1, 0, 0, 1, round(dx), 0))
+        g.unicodes = [u]
+
+    for base, acc, up, lo, where in CS.COMPOSITES:
+        compose(f"{base}{acc}", base, acc, up, where, False)
+        compose(f"{base.lower()}{acc}.sc", base.lower() + ".sc",
+                acc + ".sc", lo, where, True)
+
+    # --- ligatures ---------------------------------------------------------
+    for name, comps, _feat, _why in CS.LIGATURES:
+        if any(c not in f for c in comps) or name in f:
+            continue
+        g = f.newGlyph(name)
+        gp = g.getPen()
+        x = 0.0
+        tight = p.cap * 0.115
+        for i, c in enumerate(comps):
+            dx = x - (tight if i else 0)
+            gp.addComponent(c, (1, 0, 0, 1, round(dx), 0))
+            x = dx + f[c].width
+        g.width = round(x)
+
+    f.features.text = feature_text()
+    f.kerning.update(kerning(f, p))
+    f.lib["public.glyphOrder"] = (
+        ["space"] + list(CS.UPPER) + [c.lower() + ".sc" for c in CS.UPPER]
+        + CS.DIGITS + [d + ".sc" for d in CS.DIGITS]
+        + sorted(n for n in f.keys() if n not in
+                 set(["space"]) | set(CS.UPPER)
+                 | {c.lower() + ".sc" for c in CS.UPPER}
+                 | set(CS.DIGITS) | {d + ".sc" for d in CS.DIGITS}))
+    return f
+
+
+# --------------------------------------------------------------------------
+def feature_text():
+    lig_rules = "\n".join(
+        f"    sub {' '.join(c)} by {n};" for n, c, _f, _w in CS.LIGATURES)
+    sc_up = " ".join(CS.UPPER)
+    sc_lo = " ".join(c.lower() + ".sc" for c in CS.UPPER)
+    dig = " ".join(CS.DIGITS)
+    digf = " ".join(d + ".frame" for d in CS.DIGITS)
+    to_frame = "\n".join(f"    sub {d} by {d}.frame;" for d in CS.DIGITS)
+    open_rule = "\n".join(
+        f"    sub {d}.frame' by framestart {d}.frame;" for d in CS.DIGITS)
+    close_rule = "\n".join(
+        f"    sub {d}.frame' by {d}.frame frameend;" for d in CS.DIGITS)
+    open_oval = "\n".join(
+        f"    sub {d}.frame' by ovalstart {d}.frame;" for d in CS.DIGITS)
+    close_oval = "\n".join(
+        f"    sub {d}.frame' by {d}.frame ovalend;" for d in CS.DIGITS)
+    return f"""
+languagesystem DFLT dflt;
+languagesystem latn dflt;
+languagesystem latn PLK;
+languagesystem latn NLD;
+languagesystem latn DEU;
+
+@digit = [{dig}];
+@digitframe = [{digf}];
+@uc = [{sc_up}];
+@sc = [{sc_lo}];
+
+# Small caps sit in the lowercase slots, so typing lowercase already gives
+# them. c2sc turns capitals into them; smcp is there so the pair behaves.
+feature c2sc {{
+    sub @uc by @sc;
+}} c2sc;
+
+feature smcp {{
+    sub @uc by @sc;
+}} smcp;
+
+# Discretionary only. A caps face must never auto-ligate common pairs.
+feature dlig {{
+{lig_rules}
+}} dlig;
+
+feature ss01 {{
+    featureNames {{ name "Worn T, down-turned arm"; }};
+    sub T by T.worn;
+}} ss01;
+
+# The mill stamped its works number inside a rounded-rectangle frame —
+# ⑳ on the 1934, 1935, 1937 and 1939 rails. ss02 puts a run of digits in one.
+feature ss02 {{
+    featureNames {{ name "Works-number frame"; }};
+{to_frame}
+    ignore sub @digitframe @digitframe';
+{open_rule}
+    ignore sub @digitframe' @digitframe;
+{close_rule}
+}} ss02;
+
+# The same number in the round surround — the other form on the castings.
+# Two features, because the mill used both and neither is a variant of the
+# other: 1934/35/37/39 rails carry the round one, the beams the rectangle.
+feature ss03 {{
+    featureNames {{ name "Works-number, round surround"; }};
+{to_frame}
+    ignore sub @digitframe @digitframe';
+{open_oval}
+    ignore sub @digitframe' @digitframe;
+{close_oval}
+}} ss03;
+"""
+
+
+# --------------------------------------------------------------------------
+def kerning(f, p: Params):
+    """Spacing comes from the sidebearing model; this is the exception list on
+    top of it. Values are given at cap 700 and scale with the master."""
+    k = p.cap / 700.0
+    pairs = {
+        ("A", "V"): -58, ("A", "W"): -52, ("A", "Y"): -58, ("A", "T"): -62,
+        ("A", "C"): -18, ("A", "G"): -18, ("A", "O"): -18, ("A", "Q"): -18,
+        ("A", "U"): -12, ("A", "J"): -14,
+        ("V", "A"): -58, ("W", "A"): -52, ("Y", "A"): -58, ("T", "A"): -62,
+        ("L", "T"): -74, ("L", "V"): -62, ("L", "Y"): -62, ("L", "W"): -58,
+        ("L", "O"): -24, ("L", "C"): -24, ("L", "G"): -24, ("L", "U"): -14,
+        ("P", "A"): -52, ("F", "A"): -52, ("T", "O"): -20, ("T", "C"): -20,
+        ("T", "G"): -20, ("T", "S"): -14, ("T", "U"): -14, ("T", "Y"): -8,
+        ("T", "W"): -8, ("T", "V"): -8, ("T", "Z"): -10, ("T", "J"): -24,
+        ("O", "A"): -18, ("O", "V"): -18, ("O", "W"): -16, ("O", "Y"): -18,
+        ("O", "T"): -20, ("O", "X"): -16, ("O", "Z"): -10,
+        ("D", "A"): -18, ("D", "V"): -16, ("D", "W"): -14, ("D", "Y"): -16,
+        ("D", "Z"): -10, ("D", "T"): -16,
+        ("R", "V"): -22, ("R", "W"): -20, ("R", "Y"): -22, ("R", "T"): -18,
+        ("R", "O"): -10, ("R", "C"): -10, ("R", "G"): -10,
+        ("K", "O"): -24, ("K", "C"): -24, ("K", "G"): -24, ("K", "Q"): -24,
+        ("K", "U"): -14, ("K", "A"): -14, ("K", "V"): -10, ("K", "Y"): -10,
+        ("K", "S"): -10, ("K", "T"): -6, ("K", "W"): -8,
+        ("V", "O"): -18, ("W", "O"): -16, ("Y", "O"): -18, ("Y", "U"): -12,
+        ("X", "O"): -16, ("X", "C"): -16, ("X", "G"): -16, ("X", "Q"): -16,
+        ("S", "T"): -10, ("Z", "O"): -12, ("Z", "C"): -12,
+        ("B", "V"): -14, ("B", "W"): -12, ("B", "Y"): -14, ("B", "A"): -10,
+        ("N", "A"): -8, ("H", "A"): -8, ("M", "A"): -8, ("E", "A"): -8,
+        ("C", "A"): -8, ("G", "A"): -8, ("U", "A"): -10,
+        ("P", "O"): -8, ("F", "O"): -8, ("F", "T"): 6,
+        # against the period, comma and quotes
+        ("A", "period"): -50, ("A", "comma"): -50,
+        ("V", "period"): -74, ("V", "comma"): -74,
+        ("W", "period"): -66, ("W", "comma"): -66,
+        ("Y", "period"): -78, ("Y", "comma"): -78,
+        ("T", "period"): -74, ("T", "comma"): -74,
+        ("L", "period"): -10, ("L", "comma"): -10,
+        ("F", "period"): -60, ("F", "comma"): -60,
+        ("P", "period"): -60, ("P", "comma"): -60,
+        ("K", "period"): -28, ("R", "period"): -14,
+        ("O", "period"): -18, ("D", "period"): -18,
+        ("quotesingle", "A"): -56, ("quotedbl", "A"): -56,
+        ("A", "quotesingle"): -56, ("A", "quotedbl"): -56,
+        ("T", "quotesingle"): 8, ("T", "quotedbl"): 8,
+        ("period", "quotesingle"): -44, ("period", "quotedbl"): -44,
+        ("hyphen", "A"): -22, ("A", "hyphen"): -22,
+        ("hyphen", "T"): -30, ("T", "hyphen"): -30,
+        ("hyphen", "V"): -24, ("V", "hyphen"): -24,
+        ("one", "one"): -22, ("period", "period"): -20,
+        ("seven", "four"): -16, ("one", "four"): -14,
+    }
+    out = {}
+    for (a, b), v in pairs.items():
+        if a in f and b in f:
+            out[(a, b)] = round(v * k)
+        al, bl = _sc(a), _sc(b)
+        if al in f and bl in f:
+            out[(al, bl)] = round(v * k * SMALL)
+    return out
+
+
+def _sc(n):
+    return n.lower() + ".sc" if len(n) == 1 and n.isalpha() else n
+
+
+# --------------------------------------------------------------------------
+def main():
+    shutil.rmtree(SRC, ignore_errors=True)
+    os.makedirs(SRC, exist_ok=True)
+    os.makedirs(OUT, exist_ok=True)
+
+    print("pass 1: drawing masters")
+    raw, params = {}, {}
+    for wg in MASTER_WGHT:
+        for ca in MASTER_CAST:
+            for wd in MASTER_WDTH:
+                geo, p = draw_master(wg, ca, wd)
+                raw[(wg, ca, wd)] = geo
+                params[(wg, ca, wd)] = p
+    print(f"  {len(raw)} masters, {len(raw[DEFAULT_LOC])} drawn glyphs each")
+
+    print("pass 2: harmonising")
+    names = list(raw[DEFAULT_LOC].keys())
+    fixed, broken = [], []
+    for name in names:
+        per = {loc: raw[loc][name][0] for loc in raw}
+        new, changed = compat.harmonise(per)
+        if changed is None:
+            broken.append(name)
+            continue
+        if changed:
+            fixed.append(name)
+            for loc in raw:
+                raw[loc][name] = (new[loc], raw[loc][name][1])
+    print(f"  resampled for compatibility: {len(fixed)} -> {sorted(fixed)}")
+    if broken:
+        print(f"  !! contour count differs, cannot harmonise: {sorted(broken)}")
+
+    print("pass 3: writing UFOs")
+    doc = DesignSpaceDocument()
+    for tag, name, mn, df, mx in (("wght", "Weight", 300, 400, 900),
+                                  ("CAST", "Cast", 0, 55, 100),
+                                  ("wdth", "Width", 85, 100, 115)):
+        a = AxisDescriptor()
+        a.tag, a.name = tag, name
+        a.minimum, a.default, a.maximum = mn, df, mx
+        a.labelNames = {"en": name}
+        doc.addAxis(a)
+
+    for loc in raw:
+        wg, ca, wd = loc
+        f = make_ufo(loc, raw[loc], params[loc])
+        path = os.path.join(SRC, f"HutaKrol-w{wg}c{ca}d{wd}.ufo")
+        f.save(path, overwrite=True)
+        s = SourceDescriptor()
+        s.path = path
+        s.familyName = FAMILY
+        s.styleName = f"w{wg} c{ca} d{wd}"
+        s.location = {"Weight": wg, "Cast": ca, "Width": wd}
+        if loc == DEFAULT_LOC:
+            s.copyInfo = True
+        doc.addSource(s)
+
+    for style, wg, ca, wd in STYLE_MAP:
+        i = InstanceDescriptor()
+        i.familyName = FAMILY
+        i.styleName = style
+        i.name = f"{FAMILY} {style}"
+        i.filename = f"instance_ufo/HutaKrol-{style.replace(' ', '')}.ufo"
+        i.location = {"Weight": wg, "Cast": ca, "Width": wd}
+        doc.addInstance(i)
+
+    dsp = os.path.join(SRC, "HutaKrol.designspace")
+    doc.write(dsp)
+    print(f"  wrote {dsp}")
+    return dsp
+
+
+if __name__ == "__main__":
+    dsp = main()
+    print("\nbuilding variable font ...")
+    r = subprocess.run([sys.executable, "-m", "fontmake", "-m", dsp,
+                        "-o", "variable", "--output-path",
+                        os.path.join(OUT, VF_NAME),
+                        "--verbose", "WARNING"],
+                       capture_output=True, text=True)
+    print(r.stdout[-2500:])
+    if r.returncode:
+        print(r.stderr[-7000:])
+        sys.exit(1)
+    print("variable font ok ->", os.path.join(OUT, VF_NAME))
