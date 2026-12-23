@@ -1,0 +1,250 @@
+# Waltz Work
+
+A display typeface of capitals, drawn from the lettering that steel mills pressed
+into their beams and rails — letters cut in reverse, by hand, into a hardened
+finishing roll. It ships as **Display 0.88** with six variable axes: weight,
+width, roundness, hand setting, crossbar height and slant.
+
+This repository holds the finished typeface, the website that presents it, the
+tooling that drew both, and a separate research add-on in [`lab/`](lab/).
+
+```
+dist/                  the website. This, and only this, is deployed.
+development-display/   the font, poster and film tooling (not served)
+development-v07/       the 0.7 font engineering record (not served)
+scripts/               pre-publish checks (not served)
+lab/                   supplementary Huta Król research (not served)
+```
+
+## Run it locally
+
+The site is plain HTML, CSS and JavaScript. **There is no build step.** Nothing
+is compiled, bundled or installed to serve it.
+
+```sh
+python3 -m http.server 8000 --directory dist
+```
+
+Then open <http://localhost:8000>.
+
+One local-only quirk: Python's built-in server sends `.woff2` as
+`application/octet-stream`. Browsers accept it anyway, and Cloudflare sends the
+correct `font/woff2` in production.
+
+## Deploy to Cloudflare
+
+`wrangler.jsonc` already points Cloudflare at `./dist` as the only served
+directory. **Do not add a build command.** There is nothing to build.
+
+### As a Worker with static assets (what `wrangler.jsonc` configures)
+
+| Setting | Value |
+| --- | --- |
+| Production branch | `main` |
+| Root directory | repository root — leave blank |
+| Build command | *leave empty* |
+| Deploy command | `npx wrangler deploy` |
+| Static asset directory | `./dist` — comes from `wrangler.jsonc`, don't retype it |
+| Environment variables | none |
+| Secrets | none |
+
+### As Cloudflare Pages
+
+| Setting | Value |
+| --- | --- |
+| Production branch | `main` |
+| Framework preset | None |
+| Build command | *leave empty* |
+| Build output directory | `dist` |
+| Root directory | leave blank |
+| Node version | not needed — nothing is built |
+
+Node 24 and Python 3.10+ are needed only to run the checks below, not to deploy.
+
+### Response headers
+
+[`dist/_headers`](dist/_headers) sets the caching policy, and it follows how the
+site versions its own assets:
+
+- **Fonts and release archives are immutable for a year.** Fonts are requested
+  with a version query (`WaltzWork-Display.woff2?v=088`) and archives carry the
+  version in the filename, so a new release is a new URL.
+- **Fonts also send `Access-Control-Allow-Origin: *`**, so the webfonts can be
+  used from a subdomain or an external demo page. A cross-origin font request
+  fails without it.
+- **CSS and JS get five minutes, revalidated.** They are *not* content-hashed —
+  `site.css` and `site.js` are referenced bare — so marking them immutable would
+  strand visitors on a stale stylesheet after a deploy.
+- **HTML always revalidates**, so a deploy is visible straight away.
+
+No `_redirects` file is needed. `wrangler.jsonc` already handles trailing
+slashes and serves `dist/404.html` for misses, and the one legacy URL
+(`research.html` → `origins.html`) is a canonical stub.
+
+## The fonts
+
+All font binaries live in `dist/`, so the site can serve them directly.
+
+| File | What it is |
+| --- | --- |
+| `WaltzWork-Display.woff2` · `.woff` | The shipped 0.88 webfont, six axes |
+| `WaltzWork-Display.ttf` | The same face, installable |
+| `WaltzWork-Display-0.88.zip` | What the download button hands out — the TTF above |
+| `WaltzWork-Display-0.81 … 0.87.zip` | Earlier releases, deliberately kept reachable |
+| `WaltzWork-UI.woff2` · `.woff` | The site's own interface face |
+| `WaltzWork-VF.ttf` · `WaltzWork-0.6-VF.ttf` | The 0.6 release (identical files) |
+| `WaltzWork-0.7-VF.ttf` · `WaltzWork-0.71-VF.ttf` | Four-axis development prototypes |
+| `specimen/assets/HutaKrolewska-V5.1-VF.ttf` | Used by the specimen pages |
+
+Formats: **WOFF2** for the web, **WOFF** as a fallback, **TTF** for installing,
+and **ZIP** for the download.
+
+### Licence
+
+**The typeface ships without a stated licence.** There is no licence file, no
+licence text on the site, and the font files carry no copyright, trademark or
+licence fields in their name tables. Default copyright therefore applies: all
+rights reserved. Anyone wanting to use the face should ask first.
+
+(One detail worth knowing: the fonts set `fsType = 4`, "preview and print
+embedding only", which is a restrictive embedding permission for a face the site
+gives away. Whether that is intended is an open question.)
+
+## The research add-on
+
+[`lab/`](lab/) is a **separate, earlier investigation** into the same steel-mill
+lettering, with its own parametric typeface (Huta Król), the tooling that drew
+it, the measurements, an identification write-up and a specimen page. It is
+supplementary. Waltz Work is the typeface that shipped; nothing in `lab/` was
+merged into it.
+
+Its best read is [`lab/walzzeichen-research.md`](lab/walzzeichen-research.md) —
+1,170 lines on how the marks were actually cut and why the letters look the way
+they do, with every claim tagged as evidence, inference or disputed.
+
+`lab/` sits outside `dist/`, so it adds nothing to what Cloudflare serves.
+
+## Checks before publishing
+
+```sh
+python3 scripts/check.py
+python3 development-display/shell.py --check
+node development-display/check-site.cjs
+node scripts/check-beam.cjs
+node development-display/film/wide/check.cjs   # also needs ffprobe
+```
+
+`scripts/check.py` is the useful one for a deploy: it validates links, font
+headers and the contents of the download ZIP, refuses anything
+credential-shaped, and enforces Cloudflare's 20,000-file and 25 MB-per-file
+limits. CI runs the first four on every push
+([`.github/workflows/check.yml`](.github/workflows/check.yml)).
+
+> `scripts/publish-github.sh` is the author's original one-time import script.
+> It targets a **private** repository named `wesoudshoorn/waltz-work` and refuses
+> to run against a public one, so it does not apply to this repository. It is
+> kept as a record; don't run it.
+
+## What's not in the repository
+
+Two things are deliberately left out, both regenerable:
+
+- **37 MB of uncompressed audio masters** under `development-display/film/wide/score/`.
+  The finished audio is already in the delivered films in `dist/`. The scripts
+  that rebuild the masters (`cue.py`, `band.py`, `remix/mix.py`) are checked in.
+- **46 MB of UFO font masters** under `lab/sources/`. `lab/tools/build.py`
+  writes them from the parametric system and the measurements; the built fonts
+  are checked in.
+
+---
+
+## Review notes from the author
+
+- `/` keeps the original steel hero. `/beam/` is the separate scroll experiment:
+  turn the beam by scrolling, dragging the ticks or pressing the step button.
+  Reduced motion allows direct navigation.
+- `/motion/film/` plays the orchestral edit at 1080p and 50 fps. The colour
+  change lands at 38.40 seconds. The master includes chapters; the English
+  captions are `dist/motion/film/film.vtt`.
+- `/playground.html` lets a visitor copy the selected CSS. Everyone downloads the
+  same 0.88 ZIP. Earlier proofs and versioned releases stay directly accessible.
+- The scroll illustration uses projected SVG geometry. In `dist/beam/`,
+  `profile.js` holds the section and inscription, `sequence.js` composes the
+  frames and `scroll.js` ties them to the page. To refresh the outlines after a
+  font change, run `scripts/beam-profile.py` and `scripts/beam-headline.py` from
+  the prepared film working directory, with the same import paths as
+  `development-display/film/wide/build.sh`. The final I uses the actual cv09
+  outline at weight 820, width 100.
+- Link-preview metadata points at `waltztype.com`, the proposed hostname. If the
+  domain changes, search for `waltztype.com` and update the metadata before
+  launch.
+
+### Display 0.88
+
+The U opens progressively at heavier weights. Beam proportions stay intact at
+standard width. The kerning table addresses RY, VY and the plain and barred I
+families. `python development-display/proof_spacing.py` checks the binary
+against shaped samples.
+
+### Display 0.87
+
+Barred I and Wide T have shorter bars. Classic M (`cv03 3`) complements Classic W
+(`cv04 1`), leaving `cv03 1` and `2` as Wide and Extra. Maximum Hand setting
+movement is 65% stronger. Kerning and Studio stay reachable by direct URL for
+technical work. Poster uses the longer K with angled ends; Beam keeps its
+original narrower K. Stylistic set 13 selects the flat-cut K and Ķ in either
+style. The locked 0.85 ZIP supplies the source K outline for `kinsert.py` — keep
+it when updating the download.
+
+### Working on the site
+
+- Use the showcase, editorial or workbench layout in
+  `development-display/shell.py`. Build sections with `.pad`, `.chapter`,
+  `.spread` and `.bench`.
+- Use the five UI sizes in `dist/system.css` and its shared buttons, sliders,
+  pickers and segmented controls. Use `--glyph-size` only to fit drawings of the
+  typeface.
+- Edit navigation and the download once in the shell template, then run
+  `python development-display/shell.py` to refresh every page.
+- To rebuild the variable font, run `python development-display/build.py`, then
+  `ui-font.py`, `web-release.py` (needs Brotli), `catalogue_data.py`,
+  `pair_profiles.py`, `k-web.py` and `proof.py` from the same directory. Run
+  `node development-display/marks.cjs` and `node development-display/photo-layers.cjs`
+  after changing the underlying drawings, then refresh the shell. After any TTF
+  change, run `node posters.cjs` to regenerate the four featured A3 prints.
+
+### Type Lab axes
+
+Weight (`wght`) and Width (`wdth`) set the base proportions. Roundness (`RNDS`)
+runs 0–60 with the original shapes at 50. Hand setting (`HAND`) adds small
+rotations and a deterministic sequence of baseline offsets; its contextual GPOS
+lookup is linked from `rclt` and explicitly enabled with `HSET` in exported CSS,
+so apps without that positioning may show only the rotations. Crossbar height
+(`XBAR`) raises and lowers the A, E, F and H bars. Slant (`slnt`) is a mechanical
+oblique around half the cap height, −6° to +6°. `HAND`, `XBAR` and `slnt` all
+default to 0.
+
+### Playground and Hot steel
+
+Both editors use the shipped variable font. The homepage demos load a type sample
+and its settings into the Playground; the sample picker returns to your own
+wording, and Reset style preserves the text. The mill's *Use playground* action
+reads the current design through `dist/font-mask.js`. Use
+`playground.html?sample=mill` for Classic M, Classic W, Barred I and Wide T;
+other proof keys are `hand`, `wooop`, `names`, `bars`, `slant`, `reverse`,
+`kerning` and `kiln`.
+
+`dist/heat.html` shapes the 900-weight webfont by default: two generated
+photographic textures, an extruded glyph mask with thermal shading and a WebGL
+refraction pass. The temperature scale is artistic. The underlying 2D scene works
+without WebGL. No server, upload or font generation is involved.
+
+### 0.7 development
+
+The browser engine includes cutter radius independent of stroke weight, angular
+corner correction, industrial eccentricity and local character overrides.
+`dist/custom-export.js` constructs a new static TrueType font from rendered glyph
+paths and optional legacy kerning; it does not retain variable axes or GSUB
+features — the complete VF provides those. `development-v07/` holds the font
+engineering and validation scripts as a source record; they were run in the
+original development workspace, so paths may need adjusting elsewhere.
