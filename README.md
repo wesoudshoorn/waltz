@@ -27,9 +27,10 @@ python3 -m http.server 8000 --directory dist
 
 Then open <http://localhost:8000>.
 
-One local-only quirk: Python's built-in server sends `.woff2` as
-`application/octet-stream`. Browsers accept it anyway, and Cloudflare sends the
-correct `font/woff2` in production.
+Verified: the homepage renders in the real typeface, the console is clean,
+`/specimen/` resolves and a missing path returns the 404 page. Python 3.13's
+server already sends `font/woff2` correctly, and `dist/_headers` states it
+explicitly for Cloudflare.
 
 ## Deploy to Cloudflare
 
