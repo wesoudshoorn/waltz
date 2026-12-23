@@ -1,0 +1,17 @@
+.build/
+__pycache__/
+*.so
+*.pyc
+*.mp4
+*.wav
+*.raw
+*.png
+*.jpg
+*.webp
+*.f32
+*.bin
+*.log
+history/
+prints/
+web/
+draw

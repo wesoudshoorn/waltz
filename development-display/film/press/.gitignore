@@ -1,0 +1,7 @@
+.build/
+*.so
+*.mp4
+*.wav
+*.jpg
+*.webp
+__pycache__/
