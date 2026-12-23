@@ -1,0 +1,19 @@
+{
+ "_note": "Landmarks read by eye off gridded 3x crops of source/beam.png (tools/gridcrop.py). Automatic segmentation of this low-contrast painted relief was tried first (tools/relief.py, tools/bandprofile.py) and was not reliable enough to measure from.",
+ "band": [0, 630, 3420, 1030],
+ "out_width": 3600,
+ "focal_prior": 0.85,
+ "capline": [[115,664],[200,673],[345,688],[520,686],[1225,700],[1700,706],[1880,735],[2275,735],[2540,745],[3135,722]],
+ "baseline": [[112,962],[580,968],[1280,975],[1950,985],[2290,958],[2565,985],[2920,1000],[3125,988]],
+ "stems": [
+   [[118,670],[112,958]],
+   [[205,680],[212,930]],
+   [[343,692],[350,930]],
+   [[578,700],[582,962]],
+   [[1648,740],[1655,920]],
+   [[1878,745],[1888,970]],
+   [[2272,742],[2286,952]],
+   [[2400,768],[2412,938]],
+   [[2556,800],[2570,980]]
+ ]
+}
