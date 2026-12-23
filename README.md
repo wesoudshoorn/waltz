@@ -230,7 +230,12 @@ it when updating the download.
   typeface.
 - Edit navigation and the download once in the shell template, then run
   `python development-display/shell.py` to refresh every page.
-- To rebuild the variable font, run `python development-display/build.py`, then
+- To rebuild the variable font, run `python development-display/build.py`. **It
+  needs fontTools 4.61.1 or older** — 4.62.0 moved `get_deltas_and_supports` onto
+  a new class and the script's delta-rounding patch fails on it, with an
+  `AttributeError` that does not mention the version. Install from
+  [`development-display/requirements.txt`](development-display/requirements.txt)
+  into a virtualenv, not system-wide. Then run
   `ui-font.py`, `web-release.py` (needs Brotli), `catalogue_data.py`,
   `pair_profiles.py`, `k-web.py` and `proof.py` from the same directory. Run
   `node development-display/marks.cjs` and `node development-display/photo-layers.cjs`

@@ -1,6 +1,9 @@
 """Rebuild Waltz Work Display from the live variable glyph source.
 
 Python with numpy, scipy, fontTools, Node and cc are required.
+fontTools must be 4.61.1 or older: 4.62.0 moved get_deltas_and_supports from
+VariableScalar onto a new VariableScalarBuilder, and the rounding patch below
+fails on it. See requirements.txt beside this file.
 Run python development-display/build.py. Intermediates stay in a temporary directory.
 """
 import sys, copy, json, os, subprocess, tempfile, ctypes, itertools, unicodedata

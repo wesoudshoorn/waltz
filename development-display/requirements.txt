@@ -1,0 +1,7 @@
+# Pinned for build.py. fontTools 4.62.0 moved get_deltas_and_supports from
+# VariableScalar onto a new VariableScalarBuilder class, which breaks the
+# delta-rounding patch in build.py. 4.61.1 is the newest release that still
+# has it on VariableScalar; verified by running build.py end to end.
+fonttools[woff]==4.61.1
+numpy
+scipy
