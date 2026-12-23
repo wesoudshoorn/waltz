@@ -98,18 +98,35 @@ All font binaries live in `dist/`, so the site can serve them directly.
 | `specimen/assets/HutaKrolewska-V5.1-VF.ttf` | Used by the specimen pages |
 
 Formats: **WOFF2** for the web, **WOFF** as a fallback, **TTF** for installing,
-and **ZIP** for the download.
+and **ZIP** for the download. All of them are OFL 1.1 — see below.
 
-### Licence
+## Licence
 
-**The typeface ships without a stated licence.** There is no licence file, no
-licence text on the site, and the font files carry no copyright, trademark or
-licence fields in their name tables. Default copyright therefore applies: all
-rights reserved. Anyone wanting to use the face should ask first.
+Two licences, split along one clear line:
 
-(One detail worth knowing: the fonts set `fsType = 4`, "preview and print
-embedding only", which is a restrictive embedding permission for a face the site
-gives away. Whether that is intended is an open question.)
+| What | Licence | File |
+| --- | --- | --- |
+| **The typefaces** — every `.ttf`, `.woff2`, `.woff` and every `WaltzWork-Display-*.zip` | **SIL Open Font License 1.1** | [`OFL.txt`](OFL.txt) |
+| **Everything else** — the website, the tooling, the checks and the `lab/` add-on | **MIT** | [`LICENSE`](LICENSE) |
+
+In plain words: **the fonts are OFL, everything else is MIT.**
+
+**Reserved Font Name: "Waltz Work".** You may use, study, modify and
+redistribute the typeface freely, including commercially, and you may bundle it
+with anything. Two conditions matter in practice: you may not sell the font on
+its own, and if you modify it you must release your version under a different
+name. That is the normal arrangement for a released family — it keeps "Waltz
+Work" meaning this specific set of drawings.
+
+The font binaries carry this in their metadata, so it travels with the files:
+copyright, the OFL notice and <https://openfontlicense.org> are in the name
+table of every font, and `fsType` is `0` (installable embedding), which is what
+the OFL expects. No trademark is claimed.
+
+**Neither licence covers the third-party material.** The historical archive
+photographs — the comparison scans on the origins pages and the ones in
+`lab/source/refs/` — are reproduced for research and remain the property of
+their respective owners. OFL and MIT cover Wes Oudshoorn's own work only.
 
 ## The research add-on
 
@@ -124,6 +141,9 @@ Its best read is [`lab/walzzeichen-research.md`](lab/walzzeichen-research.md) �
 they do, with every claim tagged as evidence, inference or disputed.
 
 `lab/` sits outside `dist/`, so it adds nothing to what Cloudflare serves.
+Its code and writing are MIT; the Huta Król font binaries in `lab/fonts/` are
+OFL 1.1 like the rest, though under their own name rather than the reserved
+"Waltz Work" one.
 
 ## Checks before publishing
 
