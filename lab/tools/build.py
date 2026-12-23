@@ -37,6 +37,12 @@ SRC = os.path.join(ROOT, "sources")
 OUT = os.path.join(ROOT, "fonts")
 
 FAMILY = "Huta Krol"
+# OFL 1.1. No reserved font name here: "Waltz Work" is the reserved name of the
+# shipped family, and this is a different face.
+LICENSE = ("This Font Software is licensed under the SIL Open Font License, "
+           "Version 1.1. This license is available with a FAQ at: "
+           "https://openfontlicense.org")
+LICENSE_URL = "https://openfontlicense.org"
 VF_NAME = "HutaKrol[CAST,wdth,wght].ttf"
 
 MASTER_WGHT = [300, 400, 900]
@@ -329,8 +335,15 @@ def make_ufo(loc, geo, p: Params):
     f.info.familyName = FAMILY
     f.info.styleName = f"w{wght} c{cast} d{wdth}"
     f.info.versionMajor, f.info.versionMinor = 1, 0
-    f.info.copyright = ("Huta Krol. Drawn from a rolling mark on a steel beam "
+    f.info.copyright = ("Copyright (c) 2026 Wes Oudshoorn "
+                        "(https://github.com/wesoudshoorn). "
+                        "Huta Krol. Drawn from a rolling mark on a steel beam "
                         "from Huta Krolewska (Koenigshuette), Chorzow, c.1935.")
+    # OFL 1.1, but with NO reserved font name: "Waltz Work" is the reserved
+    # name of the shipped family, and this is a different face.
+    f.info.openTypeNameLicense = LICENSE
+    f.info.openTypeNameLicenseURL = LICENSE_URL
+    f.info.openTypeOS2Type = []  # fsType 0: installable embedding, as the OFL expects.
     f.info.openTypeNameDesigner = "extrapolated from the artefact"
     # family 2 latin text / 11 normal sans / weight any / 3 modern proportion.
     # NOT 9 in the proportion slot: 9 means monospaced, and this is not.
@@ -758,6 +771,10 @@ if __name__ == "__main__":
     # Macintosh-platform name records are dead weight and fontbakery fails
     # them; the Windows records are what every modern app reads.
     nt.names = [r for r in nt.names if r.platformID != 1]
+    # The licence has to survive into the binary, so write it after the strip.
+    nt.setName(LICENSE, 13, 3, 1, 0x409)
+    nt.setName(LICENSE_URL, 14, 3, 1, 0x409)
+    font["OS/2"].fsType = 0
 
     add_prep(font)
     font.save(path)

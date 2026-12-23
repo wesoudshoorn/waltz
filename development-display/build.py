@@ -390,7 +390,13 @@ with patch.object(VariableScalar,'get_deltas_and_supports',rounded_deltas):
 for table in ('name',):
  for idx,label in [(3,'WaltzWorkDisplay-0.880'),(6,'WaltzWorkDisplay-Regular'),(16,family),(17,'Regular'),(10,'Display capitals drawn from steelwork markings. Variable weight, width, roundness, hand setting, crossbar height and slant.')]:
   vf[table].setName(label,idx,3,1,0x409)
-vf['OS/2'].usWeightClass=400;vf['head'].fontRevision=.880
+# The licence travels in the binary, not only in the repository. Written to the
+# Mac record as well as the Windows one so every reader sees it. fsType 0 is
+# installable embedding, which is what the OFL expects.
+for idx,label in [(0,'Copyright (c) 2026 Wes Oudshoorn (https://github.com/wesoudshoorn), with Reserved Font Name "Waltz Work".'),(13,'This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org'),(14,'https://openfontlicense.org')]:
+ for pid,eid,lid in [(3,1,0x409),(1,0,0)]:
+  vf['name'].setName(label,idx,pid,eid,lid)
+vf['OS/2'].usWeightClass=400;vf['head'].fontRevision=.880;vf['OS/2'].fsType=0
 vf.save(work/'Unshared.ttf')
 subprocess.run([sys.executable,str(base/'share-contours.py'),str(work/'Unshared.ttf'),str(work/'Display.ttf')],check=True)
 subprocess.run([sys.executable,str(base/'posture.py'),str(work/'Display.ttf'),str(work/'Posture.ttf')],check=True)
