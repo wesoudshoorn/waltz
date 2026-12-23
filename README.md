@@ -109,6 +109,9 @@ Two licences, split along one clear line:
 | **The typefaces** — every `.ttf`, `.woff2`, `.woff` and every `WaltzWork-Display-*.zip` | **SIL Open Font License 1.1** | [`OFL.txt`](OFL.txt) |
 | **Everything else** — the website, the tooling, the checks and the `lab/` add-on | **MIT** | [`LICENSE`](LICENSE) |
 
+[`NOTICE`](NOTICE) states the same split in full, including the third-party
+carve-out. `LICENSE` is kept as the verbatim MIT text so GitHub detects it.
+
 In plain words: **the fonts are OFL, everything else is MIT.**
 
 **Reserved Font Name: "Waltz Work".** You may use, study, modify and
