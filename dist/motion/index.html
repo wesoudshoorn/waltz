@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#141513">
+  <meta name="robots" content="noindex">
+  <title>Vectors in motion — Waltz Work</title>
+  <meta name="description" content="Two rounds of short films for Waltz Work Display. Watch the steel marks turn into letters and hear the shapes of the glyphs.">
+  <link rel="icon" href="../mill.svg">
+  <link rel="preload" href="../WaltzWork-UI.woff2?v=088" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../system.css">
+  <link rel="stylesheet" href="motion.css?v=4">
+  <script src="motion.js?v=3" defer></script>
+</head>
+<body>
+  <div class="wrap">
+    <header class="between">
+      <a class="wordmark" href="../"><img src="../mill.svg" width="34" height="34" alt="">Waltz Work</a>
+      <h1>Vectors in motion</h1>
+      <nav aria-label="Study round"><button id="archive" aria-pressed="false">Round 1</button><button id="current" aria-pressed="true">Round 2</button><a class="to-board" href="storyboard/">Storyboard</a></nav>
+    </header>
+    <main>
+      <section class="deck" aria-label="Player">
+        <div class="screen">
+          <video id="video" playsinline loop muted preload="metadata" width="1080" height="1080"></video>
+          <button id="surface" aria-label="Play" tabindex="-1"><svg viewBox="0 0 60 60"><path d="M18 8L51 30L18 52Z" fill="currentColor"/></svg></button>
+          <div id="error" hidden>Can't play this loop. <a id="direct">Open the MP4</a></div>
+        </div>
+        <div class="transport">
+          <div class="shuttle">
+            <input id="seek" type="range" min="0" max="119" value="0" step="1" aria-label="Scrub frame by frame">
+          </div>
+          <div class="row between">
+            <div>
+              <button id="play" aria-label="Play" title="Play or pause (space)">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path class="whenPlaying" d="M5 3h5v18H5zm9 0h5v18h-5z"/><path class="whenPaused" d="M5 2L21 12L5 22Z"/></svg>
+              </button>
+              <button id="sound" aria-pressed="false" title="Toggle sound (M)">
+                <svg viewBox="0 0 24 24"><path d="M1 8H6L12 3V21L6 16H1Z" fill="currentColor"/>
+                  <path class="volume" d="M15 7Q20 12 15 17 M18 3Q27 12 18 21" stroke="currentColor" stroke-width="2" fill="none"/>
+                  <path class="silent" d="M16 9l6 6m0-6l-6 6" stroke="currentColor" stroke-width="2"/></svg>
+                <span>Unmute</span>
+              </button>
+            </div>
+            <div class="timing"><button id="back" title="Previous frame (left arrow)" aria-label="Previous frame"><svg viewBox="0 0 24 24"><path d="M4 4V20 M20 4L9 12L20 20Z" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+              <output id="frame" aria-live="off">001</output>
+              <button id="forward" title="Next frame (right arrow)" aria-label="Next frame"><svg viewBox="0 0 24 24"><path d="M20 4V20 M4 4L15 12L4 20Z" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+            </div>
+            <div>
+              <button id="speed" title="Toggle half speed" aria-label="Half speed" aria-pressed="false">1×</button>
+              <button id="full" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M3 9V3H9 M15 3H21V9 M21 15V21H15 M9 21H3V15" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="catalog" aria-label="Studies">
+        <div class="info">
+          <div class="between">
+            <div class="id"><span id="num">13</span> / 21 <span id="duration"></span></div>
+            <div class="arrows">
+              <button id="prev" aria-label="Previous study"><svg viewBox="0 0 32 28"><path d="M14 3L3 14L14 25 M4 14H31" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></button>
+              <button id="next" aria-label="Next study"><svg viewBox="0 0 32 28"><path d="M18 3L29 14L18 25 M28 14H1" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></button>
+            </div>
+          </div>
+          <h2 id="name" aria-live="polite"></h2>
+          <p id="caption"></p>
+        </div>
+        <div id="index" role="group" aria-label="Select a loop"></div>
+        <div class="select between">
+          <button id="pick" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M5 3H19V21L12 16L5 21Z" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Shortlist</span></button>
+          <button id="copy" hidden>Copy picks</button>
+          <a id="file" download>MP4<svg viewBox="0 0 24 24"><path d="M12 2V16M6 10L12 16L18 10 M3 20H21" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></a>
+        </div>
+      </section>
+    </main>
+    <div id="pickText" hidden><textarea readonly aria-label="Your picks"></textarea></div>
+    <details>
+      <summary>Process &amp; references</summary>
+      <div class="notes">
+        <section>
+          <h3>The letter comes first</h3>
+          <p>The drawings come from Waltz Work Display 0.88 and its earlier releases. We kept the outlines intact as we cut, folded and lit them. Each loop runs at 30 frames per second with its own score.</p>
+          <p>Drag the ticks to scrub. The two small arrows step through the frames. Shortlist your favourites here and copy the list to share it. Picks stay in this browser.</p>
+        </section>
+        <section>
+          <h3>Twelve beats</h3>
+          <p>The second round keeps one pulse at 150 BPM. Twelve beats give each idea 4.8 seconds. We took a cue from <a href="https://www.elimavros.com/apple-dont-blink">Apple’s Don’t Blink</a> and <a href="https://motionographer.com/2016/09/14/4-ways-dont-blink-is-a-masterclass-of-type-and-rhythm/">Justin Cone’s breakdown</a>. Hold your eye on a shape while the words around it change.</p>
+          <p>The nine scores share a 50 Hz hum. Listen to the pitch and texture shift as the O rounds out. Its voice comes from thirteen scans of the letter at different roundness settings.</p>
+        </section>
+        <section>
+          <h3>From web to stem</h3>
+          <p>The upright of a steel I-beam is its web. In a letter it’s the stem. We drew the section using the nominal proportions of <a href="https://www.heuvelman.com/ipn/">IPN 280</a> and paired its corners with the font’s barred I. It’s a diagram of the transition, with simplified tapers and radii.</p>
+          <p>The mill draws its recesses from a slice through WALTZ. We exaggerated their depth and the squeeze of the rolls to make the raised mark visible. <a href="../origins.html">See the original beam and the rolling demo.</a></p>
+        </section>
+        <section>
+          <h3>Follow the curve</h3>
+          <p>In 15, two squares mark the ends of the O’s upper curve. The dashed lines follow their tangents as the roundness axis moves. In 19, the camera finds the turn inside the K. The squares are the ends of a single curve and the circles are its two Bézier controls.</p>
+          <p>We opened on today’s K and lined up three earlier releases on its stem. Then we moved the weight axis from 385 to 950. You can step through the movement one frame at a time.</p>
+        </section>
+        <section>
+          <h3>Keep the answer hidden</h3>
+          <p>In <a href="https://www.artofthetitle.com/title/altered-states/">Altered States</a> a letter can fill the frame before you recognise it. For Sparks, the first thing you see is an orange seam. The camera has to clear the visor before you can place it.</p>
+          <p>The physical prints in <a href="https://prologue.com/portfolio-item/se7en/">Se7en</a> inspired a different reveal. Six photographs slide over each other in The First A. A tear in the paper leaves the digital A in exactly the spot where we found it.</p>
+        </section>
+        <section>
+          <h3>Give type a job</h3>
+          <p>We looked at how <a href="https://dia.tv/project/nike-basketball/">DIA</a> gives words the weight and bounce of a basketball and how <a href="https://studiodumbar.com/work/google-sans-flex">Studio Dumbar</a> plays with cause and effect. In Ricochet, a full stop knocks the figures out of position. In Wide, the slider moves the letters and plays every click.</p>
+          <p>The folding sheet, steel seal and rotating drums are objects we built for these studies. Their markings use the same outlines as the flat type.</p>
+        </section>
+        <section>
+          <h3>Play the outlines</h3>
+          <p>Two sound references were <a href="https://dia.tv/project/nuits-sonores/">Nuits Sonores</a> and <a href="https://www.pentagram.com/work/mubi-sonic-ident">MUBI’s sonic ident</a>. For Opór we measured how much ink falls in each row and column of a letter, then played those two profiles as waves. The pitch is composed. The shape gives each note its sound.</p>
+          <p>Try it again in K, Revised. The red, blue and black impressions play three different drawings of K. In the last chord you hear them together.</p>
+        </section>
+      </div>
+    </details>
+    <noscript>Please enable JavaScript for playback or <a href="detent.mp4">watch the first MP4</a>.</noscript>
+  </div>
+</body>
+</html>

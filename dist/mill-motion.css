@@ -1,0 +1,68 @@
+/* Rolling mark. The control row follows the same scale as the type editor. */
+.mill-intro p{max-width:48ch}
+.mill-demo{margin-top:var(--space)}
+.mill-scene{position:relative;background:var(--ink);color:var(--paper);aspect-ratio:1520/620;overflow:hidden}
+#mill-drawing{display:block;width:100%;height:100%}
+.mill-scene span{position:absolute;pointer-events:none}
+.mill-die{left:48%;top:16%;transform:translateY(-50%)}
+.mill-mark{left:69%;top:84%;transform:translateY(-50%)}
+.mill-controls{display:flex;align-items:center;gap:var(--gap-m);margin-top:var(--gap-m)}
+#mill-position{flex:1;width:0;min-width:0}
+#mill-play{gap:.6em;min-width:7.5em}
+#mill-play i{display:block;width:0;height:0;border:solid transparent;border-width:.45em 0 .45em .68em;border-left-color:currentColor}
+#mill-play[data-playing] i{width:.68em;height:.86em;border:solid currentColor;border-width:0 .23em}
+.mill-angle{width:3.3em;text-align:right;font-variant-numeric:tabular-nums}
+.mill-angle::after{content:"";display:inline-block;width:.28em;height:.28em;border:.09em solid currentColor;border-radius:50%;vertical-align:top;margin:.27em 0 0 .07em}
+.mill-scene.mill-photo{background:center 40%/cover no-repeat url(specimen/assets/painted-beam.webp)}
+.mill-photo>*{visibility:hidden}
+@media(max-width:900px){
+ .mill-scene{aspect-ratio:1120/620}
+ .mill-scene span{font-size:var(--text-xs)}
+}
+@media(max-width:700px){
+ .mill-scene{aspect-ratio:800/620}
+ .mill-scene span,.mill-controls label{display:none}
+ .mill-controls{gap:var(--gap-s)}
+ #mill-play{min-width:6.6em;font-size:var(--text-xs)}
+}
+.mill-demo .mill-input{margin-block:var(--gap-m) 0;gap:var(--gap-s)}
+.mill-field{flex:1;min-width:0}
+.mill-input .picker{width:14em;max-width:100%}
+#mill-text,.mill-input select{border:1px solid currentColor;width:100%;min-width:0;min-height:var(--control);font-size:var(--text);text-overflow:ellipsis}
+#mill-text{background:var(--paper);padding-inline:.8em;font-weight:600}
+#mill-text.as-entered{text-transform:none}
+#mill-message{font-size:var(--text-xs);margin-top:var(--gap-m)}
+#mill-message:empty{display:none}
+#mill-reset{margin-left:.5em}
+@media(max-width:900px){
+ .mill-demo .mill-input{display:grid;grid-template-columns:minmax(0,1fr) auto auto}
+ .mill-input .mill-field{display:block;grid-column:1/-1}
+ .mill-demo .mill-input .picker{display:grid;width:auto}
+ .mill-input button{font-size:var(--text-xs)}
+}
+@media(max-width:540px){
+ .mill-demo .mill-input{grid-template-columns:minmax(0,1fr) auto}
+ .mill-demo .mill-input .mill-field{grid-column:1/2}
+ .mill-demo .mill-input .picker{grid-column:1/2;grid-row:2}
+ #mill-use{grid-column:2;grid-row:2}
+ #mill-reset{grid-column:2;grid-row:1;justify-self:end}
+}
+.mill-views{white-space:nowrap;background:color-mix(in srgb,var(--ink) 10%,transparent)}
+.mill-views [aria-pressed=true],.mill-views [aria-pressed=true]:enabled:hover{background:var(--ink);color:var(--paper)}
+.mill-views [aria-pressed=false]:enabled:hover{color:var(--ink);background:var(--paper)}
+.mill-web,.mill-stroke,.section-view :is(.mill-mark,.mill-die){display:none}
+.section-view :is(.mill-web,.mill-stroke){
+ display:block;top:50%;transform:translateY(-50%);font-size:var(--text-lg);
+ color:var(--ink);font-weight:760;max-width:32%;line-height:1.03
+}
+.mill-web{left:5%}
+.mill-stroke{right:5%;text-align:right}
+@media(max-width:900px){
+ .section-view :is(.mill-web,.mill-stroke){font-size:var(--text)}
+ .mill-controls:not(.mill-input){flex-wrap:wrap}
+ .mill-controls:not(.mill-input) label{display:none}
+}
+@media(max-width:700px){
+ .mill-views{flex:1 0 100%;font-size:var(--text-xs)}
+ .mill-views button{min-height:44px}
+}

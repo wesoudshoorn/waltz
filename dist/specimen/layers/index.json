@@ -1,0 +1,236 @@
+[
+  {
+    "id": "np28",
+    "title": "Normalprofil 28",
+    "src": "specimen/assets/painted-beam.webp",
+    "w": 2048,
+    "h": 1153,
+    "weight": 550,
+    "note": "Paint softens the edges. The left upright of the H falls outside the photograph.",
+    "filter": "contrast(2.15) brightness(.98)",
+    "viewBox": [
+      0,
+      284,
+      1999,
+      393
+    ],
+    "cap": 159,
+    "overlay": "specimen/layers/np28.svg"
+  },
+  {
+    "id": "rail36",
+    "title": "Huta Król. · 1936",
+    "src": "specimen/assets/rail-1936.webp",
+    "w": 1280,
+    "h": 960,
+    "weight": 225,
+    "note": "The nut hides the right foot of the A. Its width is an estimate. Look at the short returns on the L.",
+    "filter": "none",
+    "viewBox": [
+      114,
+      291,
+      1086,
+      166
+    ],
+    "cap": 67,
+    "overlay": "specimen/layers/rail36.svg"
+  },
+  {
+    "id": "rail37",
+    "title": "P.K.P. · 1937",
+    "src": "specimen/assets/rail-1937.webp",
+    "w": 1113,
+    "h": 391,
+    "weight": 300,
+    "note": "These capitals are only 38 pixels tall. The divided number frame and the arrow are separate mill marks.",
+    "filter": "grayscale(1) brightness(1.82) contrast(2.15)",
+    "viewBox": [
+      100,
+      133,
+      1010,
+      94
+    ],
+    "cap": 38,
+    "overlay": "specimen/layers/rail37.svg"
+  },
+  {
+    "id": "ref04",
+    "title": "Sperenberg",
+    "src": "specimen/assets/ref04.webp",
+    "w": 1280,
+    "h": 960,
+    "weight": 275,
+    "note": "The fixing hides the foot of the T. The last digit of the date is unclear.",
+    "filter": "none",
+    "viewBox": [
+      93,
+      349,
+      1077,
+      181
+    ],
+    "cap": 73,
+    "overlay": "specimen/layers/ref04.svg"
+  },
+  {
+    "id": "ref06a",
+    "title": "P.K.P. · 1934",
+    "src": "specimen/assets/ref06.webp",
+    "w": 1047,
+    "h": 664,
+    "weight": 280,
+    "note": "The upper rail is seen at an angle. A nut obscures part of the arrow.",
+    "filter": "grayscale(1) brightness(1.08) contrast(2.4)",
+    "viewBox": [
+      18,
+      105,
+      1027,
+      70
+    ],
+    "cap": 28,
+    "overlay": "specimen/layers/ref06a.svg"
+  },
+  {
+    "id": "ref06b",
+    "title": "P.K.P. · 1935",
+    "src": "specimen/assets/ref06.webp",
+    "w": 1047,
+    "h": 664,
+    "weight": 280,
+    "note": "On the lower rail the mill names change order. The first letters are lost in shadow.",
+    "filter": "grayscale(1) brightness(1.45) contrast(2.6)",
+    "viewBox": [
+      153,
+      431,
+      849,
+      75
+    ],
+    "cap": 30,
+    "overlay": "specimen/layers/ref06b.svg"
+  },
+  {
+    "id": "ref07",
+    "title": "Huta J. Piłsudski · 1939",
+    "src": "specimen/assets/ref07.webp",
+    "w": 1024,
+    "h": 278,
+    "weight": 300,
+    "note": "The capitals are barely 27 pixels high. The small dots near the number frame are unclear.",
+    "filter": "grayscale(1) brightness(1.16) contrast(1.58)",
+    "viewBox": [
+      74,
+      112,
+      918,
+      67
+    ],
+    "cap": 27,
+    "overlay": "specimen/layers/ref07.svg"
+  },
+  {
+    "id": "ref08",
+    "title": "Huta Kościuszko · 1950",
+    "src": "specimen/assets/ref08.webp",
+    "w": 1267,
+    "h": 597,
+    "weight": 300,
+    "note": "Shadow cuts across the tops of the letters. This can make them look wider relative to their height.",
+    "filter": "grayscale(1) contrast(1.6)",
+    "viewBox": [
+      122,
+      215,
+      1017,
+      67
+    ],
+    "cap": 27,
+    "overlay": "specimen/layers/ref08.svg"
+  },
+  {
+    "id": "beam00",
+    "title": "Königshütte · 1900",
+    "src": "specimen/assets/beam-1900.webp",
+    "w": 2048,
+    "h": 591,
+    "weight": 450,
+    "note": "Compare the N and H. Their stems stand almost the same distance apart on this beam.",
+    "filter": "none",
+    "viewBox": [
+      270,
+      204,
+      1542,
+      193
+    ],
+    "cap": 78,
+    "overlay": "specimen/layers/beam00.svg"
+  },
+  {
+    "id": "ref10",
+    "title": "Königshütte · 1901",
+    "src": "specimen/assets/ref10.webp",
+    "w": 2048,
+    "h": 1536,
+    "weight": 350,
+    "note": "Chalk traces the old letters. Grass obscures the last T.",
+    "filter": "none",
+    "viewBox": [
+      11,
+      540,
+      2023,
+      238
+    ],
+    "cap": 96,
+    "overlay": "specimen/layers/ref10.svg"
+  },
+  {
+    "id": "ref09",
+    "title": "Königshütte · 1941",
+    "src": "specimen/assets/ref09.webp",
+    "w": 1136,
+    "h": 330,
+    "weight": 300,
+    "note": "The N is much wider than the H. Shadows make the ends of the E and T hard to place.",
+    "filter": "none",
+    "viewBox": [
+      53,
+      72,
+      1038,
+      193
+    ],
+    "cap": 78,
+    "overlay": "specimen/layers/ref09.svg"
+  },
+  {
+    "id": "ref11",
+    "title": "Blankensee · S 49",
+    "src": "specimen/assets/ref11.webp",
+    "w": 1024,
+    "h": 768,
+    "weight": 300,
+    "note": "Shadow covers the top edge of the inscription. The faint diagonal mark may be an X.",
+    "filter": "none",
+    "viewBox": [
+      43,
+      335,
+      923,
+      92
+    ],
+    "cap": 37,
+    "overlay": "specimen/layers/ref11.svg"
+  },
+  {
+    "id": "ref12",
+    "title": "B.N.D. · A.S.C.E.",
+    "src": "specimen/assets/ref12.webp",
+    "w": 1280,
+    "h": 327,
+    "weight": 380,
+    "note": "The mill emblem and the last digit are too unclear to identify confidently.",
+    "filter": "none",
+    "viewBox": [
+      93,
+      109,
+      1092,
+      112
+    ],
+    "cap": 45,
+    "overlay": "specimen/layers/ref12.svg"
+  }
+]

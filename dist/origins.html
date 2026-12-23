@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#eae8df">
+<title>Origins · Waltz Work</title>
+<meta name="description" content="How a painted steel beam inspired Waltz Work. Follow the letters from the rolling mill to the typeface and trace their outlines on the original photographs.">
+<link rel="icon" href="mill.svg" type="image/svg+xml">
+<link rel="preload" href="WaltzWork-UI.woff2?v=088" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="system.css">
+<script defer src="system.js"></script>
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="mill-motion.css">
+<script defer src="mill-motion.js"></script>
+<link rel="stylesheet" href="research.css">
+<script defer src="references.js"></script>
+</head>
+<body>
+<header data-shell class="site-head pad" id="top">
+ <a class="brand" href="./" aria-label="Waltz Work home"><i aria-hidden="true"></i>Waltz Work</a>
+ <nav id="site-nav" aria-label="Main navigation">
+  <a href="in-use.html">In use</a><a href="origins.html" aria-current="page">Origins</a><a href="playground.html">Playground</a><a href="specimen/">Glyphs</a>
+ </nav>
+ <a class="action hot" href="WaltzWork-Display-0.88.zip" download title="Waltz Work Display · v0.88 · ZIP · 1613 KB">Download font</a>
+ <button class="menu" aria-label="Menu" aria-controls="site-nav" aria-expanded="false"><i></i><i></i></button>
+</header>
+<main data-layout="editorial" class="light stock pad chapter notes">
+ <article class="story">
+  <h1>Found on<br> an <span class="beam-word">I-beam.</span></h1>
+  <p>I fell for the A on a steel beam in my living room. Under a coat of grey paint, the raised letters read <span lang="pl">Huta Król.</span> NP 28. What would the rest of that alphabet look like?</p>
+  <p>I’m Wes Oudshoorn. When I say “we”, I mean me and ChatGPT. I chose which details to keep, and the AI helped me write the code to draw the letters.</p>
+  <figure class="source-landscape">
+   <a href="specimen/assets/painted-beam.webp" title="Open the full photograph"><img src="specimen/assets/painted-beam.webp" width="2048" height="1153" alt="Raised Huta Król. lettering beneath grey paint on the living-room beam"></a>
+   <figcaption>Huta Król. · Normalprofil 28</figcaption>
+  </figure>
+  <section>
+   <h2 class="title-sm">A name on a beam</h2>
+   <p><span lang="pl">Huta Król.</span> is short for <span lang="pl">Huta Królewska</span>, the steelworks in Chorzów, Poland. NP 28 identifies the beam’s profile. Older marks carry the German name, <span lang="de">Königshütte</span>.</p>
+   <figure class="source-landscape">
+    <a href="specimen/assets/beam-1900.webp"><img src="specimen/assets/beam-1900.webp" width="2048" height="591" loading="lazy" alt="A short section of steel bearing the mark Königshütte and the date 1900"></a>
+    <figcaption><span lang="de">Königshütte</span> · 1900</figcaption>
+   </figure>
+   <p>We found the Polish name again on a rail from 1936. A nut hides one foot of the A, but we could still make out the short strokes at both ends of the L.</p>
+   <figure class="source-landscape">
+    <a href="specimen/assets/rail-1936.webp"><img src="specimen/assets/rail-1936.webp" width="1280" height="960" loading="lazy" alt="A rail bolted to a sleeper. The fastening partly covers the lettering Huta Krol. to the left of the date 1936."></a>
+    <figcaption><span lang="pl">Huta Król.</span> · 1936<p>The O on this rail has no visible accent. Look back at the Ó under the paint on the beam.</p></figcaption>
+   </figure>
+  </section>
+  <section id="process-story">
+   <h2 class="title-sm">One turn, one impression</h2>
+   <p>The thin plate between the two flanges of an I-beam is called the web. Pairs of rolls squeezed the web thinner while the steel was still hot enough to change shape.</p>
+   <p>The finishing roll carried the mill’s name cut in reverse. Where the roll pressed down, some of the solid steel flowed into the grooves. Each turn left a raised name on the web. The letters and the beam are one piece of steel.</p>
+   <figure class="mill-demo">
+    <div class="mill-scene">
+     <canvas id="mill-drawing" width="1120" height="620" role="img" aria-label="A cutaway view of the finishing rolls. The upper roll carries a reversed inscription. The rolls turn in opposite directions, drawing the steel to the right and leaving the raised mark Huta Król. NP 28."></canvas>
+     <span class="mill-die" aria-hidden="true">Reversed cut</span>
+     <span class="mill-mark" aria-hidden="true">Raised letters</span>
+     <span class="mill-web" aria-hidden="true">Hot steel</span>
+     <span class="mill-stroke" aria-hidden="true">Raised stroke</span>
+    </div>
+    <figcaption>
+     <div class="mill-controls">
+      <button type="button" class="action black" id="mill-play" aria-controls="mill-drawing"><i aria-hidden="true"></i><span>Play</span></button>
+      <label for="mill-position">Roll angle</label>
+      <input id="mill-position" aria-label="Roll angle" type="range" min="0" max="360" step="1" value="0">
+      <span class="mill-angle" aria-hidden="true">0</span>
+      <div class="segments mill-views" role="group" aria-label="Mill view">
+       <button id="mill-roll-view" type="button" aria-pressed="true" aria-controls="mill-drawing">Roll</button>
+       <button id="mill-section" type="button" aria-pressed="false" aria-controls="mill-drawing">Cross-section</button>
+      </div>
+     </div>
+    </figcaption>
+   </figure>
+   <p>Other marks were stamped into the steel. Those sit below the surface. Paint and rust can make it hard to tell the two apart in a photograph.</p>
+  </section>
+  <section>
+   <h2 class="title-sm">The A gave it away</h2>
+   <p>We matched the height of the capitals and laid our first drawing over the photograph. The feet of our A reached past the edges of the original, and its crossbar sat too low.</p>
+   <figure class="source-landscape">
+    <a class="beam-details" href="specimen/assets/painted-beam.webp" aria-label="Open the full photograph of the painted beam">
+     <svg viewBox="383 369 216 242" aria-hidden="true" focusable="false">
+      <image href="specimen/assets/painted-beam.webp" width="2048" height="1153"/>
+      <path d="M526.4 493.2C528.4 497.8 527.0 500.0 522.2 500.0L420.5 500.0C408.1 500.0 399.8 494.3 395.8 483.0L325.5 299.2C313.3 266.0 289.4 249.4 253.6 249.4L-253.6 249.4C-289.4 249.4 -313.3 266.0 -325.5 299.2L-395.8 483.0C-399.8 494.3 -408.1 500.0 -420.5 500.0L-522.2 500.0C-527.0 500.0 -528.4 497.8 -526.4 493.2L-156.4 -483.0C-151.9 -494.3 -143.6 -500.0 -131.6 -500.0L131.6 -500.0C143.6 -500.0 151.9 -494.3 156.4 -483.0ZM-15.6 -381.2C-50.4 -381.2 -73.8 -365.0 -86.0 -332.5L-243.4 80.8C-256.2 114.0 -244.8 130.6 -209.0 130.6L209.0 130.6C244.8 130.6 256.2 114.0 243.4 80.8L86.0 -332.5C73.8 -365.0 50.4 -381.2 15.6 -381.2ZM-15.6 -381.2" transform="translate(491 490) scale(.16)" vector-effect="non-scaling-stroke" fill="none"/>
+     </svg>
+     <svg viewBox="383 369 216 242" aria-hidden="true" focusable="false">
+      <image href="specimen/assets/painted-beam.webp" width="2048" height="1153"/>
+      <path d="M87.96 99.13 Q88.17 100 87.28 100 L76.5 100 Q75.95 100 75.82 99.47 L65.9 59.22 Q65.34 56.94 62.99 56.94 L25.01 56.94 Q22.66 56.94 22.1 59.22 L12.18 99.47 Q12.05 100 11.5 100 L0.72 100 Q-0.17 100 0.04 99.13 L23.91 2.28 Q24.47 0 26.82 0 L61.18 0 Q63.53 0 64.09 2.28 Z M36.12 11.88 Q33.77 11.88 33.21 14.16 L26.51 41.34 Q25.59 45.06 29.42 45.06 L58.58 45.06 Q62.41 45.06 61.49 41.34 L54.79 14.16 Q54.23 11.88 51.88 11.88 Z" transform="translate(420.6 410) scale(1.6)" vector-effect="non-scaling-stroke" fill="none"/>
+     </svg>
+    </a>
+    <figcaption>First drawing · Beam
+     <p>Both outlines sit over the same photograph. On the beam, the A is about 89% as wide as it is tall. Its crossbar sits close to halfway up.</p>
+    </figcaption>
+   </figure>
+   <p>We kept the flat crown and used a round cutter as a model for the inside corners. The photographs show the shapes the mill left behind. They can’t tell us which tool cut them.</p>
+   <p>For the Beam cut, we stayed close to the proportions under the paint, right down to those short strokes at the top and foot of the L. For Poster, we gave the L plain ends and drew a slightly narrower A to even out the spaces in a headline.</p>
+  </section>
+  <section id="references">
+   <h2 class="title-sm">The photographs</h2>
+   <p>Thirteen inscriptions on twelve photographs. Move the slider to fade the Beam outlines in and out. Open a photograph to see the full image.</p>
+   <div class="reference-control"><div class="slider outline-slider">
+    <label for="ink-level">Outline opacity</label><output for="ink-level">50%</output>
+    <input type="range" min="0" max="100" step="1" value="50" id="ink-level">
+   </div></div>
+   <div class="photo-grid" id="photos">
+<figure id="photo-np28"><div class="strip-window" role="region" aria-label="Normalprofil 28"><a class="strip-photo" href="specimen/assets/painted-beam.webp" title="Normalprofil 28" style="--view:1999/393;--min-strip:315px"><img loading="lazy" decoding="async" src="specimen/assets/painted-beam.webp" style="width:102.4512256%;height:293.3842239%;left:0.0000000%;top:-72.2646310%;filter:contrast(2.15) brightness(.98)" alt="Normalprofil 28"><img class="overlay" style="width:100.0000000%;height:100.0000000%;left:0.0000000%;top:0.0000000%" src="specimen/layers/np28.svg" loading="lazy" alt=""></a></div><figcaption><span>Normalprofil 28</span><p>Paint softens the edges. The left upright of the H falls outside the photograph.</p></figcaption></figure>
+<figure id="photo-rail36"><div class="strip-window" role="region" aria-label="Huta Król. · 1936"><a class="strip-photo" href="specimen/assets/rail-1936.webp" title="Huta Król. · 1936" style="--view:1086/206;--min-strip:406px"><img loading="lazy" decoding="async" src="specimen/assets/rail-1936.webp" style="width:117.8637201%;height:466.0194175%;left:-10.4972376%;top:-131.5533981%;filter:none" alt="Huta Król. · 1936"><img class="overlay" style="width:100.0000000%;height:80.5825243%;left:0.0000000%;top:9.7087379%" src="specimen/layers/rail36.svg" loading="lazy" alt=""></a></div><figcaption><span>Huta Król. · 1936</span><p>The nut hides the right foot of the A. Its width is an estimate. Look at the short returns on the L.</p></figcaption></figure>
+<figure id="photo-rail37"><div class="strip-window" role="region" aria-label="P.K.P. · 1937"><a class="strip-photo" href="specimen/assets/rail-1937.webp" title="P.K.P. · 1937" style="--view:1010/192;--min-strip:666px"><img loading="lazy" decoding="async" src="specimen/assets/rail-1937.webp" style="width:110.1980198%;height:203.6458333%;left:-9.9009901%;top:-43.7500000%;filter:grayscale(1) brightness(1.82) contrast(2.15)" alt="P.K.P. · 1937"><img class="overlay" style="width:100.0000000%;height:48.9583333%;left:0.0000000%;top:25.5208333%" src="specimen/layers/rail37.svg" loading="lazy" alt=""></a></div><figcaption><span>P.K.P. · 1937</span><p>These capitals are only 38 pixels tall. The divided number frame and the arrow are separate mill marks.</p></figcaption></figure>
+<figure id="photo-ref04"><div class="strip-window" role="region" aria-label="Sperenberg"><a class="strip-photo" href="specimen/assets/ref04.webp" title="Sperenberg" style="--view:1077/205;--min-strip:369px"><img loading="lazy" decoding="async" src="specimen/assets/ref04.webp" style="width:118.8486537%;height:468.2926829%;left:-8.6350975%;top:-164.3902439%;filter:none" alt="Sperenberg"><img class="overlay" style="width:100.0000000%;height:88.2926829%;left:0.0000000%;top:5.8536585%" src="specimen/layers/ref04.svg" loading="lazy" alt=""></a></div><figcaption><span>Sperenberg</span><p>The fixing hides the foot of the T. The last digit of the date is unclear.</p></figcaption></figure>
+<figure id="photo-ref06a"><div class="strip-window" role="region" aria-label="P.K.P. · 1934"><a class="strip-photo" href="specimen/assets/ref06.webp" title="P.K.P. · 1934" style="--view:1027/195;--min-strip:910px"><img loading="lazy" decoding="async" src="specimen/assets/ref06.webp" style="width:101.9474197%;height:340.5128205%;left:-1.7526777%;top:-22.0512821%;filter:grayscale(1) brightness(1.08) contrast(2.4)" alt="P.K.P. · 1934"><img class="overlay" style="width:100.0000000%;height:35.8974359%;left:0.0000000%;top:31.7948718%" src="specimen/layers/ref06a.svg" loading="lazy" alt=""></a></div><figcaption><span>P.K.P. · 1934</span><p>The upper rail is seen at an angle. A nut obscures part of the arrow.</p></figcaption></figure>
+<figure id="photo-ref06b"><div class="strip-window" role="region" aria-label="P.K.P. · 1935"><a class="strip-photo" href="specimen/assets/ref06.webp" title="P.K.P. · 1935" style="--view:849/161;--min-strip:702px"><img loading="lazy" decoding="async" src="specimen/assets/ref06.webp" style="width:123.3215548%;height:412.4223602%;left:-18.0212014%;top:-240.9937888%;filter:grayscale(1) brightness(1.45) contrast(2.6)" alt="P.K.P. · 1935"><img class="overlay" style="width:100.0000000%;height:46.5838509%;left:0.0000000%;top:26.7080745%" src="specimen/layers/ref06b.svg" loading="lazy" alt=""></a></div><figcaption><span>P.K.P. · 1935</span><p>On the lower rail the mill names change order. The first letters are lost in shadow.</p></figcaption></figure>
+<figure id="photo-ref07"><div class="strip-window" role="region" aria-label="Huta J. Piłsudski · 1939"><a class="strip-photo" href="specimen/assets/ref07.webp" title="Huta J. Piłsudski · 1939" style="--view:918/174;--min-strip:849px"><img loading="lazy" decoding="async" src="specimen/assets/ref07.webp" style="width:111.5468410%;height:159.7701149%;left:-8.0610022%;top:-33.9080460%;filter:grayscale(1) brightness(1.16) contrast(1.58)" alt="Huta J. Piłsudski · 1939"><img class="overlay" style="width:100.0000000%;height:38.5057471%;left:0.0000000%;top:30.4597701%" src="specimen/layers/ref07.svg" loading="lazy" alt=""></a></div><figcaption><span>Huta J. Piłsudski · 1939</span><p>The capitals are barely 27 pixels high. The small dots near the number frame are unclear.</p></figcaption></figure>
+<figure id="photo-ref08"><div class="strip-window" role="region" aria-label="Huta Kościuszko · 1950"><a class="strip-photo" href="specimen/assets/ref08.webp" title="Huta Kościuszko · 1950" style="--view:1017/193;--min-strip:941px"><img loading="lazy" decoding="async" src="specimen/assets/ref08.webp" style="width:124.5821042%;height:309.3264249%;left:-11.9960669%;top:-78.7564767%;filter:grayscale(1) contrast(1.6)" alt="Huta Kościuszko · 1950"><img class="overlay" style="width:100.0000000%;height:34.7150259%;left:0.0000000%;top:32.6424870%" src="specimen/layers/ref08.svg" loading="lazy" alt=""></a></div><figcaption><span>Huta Kościuszko · 1950</span><p>Shadow cuts across the tops of the letters. This can make them look wider relative to their height.</p></figcaption></figure>
+<figure id="photo-beam00"><div class="strip-window" role="region" aria-label="Königshütte · 1900"><a class="strip-photo" href="specimen/assets/beam-1900.webp" title="Königshütte · 1900" style="--view:1542/293;--min-strip:495px"><img loading="lazy" decoding="async" src="specimen/assets/beam-1900.webp" style="width:132.8145266%;height:201.7064846%;left:-17.5097276%;top:-52.5597270%;filter:none" alt="Königshütte · 1900"><img class="overlay" style="width:100.0000000%;height:65.8703072%;left:0.0000000%;top:17.0648464%" src="specimen/layers/beam00.svg" loading="lazy" alt=""></a></div><figcaption><span>Königshütte · 1900</span><p>Compare the N and H. Their stems stand almost the same distance apart on this beam.</p></figcaption></figure>
+<figure id="photo-ref10"><div class="strip-window" role="region" aria-label="Königshütte · 1901"><a class="strip-photo" href="specimen/assets/ref10.webp" title="Königshütte · 1901" style="--view:2023/384;--min-strip:527px"><img loading="lazy" decoding="async" src="specimen/assets/ref10.webp" style="width:101.2357884%;height:400.0000000%;left:-0.5437469%;top:-121.6145833%;filter:none" alt="Königshütte · 1901"><img class="overlay" style="width:100.0000000%;height:61.9791667%;left:0.0000000%;top:19.0104167%" src="specimen/layers/ref10.svg" loading="lazy" alt=""></a></div><figcaption><span>Königshütte · 1901</span><p>Chalk traces the old letters. Grass obscures the last T.</p></figcaption></figure>
+<figure id="photo-ref09"><div class="strip-window" role="region" aria-label="Königshütte · 1941"><a class="strip-photo" href="specimen/assets/ref09.webp" title="Königshütte · 1941" style="--view:1038/197;--min-strip:333px"><img loading="lazy" decoding="async" src="specimen/assets/ref09.webp" style="width:109.4412331%;height:167.5126904%;left:-5.1059730%;top:-35.5329949%;filter:none" alt="Königshütte · 1941"><img class="overlay" style="width:100.0000000%;height:97.9695431%;left:0.0000000%;top:1.0152284%" src="specimen/layers/ref09.svg" loading="lazy" alt=""></a></div><figcaption><span>Königshütte · 1941</span><p>The N is much wider than the H. Shadows make the ends of the E and T hard to place.</p></figcaption></figure>
+<figure id="photo-ref11"><div class="strip-window" role="region" aria-label="Blankensee · S 49"><a class="strip-photo" href="specimen/assets/ref11.webp" title="Blankensee · S 49" style="--view:923/175;--min-strip:622px"><img loading="lazy" decoding="async" src="specimen/assets/ref11.webp" style="width:110.9425785%;height:438.8571429%;left:-4.6587216%;top:-168.0000000%;filter:none" alt="Blankensee · S 49"><img class="overlay" style="width:100.0000000%;height:52.5714286%;left:0.0000000%;top:23.4285714%" src="specimen/layers/ref11.svg" loading="lazy" alt=""></a></div><figcaption><span>Blankensee · S 49</span><p>Shadow covers the top edge of the inscription. The faint diagonal mark may be an X.</p></figcaption></figure>
+<figure id="photo-ref12"><div class="strip-window" role="region" aria-label="B.N.D. · A.S.C.E."><a class="strip-photo" href="specimen/assets/ref12.webp" title="B.N.D. · A.S.C.E." style="--view:1092/207;--min-strip:604px"><img loading="lazy" decoding="async" src="specimen/assets/ref12.webp" style="width:117.2161172%;height:157.9710145%;left:-8.5164835%;top:-29.9516908%;filter:none" alt="B.N.D. · A.S.C.E."><img class="overlay" style="width:100.0000000%;height:54.1062802%;left:0.0000000%;top:22.7053140%" src="specimen/layers/ref12.svg" loading="lazy" alt=""></a></div><figcaption><span>B.N.D. · A.S.C.E.</span><p>The mill emblem and the last digit are too unclear to identify confidently.</p></figcaption></figure>
+  <!-- photos --></div>
+  </section>
+  <section id="sources">
+    <h2 class="title-sm">Sources and further reading</h2>
+    <ul>
+      <li><a href="https://muzeumhutnictwa.pl/kalendarium-krolewska/" target="_blank" rel="noopener">Museum of Metallurgy in Chorzów · Huta Królewska</a></li>
+      <li><a href="https://muzeumhutnictwa.pl/wp-content/uploads/2024/11/zeszyty_chorzowskie_21.pdf#page=105">Jacek Pieprzyca · Rail production at Huta Królewska, pp. 105–117 (PDF, Polish)</a></li>
+      <li><a href="https://milwaukeeroadarchives.com/Steam/1964%20Sperry%20Rail%20Defect%20Manual.pdf#page=14">Sperry Rail Defect Manual · How rail identification is shown, p. 14 (PDF)</a></li>
+      <li><a href="https://www.usitc.gov/publications/701_731/pub3840.pdf#page=64">U.S. International Trade Commission · Structural steel beams, p. I-18, note 56 (PDF)</a></li>
+      <li><a href="https://bcsa.org.uk/upload/Resources/Fabrication%20Technical%20and%20Design/Signs/SIGNS-SN25.pdf#page=1">Steel Industry Guidance Notes · Hot rolling of open sections (PDF)</a></li>
+      <li><a href="https://de.wikipedia.org/wiki/Walzzeichen">Walzzeichen · Photograph of an engraved finishing roll in Oberhausen</a></li>
+      <li><a href="https://www.jfe-steel.co.jp/en/products/shapes/catalog/d1e-001.pdf" target="_blank" rel="noopener">JFE Steel · Rail markings (PDF)</a></li>
+      <li><a href="https://thermit-welding.com/wp-content/uploads/2016/12/MANUAL-SECTION-5-SUPPLEMENTARY-INFORMATION.pdf" target="_blank" rel="noopener">Thermit Welding · Rail identification (PDF)</a></li>
+      <li><a href="https://www.sandvik.coromant.com/fi-fi/knowledge/milling/milling-inside-corners" target="_blank" rel="noopener">Sandvik Coromant · Milling inside corners</a></li>
+      <li><a href="https://typographica.org/on-typography/making-geometric-type-work/" target="_blank" rel="noopener">Typographica · Making geometric type work</a></li>
+      <li><a href="https://www.myfonts.com/a/font/content/how-to-space-a-typeface" target="_blank" rel="noopener">MyFonts · How to space a typeface</a></li>
+      <li><a href="https://learn.microsoft.com/en-us/typography/opentype/spec/otvaroverview" target="_blank" rel="noopener">Microsoft · OpenType variations overview</a></li>
+    </ul>
+  </section>
+ </article>
+</main>
+<footer data-shell class="site-foot pad chapter">
+ <h2>Go deeper</h2>
+ <nav class="directory" aria-label="Explore Waltz Work"><a href="specimen/"><span>Glyphs <small>Characters &amp; weights</small></span><i aria-hidden="true"></i></a><a href="playground.html"><span>Playground <small>Try the font &amp; copy CSS</small></span><i aria-hidden="true"></i></a><a href="in-use.html"><span>In use <small>Poster collection</small></span><i aria-hidden="true"></i></a></nav>
+ <a class="sign" href="#top"><img src="signature.svg" alt="Waltz Work · Back to top" width="750" height="102" loading="lazy"></a>
+ <div class="foot"><span>Waltz Work Display · v0.88</span><a class="text-link" href="WaltzWork-Display.woff2?v=088" download>Webfont · 984 KB</a><a class="text-link" href="WaltzWork-Display.ttf?v=088" download="WaltzWork-Display-0.88.ttf">Variable TTF · 4.75 MB</a></div>
+</footer>
+</body>
+</html>

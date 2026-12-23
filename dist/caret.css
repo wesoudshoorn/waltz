@@ -1,0 +1,29 @@
+/* Keep selection in the textarea, but paint the orange bands behind it. */
+#playground #editable:focus{outline:none}
+#playground #editable[data-caret]{caret-color:transparent}
+#playground .caret-layer{
+ position:absolute;overflow:hidden;pointer-events:none;user-select:none;
+ z-index:1;contain:strict;
+}
+#playground #editable[data-selection]{z-index:2}
+#playground #editable[data-selection]::selection{background:transparent;color:var(--ink)}
+#playground #editable:not([data-selection])~.caret-layer .selection-strips{display:none}
+#playground .selection-strips i{position:absolute;background:var(--hot)}
+/* Retain light ink in inverted mode, including accents outside tight lines. */
+#playground .inverse #editable[data-selection]::selection{color:var(--paper)}
+#playground .inverse .selection-strips i{background:color-mix(in srgb,var(--hot) 84%,var(--ink))}
+#playground .caret-measure{
+ position:absolute;left:0;top:0;visibility:hidden;white-space:pre;
+ width:max-content;text-align:left;pointer-events:none
+}
+#playground .caret-bar{
+ position:absolute;left:0;top:0;background:var(--hot);
+ animation:work-caret 1.06s step-end infinite
+}
+@keyframes work-caret{0%{opacity:1}55%{opacity:0}}
+@media(prefers-reduced-motion:reduce){
+ #playground .caret-bar{animation:none}
+}
+@media(forced-colors:active){
+ #playground #editable:focus{outline:2px solid Highlight;caret-color:auto}
+}

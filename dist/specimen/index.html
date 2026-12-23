@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#141513">
+<title>Glyphs · Waltz Work</title>
+<meta name="description" content="Browse the complete Waltz Work character set. Compare ten weights, try alternate letters and copy characters or CSS.">
+<link rel="icon" href="../mill.svg" type="image/svg+xml">
+<link rel="preload" href="../WaltzWork-UI.woff2?v=088" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../system.css">
+<script defer src="../system.js"></script>
+<link rel="stylesheet" href="catalogue.css">
+<script defer src="catalogue-data.js"></script>
+<script defer src="catalogue.js"></script>
+</head>
+<body>
+<header data-shell class="site-head pad" id="top">
+ <a class="brand" href="../" aria-label="Waltz Work home"><i aria-hidden="true"></i>Waltz Work</a>
+ <nav id="site-nav" aria-label="Main navigation">
+  <a href="../in-use.html">In use</a><a href="../origins.html">Origins</a><a href="../playground.html">Playground</a><a href="../specimen/" aria-current="page">Glyphs</a>
+ </nav>
+ <a class="action hot" href="../WaltzWork-Display-0.88.zip" download title="Waltz Work Display · v0.88 · ZIP · 1613 KB">Download font</a>
+ <button class="menu" aria-label="Menu" aria-controls="site-nav" aria-expanded="false"><i></i><i></i></button>
+</header>
+<main data-layout="workbench" id="characters" class="catalogue pad">
+ <div class="cat-lead">
+  <h1>Glyphs</h1>
+  <p><span id="cat-count"></span> characters. Both cases use the same capital forms.</p>
+ </div>
+ <div class="cat-tools">
+  <div class="segments" id="cat-cuts" role="group" aria-label="Style">
+   <button type="button" data-beam="0" aria-pressed="true">Poster</button>
+   <button type="button" data-beam="1" aria-pressed="false">Beam</button>
+  </div>
+  <div class="slider"><label for="cat-weight">Weight</label><output for="cat-weight">550</output><input id="cat-weight" type="range" min="100" max="1000" step="10" value="550"></div>
+  <div class="slider"><label for="cat-width">Width</label><output for="cat-width">100%</output><input id="cat-width" type="range" min="80" max="125" step="1" value="100"></div>
+  <div class="slider"><label for="cat-round">Roundness</label><output for="cat-round">50%</output><input id="cat-round" type="range" min="0" max="60" step="1" value="50"></div>
+ </div>
+ <div class="cat-layout">
+  <div class="segments" id="cat-view" role="group" aria-label="Browse glyphs">
+   <button type="button" aria-pressed="true" aria-controls="cat-groups">Grid</button>
+   <button type="button" aria-pressed="false" aria-controls="cat-comparison">Weight study</button>
+  </div>
+  <aside class="cat-inspector light" aria-label="Selected character">
+   <div class="cat-stage">
+    <div class="cat-art display" id="cat-art" aria-hidden="true"></div>
+   </div>
+   <div class="cat-details">
+    <div class="cat-info" aria-live="polite">
+     <h2 id="cat-name"></h2>
+     <div id="cat-identity"></div>
+     <span id="cat-mass" aria-label="Selected weight">550</span>
+    </div>
+    <div id="cat-variants" aria-label="Letter variants" role="group" hidden></div>
+    <div class="cat-copy">
+     <button type="button" id="cat-copy" class="text-link">Copy character</button>
+     <button type="button" id="cat-alias" class="text-link">Copy lowercase</button>
+     <button type="button" id="cat-copy-css" class="text-link">Copy CSS</button>
+     <span id="cat-status" role="status"></span>
+    </div>
+   </div>
+  </aside>
+  <div class="cat-results">
+   <div id="cat-groups"></div>
+   <div id="cat-comparison" hidden></div>
+  </div>
+ </div>
+ <noscript>Enable JavaScript to explore the character set.</noscript>
+</main>
+<footer data-shell class="site-foot pad chapter">
+ <h2>Go deeper</h2>
+ <nav class="directory" aria-label="Explore Waltz Work"><a href="../origins.html"><span>Origins <small>Story &amp; photographs</small></span><i aria-hidden="true"></i></a><a href="../playground.html"><span>Playground <small>Try the font &amp; copy CSS</small></span><i aria-hidden="true"></i></a><a href="../in-use.html"><span>In use <small>Poster collection</small></span><i aria-hidden="true"></i></a></nav>
+ <a class="sign" href="#top"><img src="../signature.svg" alt="Waltz Work · Back to top" width="750" height="102" loading="lazy"></a>
+ <div class="foot"><span>Waltz Work Display · v0.88</span><a class="text-link" href="../WaltzWork-Display.woff2?v=088" download>Webfont · 984 KB</a><a class="text-link" href="../WaltzWork-Display.ttf?v=088" download="WaltzWork-Display-0.88.ttf">Variable TTF · 4.75 MB</a></div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#eae8df">
+<meta name="robots" content="noindex">
+<title>Waltz Work · Storyboard</title>
+<meta name="description" content="Twelve shots and five motion tests for a film about a typeface found on a steel beam.">
+<meta property="og:image" content="https://waltztype.com/motion/storyboard/frames/opening-c.webp">
+<link rel="icon" href="../../mill.svg">
+<link rel="preload" href="../../WaltzWork-UI.woff2?v=088" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../WaltzWork-Display.woff2?v=088" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../system.css">
+<link rel="stylesheet" href="board.css">
+<script src="board.js" defer></script>
+</head>
+<body class="light stock">
+<header>
+ <a class="logo" href="../../"><img src="../../mill.svg" alt="" width="36" height="36">Waltz Work</a>
+ <nav aria-label="Project"><a href="./">Storyboard 02</a><button id="print">Print board</button></nav>
+</header>
+<main>
+ <div class="intro">
+  <h1>Board 01</h1>
+  <div class="stats"><strong>12 shots &nbsp; / &nbsp; 50 seconds</strong><span>36 frames &nbsp; / &nbsp; 5 motion tests</span></div>
+ </div>
+ <nav class="rail" aria-label="Shot timeline">
+  <div id="strip"></div>
+  <div class="locator"><span id="where">00.0 &nbsp; / &nbsp; 50.0</span><span>Tap a frame to enlarge</span><a href="#fox">Skip to the fox <svg viewBox="0 0 24 24" aria-hidden="true"><path stroke="currentColor" fill="none" stroke-width="2.5" d="M12 2v19m-8-8 8 8 8-8"/></svg></a></div>
+ </nav>
+ <div id="board"></div>
+ <noscript>Enable JavaScript to view the storyboard and play the motion tests.</noscript>
+</main>
+<footer><a href="../#section">Review all 21 studies</a><button id="top">Back to top ↑</button></footer>
+<dialog aria-labelledby="focus">
+ <div class="viewer">
+  <div class="head"><span id="focus"></span><button id="close" aria-label="Close viewer"><svg viewBox="0 0 28 28"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 4l20 20M24 4 4 24"/></svg></button></div>
+  <div id="view">
+   <img id="still" width="1080" height="1080" alt="">
+   <video hidden id="movie" width="1080" height="1080" playsinline controls></video>
+   <span id="loading" hidden>Loading motion test…</span>
+  </div>
+  <div id="choices"></div>
+  <div class="pager"><button id="prev" aria-label="Previous frame"><svg viewBox="0 0 36 28"><path d="M15 2 3 14l12 12M3 14h30"/></svg></button>
+  <div id="details" aria-live="polite"></div><button id="next" aria-label="Next frame"><svg viewBox="0 0 36 28"><path d="M21 2l12 12-12 12M33 14H3"/></svg></button></div>
+ </div>
+</dialog>
+</body>
+</html>

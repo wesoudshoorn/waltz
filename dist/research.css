@@ -1,0 +1,39 @@
+/* Each photograph, control and caption follows the same reading measure. */
+.notes .story{max-width:38em;margin-inline:auto;text-align:left;container-type:inline-size}
+.notes h1{--glyph-size:13.6cqw;font-size:var(--glyph-size)}
+.notes section{margin-top:var(--space)}
+.notes p,.notes ul{line-height:1.65}
+.notes .story>p,.notes section>p,.notes ul,.notes .source-landscape{margin-top:var(--gap-m)}
+.notes p+p{margin-top:.9em}
+.notes a{text-decoration:underline;text-underline-offset:.22em}
+.notes a:has(img){cursor:zoom-in}
+.notes .source-landscape>a{display:block}
+.notes .source-landscape img{width:100%;height:auto}
+.notes .source-landscape>a.beam-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap-s);cursor:zoom-in}
+.notes .beam-details svg{display:block;width:100%;height:auto;overflow:hidden}
+.notes .beam-details image{filter:contrast(2.15) brightness(.98)}
+.notes .beam-details path{stroke:var(--hot);stroke-width:clamp(1.35px,.75cqw,3px);stroke-linejoin:round}
+.notes .source-landscape+p{margin-top:var(--gap-m)}
+.notes .reference-control{position:sticky;top:0;background:var(--stock);z-index:2;padding-block:var(--gap-m)}
+.notes .reference-control .slider{margin:0}
+.notes .photo-grid{gap:var(--space)}
+.notes figure{min-width:0;scroll-margin-block-start:calc(var(--control) + 2 * var(--gap-m) + 3em)}
+.notes .strip-window{overflow:hidden}
+.notes .strip-photo{min-width:0}
+.notes figcaption{margin-top:var(--gap-s);line-height:1.5;font-size:var(--text);font-weight:610}
+.notes figcaption p{margin-top:.25em;font-weight:410;font-size:var(--text-xs)}
+.notes ul{list-style:none;padding:0;overflow-wrap:anywhere}
+.notes li+li{margin-top:.85em}
+/* At reading width, give the roll angle its own row and keep the section switch full-width. */
+.notes .mill-demo,.notes .mill-demo+p{margin-top:var(--gap-m)}
+.notes .mill-scene{aspect-ratio:1120/620}
+.notes .mill-scene span{font-size:var(--text-xs)}
+.notes .mill-scene.section-view span{font-size:var(--text)}
+.notes .mill-controls{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:var(--gap-s)}
+.notes .mill-controls label{display:none}
+.notes #mill-position{width:100%}
+.notes .mill-views{grid-column:1/-1}
+@container (max-width:34rem){
+ .notes .mill-scene{aspect-ratio:800/620}
+ .notes .mill-scene:not(.section-view) span{display:none}
+}

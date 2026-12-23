@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#141513">
+<meta name="description" content="Edit a headline, try both cuts of Waltz Work and choose your letterforms. Take the settings with you as CSS.">
+<title>Playground · Waltz Work</title>
+<link rel="icon" href="mill.svg" type="image/svg+xml">
+<link rel="preload" href="WaltzWork-UI.woff2?v=088" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="system.css">
+<script defer src="system.js"></script>
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="caret.css">
+<script defer src="caret.js"></script>
+<script defer src="site.js"></script>
+</head>
+<body>
+<header data-shell class="site-head pad" id="top">
+ <a class="brand" href="./" aria-label="Waltz Work home"><i aria-hidden="true"></i>Waltz Work</a>
+ <nav id="site-nav" aria-label="Main navigation">
+  <a href="in-use.html">In use</a><a href="origins.html">Origins</a><a href="playground.html" aria-current="page">Playground</a><a href="specimen/">Glyphs</a>
+ </nav>
+ <a class="action hot" href="WaltzWork-Display-0.88.zip" download title="Waltz Work Display · v0.88 · ZIP · 1613 KB">Download font</a>
+ <button class="menu" aria-label="Menu" aria-controls="site-nav" aria-expanded="false"><i></i><i></i></button>
+</header>
+<main data-layout="workbench" class="standalone">
+ <section class="pad machine" id="playground">
+  <div class="bench">
+   <div class="paper light">
+    <div class="between">
+     <label class="picker"><select id="sample" aria-label="Sample text">
+      <option value="THE QUICK|BROWN FOX|JUMPS OVER|THE LAZY DOG.">Quick brown fox</option>
+      <option value="" id="your-text" hidden>Your text</option>
+      <option value="WALTZ WORK">Waltz Work</option>
+      <option value="FORGED FROM|STEEL">Forged from steel</option>
+      <option value="HUTA KRÓL.|NP 28">Beam mark</option>
+      <option value="HEAVY|INDUSTRY">Heavy industry</option>
+      <option value="PRECISELY|SLICED">Precisely sliced</option>
+      <option value="LOOSE|SCREWS">Loose screws</option>
+      <option value="I LOST MY|TEMPER">I lost my temper</option>
+      <option value="BALLS OF|STEEL">Balls of steel</option>
+      <option value="SPARKS|FLY">Sparks fly</option>
+      <option value="NIGHT SHIFT">Night shift</option>
+      <option value="ZAŻÓŁĆ|GĘŚLĄ JAŹŃ">Polish</option>
+      <option value="0123456789">Figures</option>
+      <optgroup label="Try a feature">
+       <option value="WOOOP|WOOOP">Roundness</option>
+       <option value="LOOSE|LETTERS">Hand setting</option>
+       <option value="FEEL|THE HEAT">Crossbars</option>
+       <option value="HEAVY PLATES|MADE IN THE|STEELWORKS">All 13 alternates</option>
+       <option value="MILL|TOWN|WALTZ">M I W T forms</option>
+       <option value="KILN|WORK|KRAKÓW">K shapes</option>
+       <option value="WALTZ WORK|STAL STEEL|BUILT TO LAST">Kerning pairs</option>
+       <option value="AVATAR|O/S [20-37]">Mill marks</option>
+      </optgroup>
+      <optgroup label="More samples">
+       <option value="HOT|ROLLED">Hot rolled</option>
+       <option value="WALTZ WORK|WALZ WORK">Waltz and Walz</option>
+       <option value="NOCNA|ZMIANA">Nocna zmiana</option>
+       <option value="ROUND|BILLETS">Round billets</option>
+       <option value="ROLLING|MILL">Rolling mill</option>
+       <option value="HAMOWNIA">Hamownia</option>
+       <option value="BUILT|TO LAST">Built to last</option>
+      </optgroup>
+     </select></label>
+     <button id="expand" class="text-link" aria-pressed="false" title="Full screen">
+      <span>Full screen</span>
+      <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+       <path d="M2 8V2H8 M12 2H18V8 M18 12V18H12 M8 18H2V12"/>
+       <path d="M2 8H8V2 M12 2V8H18 M18 12H12V18 M8 18V12H2"/>
+      </svg>
+     </button>
+     <button class="flip" aria-pressed="false" id="invert" title="Invert"><i></i><span>Invert</span></button>
+    </div>
+    <div class="writing"><textarea aria-label="Edit the sample" id="editable" class="display" spellcheck="false" autocomplete="off" autocorrect="off" maxlength="240" wrap="off" rows="4">THE QUICK
+BROWN FOX
+JUMPS OVER
+THE LAZY DOG.</textarea><div id="sentence" class="display" aria-hidden="true" hidden></div></div>
+   </div>
+   <div class="rack">
+    <div class="between rack-heading"><h1>Playground</h1><button id="reset" type="button" title="Reset all settings and keep the text" disabled>Reset style</button></div>
+    <div class="settings" id="settings" role="region" aria-label="Type settings" tabindex="0">
+     <div id="style-options" class="panel">
+    <div id="styles" role="group" aria-label="Base style" class="cut-options">
+     <button data-base="poster" aria-pressed="true"><b>Poster</b><span>Balanced for headlines and posters</span></button>
+     <button data-base="beam" aria-pressed="false"><b>Beam</b><span>Closer to the original painted beam</span></button>
+    </div>
+    <div class="slider"><label for="wght">Weight</label><output for="wght">750</output><input type="range" min="100" max="1000" value="750" step="10" id="wght"></div>
+    <div class="slider"><label for="wdth">Width</label><output for="wdth">100%</output><input type="range" min="80" max="125" value="100" step="1" id="wdth"></div>
+    <div class="slider"><label for="bowl">Roundness</label><output for="bowl">50%</output><input id="bowl" type="range" min="0" max="60" value="50" step="1" aria-description="Square at 0. Original at 50. Softer at 60."></div>
+    <div class="slider"><label for="drift">Hand setting</label><output for="drift">0%</output><input id="drift" type="range" min="0" max="100" value="0" step="1" aria-description="Tilt and shift letters along the baseline. Advances stay fixed."></div>
+    <div class="slider"><label for="xbar">Crossbar</label><output for="xbar">0%</output><input id="xbar" type="range" min="-100" max="100" value="0" step="1" aria-description="Raise or lower the bars of A, E, F and H. Zero keeps their original positions."></div>
+    <div class="slider"><label for="lean">Slant</label><output for="lean">0°</output><input id="lean" type="range" min="-6" max="6" value="0" step="0.1" aria-description="Lean left or right by up to six degrees. Zero is upright."></div>
+     </div>
+     <div id="letters" class="panel">
+      <div class="between"><h3>Letters<small id="form-count"></small></h3></div>
+      <div id="forms" aria-label="Character alternatives"></div>
+      <div class="between" id="letter-actions" hidden><button class="toggle" aria-pressed="true" id="apply-forms">Custom letters</button><button id="clear" class="text-link">Clear letters</button></div>
+      <p id="detail" aria-live="polite">Choose a form to change that letter throughout your text.</p>
+     </div>
+     <div class="panel">
+      <div class="between"><h3>Typesetting</h3><button class="toggle" id="fit" title="Adjust the font size to fit the preview. Drag Size to set it manually." aria-pressed="true">Auto size</button></div>
+      <div class="slider"><label for="size">Size</label><output for="size"></output><input id="size" type="range" min="14" max="420" step="1" value="120"></div>
+      <div class="slider"><label for="tracking">Tracking</label><output for="tracking">0%</output><input id="tracking" type="range" min="-5" max="25" step="1" value="0" aria-describedby="tracking-note">
+       <p id="tracking-note" hidden>Number frames need 0% tracking. <button id="unframe">Turn off frames</button></p>
+      </div>
+      <div class="slider"><label for="leading">Line height</label><output for="leading">100%</output><input id="leading" type="range" min="85" max="180" step="1" value="100"></div>
+      <div class="segments" id="alignment" role="group" aria-label="Text alignment"><button data-align="left">Left</button><button data-align="center" aria-pressed="true">Center</button><button data-align="right">Right</button></div>
+     </div>
+     <div class="panel" id="features">
+      <div class="between"><h3>OpenType</h3></div>
+      <button class="toggle mono" aria-pressed="false">Monospaced</button>
+      <button class="toggle" data-tag="kern" title="Apply the font’s spacing adjustments for individual pairs" aria-pressed="true">Pair kerning</button>
+      <button class="toggle" data-tag="calt" aria-pressed="true">Number frames <span>[20-37]</span></button>
+      <button class="toggle" data-tag="dlig" aria-pressed="false">O/S ligature</button>
+      <p id="feature-note" aria-live="polite">Type [20] or [20-37] for a framed number.</p>
+     </div>
+    </div>
+    <div class="actions"><button class="action hot export-css">Get CSS</button><a class="action outline" href="WaltzWork-Display.woff2?v=088" download>Webfont</a></div>
+   </div>
+  </div>
+ </section>
+</main>
+<footer data-shell class="site-foot pad chapter">
+ <h2>Go deeper</h2>
+ <nav class="directory" aria-label="Explore Waltz Work"><a href="origins.html"><span>Origins <small>Story &amp; photographs</small></span><i aria-hidden="true"></i></a><a href="specimen/"><span>Glyphs <small>Characters &amp; weights</small></span><i aria-hidden="true"></i></a><a href="in-use.html"><span>In use <small>Poster collection</small></span><i aria-hidden="true"></i></a></nav>
+ <a class="sign" href="#top"><img src="signature.svg" alt="Waltz Work · Back to top" width="750" height="102" loading="lazy"></a>
+ <div class="foot"><span>Waltz Work Display · v0.88</span><a class="text-link" href="WaltzWork-Display.woff2?v=088" download>Webfont · 984 KB</a><a class="text-link" href="WaltzWork-Display.ttf?v=088" download="WaltzWork-Display-0.88.ttf">Variable TTF · 4.75 MB</a></div>
+</footer>
+<dialog id="code">
+ <div class="modal-head"><h3>Use this style</h3><button class="close" aria-label="Close CSS"></button></div>
+ <p>All styles use one WOFF2 file. Place it beside your stylesheet, paste this CSS and add the class <code>waltz-work</code> to your text.</p>
+ <p id="hand-note" hidden>Hand setting uses HSET to shift the baseline. Apps that ignore this feature may show only the tilt.</p>
+ <pre><code id="snippet"></code></pre>
+ <div class="actions"><button class="action hot" id="copy">Copy CSS</button><a class="action outline" href="WaltzWork-Display.woff2?v=088" download>Get webfont</a></div>
+ <p id="copy-status" role="status"></p>
+</dialog>
+</body>
+</html>

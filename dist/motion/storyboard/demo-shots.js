@@ -1,0 +1,31 @@
+/* Frame numbers at 30fps. Three comparison frames per playable scene. */
+const shots=[
+ {id:'mark',title:'On the beam',short:'',length:72,at:[2,23,65],labels:['Paint','NP 28','Beam A'],
+ note:'The A on the living-room beam becomes the first letter of the alphabet. The photograph leaves as soon as the outlines meet.',
+ cues:['The original raised mark.','Huta Król. NP 28 · The beam in Wes’s living room.','Beam A · Weight 550 · Width 100%'],sample:'beam-a',link:'Try Beam'},
+ {id:'alphabet',title:'A through Z',short:'A–Z',length:168,at:[12,60,150],labels:['ABC','Full A–Z','More glyphs'],
+ note:'Hold all 26 capitals together. The Z picks up an acute, then a dot. Pull back to the Polish letters, figures and symbols.',
+ cues:['The first three letters at weight 430.','All 26 capitals stay in view for 71 frames.','Nine Polish capitals, ten digits and a selection of signs.'],href:'../../specimen/',link:'All glyphs'},
+ {id:'axes',title:'Weight & width',short:'Axes',length:192,at:[6,73,135],labels:['100 · 80%','800 · 80%','800 · 125%'],
+ note:'MASS goes from 100 to 1000, then settles at 800. Keep that weight and pull the width from 80% to 125%. The caps stay the same height.',
+ cues:['Weight 100 · Width 80%','Weight 800 · Width 80%','Weight 800 · Width 125%'],sample:'mass',link:'Try MASS'},
+ {id:'choose',title:'Pick the letters',short:'Letters',length:192,at:[38,86,110],labels:['Wide W','Extra A','L returns'],
+ note:'Four Ws, three As, two Ls and two Ts. Pick a shape and watch it land in WALTZ. Weight stays at 680 and width at 92%.',
+ cues:['W · Base, Classic, Wide, Extra','A · A wider stance and a lower crossbar.','L · The head and foot pick up small returns.'],sample:'letterpick',link:'Try WALTZ'},
+ {id:'fox',title:'Same sentence',short:'Fox',length:192,at:[36,114,174],labels:['Regular','Six swaps','Hand-set'],old:true,
+ note:'Read the fox in regular. Switch I, W, L, A, Y and P one by one. Then add weight and let the letters sit a little unevenly on the line.',
+ cues:['Weight 400 · Default forms','Weight 400 · Six alternate letters','Weight 820 · Six alternates · Hand setting 92%'],sample:'fox-hand',link:'Try the fox'},
+ {id:'cover',title:'Overtime',short:'Print',length:144,at:[8,70,96],labels:['Cover','Spread','Issue 28'],
+ note:'A magazine about work and play. The heavy masthead gives way to a spread in three weights. Five o’clock strikes and the date becomes the issue number.',
+ cues:['Masthead · Weight 945 · Width 81%','Feature opener · 420, 950 and 990','The same 28 sits on the dial and the cover.'],sample:'overtime',link:'Try the cover'},
+ {id:'night',title:'Night Shift',short:'Poster',length:144,at:[0,54,84],labels:['Poster','Hours','Lineup'],
+ note:'Two halves of a gig ticket slide apart. Follow the record into the centre label for the hours and the lineup, then spin back out.',
+ cues:['NIGHT and SHIFT use two widths.','A time range becomes the centre of the record.','The artist names take over the label.'],sample:'nightshift',link:'Try the title'},
+ {id:'split',title:'Split',short:'Sport',length:144,at:[17,81,122],labels:['Bib','Live clock','Result'],
+ note:'Bib 08 becomes a race clock. The digits sit in equal-width slots so the seconds can tick without a wobble. The winner’s name takes the finish line.',
+ cues:['Sprint identity · Number 08','Digits in fixed slots · Six degrees of slant','Result · NOWAK at weight 940 and width 113%'],sample:'split',link:'Try the result'},
+ {id:'fold',title:'Waltz Work',short:'Mark',length:144,at:[51,65,138],labels:['Fold','W','Wordmark'],old:true,
+ note:'Turn the name on edge to find the W. Pull back to the two-line mark. Both Ws share the same outline and the same width.',
+ cues:['The creases hold different shades.','A single W fills the frame.','Weight 940 · Width 100%'],sample:'two-ws',link:'Try the name'}
+];
+const reel={title:'Type in motion',id:'Waltz-Work-In-Motion',length:1392};

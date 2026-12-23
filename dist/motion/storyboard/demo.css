@@ -1,0 +1,75 @@
+/* Motion 02. Use the same frame viewer, font and paper as the first storyboard. */
+.intro{align-items:center;gap:4vw;padding:1vw 0 clamp(25px,3vw,48px)}
+.intro strong{display:block;margin:0 0 1.6em;font-size:clamp(15px,1.48vw,26px);letter-spacing:.04em;font-weight:610}
+.intro h1{font-size:min(14.4vw,22svh,265px);line-height:.806;letter-spacing:-.03em;font-weight:940;font-variation-settings:"wdth" 92}
+.intro .watch,.actionsDemo{display:flex;align-items:center;gap:0 1.1em;flex-wrap:wrap}
+.watch{margin-top:clamp(24px,3vw,52px);font-size:clamp(16px,1.5vw,25px);font-weight:650}
+.watch .play{min-height:2.8em;min-width:11em;font-size:1em;margin:0;background:var(--hot);color:var(--ink)}
+.watch .play:before{border-left-color:currentColor}
+.watch .play:hover{color:var(--paper);background:var(--ink)}
+.watch a,.actionsDemo a,footer .jump,#details .jump{text-decoration:underline;text-underline-offset:.22em;text-decoration-thickness:1px;letter-spacing:.02em;line-height:1.2}
+.watch a,.actionsDemo a{min-height:44px;display:inline-flex;align-items:center}
+.thumb{display:grid;grid-template-columns:repeat(2,1fr);flex-shrink:0;width:min(39vw,56svh,650px);background:var(--ink);aspect-ratio:1;position:relative}
+.thumb img{width:100%;height:auto}
+.thumb:hover:after{content:"";position:absolute;inset:0;border:3px solid var(--hot);pointer-events:none}
+#strip a{justify-content:center}
+#strip a.hasfilm:after{display:none}
+#strip .sectionName{display:inline-block;padding-left:.5em;font-weight:490;font-size:.92em}
+.rail .locator a{display:flex;align-items:center;color:inherit;letter-spacing:.02em;text-decoration:underline;text-underline-offset:3px}
+.rail .locator a:hover{color:#ad350a}
+.actionsDemo{margin-top:1.05em;gap:0 .92em}
+.actionsDemo .play{margin:0;padding:0 .82em;font-size:1em}
+.actionsDemo a{font-weight:630;font-size:1em}
+.play:enabled:hover{color:white}
+.shotBar{display:flex}
+.shotBar span{color:#bd3808;font-weight:680;letter-spacing:.035em}
+.shotBar .previous{color:var(--quiet);font-weight:520}
+.reel .viewer{width:min(calc(100dvh - 140px),96vw,1080px)}
+.reel #choices{display:none}
+#details a{font-weight:610}
+#details .jump{margin-left:.8em}
+.trail{display:flex;align-items:center;gap:2em}
+footer{font-size:1.1em}
+@media(max-width:1150px){#strip .sectionName{display:none}}
+@media(max-width:1000px){
+ .info{grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:0 1.45em}
+ .actionsDemo{grid-column:2;grid-row:3;margin:.7em 0 0 4px}
+ .info .shotBar{flex-wrap:wrap;gap:4px}
+}
+@media(max-width:690px){
+ .logo{font-size:1.06em}
+ header nav{gap:12px;font-size:14px}
+ header nav a:first-child{display:none}
+ .intro{display:flex;flex-direction:column;align-items:stretch;gap:18px;padding:8px 0 16px}
+ .intro strong{font-size:14px;margin:0 0 13px}
+ .intro h1{font-size:13.1vw;line-height:.92;white-space:nowrap;letter-spacing:-.034em}
+ .intro h1 br{display:none}
+ .opening{display:contents}
+ .intro .watch{margin:0;order:2;justify-content:space-between;gap:0 7px}
+ .thumb{width:min(100%,55svh);margin-inline:auto}
+ .watch .play{min-width:0;flex-grow:1;font-size:16px;margin-right:10px}
+ .watch a{font-size:15px}
+ .shotBar{line-height:1.28}
+ .frame .sub{line-height:1.22}
+ .actionsDemo{margin:10px 0 0}
+ .actionsDemo a{font-size:15px}
+ .actionsDemo .play{padding-inline:1em}
+ footer{font-size:14px;flex-wrap:wrap;margin:16px 0}
+ .trail{gap:10px;flex-wrap:wrap}
+ #strip a{font-size:15px}
+ .reel .viewer{width:min(100vw,calc(100dvh - 135px))}
+}
+@media(max-width:400px){.intro h1{font-size:12.7vw}.intro .watch{font-size:14px}.watch .play{font-size:14px}.watch a{font-size:14px}}
+@media print{
+ .actionsDemo,.rail,.intro{display:none}
+ .shot{border-bottom:1px solid #aaa;grid-template-columns:1fr repeat(3,1.15fr);gap:2mm;padding:10mm 0}
+ .shot:nth-child(4n+1){break-before:auto}
+ .shot:nth-child(3n+1){break-before:page}
+ .shot:first-child{break-before:auto}
+ .frame .sub time{display:none}
+}
+.endnote{font-size:var(--small);color:var(--quiet);letter-spacing:.025em;padding-top:1.8em}
+@media print{.endnote{display:none}}
+
+header nav .latest{display:inline-flex;color:#b43800;font-weight:760}
+@media(max-width:690px){header nav .latest{display:inline-flex!important}header nav a:nth-child(2),header nav button{display:none}}

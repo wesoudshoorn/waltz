@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Inspect Waltz Work outlines, compare letter shapes, proof Polish text and export custom static fonts.">
+<title>Studio · Waltz Work</title>
+<link rel="icon" href="mill.svg" type="image/svg+xml">
+<link rel="preload" href="WaltzWork-UI.woff2?v=088" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="system.css">
+<script defer src="system.js"></script>
+<link rel="stylesheet" href="studio-shell.css">
+<link rel="stylesheet" href="lab.css">
+<link rel="stylesheet" href="advanced.css">
+<script defer src="clipper.js"></script>
+<script defer src="geometry.js"></script>
+<script defer src="accents.js"></script>
+<script defer src="punctuation.js"></script>
+<script defer src="baseline-v06.js"></script>
+<script defer src="specimen/posters/runs.js"></script>
+<script defer src="advanced.js"></script>
+<script defer src="custom-export.js"></script>
+<script defer src="specimen/catalogue-data.js"></script>
+<script defer src="studio-weights.js"></script>
+<script defer src="lab.js"></script>
+<script>
+  // Keep the font picker from covering the preview after a choice.
+  document.addEventListener('DOMContentLoaded', () => {
+    const picker=document.querySelector('.lab-downloads')
+    document.addEventListener('click', e => {
+      if (!picker.contains(e.target) || e.target.closest('.lab-downloads a')) picker.open=false
+    })
+    document.addEventListener('keydown', e => {
+      if (e.key==='Escape' && picker.open){
+        picker.open=false
+        picker.querySelector('summary').focus()
+      }
+    })
+  })
+</script>
+</head>
+<body>
+<header data-shell class="site-head pad" id="top">
+ <a class="brand" href="./" aria-label="Waltz Work home"><i aria-hidden="true"></i>Waltz Work</a>
+ <nav id="site-nav" aria-label="Main navigation">
+  <a href="in-use.html">In use</a><a href="origins.html">Origins</a><a href="playground.html">Playground</a><a href="specimen/">Glyphs</a>
+ </nav>
+ <a class="action hot" href="WaltzWork-Display-0.88.zip" download title="Waltz Work Display · v0.88 · ZIP · 1613 KB">Download font</a>
+ <button class="menu" aria-label="Menu" aria-controls="site-nav" aria-expanded="false"><i></i><i></i></button>
+</header>
+<div class="studio-tools masthead">
+  <strong>Studio</strong>
+  <nav aria-label="Studio tools">
+    <button data-tab="weights" aria-controls="weights" aria-current="page">Weights</button>
+    <button data-tab="advanced" aria-controls="advanced">Design</button>
+    <button data-tab="inspector" aria-controls="inspector">Outline</button>
+    <button data-tab="proof" aria-controls="proof">Proof</button>
+    <button data-tab="wordmark" aria-controls="wordmark">Wordmark</button>
+    <button data-tab="audit" aria-controls="audit">Audit</button>
+  </nav>
+  <details class="lab-downloads">
+    <summary>Prototype archive</summary>
+    <div>
+      <a id="archive-v071" href="WaltzWork-0.71-VF.ttf" download>v0.71 · 5.17 MB</a>
+      <a href="WaltzWork-0.7-VF.ttf" download>v0.7 · 5.18 MB</a>
+      <a href="WaltzWork-0.6-VF.ttf" download>v0.6 · 2 MB</a>
+    </div>
+  </details>
+</div>
+<main data-layout="workbench" class="studio light pad">
+<section id="weights" class="workspace" aria-labelledby="weights-title">
+  <div class="workspace-head between">
+    <h1 id="weights-title">Weight study</h1>
+    <p>Compare ten weights of Waltz Work Display v0.88. Select a letter to enlarge it.</p>
+  </div>
+  <div class="study-tools">
+    <div class="segments" id="study-cuts" role="group" aria-label="Style"><button aria-pressed="true">Poster</button><button aria-pressed="false">Beam</button></div>
+    <div class="slider"><label for="study-width">Width</label><output for="study-width">100%</output><input type="range" min="80" max="125" step="1" value="100" id="study-width"></div>
+    <div class="slider"><label for="study-round">Roundness</label><output for="study-round">50%</output><input type="range" min="0" max="60" step="1" value="50" id="study-round"></div>
+    <label class="picker"><select id="study-set" aria-label="Character group"></select></label>
+    <input type="search" aria-label="Find letters or Unicode" id="study-search" placeholder="Find letters" autocomplete="off" spellcheck="false">
+    <button class="text-link" id="study-reset">Reset</button>
+    <div id="study-scale" aria-hidden="true"></div>
+  </div>
+  <div id="study-rows"></div>
+  <p id="study-empty" hidden role="status">No matching characters. Try a letter or a Unicode number.</p>
+  <div class="study-end between"><a class="text-link" href="specimen/">Full character set</a><a class="text-link" href="#top">Back to top</a></div>
+  <dialog id="study-zoom" aria-labelledby="study-label">
+    <div class="between"><span id="study-label"></span><button class="text-link" id="study-close" autofocus>Close</button></div>
+    <div class="study-detail"><span id="study-art" class="display"></span></div>
+    <div class="slider"><label for="study-weight">Weight</label><output for="study-weight"></output><input id="study-weight" type="range" min="100" max="1000" step="10"></div>
+    <div class="between"><button class="text-link" id="study-prev">Previous</button><span id="study-cut"></span><button class="text-link" id="study-next">Next</button></div>
+  </dialog>
+</section>
+<section id="inspector" class="workspace" hidden aria-labelledby="inspector-title">
+  <div class="workspace-head between">
+    <h1 id="inspector-title">Construction</h1>
+    <p>Inspect a point or reveal the tool path in the prototype drawing.</p>
+  </div>
+  <div class="bench workbench">
+    <div class="canvas-column"><div class="sticky-canvas">
+      <div class="canvas-head"><span id="glyph-title">A · U+0041</span><span id="glyph-mode">REGULAR · 400</span></div>
+      <div id="glyph-stage" class="glyph-stage" aria-label="Interactive glyph outline"></div>
+      <div class="canvas-foot"><span id="node-readout">Select a point on the outline.</span><div><button class="text-link" id="copy-path">Copy path</button><button class="text-link" id="download-svg">SVG export</button></div></div>
+      </div>
+
+    </div>
+    <aside class="inspector">
+      <div class="control-head"><h2>Drawing</h2><button class="text-link" id="reset-inspector">Reset</button></div>
+      <div class="glyph-library">
+        <h3>Glyphs <span id="glyph-count"></span></h3>
+        <div class="search-row"><input id="glyph-search" type="search" placeholder="Character / Unicode" aria-label="Find a character"><button id="glyph-prev" title="Previous character" aria-label="Previous character">‹</button><button id="glyph-next" title="Next character" aria-label="Next character">›</button></div>
+        <div class="filter-row" id="glyph-filters" aria-label="Character groups"></div>
+        <div id="glyph-grid" class="glyph-grid"></div><div class="pages between" id="glyph-grid-pages" hidden><button class="text-link">Previous</button><output></output><button class="text-link">Next</button></div>
+      </div>
+      <div class="control slider">
+        <label for="weight">Weight <output id="weight-value">400</output></label>
+        <input id="weight" type="range" min="100" max="1000" step="10" value="400">
+      </div>
+      <div class="control slider">
+        <label for="width">Width <output id="width-value">100%</output></label>
+        <input id="width" type="range" min="68" max="155" value="100">
+      </div>
+      <div class="control slider">
+        <label for="corner">Corner softness <output id="corner-value">30%</output></label>
+        <input id="corner" type="range" min="0" max="100" value="30">
+      </div>
+      <div class="control slider">
+        <label for="ends">Terminal softness <output id="ends-value">12%</output></label>
+        <input id="ends" type="range" min="0" max="100" value="12">
+      </div>
+      <div class="control" id="variant-control" hidden><label for="variant">Letterform</label><select id="variant"></select></div>
+      <div class="side-section">
+        <h3>Layers</h3>
+        <div class="toggle-grid">
+          <label><input id="layer-fill" type="checkbox" checked>Fill</label>
+          <label><input id="layer-outline" type="checkbox" checked>Outline</label>
+          <label><input id="layer-skeleton" type="checkbox" checked>Skeleton</label>
+          <label><input id="layer-nodes" type="checkbox" checked>Curve nodes</label>
+          <label><input id="layer-handles" type="checkbox" checked>Handles</label>
+          <label><input id="layer-metrics" type="checkbox" checked>Metrics</label>
+          <label><input id="layer-raw" type="checkbox">Raw union</label>
+          <label><input id="layer-dark" type="checkbox">Dark canvas</label>
+        </div>
+      </div>
+    </aside>
+  </div>
+  <div class="workspace-after">
+    <div id="metrics" class="metrics" aria-label="Outline metrics"></div>
+      <div class="compare-block">
+        <h2>Weight range</h2>
+        <div id="glyph-weight-strip" class="weight-strip"></div>
+      </div>
+  </div>
+</section>
+<section id="proof" class="workspace" hidden aria-labelledby="proof-title">
+  <div class="workspace-head between"><h1 id="proof-title">Proofing</h1><p>Check spacing and accents in the prototype. Scale sets the SVG export size.</p></div>
+  <div class="bench workbench">
+    <div class="canvas-column"><div class="sticky-canvas">
+      <div class="canvas-head"><span>Outlines</span><span id="proof-status"></span></div>
+      <div class="proof-stage" id="proof-stage"></div>
+      <div class="canvas-foot"><span id="proof-missing">All typed glyphs available.</span><button class="text-link" id="proof-download">SVG export</button></div>
+      </div>
+
+    </div>
+    <aside class="inspector">
+      <div class="control-head"><h2>Proof settings</h2><button class="text-link" id="reset-proof">Reset</button></div>
+      <div class="control"><label for="proof-text">Text</label><textarea id="proof-text" rows="5" spellcheck="false">ZAŻÓŁĆ GĘŚLĄ JAŹŃ.
+BUDUJEMY NOWĄ HUTĘ
+POCZTA POLSKA</textarea></div>
+      <div id="proof-presets" class="preset-list"></div>
+      <div class="control slider"><label for="proof-weight">Weight <output id="proof-weight-value">400</output></label><input type="range" id="proof-weight" min="100" max="1000" step="10" value="400"></div>
+      <div class="control slider"><label for="proof-size">Export scale <output id="proof-size-value">72 px</output></label><input type="range" id="proof-size" min="20" max="180" value="72"></div>
+      <div class="control slider"><label for="proof-track">Tracking <output id="proof-track-value">12</output></label><input type="range" id="proof-track" min="0" max="60" step="1" value="12"></div>
+      <div class="control slider"><label for="proof-line">Line spacing <output id="proof-line-value">145%</output></label><input type="range" id="proof-line" min="115" max="205" value="145"></div>
+      <div class="side-section toggle-grid">
+        <label><input id="proof-kern" type="checkbox" checked>Optical kerning</label><label><input id="proof-liga" type="checkbox" checked>Number frames</label><label><input id="proof-metrics" type="checkbox">Spacing marks</label><label><input id="proof-dark" type="checkbox">Dark canvas</label>
+      </div>
+      <div class="side-section"><h3>Pair inspection</h3><input id="pair-text" type="text" value="WA AL LT TZ WO OR RK ĄĆ ĘŁ ŹŻ" aria-label="Spacing pairs, separated by spaces"></div>
+    </aside>
+  </div>
+  <div class="workspace-after">
+    <div class="font-compare"><details id="font-proof-details"><summary>Compare the v0.71 prototype · 5.17 MB</summary><div id="font-proof" class="font-proof"></div><p>This is the archived four-axis font. The drawing above comes from the Studio outline engine.</p></details></div><div class="compare-block"><h2>Pair detail</h2><div class="pair-grid" id="pair-grid"></div></div>
+  </div>
+</section>
+<section id="wordmark" class="workspace" hidden aria-labelledby="wordmark-title">
+  <div class="workspace-head between"><h1 id="wordmark-title">Waltz Work</h1><p>Adjust the prototype’s letter pairs and compare weights at the same cap height.</p></div>
+  <div class="bench workbench">
+    <div class="canvas-column"><div class="sticky-canvas">
+      <div class="canvas-head"><span>Wordmark study</span><span id="wordmark-mode">OPTICAL KERNING</span></div>
+      <div id="wordmark-list"></div>
+      <div class="canvas-foot"><span>Select a weight to export it.</span><button class="text-link" id="wordmark-export">SVG export</button></div>
+      </div>
+
+    </div>
+    <aside class="inspector">
+      <div class="control-head"><h2>Wordmark</h2><button class="text-link" id="reset-wordmark">Reset</button></div>
+      <div class="control slider"><label for="wordmark-weight">Selected weight <output id="wordmark-weight-value">900</output></label><input id="wordmark-weight" type="range" min="700" max="1000" step="10" value="900"></div>
+      <div class="control slider"><label for="wordmark-track">Tracking <output id="wordmark-track-value">12</output></label><input id="wordmark-track" type="range" min="0" max="30" value="12"></div>
+      <div class="control slider"><label for="wordmark-space">Word space <output id="wordmark-space-value">34</output></label><input id="wordmark-space" type="range" min="10" max="70" value="34"></div>
+      <div class="side-section"><h3>Letter spacing adjustments</h3><p class="help">Positive values open a pair. Negative values tighten it.</p><div id="wordmark-pairs"></div></div>
+      <div class="side-section toggle-grid"><label><input id="wordmark-kern" type="checkbox" checked>Optical kerning</label><label><input id="wordmark-dark" type="checkbox">Dark canvas</label></div>
+    </aside>
+  </div>
+  <div class="workspace-after">
+    <div class="compare-block"><h2>Monograms</h2><div class="monograms" id="monograms"></div></div>
+  </div>
+</section>
+<section id="audit" class="workspace" hidden aria-labelledby="audit-title">
+  <div class="workspace-head between"><h1 id="audit-title">Outline audit</h1><p>Review prototype shapes at ten weights. Select any drawing to inspect its outline.</p></div>
+  <div class="audit-toolbar"><div id="audit-filter" class="filter-row"></div><label><input type="checkbox" id="audit-flagged">Flagged only</label><button id="run-audit" class="action black primary">Run full audit</button><button class="text-link" id="export-audit">Export CSV</button></div>
+  <div id="audit-summary" class="audit-summary">Select a group or run the full audit.</div>
+  <div class="audit-scroll"><table id="audit-table"><thead><tr><th>Glyph</th><th>100</th><th>200</th><th>300</th><th>400</th><th>500</th><th>600</th><th>700</th><th>800</th><th>900</th><th>1000</th><th>Geometry checks</th></tr></thead><tbody></tbody></table></div>
+</section>
+<section id="advanced" class="workspace" hidden aria-labelledby="advanced-title">
+  <div class="workspace-head between"><h1 id="advanced-title">Type design</h1><p>Experiment with the original four-axis prototype. Pin a letter to adjust it independently.</p></div>
+  <div class="bench workbench advanced-workbench">
+    <div class="design-main">
+    <section class="adv-proof" aria-label="Live text preview">
+      <div class="adv-preview-tools"><label for="adv-text">Edit text</label><div class="adv-preview-actions"><select id="adv-presets" aria-label="Text samples"><option value="">Choose sample</option></select><button id="adv-copy-svg" class="action outline adv-light">Export SVG</button></div></div>
+      <textarea id="adv-text" aria-label="Edit preview text" rows="1" spellcheck="false">WALTZ WORK</textarea>
+      <div id="adv-proof-stage" tabindex="0" aria-label="Edit the preview text" role="button"></div>
+      <div class="adv-preview-status"><span id="adv-proof-meta">Actual outlines · fixed scale</span><span id="adv-proof-context"></span></div>
+    </section>
+    </div>
+    <aside class="inspector advanced-inspector">
+      <div class="control-head"><h2>Whole face</h2><button class="text-link" id="adv-reset">Reset all</button></div>
+      <div id="adv-global-controls"></div>
+      <details class="side-section"><summary>Corner adjustments</summary><div id="adv-cutter-controls"></div></details>
+      <details class="side-section"><summary>Individual letters</summary><div class="control"><label for="adv-search">Find a glyph</label><input id="adv-search" type="search" placeholder="A, Ą, Ł, ? or Unicode"></div><div id="adv-inventory" class="adv-inventory glyph-grid"></div><div class="pages between" id="adv-inventory-pages" hidden><button class="text-link">Previous</button><output></output><button class="text-link">Next</button></div><div id="adv-local" class="adv-local"><div class="adv-title mini"><strong id="adv-local-title">A</strong><button id="adv-pin" class="action outline adv-light">Pin this glyph</button></div><p id="adv-local-note" class="help"></p><div id="adv-local-controls"></div><div class="control" id="adv-variant-control"><label for="adv-variant">Variant</label><select id="adv-variant"></select></div></div><div id="adv-pins"></div></details>
+      <details class="side-section"><summary>Features and alternates</summary><div class="adv-feature-list"><label><input type="checkbox" id="adv-kern" checked>Optical kerning</label><label><input type="checkbox" id="adv-liga" checked>Historical ligatures</label><label><input type="checkbox" id="adv-skeleton">Tool centerline (anatomy only)</label></div><p class="help">Try O/S, [20] or [20-37].</p><div id="adv-feature-variants"></div></details>
+      <div class="side-section adv-export"><button id="custom-font-export" class="action black adv-dark">Export static TTF</button><button id="adv-export-settings" class="action outline adv-light">Save settings as JSON</button><p>This experimental export fixes the current shapes in a static font. For the variable release and CSS, <a href="playground.html#letters">open Playground</a>.</p><p id="custom-export-status" aria-live="polite"></p><a class="action outline adv-light" href="origins.html#process-story">Construction notes</a></div>
+    </aside>
+  </div>
+  <div class="workspace-after">
+    <div class="canvas-column adv-analysis">
+      <div class="adv-title"><div><small id="adv-glyph-meta">A · U+0041</small><strong>Tool geometry</strong></div><div class="adv-inline"><label>Baseline <select id="adv-baseline-mode"><option value="sharp">Sharp tool</option><option value="v06">V0.6 geometry</option></select></label><label>Detail <select id="adv-detail"></select></label></div></div>
+      <div class="adv-comparisons"><div class="adv-plate"><div class="adv-label"><span id="adv-baseline-label">Sharp construction</span></div><div id="adv-baseline"></div><div id="adv-zoom-base" class="adv-zoom"></div></div><div class="adv-plate adv-corrected"><div class="adv-label">Corrected outline</div><div id="adv-corrected"></div><div id="adv-zoom-corrected" class="adv-zoom"></div></div></div>
+      <div id="adv-summary" class="adv-summary"></div>
+      <div class="compare-block"><h2>Across ten weights</h2><div class="adv-weights" id="adv-weights"></div></div>
+      <div class="font-compare"><details id="adv-vf-details"><summary>Preview the v0.71 prototype · 5.17 MB</summary><div id="adv-vf-stage" class="font-proof"></div><p>This sample uses global axes and features. Pinned letters and individual corner adjustments apply to the outline preview and static export. Extreme settings may distort the variable font.</p></details></div>
+    </div>
+  </div>
+</section>
+</main>
+<template id="empty-template"><p class="missing">This glyph has no outline yet.</p></template>
+</body>
+</html>

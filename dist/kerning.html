@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kerning · Waltz Work</title>
+<meta name="description" content="Compare Waltz Work letter pairs across weights and widths. Check real words, adjust the spacing and keep a proof list.">
+<link rel="icon" href="mill.svg" type="image/svg+xml">
+<link rel="preload" href="WaltzWork-UI.woff2?v=088" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="system.css">
+<script defer src="system.js"></script>
+<link rel="stylesheet" href="pair-lab.css">
+<script defer src="spacing-data.js"></script>
+<script defer src="spacing.js?v=scan"></script>
+<script defer src="pair-profiles.js?v=scan"></script>
+<script defer src="pair-model.js?v=scan"></script>
+<script defer src="pair-lab.js?v=scan"></script>
+</head>
+<body>
+<header data-shell class="site-head pad" id="top">
+ <a class="brand" href="./" aria-label="Waltz Work home"><i aria-hidden="true"></i>Waltz Work</a>
+ <nav id="site-nav" aria-label="Main navigation">
+  <a href="in-use.html">In use</a><a href="origins.html">Origins</a><a href="playground.html">Playground</a><a href="specimen/">Glyphs</a>
+ </nav>
+ <a class="action hot" href="WaltzWork-Display-0.88.zip" download title="Waltz Work Display · v0.88 · ZIP · 1613 KB">Download font</a>
+ <button class="menu" aria-label="Menu" aria-controls="site-nav" aria-expanded="false"><i></i><i></i></button>
+</header>
+<main data-layout="workbench" class="standalone" id="kerning">
+ <div class="bench pair-bench">
+  <section class="light proof-side" aria-label="Compare spacing">
+   <div class="proof-pin">
+    <div class="segments" id="versions" role="group" aria-label="Compare versions">
+     <button data-view="old">v0.84</button><button data-view="current" aria-pressed="true">v0.88</button><button data-view="edit">Your edit</button>
+    </div>
+    <div class="ink-stage"><div class="display specimen-run" id="big-pair"></div></div>
+    <div class="word-stage"><div class="display specimen-run" id="proof-word"></div></div>
+    <div class="between pair-read"><span id="version-read"></span><strong id="kern-read"></strong></div>
+   </div>
+   <div class="pair-edit">
+    <div class="slider"><label for="delta">Adjust pair</label><output for="delta" id="delta-value">0</output><input type="range" id="delta" min="-300" max="200" step="1" value="0"></div>
+    <div class="fine-edit"><button id="closer" class="action outline" title="Tighten five units">−5</button><button id="wider" class="action outline" title="Open five units">+5</button><button id="save" class="action black">Save edit</button><button class="action hot" id="next">Next pair</button></div>
+    <p id="cue"></p>
+    <div id="edit-note" role="status"></div>
+   </div>
+  </section>
+  <section class="dark pair-side" aria-label="Choose a letter pair">
+   <div class="between pair-heading"><h1 class="title-sm">Kerning</h1><div class="segments" id="styles" role="group" aria-label="Style"><button data-cut="poster" aria-pressed="true">Poster</button><button data-cut="beam">Beam</button></div></div>
+   <div class="pair-axes">
+    <div class="slider"><label for="weight">Weight</label><output for="weight" id="w-out">750</output><input type="range" id="weight" min="100" max="1000" value="750" step="10"></div>
+    <div class="slider"><label for="width">Width</label><output for="width" id="d-out">100%</output><input type="range" id="width" min="80" max="125" value="100" step="1"></div>
+   </div>
+   <div class="pair-tools">
+    <label class="picker"><select id="order" aria-label="Review list">
+     <option value="short">Watchlist</option><option value="issue">Most uneven</option><option value="open">Most open</option><option value="tight">Tightest</option><option value="change">Biggest changes</option><option value="polish">Polish accents</option><option value="alpha">All 1,225 pairs</option><option value="saved">Saved edits</option>
+    </select></label>
+    <input type="text" id="find" aria-label="Find a pair, for example LT" placeholder="Find pair" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="characters">
+   </div>
+   <div class="pair-head" aria-hidden="true"><span>Pair</span><span>Air</span><span>Min gap</span><span>Kern</span></div>
+   <div class="pair-rows" id="rows" role="group" aria-label="Review pairs"></div>
+   <div class="between pages"><button class="text-link" id="prev-page">Back</button><span id="count"></span><button class="text-link" id="next-page">More</button></div>
+   <div class="between pair-files"><button class="text-link" id="show-saved">Saved (0)</button><button class="text-link" id="remove" hidden>Remove edit</button><button class="text-link" id="csv" disabled>Export CSV</button></div>
+   <p class="local" id="local">Saved edits stay in this browser. The font download stays unchanged.</p>
+  </section>
+ </div>
+ <section class="pad chapter light stock pair-guide">
+  <h2>Reading the gaps</h2>
+  <div class="guide-grid">
+   <div><h3>Start with a word</h3><p>Switch between versions at the same size. Read the orange pair in context, then look at its neighbours. In WALTZ, check AL and TZ each time you move LT. A good pair should let you read the whole word in one pass.</p></div>
+   <div><h3>Air and minimum gap</h3><p>Air estimates the space between two outlines in 40 horizontal bands. Deep pockets count less. Two straight H stems give about <span id="hh">114</span> units here. Curves and diagonals often need a different score.</p><p>Min gap finds the closest horizontal gap across 1,000 rows of the capitals at each measured size. Between sizes the values are interpolated. It can miss accents, tails and space below the baseline. Most uneven flags large departures from HH and narrow gaps. Use it to pick what to inspect.</p></div>
+   <div><h3>Change one thing</h3><p>Kern is the pair adjustment in a 1,400-unit em. Minus closes the gap. Plus opens it. Try five units at a time. The list shows v0.88 at the original roundness. The slider adds your change to that version.</p><p>Check Poster and Beam at the narrowest heavy setting and again at the lightest wide setting. A fix that only works in one corner belongs at that end of the axis.</p></div>
+   <div><h3>Check both sides</h3><p>Read HILH, HLIH and HIIH. If every neighbour crowds I, its side spacing needs attention. If only IL looks tight, keep the change local. Try AĄ, ŁT and ÓV to catch problems around the Polish forms.</p><p>Save the pairs you would change, then export the CSV. Each row includes the cut, weight, width and your proposed value.</p><a class="text-link" href="playground.html?sample=kerning">Try a full headline</a></div>
+  </div>
+ </section>
+</main>
+<footer data-shell class="site-foot pad chapter">
+ <h2>Go deeper</h2>
+ <nav class="directory" aria-label="Explore Waltz Work"><a href="origins.html"><span>Origins <small>Story &amp; photographs</small></span><i aria-hidden="true"></i></a><a href="specimen/"><span>Glyphs <small>Characters &amp; weights</small></span><i aria-hidden="true"></i></a><a href="playground.html"><span>Playground <small>Try the font &amp; copy CSS</small></span><i aria-hidden="true"></i></a><a href="in-use.html"><span>In use <small>Poster collection</small></span><i aria-hidden="true"></i></a></nav>
+ <a class="sign" href="#top"><img src="signature.svg" alt="Waltz Work · Back to top" width="750" height="102" loading="lazy"></a>
+ <div class="foot"><span>Waltz Work Display · v0.88</span><a class="text-link" href="WaltzWork-Display.woff2?v=088" download>Webfont · 984 KB</a><a class="text-link" href="WaltzWork-Display.ttf?v=088" download="WaltzWork-Display-0.88.ttf">Variable TTF · 4.75 MB</a></div>
+</footer>
+</body>
+</html>

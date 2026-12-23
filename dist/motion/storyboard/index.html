@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#eae8df">
+<meta name="robots" content="noindex">
+<title>Waltz Work · Type in motion</title>
+<meta name="description" content="Nine playable scenes. Try the letters, change the width and see Waltz Work in print, on a record and at the finish line.">
+<meta property="og:image" content="https://waltztype.com/motion/storyboard/frames/cover-a.webp">
+<link rel="icon" href="../../mill.svg">
+<link rel="preload" href="../../WaltzWork-UI.woff2?v=088" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../WaltzWork-Display.woff2?v=088" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../system.css">
+<link rel="stylesheet" href="board.css">
+<link rel="stylesheet" href="demo.css">
+<script src="demo-shots.js" defer></script>
+<script src="demo-view.js" defer></script>
+</head>
+<body class="light stock">
+<header>
+ <a class="logo" href="../../"><img src="../../mill.svg" alt="" width="36" height="36">Waltz Work</a>
+ <nav aria-label="Project"><a href="../film/" class="latest">New film 16:9</a><a href="../#section">Motion studies</a><a href="first.html">Storyboard 01</a><button id="print">Print board</button></nav>
+</header>
+<main>
+ <div class="intro">
+  <div class="opening">
+   <div>
+    <strong>Storyboard 02 &nbsp; / &nbsp; Nine scenes</strong>
+    <h1>Type in <br>motion</h1>
+   </div>
+   <div class="watch">
+    <button class="play" id="all">Play all &nbsp; 46.4s</button>
+    <a href="frames/Waltz-Work-In-Motion.mp4" download>MP4 ↓</a>
+   </div>
+  </div>
+  <button class="thumb" aria-label="Watch all nine scenes">
+   <img width="1080" height="1080" fetchpriority="high" src="frames/axes-c.webp" alt="">
+   <img width="1080" height="1080" fetchpriority="high" src="frames/cover-a.webp" alt="">
+   <img width="1080" height="1080" fetchpriority="high" src="frames/night-a.webp" alt="">
+   <img width="1080" height="1080" fetchpriority="high" src="frames/choose-b.webp" alt="">
+  </button>
+ </div>
+ <nav class="rail" aria-label="Shot timeline">
+  <div id="strip"></div>
+  <div class="locator"><span id="where">00.0 s &nbsp; / &nbsp; 46.4 s</span><span>Tap a frame to enlarge</span><a href="../../playground.html?sample=all-forms">Try all 13 letters ↗</a></div>
+ </nav>
+ <div id="board"></div>
+ <noscript>Enable JavaScript to view the storyboard and play the motion tests.</noscript>
+ <p class="endnote">Overtime, Night Shift and Split are fictional examples set in Waltz Work Display 0.88.</p>
+</main>
+<footer><div class="trail"><a href="../#section">Original studies</a><a href="first.html">Storyboard 01</a><a href="../../WaltzWork-Display-0.88.zip" download>Get the font ↓</a></div><button id="top">Back to top ↑</button></footer>
+<dialog aria-labelledby="focus">
+ <div class="viewer">
+  <div class="head"><span id="focus"></span><button id="close" aria-label="Close viewer"><svg viewBox="0 0 28 28"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 4l20 20M24 4 4 24"/></svg></button></div>
+  <div id="view">
+   <img id="still" width="1080" height="1080" alt="">
+   <video hidden id="movie" width="1080" height="1080" playsinline controls></video>
+   <span id="loading" hidden>Loading motion test…</span>
+  </div>
+  <div id="choices"></div>
+  <div class="pager"><button id="prev" aria-label="Previous frame"><svg viewBox="0 0 36 28"><path d="M15 2 3 14l12 12M3 14h30"/></svg></button>
+  <div id="details" aria-live="polite"></div><button id="next" aria-label="Next frame"><svg viewBox="0 0 36 28"><path d="M21 2l12 12-12 12M33 14H3"/></svg></button></div>
+ </div>
+</dialog>
+</body>
+</html>

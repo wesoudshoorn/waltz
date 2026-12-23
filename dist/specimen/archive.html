@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#181917">
+<title>Waltz Work — Archived specimen</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="dark hero" id="top">
+ <nav class="mast"><a href="../" class="brand"><span class="beam-mark"></span>Waltz Work</a><div class="navlinks"><a href="../origins.html">Origins</a><a href="./">Glyphs</a><a href="#playground">Playground</a><a href="#posters">Posters</a></div><a class="download" href="../WaltzWork-Display-0.82.zip" download>Download font</a></nav>
+ <div class="hero-body">
+  <h1 id="hero-name" class="hero-headline outline-lines" data-text="FORGED FROM|1930S STEEL." data-weight="10.5">Forged from 1930s steel.</h1>
+  <div class="mast-control"><label for="title-w">Weight</label><input type="range" class="ticks" min="100" max="1000" value="440" id="title-w"><output for="title-w" id="title-value">440</output><button id="hero-dot" class="dot-toggle" aria-label="Square period" aria-pressed="false" title="Switch period shape"></button></div>
+ </div>
+</header>
+<section class="light chapter archive" id="archive">
+ <h2 class="outline-lines reveal" data-text="FOUND ON STEEL." data-weight="10.5">Found on steel.</h2>
+ <p class="intro">I found the first letters on a steel beam in my living room. Under the paint, a mill name and a section size were still legible.</p>
+ <button class="beam-photo" data-photo="assets/painted-beam.webp" data-caption="Huta Król. · Normalprofil 28"><img src="assets/painted-beam.webp" alt="The raised Huta Król. NP 28 lettering on the living room beam"></button>
+ <div class="outline-lines beam-proof" data-text="HUTA KRÓL. NP 28" data-weight="9"></div>
+ <p class="intro">NP 28 · Normalprofil 28 &nbsp; <a href="../origins.html#compare" style="text-decoration:underline;text-underline-offset:.2em">Compare outlines</a></p>
+ <div class="photo-stack">
+  <button class="polaroid p1" data-photo="assets/beam-1900.webp" data-caption="Königshütte / 1900"><img src="assets/beam-1900.webp" alt="Königshütte 1900 beam offcut"><span>Königshütte / 1900</span></button>
+  <button class="polaroid p2" data-photo="assets/rail-1936.webp" data-caption="Huta Król. / 1936"><img src="assets/rail-1936.webp" alt="Huta Król. 1936 rail"><span>Rail / 1936</span></button>
+  <button class="polaroid p4" data-photo="assets/rail-1937.webp" data-caption="P.K.P. rail / 1937"><img src="assets/rail-1937.webp" alt="1937 rail with number frame and arrow"><span>Rail / 1937</span></button>
+ </div>
+ <p class="photo-hint"></p>
+ <dialog id="photo-dialog"><button id="photo-close" aria-label="Close photograph">×</button><img id="photo-large" alt=""><p id="photo-caption"></p></dialog>
+</section>
+<section class="dark chapter demo-chapter" id="weight-study"><div class="study-head"><span>Weight</span><p>From fine incisions to heavyweight headlines.</p></div>
+
+ <h2 class="outline-lines reveal" id="weight-sample" data-text="BUILT TO LAST." data-weight="10">Built to last.</h2>
+
+ <div class="local-control"><label for="weight-demo" aria-label="Weight"><output id="weight-demo-value">400</output></label><input class="ticks" id="weight-demo" type="range" min="100" max="1000" step="5" value="400"><div class="local-buttons" id="weight-buttons"><button data-value="100">Light</button><button data-value="400" class="selected">Regular</button><button data-value="1000">Heavy</button></div></div>
+</section>
+<section class="light chapter demo-chapter" id="width-study"><div class="study-head"><span>Width</span><p>One stroke thickness, many proportions.</p></div>
+
+ <h2 class="outline-lines reveal" id="width-sample" data-text="WIDE LOAD" data-weight="12">Wide load</h2>
+
+ <div class="local-control"><label for="width-demo" aria-label="Width"><output id="width-demo-value">100%</output></label><input class="ticks" id="width-demo" type="range" min="75" max="125" step="1" value="100"><div class="local-buttons" id="width-buttons"><button data-value="75">Narrow</button><button data-value="100" class="selected">Regular</button><button data-value="125">Wide</button></div></div>
+</section>
+<section class="dark chapter demo-chapter" id="alternates-study"><div class="study-head"><span>Alternates</span><p>Select a cut to see how W, A and Y change.</p></div>
+
+ <div id="alt-sample" role="img" aria-label="W A Y compared across three widths"></div>
+
+ <div class="local-control"><div class="local-buttons alt-buttons" id="alt-buttons"><button data-value="0" class="selected">Compact</button><button data-value="1">Wide</button><button data-value="2">Extended</button></div></div>
+</section>
+<section class="light chapter" id="technique">
+ <div class="kicker">Construction</div>
+ <h2 class="outline-lines reveal" data-text="SHAPED BY|THE TOOL." data-weight="10">Shaped by the tool.</h2>
+ <p class="intro">Reversed cuts in a finishing roll left a raised mark on the hot steel. The L on the beam flares slightly at both ends. The digital cut keeps them flat.</p>
+ <div class="anatomy-row">
+  <div><div class="anatomy-glyph" data-glyph="A"></div><p>Flat crown</p></div>
+  <div><div class="anatomy-glyph" data-glyph="U"></div><p>Rounded turns</p></div>
+  <div><div class="anatomy-glyph" data-glyph="K"></div><p>Angled terminals</p></div>
+ </div>
+</section>
+<section class="light chapter demo-chapter" id="turns"><div class="study-head"><span>Roundness</span><p>Same stroke, different turns.</p></div>
+ <div class="corner-demo">
+  <div class="outline-lines" id="corner-sample" data-text="ROUND ROLL" data-weight="10">Round roll</div>
+  <div class="local-control"><label for="corner-range" aria-label="Roundness"><output id="corner-value">30%</output></label><input class="ticks" id="corner-range" type="range" min="0" max="100" value="50"><span class="muted"></span></div>
+ </div>
+</section>
+<section class="dark chapter" id="characters">
+ <div class="kicker">Character set</div>
+ <h2 class="outline-lines reveal" data-text="EVERY MARK." data-weight="10">Every mark.</h2>
+ <div class="character-layout">
+  <div class="character-selected"><div id="glyph-large" aria-hidden="true"></div><div class="glyph-info"><span id="glyph-label">A / Wide</span><div><button id="glyph-prev" aria-label="Previous character">Prev</button><button id="glyph-next" aria-label="Next character">Next</button></div></div><p id="glyph-note"></p><button hidden id="glyph-source" data-photo=""><img alt=""></button><div id="glyph-alts" class="local-buttons"></div></div>
+  <div class="inventory"><div id="groups" role="group" aria-label="Character categories"></div><div class="glyph-scroll"><div id="glyph-grid" class="glyph-grid" aria-label="Alphabet and figures"></div><div id="symbol-grid" class="symbol-grid" aria-label="Symbols"></div></div></div>
+ </div>
+</section>
+<section class="light chapter playground" id="playground">
+
+ <div class="editor">
+  <div class="settings-bar"><span hidden id="editor-info"></span><select id="editor-preset" aria-label="Sample"><option value="custom">Custom</option><option value="FORGED FROM&#10;1930S STEEL." selected>Forged from 1930s steel</option><option value="HUTA KRÓL. NP 28">Beam mark</option><option value="THE QUICK BROWN FOX&#10;JUMPS OVER THE LAZY DOG">Pangram</option><option value="WAY OF MAKING">Alternates</option><option value="P.K.P. [20] [20-37] ➳">Number frame</option><option value="1K. 1930&#10;K1. 1937">1 / K / Dot</option><option value="KRÓL. KATOWICE&#10;KAYAK MWV NP">Junctions</option><option value="ZAŻÓŁĆ GĘŚLĄ JAŹŃ">Polski</option></select><div id="align-controls" class="local-buttons"><button data-align="0" class="selected">Left</button><button data-align="1">Center</button><button data-align="2">Right</button></div><div class="exports"><button id="export-svg">SVG</button><button id="export-png">PNG</button></div><button id="invert" aria-label="Invert colors" title="Invert colors" aria-pressed="false"><span aria-hidden="true"></span></button><button id="full-screen">Full screen</button><button id="reset-editor">Reset all</button></div>
+  <div class="editor-main">
+
+   <div id="canvas-window" class="canvas-window">
+    <div id="canvas" class="canvas" role="group" aria-label="Editable type specimen"><svg id="editor-svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true"></svg><textarea id="edit-text" aria-label="Specimen text. Type directly on the canvas." spellcheck="false" autocorrect="off" autocomplete="off" maxlength="500">FORGED FROM
+1930S STEEL.</textarea></div>
+   </div>
+
+  </div>
+  <aside class="editor-sidebar">
+
+
+   <div id="primary-controls"></div>
+   <div class="side-rule"><div class="side-head">Type features</div>
+    <label class="check"><input id="ligatures" type="checkbox" checked> Number frames</label><label class="check"><input id="monospace" type="checkbox"> Mono spacing</label>
+    <div class="side-head">Letterforms</div><div id="form-group" class="segments" role="group" aria-label="Letterforms"><button>Original</button><button>Wide</button><button>Extended</button></div><div class="segments" id="period-set" role="group" aria-label="Period shape"><button>Round dot</button><button>Square dot</button></div><div id="editor-alt-controls"></div>
+
+   </div>
+   <details class="advanced"><summary>Advanced settings</summary><div id="extra-controls"></div><label class="check"><input id="kerning" type="checkbox" checked> Optical kerning</label><label class="check"><input id="light-codes" type="checkbox"> Light codes</label></details>
+  </aside>
+ </div>
+</section>
+<section class="poster-section" id="posters">
+ <div class="poster-header"><div class="kicker">Waltz Work in use</div><h2 class="outline-lines reveal" data-text="HEAVY|INDUSTRY." data-weight="14">Heavy industry.</h2><p class="intro">A3 posters set in Waltz Work. Photographic backgrounds generated for the series.</p></div>
+ <div class="poster-grid" id="steel-grid"></div>
+ <dialog id="steel-view"><img alt=""><div><button id="prev-print">Previous</button><a download>Download SVG</a><button id="next-print">Next</button><button id="close-print">Close</button></div></dialog>
+</section>
+<footer class="end">
+ <div class="end-nav"><a href="#top" class="brand"><span class="beam-mark"></span>Back to top</a><a href="../studio.html#advanced">Studio</a><a class="download" href="../WaltzWork-Display.ttf" download>Download Waltz Work</a></div>
+ <a href="#top" class="outline-lines" data-text="WALTZ WORK" data-weight="19" aria-label="Waltz Work"></a>
+ <details><summary>Credits and sources</summary><p>The cutter model is a design interpretation. Historical references from the <a href="https://muzeumhutnictwa.pl/kalendarium-krolewska/">Museum of Metallurgy in Chorzów</a> and the <a href="https://www.multimodalways.org/docs/railroads/RREquip/Sperry/Sperry%20Rail%20Defect%20Manual%204-1968.pdf#page=14">Sperry Rail Defect Manual</a>. Clipper by Angus Johnson, JavaScript port by Timo, Boost Software License 1.0.</p></details>
+</footer>
+<script src="clipper.js"></script><script src="../geometry.js"></script><script src="../accents.js"></script><script src="../punctuation.js"></script><script src="posters/runs.js"></script><script src="main.js"></script>
+</body></html>

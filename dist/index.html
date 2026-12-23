@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#141513">
+<meta name="description" content="A variable display typeface drawn from the steel mill marks of Huta Królewska. Try the Poster and Beam styles, choose your letters and copy the CSS.">
+<title>Waltz Work — From steel to type</title>
+<meta property="og:title" content="Waltz Work — From steel to type">
+<meta property="og:description" content="A variable display typeface that began with a steel beam in my living room. Watch the film, try the letters and download the font.">
+<meta property="og:image" content="https://waltztype.com/film/share.jpg">
+<link rel="preload" as="image" href="film/steel-3.webp" fetchpriority="high">
+<link rel="icon" href="mill.svg" type="image/svg+xml">
+<link rel="preload" href="WaltzWork-UI.woff2?v=088" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="system.css">
+<script defer src="system.js"></script>
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="caret.css">
+<link rel="stylesheet" href="mill-motion.css">
+<script defer src="mill-motion.js"></script>
+<script defer src="caret.js"></script>
+<script>
+ if(location.hash==="#builder")location.replace("playground.html#letters");
+ if(/^#(advanced|inspector|proof|wordmark|audit)$/.test(location.hash)||new URLSearchParams(location.search).has('print'))location.replace('studio.html'+location.search+location.hash);
+</script>
+<script defer src="font-mask.js"></script>
+<script defer src="site.js"></script>
+<script defer src="mill-type.js"></script>
+<script defer src="references.js"></script>
+<link rel="stylesheet" href="premiere.css">
+<script defer src="premiere.js?v=ticks"></script>
+</head>
+<body class="premiere">
+<header data-shell class="site-head pad" id="top">
+ <a class="brand" href="./" aria-label="Waltz Work home"><i aria-hidden="true"></i>Waltz Work</a>
+ <nav id="site-nav" aria-label="Main navigation">
+  <a href="in-use.html">In use</a><a href="origins.html">Origins</a><a href="playground.html">Playground</a><a href="specimen/">Glyphs</a>
+ </nav>
+ <a class="action hot" href="WaltzWork-Display-0.88.zip" download title="Waltz Work Display · v0.88 · ZIP · 1613 KB">Download font</a>
+ <button class="menu" aria-label="Menu" aria-controls="site-nav" aria-expanded="false"><i></i><i></i></button>
+</header>
+<main data-layout="showcase">
+ <section class="opening pad" aria-labelledby="word">
+  <div class="billet" aria-hidden="true">
+   <img src="film/steel-3.webp" alt="" width="2200" height="1238" fetchpriority="high">
+   <img src="film/steel-4.webp" alt="" class="fire" width="2200" height="1238" fetchpriority="low">
+  </div>
+  <h1 id="word" aria-label="Waltz Work"><span class="type-line" aria-hidden="true"><span>Waltz</span> <span>Work<i></i></span></span></h1>
+  <div class="opening-tail">
+   <p>A variable display typeface <br>forged from 1930s steel.</p>
+   <div class="hero-setting">
+    <label for="headline-weight">Weight</label>
+    <input type="range" min="100" max="1000" value="880" step="10" id="headline-weight" aria-label="Headline weight">
+    <output for="headline-weight">880</output>
+   </div>
+   <button class="watch" id="watch" aria-haspopup="dialog"><i aria-hidden="true"></i><span>Play film <small>00:54</small></span></button>
+  </div>
+ </section>
+ <section id="origins" class="light stock pad chapter spread">
+  <div class="found-copy">
+   <h2>Found on<br> an <span class="beam-word">I-beam</span><i class="fullstop"></i></h2>
+   <p>Under the paint on a beam in my living room, I found <span lang="pl">Huta Król. NP 28</span>. The same letters turned up on railway tracks and led me to a steel mill in Chorzów, Poland.</p>
+   <div class="slider outline-slider">
+    <label for="ink-level">Outline opacity</label><output for="ink-level">50%</output>
+    <input type="range" min="0" max="100" step="1" value="50" id="ink-level">
+   </div>
+   <div class="actions"><a class="action black" href="origins.html">Explore the origins</a></div>
+  </div>
+  <div class="photo-grid" id="photos">
+<figure id="photo-np28"><div class="strip-window" role="region" aria-label="Normalprofil 28"><a class="strip-photo" href="origins.html#photo-np28" title="Normalprofil 28" style="--view:1999/393;--min-strip:224px"><img loading="lazy" decoding="async" src="specimen/assets/painted-beam.webp" style="width:102.4512256%;height:293.3842239%;left:0.0000000%;top:-72.2646310%;filter:contrast(2.15) brightness(.98)" alt="Normalprofil 28"><img class="overlay" style="width:100.0000000%;height:100.0000000%;left:0.0000000%;top:0.0000000%" src="specimen/layers/np28.svg" loading="lazy" alt=""></a></div><figcaption><a href="origins.html#photo-np28">Normalprofil 28</a></figcaption></figure>
+<figure id="photo-rail36"><div class="strip-window" role="region" aria-label="Huta Król. · 1936"><a class="strip-photo" href="origins.html#photo-rail36" title="Huta Król. · 1936" style="--view:1086/206;--min-strip:288px"><img loading="lazy" decoding="async" src="specimen/assets/rail-1936.webp" style="width:117.8637201%;height:466.0194175%;left:-10.4972376%;top:-131.5533981%;filter:none" alt="Huta Król. · 1936"><img class="overlay" style="width:100.0000000%;height:80.5825243%;left:0.0000000%;top:9.7087379%" src="specimen/layers/rail36.svg" loading="lazy" alt=""></a></div><figcaption><a href="origins.html#photo-rail36">Huta Król. · 1936</a></figcaption></figure>
+<figure id="photo-ref09"><div class="strip-window" role="region" aria-label="Königshütte · 1941"><a class="strip-photo" href="origins.html#photo-ref09" title="Königshütte · 1941" style="--view:1038/197;--min-strip:237px"><img loading="lazy" decoding="async" src="specimen/assets/ref09.webp" style="width:109.4412331%;height:167.5126904%;left:-5.1059730%;top:-35.5329949%;filter:none" alt="Königshütte · 1941"><img class="overlay" style="width:100.0000000%;height:97.9695431%;left:0.0000000%;top:1.0152284%" src="specimen/layers/ref09.svg" loading="lazy" alt=""></a></div><figcaption><a href="origins.html#photo-ref09">Königshütte · 1941</a></figcaption></figure>
+  <!-- photos --></div>
+ </section>
+ <section class="type-samples pad" id="type-samples" aria-label="Try three settings in the playground">
+  <a class="display" href="#playground" data-example="industry" aria-label="Try Heavy Industry at maximum weight and width"><span>Heavy Industry</span></a>
+  <a class="display" href="#playground" data-example="sliced" aria-label="Try Precisely Sliced in a thin cut"><span>Precisely Sliced</span></a>
+  <a class="display" href="#playground" data-example="loose" aria-label="Try Loose Screws with hand setting"><span>Loose Screws</span></a>
+  <p>Pick a line to edit</p>
+ </section>
+ <section class="pad machine" id="playground">
+  <div class="bench">
+   <div class="paper light">
+    <div class="between">
+     <label class="picker"><select id="sample" aria-label="Sample text">
+      <option value="THE QUICK|BROWN FOX|JUMPS OVER|THE LAZY DOG.">Quick brown fox</option>
+      <option value="" id="your-text" hidden>Your text</option>
+      <option value="WALTZ WORK">Waltz Work</option>
+      <option value="FORGED FROM|STEEL">Forged from steel</option>
+      <option value="HUTA KRÓL.|NP 28">Beam mark</option>
+      <option value="HEAVY|INDUSTRY">Heavy industry</option>
+      <option value="PRECISELY|SLICED">Precisely sliced</option>
+      <option value="LOOSE|SCREWS">Loose screws</option>
+      <option value="I LOST MY|TEMPER">I lost my temper</option>
+      <option value="BALLS OF|STEEL">Balls of steel</option>
+      <option value="SPARKS|FLY">Sparks fly</option>
+      <option value="NIGHT SHIFT">Night shift</option>
+      <option value="ZAŻÓŁĆ|GĘŚLĄ JAŹŃ">Polish</option>
+      <option value="0123456789">Figures</option>
+      <optgroup label="Try a feature">
+       <option value="WOOOP|WOOOP">Roundness</option>
+       <option value="LOOSE|LETTERS">Hand setting</option>
+       <option value="FEEL|THE HEAT">Crossbars</option>
+       <option value="HEAVY PLATES|MADE IN THE|STEELWORKS">All 13 alternates</option>
+       <option value="MILL|TOWN|WALTZ">M I W T forms</option>
+       <option value="KILN|WORK|KRAKÓW">K shapes</option>
+       <option value="WALTZ WORK|STAL STEEL|BUILT TO LAST">Kerning pairs</option>
+       <option value="AVATAR|O/S [20-37]">Mill marks</option>
+      </optgroup>
+      <optgroup label="More samples">
+       <option value="HOT|ROLLED">Hot rolled</option>
+       <option value="WALTZ WORK|WALZ WORK">Waltz and Walz</option>
+       <option value="NOCNA|ZMIANA">Nocna zmiana</option>
+       <option value="ROUND|BILLETS">Round billets</option>
+       <option value="ROLLING|MILL">Rolling mill</option>
+       <option value="HAMOWNIA">Hamownia</option>
+       <option value="BUILT|TO LAST">Built to last</option>
+      </optgroup>
+     </select></label>
+     <button id="expand" class="text-link" aria-pressed="false" title="Full screen">
+      <span>Full screen</span>
+      <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+       <path d="M2 8V2H8 M12 2H18V8 M18 12V18H12 M8 18H2V12"/>
+       <path d="M2 8H8V2 M12 2V8H18 M18 12H12V18 M8 18V12H2"/>
+      </svg>
+     </button>
+     <button class="flip" aria-pressed="false" id="invert" title="Invert"><i></i><span>Invert</span></button>
+    </div>
+    <div class="writing"><textarea aria-label="Edit the sample" id="editable" class="display" spellcheck="false" autocomplete="off" autocorrect="off" maxlength="240" wrap="off" rows="4">THE QUICK
+BROWN FOX
+JUMPS OVER
+THE LAZY DOG.</textarea><div id="sentence" class="display" aria-hidden="true" hidden></div></div>
+   </div>
+   <div class="rack">
+    <div class="between rack-heading"><h2>Playground</h2><button id="reset" type="button" title="Reset all settings and keep the text" disabled>Reset style</button></div>
+    <div class="settings" id="settings" role="region" aria-label="Type settings" tabindex="0">
+     <div id="style-options" class="panel">
+    <div id="styles" role="group" aria-label="Base style" class="cut-options">
+     <button data-base="poster" aria-pressed="true"><b>Poster</b><span>Balanced for headlines and posters</span></button>
+     <button data-base="beam" aria-pressed="false"><b>Beam</b><span>Closer to the original painted beam</span></button>
+    </div>
+    <div class="slider"><label for="wght">Weight</label><output for="wght">750</output><input type="range" min="100" max="1000" value="750" step="10" id="wght"></div>
+    <div class="slider"><label for="wdth">Width</label><output for="wdth">100%</output><input type="range" min="80" max="125" value="100" step="1" id="wdth"></div>
+    <div class="slider"><label for="bowl">Roundness</label><output for="bowl">50%</output><input id="bowl" type="range" min="0" max="60" value="50" step="1" aria-description="Square at 0. Original at 50. Softer at 60."></div>
+    <div class="slider"><label for="drift">Hand setting</label><output for="drift">0%</output><input id="drift" type="range" min="0" max="100" value="0" step="1" aria-description="Tilt and shift letters along the baseline. Advances stay fixed."></div>
+    <div class="slider"><label for="xbar">Crossbar</label><output for="xbar">0%</output><input id="xbar" type="range" min="-100" max="100" value="0" step="1" aria-description="Raise or lower the bars of A, E, F and H. Zero keeps their original positions."></div>
+    <div class="slider"><label for="lean">Slant</label><output for="lean">0°</output><input id="lean" type="range" min="-6" max="6" value="0" step="0.1" aria-description="Lean left or right by up to six degrees. Zero is upright."></div>
+     </div>
+     <div id="letters" class="panel">
+      <div class="between"><h3>Letters<small id="form-count"></small></h3></div>
+      <div id="forms" aria-label="Character alternatives"></div>
+      <div class="between" id="letter-actions" hidden><button class="toggle" aria-pressed="true" id="apply-forms">Custom letters</button><button id="clear" class="text-link">Clear letters</button></div>
+      <p id="detail" aria-live="polite">Choose a form to change that letter throughout your text.</p>
+     </div>
+     <div class="panel">
+      <div class="between"><h3>Typesetting</h3><button class="toggle" id="fit" title="Adjust the font size to fit the preview. Drag Size to set it manually." aria-pressed="true">Auto size</button></div>
+      <div class="slider"><label for="size">Size</label><output for="size"></output><input id="size" type="range" min="14" max="420" step="1" value="120"></div>
+      <div class="slider"><label for="tracking">Tracking</label><output for="tracking">0%</output><input id="tracking" type="range" min="-5" max="25" step="1" value="0" aria-describedby="tracking-note">
+       <p id="tracking-note" hidden>Number frames need 0% tracking. <button id="unframe">Turn off frames</button></p>
+      </div>
+      <div class="slider"><label for="leading">Line height</label><output for="leading">100%</output><input id="leading" type="range" min="85" max="180" step="1" value="100"></div>
+      <div class="segments" id="alignment" role="group" aria-label="Text alignment"><button data-align="left">Left</button><button data-align="center" aria-pressed="true">Center</button><button data-align="right">Right</button></div>
+     </div>
+     <div class="panel" id="features">
+      <div class="between"><h3>OpenType</h3></div>
+      <button class="toggle mono" aria-pressed="false">Monospaced</button>
+      <button class="toggle" data-tag="kern" title="Apply the font’s spacing adjustments for individual pairs" aria-pressed="true">Pair kerning</button>
+      <button class="toggle" data-tag="calt" aria-pressed="true">Number frames <span>[20-37]</span></button>
+      <button class="toggle" data-tag="dlig" aria-pressed="false">O/S ligature</button>
+      <p id="feature-note" aria-live="polite">Type [20] or [20-37] for a framed number.</p>
+     </div>
+    </div>
+    <div class="actions"><button class="action hot export-css">Get CSS</button><a class="action outline" href="WaltzWork-Display.woff2?v=088" download>Webfont</a></div>
+   </div>
+  </div>
+ </section>
+ <section id="process" class="pad chapter light stock" aria-labelledby="mill-title">
+  <div class="spread mill-intro">
+   <h2 id="mill-title">Shaped by the tool<i class="fullstop"></i></h2>
+   <p>The mill’s name was cut backwards into the roll. Hot steel flowed into the cuts, leaving raised letters on the beam.</p>
+  </div>
+  <figure class="mill-demo">
+   <div class="mill-scene">
+    <canvas id="mill-drawing" width="1520" height="620" role="img" aria-label="A cutaway view of the finishing rolls. The upper roll carries a reversed inscription. The rolls turn in opposite directions, drawing the steel to the right and leaving the raised mark Huta Król. NP 28."></canvas>
+    <span class="mill-die" aria-hidden="true">Reversed cut</span>
+    <span class="mill-mark" aria-hidden="true">Raised letters</span>
+    <span class="mill-web" aria-hidden="true">Hot steel</span>
+    <span class="mill-stroke" aria-hidden="true">Raised stroke</span>
+   </div>
+   <figcaption>
+    <div class="mill-controls">
+    <button type="button" class="action black" id="mill-play" aria-controls="mill-drawing"><i aria-hidden="true"></i><span>Play</span></button>
+    <label for="mill-position">Roll angle</label>
+    <input id="mill-position" aria-label="Roll angle" type="range" min="0" max="360" step="1" value="0">
+    <span class="mill-angle" aria-hidden="true">0</span>
+    <div class="segments mill-views" role="group" aria-label="Mill view">
+     <button id="mill-roll-view" type="button" aria-pressed="true" aria-controls="mill-drawing">Roll</button>
+     <button id="mill-section" type="button" aria-pressed="false" aria-controls="mill-drawing">Cross-section</button>
+    </div>
+    </div>
+   <div class="mill-controls mill-input">
+    <label class="mill-field" for="mill-text"><span class="sr">Text on the steel</span><input id="mill-text" type="text" maxlength="240" spellcheck="false" autocomplete="off" value="HUTA KRÓL. NP 28" placeholder="Type on the steel"></label>
+    <label class="picker"><select id="mill-font" aria-label="Mill typeface">
+     <option value="beam">Original beam</option><option value="style">Playground style</option><option value="poster">Poster</option><option value="file">Choose font…</option>
+    </select></label>
+    <input type="file" id="mill-file" accept=".otf,.ttf,.woff,.woff2" hidden>
+    <button class="action black" id="mill-use">Use Playground</button>
+    <button class="text-link" id="mill-reset">Reset</button>
+   </div>
+   <p id="mill-message" role="status"></p>
+   </figcaption>
+  </figure>
+ </section>
+ <section id="in-use" aria-label="Waltz Work in use">
+  <div class="pad between wall-heading"><h2>In use<i class="fullstop"></i></h2></div>
+  <div id="rail" tabindex="0" aria-label="Four posters. Choose a print to enlarge it."></div>
+ </section>
+</main>
+<dialog id="film" aria-label="Old steel new type">
+ <div class="cinema-head"><span>Waltz Work&nbsp; / &nbsp;Old steel new type</span><button class="close" aria-label="Close film" autofocus></button></div>
+ <video controls playsinline preload="none" poster="motion/film/plate.webp?v=classic" aria-label="Waltz Work, Old steel new type — A 54-second type film with an original instrumental score.">
+  <source data-src="motion/film/Waltz-Work-16x9.mp4?v=orchestra" type="video/mp4">
+  <track label="English" kind="captions" srclang="en" src="motion/film/film.vtt?v=orchestra">
+ </video>
+ <p class="film-error" hidden>Playback unavailable. <a class="text-link" href="motion/film/Waltz-Work-16x9.mp4?v=orchestra">Open the film</a></p>
+</dialog>
+<footer data-shell class="site-foot pad chapter">
+ <h2>Go deeper</h2>
+ <nav class="directory" aria-label="Explore Waltz Work"><a href="origins.html"><span>Origins <small>Story &amp; photographs</small></span><i aria-hidden="true"></i></a><a href="specimen/"><span>Glyphs <small>Characters &amp; weights</small></span><i aria-hidden="true"></i></a><a href="playground.html"><span>Playground <small>Try the font &amp; copy CSS</small></span><i aria-hidden="true"></i></a><a href="in-use.html"><span>In use <small>Poster collection</small></span><i aria-hidden="true"></i></a></nav>
+ <a class="sign" href="#top"><img src="signature.svg" alt="Waltz Work · Back to top" width="750" height="102" loading="lazy"></a>
+ <div class="foot"><span>Waltz Work Display · v0.88</span><a class="text-link" href="WaltzWork-Display.woff2?v=088" download>Webfont · 984 KB</a><a class="text-link" href="WaltzWork-Display.ttf?v=088" download="WaltzWork-Display-0.88.ttf">Variable TTF · 4.75 MB</a></div>
+</footer>
+<dialog id="code">
+ <div class="modal-head"><h3>Use this style</h3><button class="close" aria-label="Close CSS"></button></div>
+ <p>All styles use one WOFF2 file. Place it beside your stylesheet, paste this CSS and add the class <code>waltz-work</code> to your text.</p>
+ <p id="hand-note" hidden>Hand setting uses HSET to shift the baseline. Apps that ignore this feature may show only the tilt.</p>
+ <pre><code id="snippet"></code></pre>
+ <div class="actions"><button class="action hot" id="copy">Copy CSS</button><a class="action outline" href="WaltzWork-Display.woff2?v=088" download>Get webfont</a></div>
+ <p id="copy-status" role="status"></p>
+</dialog>
+<dialog id="poster">
+ <div class="poster-tools"><button class="previous" aria-label="Previous print"></button><button class="next" aria-label="Next print"></button><button class="close" aria-label="Close poster"></button></div>
+ <img id="print" alt="" width="700" height="990">
+ <div class="actions"><button class="action hot" id="try-print">Try this text</button><a id="save-print" class="action outline" download>Save SVG</a></div>
+</dialog>
+</body>
+</html>

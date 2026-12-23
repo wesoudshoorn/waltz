@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#141513">
+<meta name="description" content="Set your own line of Waltz Work in glowing steel. Adjust the heat and strike the letters.">
+<title>Hot steel · Waltz Work</title>
+<link rel="icon" href="mill.svg" type="image/svg+xml">
+<link rel="stylesheet" href="system.css">
+<link rel="stylesheet" href="heat/heat.css">
+<link rel="preload" href="WaltzWork-Display.woff2?v=088" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="heat/bed.webp" as="image">
+<link rel="preload" href="heat/scale.webp" as="image">
+<script defer src="system.js"></script>
+<script defer src="font-mask.js"></script>
+<script defer src="heat/steel.js"></script>
+<script defer src="heat/beam.js"></script>
+<script defer src="heat/air.js"></script>
+<script defer src="heat/heat.js"></script>
+</head>
+<body>
+<main id="furnace">
+ <h1 class="sr">Hot steel</h1>
+ <div id="scene">
+  <canvas id="slab" role="img" aria-label="Waltz Work in glowing hot steel"></canvas>
+  <canvas id="air" aria-hidden="true" hidden></canvas>
+  <canvas id="embers" aria-hidden="true"></canvas>
+ </div>
+ <header id="heat-head">
+  <a href="./" class="mill-home"><img alt="" src="mill.svg" width="34" height="34">Waltz Work</a>
+  <a href="#np28" id="open-beam" aria-haspopup="dialog" title="Compare the original NP 28 beam with the model">NP 28</a>
+  <button id="pause" aria-label="Pause animation">Pause</button>
+  <button id="change" class="action outline" aria-haspopup="dialog">Edit text</button>
+ </header>
+ <div role="status" id="loading">Heating steel…</div>
+ <div id="heat-controls">
+  <output for="degrees" id="readout">1190°C</output>
+  <input id="degrees" type="range" step="10" min="20" max="1350" value="1190" aria-label="Steel temperature in degrees Celsius">
+  <button id="hit" class="action hot" disabled>Strike</button>
+ </div>
+ <dialog id="np28" aria-labelledby="study-title">
+  <div class="between">
+   <h2 class="title-sm" id="study-title">Normalprofil 28</h2>
+   <button class="text-link" id="close-beam" autofocus>Close</button>
+  </div>
+  <p id="beam-wait" role="status">Loading beam…</p>
+  <div id="study" hidden>
+   <figure>
+    <figcaption class="between"><span>Original photograph</span><a href="origins.html#photo-np28" class="text-link">Full beam</a></figcaption>
+    <canvas id="source" width="1000" height="412" role="img" aria-label="U, T and A on the painted steel beam. Look at the light across the top of the T."></canvas>
+   </figure>
+   <figure>
+    <figcaption class="between"><span>Waltz Work · Beam</span><button class="text-link" id="relight">Reset light</button></figcaption>
+    <canvas id="relief" width="1000" height="412" role="img" aria-label="The reconstructed U, T and A under movable light"></canvas>
+   </figure>
+   <div class="beam-controls">
+    <label for="sun">Light angle</label>
+    <input id="sun" type="range" min="0" max="360" value="59" step="1">
+   </div>
+   <p>The light catches a narrow lip on the T. We inferred a gentle crown and rounded shoulders. Paint obscures the exact profile.</p>
+  </div>
+ </dialog>
+ <dialog id="typebox" aria-labelledby="edit-label">
+  <form id="setting">
+   <label for="inscription" id="edit-label">Edit text</label>
+   <textarea class="display" id="inscription" rows="4" spellcheck="false" aria-describedby="limit" maxlength="240" required>WALTZ
+WORK</textarea>
+   <p id="limit" role="status">Up to 240 characters. Short lines work best.</p>
+   <div class="actions">
+    <button type="button" class="text-link" id="original">Reset</button>
+    <button type="button" class="action outline" id="cancel">Cancel</button>
+    <button class="action hot">Forge</button>
+   </div>
+  </form>
+ </dialog>
+</main>
+</body>
+</html>
