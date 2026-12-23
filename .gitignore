@@ -16,3 +16,14 @@ node_modules/
 *.key
 *.pem
 *.log
+.gstack/
+
+# Raw audio exports. These were never copied into this repository; the finished
+# audio is baked into the delivered films in dist/motion/ and dist/film/, and
+# score/cue.py, score/band.py and score/remix/mix.py rebuild the masters.
+# Listed so a re-copy from the original export cannot drag them back in.
+development-display/film/wide/score/*.wav
+development-display/film/wide/score/remix/*.wav
+
+# Generated UFO masters, written by lab/tools/build.py
+lab/sources/

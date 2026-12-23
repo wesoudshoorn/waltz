@@ -1,19 +1,5 @@
 MIT License
 
-This license covers the website, the build and proofing tooling, and the
-research add-on in lab/ — that is, everything in this repository EXCEPT the
-typefaces.
-
-The fonts are NOT MIT. Every font binary (.ttf, .woff2, .woff) and the release
-archives (WaltzWork-Display-*.zip) are licensed under the SIL Open Font
-License 1.1, with Reserved Font Name "Waltz Work". See OFL.txt.
-
-Neither license covers the third-party archive photographs in lab/source/refs/
-and the historical reference images reproduced on the site. Those are included
-for research and comparison and remain the property of their respective owners.
-
------------------------------------------------------------
-
 Copyright (c) 2026 Wes Oudshoorn
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -33,3 +19,17 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+-----------------------------------------------------------
+
+This license covers the website, the build and proofing tooling, and the
+research add-on in lab/ — that is, everything in this repository EXCEPT the
+typefaces.
+
+The fonts are NOT MIT. Every font binary (.ttf, .woff2, .woff) and the release
+archives (WaltzWork-Display-*.zip) are licensed under the SIL Open Font
+License 1.1, with Reserved Font Name "Waltz Work". See OFL.txt.
+
+Neither license covers the third-party archive photographs in lab/source/refs/
+and the historical reference images reproduced on the site. Those are included
+for research and comparison and remain the property of their respective owners.
