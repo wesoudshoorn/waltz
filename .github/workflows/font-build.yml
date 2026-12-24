@@ -1,0 +1,88 @@
+name: Rebuild the font
+
+# The committed source must build the same font on every machine, and that font
+# must be the release. This rebuilds on Linux and macOS, Intel and ARM, and
+# fails if the four files are not byte for byte the one recorded in
+# development-display/build.sha256, or if any glyph differs from the release
+# beyond the two listed there.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - development-display/**
+      - scripts/compare-fonts.py
+      - dist/geometry.js
+      - dist/accents.js
+      - dist/punctuation.js
+      - dist/clipper.js
+      - dist/specimen/proportions.js
+      - dist/specimen/display-forms.js
+      - dist/WaltzWork-Display.ttf
+      - dist/WaltzWork-0.71-VF.ttf
+      - dist/WaltzWork-Display-0.85.zip
+      - dist/specimen/assets/HutaKrolewska-V5.1-VF.ttf
+      - .github/workflows/font-build.yml
+  pull_request:
+    paths:
+      - development-display/**
+      - scripts/compare-fonts.py
+      - dist/geometry.js
+      - dist/accents.js
+      - dist/punctuation.js
+      - dist/clipper.js
+      - dist/specimen/proportions.js
+      - dist/specimen/display-forms.js
+      - dist/WaltzWork-Display.ttf
+      - dist/WaltzWork-0.71-VF.ttf
+      - dist/WaltzWork-Display-0.85.zip
+      - dist/specimen/assets/HutaKrolewska-V5.1-VF.ttf
+      - .github/workflows/font-build.yml
+
+permissions:
+  contents: read
+
+jobs:
+  rebuild:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env:
+      # Any fixed moment: it only keeps the build date out of the comparison.
+      SOURCE_DATE_EPOCH: 1798070400
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r development-display/requirements.txt
+      - name: Rebuild
+        run: |
+          cp dist/WaltzWork-Display.ttf "$RUNNER_TEMP/release.ttf"
+          WW_WORK="$RUNNER_TEMP/work" python development-display/build.py > "$RUNNER_TEMP/build.log" 2>&1 || (tail -20 "$RUNNER_TEMP/build.log"; exit 1)
+          cp dist/WaltzWork-Display.ttf "$RUNNER_TEMP/rebuilt-${{ matrix.os }}.ttf"
+      - name: Same file on every machine
+        run: |
+          python - "$RUNNER_TEMP/rebuilt-${{ matrix.os }}.ttf" <<'PY'
+          import hashlib,sys
+          built=hashlib.sha256(open(sys.argv[1],'rb').read()).hexdigest()
+          want=[l.split()[0] for l in open('development-display/build.sha256') if l.strip() and not l.startswith('#')][0]
+          print('built   ',built);print('expected',want);sys.exit(built!=want)
+          PY
+      - name: Same glyphs as the release
+        if: always()
+        run: |
+          allow=$(grep '^# allow:' development-display/build.sha256 | cut -d: -f2 | tr -d ' ')
+          python scripts/compare-fonts.py "$RUNNER_TEMP/release.ttf" "$RUNNER_TEMP/rebuilt-${{ matrix.os }}.ttf" ${allow:+--allow "$allow"}
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: rebuilt-${{ matrix.os }}
+          path: ${{ runner.temp }}/rebuilt-${{ matrix.os }}.ttf
