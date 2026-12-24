@@ -5,10 +5,12 @@
    than half the size. Any other character comes from the full webfont, which a browser
    fetches only when a page uses one. The full file is declared last, so a browser that
    ignores unicode-range takes it for everything. The two ranges must not overlap, or a
-   script that asks for the face by name would fetch both files. web-release.py builds
-   the cut and checks the first range against it. */
+   script that asks for the face by name would fetch both files. Neither range names the
+   control characters: the font draws none, and Safari and Firefox fetch a file for a
+   line break if a range claims it. web-release.py builds the cut and checks the first
+   range against it. */
 @font-face{font-family:"Waltz Work";src:url(WaltzWork-Display-Latin.woff2?v=088) format("woff2");font-weight:100 1000;font-stretch:80% 125%;font-display:swap;unicode-range:U+20-7E,U+A0,U+B7,U+D7,U+2013-2014,U+2018-2019,U+201C-201D,U+2026}
-@font-face{font-family:"Waltz Work";src:url(WaltzWork-Display.woff2?v=088) format("woff2");font-weight:100 1000;font-stretch:80% 125%;font-display:swap;unicode-range:U+0-1F,U+7F-9F,U+A1-B6,U+B8-D6,U+D8-2012,U+2015-2017,U+201A-201B,U+201E-2025,U+2027-10FFFF}
+@font-face{font-family:"Waltz Work";src:url(WaltzWork-Display.woff2?v=088) format("woff2");font-weight:100 1000;font-stretch:80% 125%;font-display:swap;unicode-range:U+A1-B6,U+B8-D6,U+D8-2012,U+2015-2017,U+201A-201B,U+201E-2025,U+2027-10FFFF}
 /* The whole font in one piece. Kerning stops where two files meet, so pages and text
    that go beyond basic Latin are set from this one instead. */
 @font-face{font-family:"Waltz Work Complete";src:url(WaltzWork-Display.woff2?v=088) format("woff2");font-weight:100 1000;font-stretch:80% 125%;font-display:swap}
