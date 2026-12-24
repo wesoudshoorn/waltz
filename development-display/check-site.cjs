@@ -122,8 +122,11 @@ vm.runInNewContext(["let savedSample=original,txt={value:original},firstEdit=tru
  "chooseText('WOOOP|WOOOP');this.proof=txt.value;chooseText('FEEL|THE HEAT');chooseText('');this.after=txt.value;"].join('\n'),demo);
 assert.equal(demo.proof,'WOOOP\nWOOOP');assert.equal(demo.after,demo.original);
 assert.match(get('builder.html'),/playground\.html.+#letters/);
+// The download is named after the version the font itself states.
+const ttf=fs.readFileSync(path.resolve(__dirname,'../dist/WaltzWork-Display.ttf'));let download;
+for(let i=0;i<ttf.readUInt16BE(4);i++)if(ttf.toString('latin1',12+16*i,16+16*i)==='head')download='WaltzWork-Display-'+(ttf.readInt32BE(ttf.readUInt32BE(20+16*i)+4)/65536).toFixed(2)+'.zip';
 for(const page of pages){
- assert(get(page).includes('WaltzWork-Display-0.88.zip'));
+ assert(get(page).includes(download));
  assert(!get(page).includes('href="builder.html"'));
 }
 const studio=get('studio.html'),weightScript=get('studio-weights.js');

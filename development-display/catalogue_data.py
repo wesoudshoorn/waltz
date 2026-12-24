@@ -61,3 +61,4 @@ for record in gsub.FeatureList.FeatureRecord:
 data=dict(count=len(cmap),groups=groups,aliases=aliases,names=names,variants=variants)
 (here/'catalogue-data.js').write_text('// Generated from Waltz Work Display cmap and GSUB.\nwindow.WWCatalogue='+json.dumps(data,ensure_ascii=False,separators=(',',':'))+';\n')
 print('Characters',len(cmap),'glyph buttons',len(names),'alternate bases',len(variants))
+import release;release.record(here/'catalogue-data.js')

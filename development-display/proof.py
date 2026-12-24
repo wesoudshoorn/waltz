@@ -176,8 +176,10 @@ def check_roundness():
     from fontTools.pens.svgPathPen import SVGPathPen
     from io import BytesIO
     from zipfile import ZipFile
-    with ZipFile(path.with_name("WaltzWork-Display-0.88.zip")) as bundle:
-        raw=bundle.read("WaltzWork-Display-0.88.ttf")
+    from release import archive
+    archive=archive()
+    with ZipFile(path.with_name(archive+".zip")) as bundle:
+        raw=bundle.read(archive+".ttf")
     assert raw == path.read_bytes()
     ttf=TTFont(BytesIO(raw))
     for f in [ttf,woff]:
@@ -336,6 +338,8 @@ def check_088():
     from spacing import Outline
     from io import BytesIO
     from zipfile import ZipFile
+    from release import archive
+    archive=archive()
     with ZipFile(path.with_name('WaltzWork-Display-0.87.zip')) as z:
         previous=TTFont(BytesIO(z.read('WaltzWork-Display-0.87.ttf')))
     assert tt.getBestCmap()==previous.getBestCmap()

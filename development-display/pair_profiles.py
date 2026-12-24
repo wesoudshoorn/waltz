@@ -25,3 +25,4 @@ for w,d in product(weights,grid[1]):
   data['limits'][key].append([round(float((selected[a][1]+selected[b][0]).min()))
                               for a,b in product(alphabet,repeat=2)])
 (dist/'pair-profiles.js').write_text('window.WWProfiles='+json.dumps(data,ensure_ascii=False,separators=(',',':'))+';\n')
+import release;release.record(dist/'pair-profiles.js')

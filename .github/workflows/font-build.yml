@@ -1,16 +1,26 @@
 name: Rebuild the font
 
 # The committed source must build the same font on every machine, and that font
-# must be the release. This rebuilds on Linux and macOS, Intel and ARM, and
+# must be the release. "rebuild" builds on Linux and macOS, Intel and ARM, and
 # fails if the four files are not byte for byte the one recorded in
 # development-display/build.sha256, or if any glyph differs from the release
 # beyond the two listed there.
+#
+# "release-files" then makes everything the site hands out from that font: the
+# TTF, the WOFF and WOFF2 files, the UI cut and the download ZIP. It fails if
+# the committed files are not the ones it made, and keeps its own as the
+# "release-files" artifact. A release publishes those files, not a rebuild of them.
 on:
   workflow_dispatch:
   push:
     paths:
       - development-display/**
       - scripts/compare-fonts.py
+      - scripts/same-release.py
+      - dist/system.css
+      - dist/WaltzWork-*.woff
+      - dist/WaltzWork-*.woff2
+      - dist/WaltzWork-Display-*.zip
       - dist/geometry.js
       - dist/accents.js
       - dist/punctuation.js
@@ -26,6 +36,11 @@ on:
     paths:
       - development-display/**
       - scripts/compare-fonts.py
+      - scripts/same-release.py
+      - dist/system.css
+      - dist/WaltzWork-*.woff
+      - dist/WaltzWork-*.woff2
+      - dist/WaltzWork-Display-*.zip
       - dist/geometry.js
       - dist/accents.js
       - dist/punctuation.js
@@ -49,9 +64,6 @@ jobs:
         os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, macos-15-intel]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
-    env:
-      # Any fixed moment: it only keeps the build date out of the comparison.
-      SOURCE_DATE_EPOCH: 1798070400
     steps:
       - uses: actions/checkout@v5
         with:
@@ -86,3 +98,50 @@ jobs:
         with:
           name: rebuilt-${{ matrix.os }}
           path: ${{ runner.temp }}/rebuilt-${{ matrix.os }}.ttf
+
+  release-files:
+    name: Build the release files
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r development-display/requirements.txt
+      - name: Keep the committed site for comparison
+        run: cp -R dist "$RUNNER_TEMP/committed"
+      - name: Build the font and everything made from it
+        run: |
+          WW_WORK="$RUNNER_TEMP/work" python development-display/build.py > "$RUNNER_TEMP/build.log" 2>&1 || (tail -20 "$RUNNER_TEMP/build.log"; exit 1)
+          python development-display/ui-font.py
+          python development-display/web-release.py
+          python development-display/catalogue_data.py
+          python development-display/pair_profiles.py
+          python development-display/k-web.py
+      - name: The font is the recorded one
+        run: |
+          want=$(grep -v '^#' development-display/build.sha256 | awk 'NF{print $1; exit}')
+          built=$(sha256sum dist/WaltzWork-Display.ttf | cut -d' ' -f1)
+          echo "built    $built"; echo "expected $want"; test "$built" = "$want"
+      - name: The committed files are the ones this build makes
+        run: |
+          allow=$(grep '^# allow:' development-display/build.sha256 | cut -d: -f2 | tr -d ' ')
+          python scripts/same-release.py "$RUNNER_TEMP/committed" ${allow:+--allow "$allow"}
+      - name: Collect the release files
+        if: always()
+        run: |
+          mkdir "$RUNNER_TEMP/release-files"
+          cp dist/WaltzWork-Display.ttf dist/WaltzWork-Display.woff dist/WaltzWork-Display.woff2 dist/WaltzWork-Display-Latin.woff2 dist/WaltzWork-UI.woff dist/WaltzWork-UI.woff2 "$RUNNER_TEMP/release-files/"
+          cp "dist/$(python -c "import sys;sys.path.insert(0,'development-display');import release;print(release.archive())").zip" development-display/generated.json "$RUNNER_TEMP/release-files/"
+          (cd "$RUNNER_TEMP/release-files" && sha256sum * | tee SHA256SUMS)
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: release-files
+          path: ${{ runner.temp }}/release-files

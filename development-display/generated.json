@@ -1,0 +1,111 @@
+{
+ "dist/WaltzWork-Display-Latin.woff2": {
+  "by": "development-display/web-release.py",
+  "font": "2030763bf50d511d929e86bc6d1c8790148525d45b2a3a16b7406c1625aabef5",
+  "sha256": "3e5c6e49184f93601fb0781ccc5030f0ee3b1d71ed4216468712e16fbc6fb240"
+ },
+ "dist/WaltzWork-Display.woff": {
+  "by": "development-display/build.py",
+  "font": "2030763bf50d511d929e86bc6d1c8790148525d45b2a3a16b7406c1625aabef5",
+  "sha256": "378298b69fc1a4c4749215e00be93318649748672b14a3f5805009a2bc5704bc",
+  "note": "Checked, not rebuilt: every table but the date equals the TTF."
+ },
+ "dist/WaltzWork-Display.woff2": {
+  "by": "development-display/web-release.py",
+  "font": "2030763bf50d511d929e86bc6d1c8790148525d45b2a3a16b7406c1625aabef5",
+  "sha256": "68d7d45811541a9c8cec21b6e326e0dcfb3c204e97fd08843b05720478b346a8"
+ },
+ "dist/WaltzWork-UI.woff": {
+  "by": "development-display/ui-font.py",
+  "font": "2030763bf50d511d929e86bc6d1c8790148525d45b2a3a16b7406c1625aabef5",
+  "sha256": "b3954e9f21924f9c45360d9c2c54ce63f8b2f99b3df54cd778646e117efb58bf",
+  "note": "Checked, not rebuilt: running ui-font.py today gives this file with a different date and nothing else. Kept as shipped, because fonts under one ?v= tag never change."
+ },
+ "dist/WaltzWork-UI.woff2": {
+  "by": "development-display/web-release.py",
+  "font": "2030763bf50d511d929e86bc6d1c8790148525d45b2a3a16b7406c1625aabef5",
+  "sha256": "07dd91be9ff73a7ea26f29e0d1ace9df6d5882872596e48bd98e8f7d6275e466",
+  "note": "Checked, not rebuilt: running ui-font.py and web-release.py today gives this file with a different date and nothing else. Kept as shipped, because fonts under one ?v= tag never change."
+ },
+ "dist/beam/headline.js": {
+  "by": "scripts/beam-headline.py",
+  "font": "2030763bf50d511d929e86bc6d1c8790148525d45b2a3a16b7406c1625aabef5",
+  "sha256": "680001ff24e9f53fb5cbc945af601ab1ed60ba57afb2604340fed4e2a1188492",
+  "note": "Checked, not rebuilt: its seven outlines lie within 0.02 units of the font. The script needs the Linux film tools."
+ },
+ "dist/beam/profile.js": {
+  "by": "scripts/beam-profile.py",
+  "font": "2030763bf50d511d929e86bc6d1c8790148525d45b2a3a16b7406c1625aabef5",
+  "sha256": "dbde63a641f8a2f856409cd3a34b0fc9109ba8578db7fb6a097366abb9e5b5ac",
+  "note": "Taken on trust: the script needs the Linux film tools and was not run."
+ },
+ "dist/pair-profiles.js": {
+  "by": "development-display/pair_profiles.py",
+  "font": "2030763bf50d511d929e86bc6d1c8790148525d45b2a3a16b7406c1625aabef5",
+  "sha256": "f736f19feabbae4927c589e14edbd35a7f8a65db39173e0ac04d1c2fe900d643"
+ },
+ "dist/specimen/catalogue-data.js": {
+  "by": "development-display/catalogue_data.py",
+  "font": "2030763bf50d511d929e86bc6d1c8790148525d45b2a3a16b7406c1625aabef5",
+  "sha256": "9e3d87f883d89429c3aa7447c6e65f206cfea04adf455175be8f5bf6d37fe32a"
+ },
+ "dist/specimen/display-forms.js": {
+  "by": "development-display/k-web.py",
+  "font": "2030763bf50d511d929e86bc6d1c8790148525d45b2a3a16b7406c1625aabef5",
+  "sha256": "4c7327e64d6b94cd99aae421dcc7d8bf27df578bfba13d542d82c497a3943cfa"
+ },
+ "dist/specimen/posters/balls.svg": {
+  "by": "development-display/poster_press.py",
+  "font": "2030763bf50d511d929e86bc6d1c8790148525d45b2a3a16b7406c1625aabef5",
+  "sha256": "d897eb045b8bc72203adc4976715c9b2012b6ecc1156845818ed86a8cf93386d",
+  "note": "Checked, not rebuilt: printed from 0.88 before the licence text was added. The press gives the same drawings from this font (temper within 1 unit, a HarfBuzz rounding). It needs ImageMagick and Inkscape."
+ },
+ "dist/specimen/posters/runs.js": {
+  "by": "development-display/poster_press.py",
+  "font": "2030763bf50d511d929e86bc6d1c8790148525d45b2a3a16b7406c1625aabef5",
+  "sha256": "e6e2bc22f6699bb57a345d85c04d98ef68518a6b97473d83ea7611d0467301c7",
+  "note": "Checked, not rebuilt: printed from 0.88 before the licence text was added. The press gives the same drawings from this font (temper within 1 unit, a HarfBuzz rounding). It needs ImageMagick and Inkscape."
+ },
+ "dist/specimen/posters/shift.svg": {
+  "by": "development-display/poster_press.py",
+  "font": "2030763bf50d511d929e86bc6d1c8790148525d45b2a3a16b7406c1625aabef5",
+  "sha256": "763fdf78f90eff2c7bd88f13ca536cb43461121bbbb039a15e9d90feeec53974",
+  "note": "Checked, not rebuilt: printed from 0.88 before the licence text was added. The press gives the same drawings from this font (temper within 1 unit, a HarfBuzz rounding). It needs ImageMagick and Inkscape."
+ },
+ "dist/specimen/posters/temper.svg": {
+  "by": "development-display/poster_press.py",
+  "font": "2030763bf50d511d929e86bc6d1c8790148525d45b2a3a16b7406c1625aabef5",
+  "sha256": "59217f704475dc2f0603f46591ddf115b7f935355452dd7de015a0063fe063f8",
+  "note": "Checked, not rebuilt: printed from 0.88 before the licence text was added. The press gives the same drawings from this font (temper within 1 unit, a HarfBuzz rounding). It needs ImageMagick and Inkscape."
+ },
+ "dist/specimen/posters/weld.svg": {
+  "by": "development-display/poster_press.py",
+  "font": "2030763bf50d511d929e86bc6d1c8790148525d45b2a3a16b7406c1625aabef5",
+  "sha256": "16033f12040031f307c08e49aa00c17b0146cbf2181315f6487f583774968165",
+  "note": "Checked, not rebuilt: printed from 0.88 before the licence text was added. The press gives the same drawings from this font (temper within 1 unit, a HarfBuzz rounding). It needs ImageMagick and Inkscape."
+ },
+ "dist/specimen/thumbs/balls.webp": {
+  "by": "development-display/poster_press.py",
+  "font": "2030763bf50d511d929e86bc6d1c8790148525d45b2a3a16b7406c1625aabef5",
+  "sha256": "90ce4ba398075e6f3f2030d1d5ad8c89dbc68ccdd84a153038d4c4b2d3db1d1a",
+  "note": "Checked, not rebuilt: printed from 0.88 before the licence text was added. The press gives the same drawings from this font (temper within 1 unit, a HarfBuzz rounding). It needs ImageMagick and Inkscape."
+ },
+ "dist/specimen/thumbs/shift.webp": {
+  "by": "development-display/poster_press.py",
+  "font": "2030763bf50d511d929e86bc6d1c8790148525d45b2a3a16b7406c1625aabef5",
+  "sha256": "98d323732302217f1f2649dcefd88fd8ee7900fb255c2c92648175c6f2bbd529",
+  "note": "Checked, not rebuilt: printed from 0.88 before the licence text was added. The press gives the same drawings from this font (temper within 1 unit, a HarfBuzz rounding). It needs ImageMagick and Inkscape."
+ },
+ "dist/specimen/thumbs/temper.webp": {
+  "by": "development-display/poster_press.py",
+  "font": "2030763bf50d511d929e86bc6d1c8790148525d45b2a3a16b7406c1625aabef5",
+  "sha256": "4a4b10a9d9b3154902ac893829f710fb329ce5ac9f3aa0aa7151673be1aa67f2",
+  "note": "Checked, not rebuilt: printed from 0.88 before the licence text was added. The press gives the same drawings from this font (temper within 1 unit, a HarfBuzz rounding). It needs ImageMagick and Inkscape."
+ },
+ "dist/specimen/thumbs/weld.webp": {
+  "by": "development-display/poster_press.py",
+  "font": "2030763bf50d511d929e86bc6d1c8790148525d45b2a3a16b7406c1625aabef5",
+  "sha256": "8132433e2c7cd97a8dcff58874641e7c226bbfc7e3c51ef0f5bc2ccb047b26c2",
+  "note": "Checked, not rebuilt: printed from 0.88 before the licence text was added. The press gives the same drawings from this font (temper within 1 unit, a HarfBuzz rounding). It needs ImageMagick and Inkscape."
+ }
+}

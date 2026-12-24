@@ -1,6 +1,8 @@
-# What build.py makes from this commit, on any machine, with
-# SOURCE_DATE_EPOCH=1798070400. The "Rebuild the font" workflow checks it on
+# What build.py makes from this commit, on any machine. The build date is fixed
+# in build.py beside the version. The "Rebuild the font" workflow checks it on
 # Linux and macOS, Intel and ARM. Update it in the commit that changes the font.
+# Once the list below is empty, this is also the checksum of the font people
+# download, and the same line goes into published.sha256.
 #
 # Glyphs in which the release may still differ from this build. 0.88 was built
 # before the outline matcher was made independent of the machine (align.c),

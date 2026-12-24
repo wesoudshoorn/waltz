@@ -5,6 +5,9 @@ from html.parser import HTMLParser
 from urllib.parse import urlparse
 here=Path(__file__).resolve().parent
 root=here.parent/'dist'
+# The version comes from the font itself (release.py); nothing below spells it out.
+import release
+version,stamp,archive=release.version(),release.tag(),release.archive()
 # The public address lives here and nowhere else. To move the site to another domain,
 # change this line and run shell.py: every canonical link, og:url and link-preview
 # image address is rewritten from it.
@@ -73,7 +76,7 @@ def shared(file):
     directory=[d for d in directory if file not in (d[0],d[0]+'index.html')][:4]
     rows=''.join(f'<a href="{base+route}"><span>{label} <small>{detail}</small></span><i aria-hidden="true"></i></a>' for route,label,detail in directory)
 
-    zip_kb=round((root/'WaltzWork-Display-0.88.zip').stat().st_size/1000)
+    zip_kb=round((root/(archive+'.zip')).stat().st_size/1000)
     web_kb=round((root/'WaltzWork-Display.woff2').stat().st_size/1000)
     ttf_mb=(root/'WaltzWork-Display.ttf').stat().st_size/1000000
     shell=f'''<header data-shell class="site-head pad" id="top">
@@ -81,21 +84,21 @@ def shared(file):
  <nav id="site-nav" aria-label="Main navigation">
   {nav}
  </nav>
- <a class="action hot" href="{base}WaltzWork-Display-0.88.zip" download title="Waltz Work Display · v0.88 · ZIP · {zip_kb} KB">Download font</a>
+ <a class="action hot" href="{base}{archive}.zip" download title="Waltz Work Display · v{version} · ZIP · {zip_kb} KB">Download font</a>
  <button class="menu" aria-label="Menu" aria-controls="site-nav" aria-expanded="false"><i></i><i></i></button>
 </header>'''
     foot=f'''<footer data-shell class="site-foot pad chapter">
  <h2>Go deeper</h2>
  <nav class="directory" aria-label="Explore Waltz Work">{rows}</nav>
  <a class="sign" href="#top"><img src="{base}signature.svg" alt="Waltz Work · Back to top" width="750" height="102" loading="lazy"></a>
- <div class="foot"><span>Waltz Work Display · v0.88</span><a class="text-link" href="{base}WaltzWork-Display.woff2?v=088" download>Webfont · {web_kb} KB</a><a class="text-link" href="{base}WaltzWork-Display.ttf?v=088" download="WaltzWork-Display-0.88.ttf">Variable TTF · {ttf_mb:.2f} MB</a></div>
+ <div class="foot"><span>Waltz Work Display · v{version}</span><a class="text-link" href="{base}WaltzWork-Display.woff2?v={stamp}" download>Webfont · {web_kb} KB</a><a class="text-link" href="{base}WaltzWork-Display.ttf?v={stamp}" download="{archive}.ttf">Variable TTF · {ttf_mb:.2f} MB</a></div>
 </footer>'''
     for tag,template in [('header',shell),('footer',foot)]:
         if file=='studio.html' and tag=='footer':continue
         s,n=re.subn(r'<'+tag+r' data-shell[^>]*>.*?</'+tag+'>',lambda _:template,s,flags=re.S)
         require(n==1,file+' needs a '+tag+' placeholder')
     assets=f'''<link rel="icon" href="{base}mill.svg" type="image/svg+xml">
-<link rel="preload" href="{base}WaltzWork-UI.woff2?v=088" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{base}WaltzWork-UI.woff2?v={stamp}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{base}system.css">
 <script defer src="{base}system.js"></script>'''
     s=re.sub(r'(?:<link rel="icon" [^>]*>\s*<link rel="preload" [^>]*>\s*)?<link rel="stylesheet" href="(?:\.\./)?system.css">(?:\s*<script defer src="(?:\.\./)?system.js"></script>)?',lambda _:assets,s)
@@ -156,12 +159,14 @@ def check_css(path):
     require(not re.search(r'#[a-fA-F\d]{6}\b',css.replace('#11cdff','')),path.name+' defines a new colour')
 def run():
     global file
+    if not (root/(archive+'.zip')).is_file():sys.exit(f'The font is {version} but dist has no {archive}.zip yet. Run web-release.py first.')
+    if '--check' not in sys.argv:release.retag()
     inventory={};styles=set()
     for file in pages:
         path=(root/file).resolve()
         s=shared(file)
         require('WaltzWork-Display.woff"' not in s,file+' does not use the current webfont')
-        require('WaltzWork-Display-0.88.zip' in s,file+' lacks the installable download')
+        require(archive+'.zip' in s,file+' lacks the installable download')
         page=Page();page.feed(s);inventory[path]=page
         require(page.css and page.css[0].endswith('system.css'),file+' is missing system.css')
         require(f'<main data-layout="{pages[file]}"' in s,file+' needs the common layout')
@@ -181,8 +186,8 @@ def run():
             if u.fragment and dest in inventory:
                 require(u.fragment in inventory[dest].ids,path.name+' bad fragment '+link)
     from zipfile import ZipFile
-    with ZipFile(root/'WaltzWork-Display-0.88.zip') as z:
-        require(z.namelist()==['WaltzWork-Display-0.88.ttf'] and z.read(z.namelist()[0])==(root/'WaltzWork-Display.ttf').read_bytes(),'Download out of sync with the release')
+    with ZipFile(root/(archive+'.zip')) as z:
+        require(z.namelist()==[archive+'.ttf'] and z.read(z.namelist()[0])==(root/'WaltzWork-Display.ttf').read_bytes(),'Download out of sync with the release')
     if errors:sys.exit('\n'.join(errors))
     print('Verified',len(pages),'shared page shells,',len(styles),'stylesheets and',sum(len(p.links) for p in inventory.values()),'references.')
 if __name__=='__main__':run()

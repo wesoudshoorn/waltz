@@ -39,6 +39,13 @@ align=ctypes.CDLL(str(work/'align.so'))
 # align.c explains: the font must not depend on the machine that builds it.
 assert align.exact(),'align.c: doubles are not rounded the IEEE 754 way here, so the build would not be reproducible'
 warp=align.warp
+# The version is written here and nowhere else. The site, the download name and the
+# ?v= tag on every font address read it back from the built font (release.py).
+revision='0.880'
+# The build date, fixed so the same source gives the same file byte for byte on any
+# machine, with no setting to remember. Move it along with the version.
+import calendar
+os.environ.setdefault('SOURCE_DATE_EPOCH',str(calendar.timegm((2026,12,24,0,0,0))))
 warp.argtypes=[ctypes.c_void_p,ctypes.c_int,ctypes.c_void_p,ctypes.c_int,ctypes.c_void_p,ctypes.c_double]
 warp.restype=None
 def extract(a):
@@ -314,7 +321,7 @@ for i,(w,d,rnd,lift) in enumerate(loc):
  fb.setupGlyphOrder(order);fb.setupCharacterMap(cmap);fb.setupGlyf(shapes);fb.setupHorizontalMetrics(metrics)
  fb.setupHorizontalHeader(ascent=1490,descent=-420)
  style=styles.get(w,'Heavy')
- fb.setupNameTable({'familyName':family,'styleName':style,'uniqueFontIdentifier':'WaltzWorkDisplay-0.880-'+style,'fullName':family+' '+style,'psName':'WaltzWorkDisplay-'+style.replace(' ',''),'version':'Version 0.880'})
+ fb.setupNameTable({'familyName':family,'styleName':style,'uniqueFontIdentifier':'WaltzWorkDisplay-'+revision+'-'+style,'fullName':family+' '+style,'psName':'WaltzWorkDisplay-'+style.replace(' ',''),'version':'Version '+revision})
  fb.setupOS2(sTypoAscender=1490,sTypoDescender=-420,usWinAscent=1840,usWinDescent=460,sxHeight=1000,sCapHeight=1000,usWeightClass=w)
  fb.setupPost(keepGlyphNames=True)
  s=SourceDescriptor();s.name=f'master-{w}-{d}-{rnd}-{lift}';s.familyName=family;s.styleName=style;s.location=location(w,d,rnd,lift);s.font=fb.font
@@ -394,7 +401,7 @@ def rounded_deltas(scalar,model_cache=None,avar=None):
 with patch.object(VariableScalar,'get_deltas_and_supports',rounded_deltas):
  addOpenTypeFeaturesFromString(vf,fea,tables={'GSUB','GPOS','GDEF','name'})
 for table in ('name',):
- for idx,label in [(3,'WaltzWorkDisplay-0.880'),(6,'WaltzWorkDisplay-Regular'),(16,family),(17,'Regular'),(10,'Display capitals drawn from steelwork markings. Variable weight, width, roundness, hand setting, crossbar height and slant.')]:
+ for idx,label in [(3,'WaltzWorkDisplay-'+revision),(6,'WaltzWorkDisplay-Regular'),(16,family),(17,'Regular'),(10,'Display capitals drawn from steelwork markings. Variable weight, width, roundness, hand setting, crossbar height and slant.')]:
   vf[table].setName(label,idx,3,1,0x409)
 # The licence travels in the binary, not only in the repository. Written to the
 # Mac record as well as the Windows one so every reader sees it. fsType 0 is
@@ -402,7 +409,7 @@ for table in ('name',):
 for idx,label in [(0,'Copyright (c) 2026 Wes Oudshoorn (https://github.com/wesoudshoorn), with Reserved Font Name "Waltz Work".'),(13,'This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org'),(14,'https://openfontlicense.org')]:
  for pid,eid,lid in [(3,1,0x409),(1,0,0)]:
   vf['name'].setName(label,idx,pid,eid,lid)
-vf['OS/2'].usWeightClass=400;vf['head'].fontRevision=.880;vf['OS/2'].fsType=0
+vf['OS/2'].usWeightClass=400;vf['head'].fontRevision=float(revision);vf['OS/2'].fsType=0
 vf.save(work/'Unshared.ttf')
 subprocess.run([sys.executable,str(base/'share-contours.py'),str(work/'Unshared.ttf'),str(work/'Display.ttf')],check=True)
 subprocess.run([sys.executable,str(base/'posture.py'),str(work/'Display.ttf'),str(work/'Posture.ttf')],check=True)
@@ -417,3 +424,4 @@ for ext in ['ttf','woff']:
  assert all(t in {r.FeatureTag for r in f['GSUB'].table.FeatureList.FeatureRecord} for t in [*tags.values(),'ss11','ss12','ss13','calt'])
  out.write_bytes(src.read_bytes())
  print(out.name,out.stat().st_size)
+import release;release.record(target.with_suffix('.woff'))

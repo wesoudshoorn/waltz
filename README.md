@@ -255,7 +255,7 @@ it when updating the download.
   change, run `node posters.cjs` to regenerate the four featured A3 prints.
 - **The rebuild is the same file on every machine, and all but two glyphs of
   the release.** `build.py` writes a byte-identical TTF on Linux and macOS,
-  Intel and ARM, once `SOURCE_DATE_EPOCH` keeps the build date out of it. The
+  Intel and ARM; the build date is fixed in `build.py` beside the version. The
   *Rebuild the font* workflow proves that against
   [`development-display/build.sha256`](development-display/build.sha256)
   whenever the font tooling changes. Against the shipped 0.88 it matches 1,183
@@ -265,6 +265,27 @@ it when updating the download.
   and no machine tried since gives that 8. The gap is at most 2.4 units on a
   1,400-unit em, at the lightest, narrowest, slanted setting. The next release
   is cut from this build, which closes it.
+
+- **One version, written once.** `revision` in `build.py` is the only place the
+  version is typed. `development-display/release.py` reads it back from the
+  built font, and the `?v=` tag on every font address, the download name and
+  the labels in the page shell follow when `shell.py` runs. Fonts are cached
+  for a year and only that tag refreshes them, so the site check fails if two
+  tags disagree, if a font link has none, or if the font changed and the
+  version did not: `published.sha256` lists every release ever put out, and
+  none of them may change.
+- **Every generated file says which font made it.** Each generator notes its
+  output in `development-display/generated.json`, with the checksum of the
+  font it read. The site check fails if one is left over from an older font
+  or was changed since. `beam-headline.py`, `beam-profile.py` and
+  `poster_press.py` need the Linux film tools, ImageMagick and Inkscape.
+- **A release, in order.** Set `revision` and the date in `build.py`. Run
+  `build.py`, `ui-font.py`, `web-release.py`, the other generators, then
+  `shell.py`. Put the new checksum in `build.sha256`, empty its `allow` list
+  and run `python3 development-display/release.py publish`. The *Rebuild the
+  font* workflow then builds the same files itself and fails unless the
+  committed ones are byte for byte the fonts it made; its `release-files`
+  artifact is what gets published.
 
 ### Type Lab axes
 

@@ -118,3 +118,4 @@ if __name__=='__main__':
  with ThreadPoolExecutor(max_workers=4) as pool:list(pool.map(render,posters.keys()))
  assert sha256(font.read_bytes()).hexdigest()==font_id
  (out/'runs.js').write_text('window.wwRuns='+json.dumps(meta,separators=(',',':'))+';')
+ import release;release.record(out/'runs.js',*(out/(key+'.svg') for key in posters),*(thumbs/(key+'.webp') for key in posters))

@@ -9,7 +9,10 @@ from zipfile import BadZipFile, ZipFile
 SITE = Path(__file__).resolve().parents[1] / 'dist'
 MAX_FILES = 20_000
 MAX_BYTES = 25 * 1024**2
-RELEASE = '0.88'
+sys.path.insert(0, str(SITE.parent / 'development-display'))
+import release  # noqa: E402  The version is read from the font.
+
+RELEASE = release.version()
 FONT_HEADERS = {'.ttf': b'\0\1\0\0', '.woff': b'wOFF', '.woff2': b'wOF2'}
 PRIVATE_FILE = re.compile(
     r'(^\.env(?:\.|$)|^\.dev\.vars(?:\.|$)|^\.npmrc$|^id_(?:rsa|ed25519|ecdsa)$|'
@@ -114,6 +117,9 @@ def check():
                     errors.append(f'{name}.zip differs from the downloadable TTF')
         except (OSError, KeyError, BadZipFile) as error:
             errors.append(f'Cannot check {name}.zip ({error})')
+
+    # One version everywhere, releases never altered, generated files made from this font.
+    errors.extend(release.problems())
 
     if errors:
         sys.exit('\n'.join(errors))
