@@ -215,7 +215,7 @@ assert(logic.includes('"RNDS" ')&&get('specimen/catalogue.css').includes("'RNDS'
 assert(get('studio-shell.css').includes("'RNDS' var(--roundness,50)"));
 assert(html.includes('<span class="beam-word">I-beam</span><i class="fullstop"></i>'));
 assert(story.includes('<span class="beam-word">I-beam.</span>'));
-for (const tag of ['watch','film','type-samples','headline-weight','mill-section','mill-roll-view'])assert.equal(html.split('id="'+tag+'"').length,2);
+for (const tag of ['watch','film','type-samples','mill-section','mill-roll-view'])assert.equal(html.split('id="'+tag+'"').length,2);
 assert(!/drawn in tokens|proof-stack|film\/cuts\.js|from the film/i.test(html));
 for(const key of ['industry','sliced','loose'])assert(html.includes('href="#playground" data-example="'+key+'"'));
 assert(!catalog.includes('cat-filter') && !logic.includes('filter.onchange'));

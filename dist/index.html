@@ -9,7 +9,6 @@
 <meta property="og:title" content="Waltz Work — From steel to type">
 <meta property="og:description" content="A variable display typeface that began with a steel beam in my living room. Watch the film, try the letters and download the font.">
 <meta property="og:image" content="https://waltztype.com/film/share.jpg">
-<link rel="preload" as="image" href="film/steel-3.webp" fetchpriority="high">
 <link rel="icon" href="mill.svg" type="image/svg+xml">
 <link rel="preload" href="WaltzWork-UI.woff2?v=088" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="system.css">
@@ -28,9 +27,16 @@
 <script defer src="mill-type.js"></script>
 <script defer src="references.js"></script>
 <link rel="stylesheet" href="premiere.css">
-<script defer src="premiere.js?v=ticks"></script>
+<script defer src="premiere.js?v=beam"></script>
+<script defer src="beam/profile.js"></script>
+<script defer src="beam/headline.js"></script>
+<script defer src="beam/sequence.js"></script>
+<script defer src="beam/scroll.js"></script>
 </head>
 <body class="premiere">
+<main data-layout="showcase">
+ <section id="turn" aria-labelledby="title">
+  <div id="sheet">
 <header data-shell class="site-head pad" id="top">
  <a class="brand" href="./" aria-label="Waltz Work home"><i aria-hidden="true"></i>Waltz Work</a>
  <nav id="site-nav" aria-label="Main navigation">
@@ -39,21 +45,19 @@
  <a class="action hot" href="WaltzWork-Display-0.88.zip" download title="Waltz Work Display · v0.88 · ZIP · 1629 KB">Download font</a>
  <button class="menu" aria-label="Menu" aria-controls="site-nav" aria-expanded="false"><i></i><i></i></button>
 </header>
-<main data-layout="showcase">
- <section class="opening pad" aria-labelledby="word">
-  <div class="billet" aria-hidden="true">
-   <img src="film/steel-3.webp" alt="" width="2200" height="1238" fetchpriority="high">
-   <img src="film/steel-4.webp" alt="" class="fire" width="2200" height="1238" fetchpriority="low">
-  </div>
-  <h1 id="word" aria-label="Waltz Work"><span class="type-line" aria-hidden="true"><span>Waltz</span> <span>Work<i></i></span></span></h1>
-  <div class="opening-tail">
-   <p>A variable display typeface <br>forged from 1930s steel.</p>
-   <div class="hero-setting">
-    <label for="headline-weight">Weight</label>
-    <input type="range" min="100" max="1000" value="880" step="10" id="headline-weight" aria-label="Headline weight">
-    <output for="headline-weight">880</output>
+   <h1 class="sr" id="title">Waltz Work. A typeface found on a beam. Built to last.</h1>
+   <div class="stage">
+    <svg id="steel" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The steel beam turns end-on. Its flanges become the top and bottom bars of the I in Built to last."></svg>
+    <noscript><p>A typeface found on a beam</p><a href="origins.html">Read the story</a></noscript>
    </div>
-   <button class="watch" id="watch" aria-haspopup="dialog"><i aria-hidden="true"></i><span>Play film <small>00:54</small></span></button>
+   <div class="transport pad">
+    <button id="step" type="button">Scroll to turn</button>
+    <label class="scrub"><span class="sr">Turn the beam into type</span>
+     <span id="ticks" aria-hidden="true"></span>
+     <input id="position" type="range" min="0" max="1000" step="1" value="0" aria-label="Turn the beam into type">
+    </label>
+    <button class="play" id="watch" type="button" aria-haspopup="dialog"><i aria-hidden="true"></i>Play film <span>00:54</span></button>
+   </div>
   </div>
  </section>
  <section id="origins" class="light stock pad chapter spread">

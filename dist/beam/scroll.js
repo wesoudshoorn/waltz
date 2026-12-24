@@ -42,7 +42,7 @@
  cue.onclick=()=>{
   const next=stages[step+1];
   if(next)seek(next[0],true);
-  else get('mark').scrollIntoView({behavior:reduced.matches?'instant':'smooth'});
+  else film.nextElementSibling.scrollIntoView({behavior:reduced.matches?'instant':'smooth'});
  };
  if('ResizeObserver' in window)new ResizeObserver(measure).observe(svg);
  window.addEventListener('resize',measure);
