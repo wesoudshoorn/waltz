@@ -9,13 +9,18 @@
 //     builds round twice. Same expression, different last bit.
 //   - hypot. C libraries do not all round it the same way.
 // Five machines built four different fonts from one commit, up to 2.4 units
-// apart in six to eleven glyphs.
+// apart, in up to eleven glyphs.
 //
 // Now every operation is one whose result IEEE 754 fixes exactly: add,
 // subtract, multiply, divide, sqrt. Each product goes through mul(), which
 // stores it before anything is added, so no compiler can fuse it, whatever
-// its flags. sqrt of the summed squares replaces hypot. exact() lets the
-// build refuse to run if a compiler ever breaks this.
+// its flags. sqrt of the summed squares replaces hypot. Near-ties are still
+// settled by rounding, but by rounding that is the same everywhere. exact()
+// lets the build refuse to run on a machine where that is not true.
+//
+// Whole-number costs with ties broken by point index were tried and dropped.
+// Exact ties are common in symmetric glyphs, and settling them by index moved
+// 26 glyphs that every machine had agreed on, the zero by 8 units.
 //
 // With the arithmetic fixed, the order of preference decides, and it is a
 // property of the outlines, not of the machine:
@@ -31,8 +36,9 @@ typedef struct { double x,y,u,v; } V;
 #pragma STDC FP_CONTRACT OFF
 static double mul(double a,double b){volatile double p=a*b;return p;}
 static double sq(double a){return mul(a,a);}
-// 1 when products are rounded before they are added. (1+2^-27)^2 is 1+2^-26
-// once rounded; a fused multiply-add would keep the 2^-54 that rounding drops.
+// 1 when a stored product is rounded to a double and sqrt is exact.
+// (1+2^-27)^2 is 1+2^-26 once rounded; fused or wider arithmetic would keep
+// the 2^-54 that rounding drops.
 int exact(void){volatile double a=1+0x1p-27,c=-(1+0x1p-26);return mul(a,a)+c==0&&sqrt(sq(3)+sq(4))==5;}
 static void describe(double *q,V *p,int n){
  double l=1e9,t=l,r=-l,b=-l;

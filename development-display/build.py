@@ -37,7 +37,7 @@ target=dist/'WaltzWork-Display.ttf'
 subprocess.run(['cc','-fPIC','-shared','-O3',str(base/'align.c'),'-o',str(work/'align.so'),'-lm'],check=True)
 align=ctypes.CDLL(str(work/'align.so'))
 # align.c explains: the font must not depend on the machine that builds it.
-assert align.exact(),'align.c: this compiler fuses multiply-add, so the build would not be reproducible'
+assert align.exact(),'align.c: doubles are not rounded the IEEE 754 way here, so the build would not be reproducible'
 warp=align.warp
 warp.argtypes=[ctypes.c_void_p,ctypes.c_int,ctypes.c_void_p,ctypes.c_int,ctypes.c_void_p,ctypes.c_double]
 warp.restype=None
