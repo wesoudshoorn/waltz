@@ -53,7 +53,11 @@
   if(video.ended)video.currentTime=0;
   if(play)video.play().catch(()=>{ /* Browser controls stay available if playback requires a second gesture. */ });
  }
- $('#watch').onclick=()=>openFilm(true);
+ // Play film is a plain link to the film page, so it works with scripts off.
+ // Here it opens the dialog instead. Modified clicks keep their browser meaning.
+ const watch=$('#watch');
+ watch.setAttribute('aria-haspopup','dialog');
+ watch.onclick=e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();openFilm(true)};
  function followFilmLink(){if(location.hash==='#film')openFilm(false);else if(box.open)box.close()}
  window.addEventListener('hashchange',followFilmLink);
  followFilmLink();

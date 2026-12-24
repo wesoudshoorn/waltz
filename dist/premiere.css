@@ -23,6 +23,11 @@
 #ticks b{display:block;width:2px;height:14px;background:currentColor;opacity:.35}
 #ticks i{position:absolute;left:var(--at,0%);height:32px;width:6px;transform:translateX(-50%);background:var(--orange)}
 #ticks b.current{opacity:1;height:24px}
+/* Scripts off: the first frame of the sequence, as type. Matches the 776/80 setting and
+   88% measure of the opening frame in beam/sequence.js. */
+.stage noscript{display:grid;grid-template-rows:1fr auto 1fr;justify-items:center;width:100%;height:100%}
+.stage noscript p{grid-row:2;width:100%;padding-block:.6em;background:var(--orange);color:var(--steel);--glyph-size:7.8vw;font-size:var(--glyph-size);font-family:var(--display-face);font-weight:776;font-stretch:80%;line-height:1;letter-spacing:0;text-align:center;white-space:nowrap}
+.stage noscript a{grid-row:3;align-self:start;margin-top:var(--gap-m)}
 .fullstop{display:inline-block;width:.139em;height:.139em;background:var(--hot);margin-left:.045em}
 #film{width:min(94vw,calc(156dvh - 6rem));max-height:98dvh;overflow:auto;background:transparent}
 #film::backdrop{background:rgba(4,4,4,.97)}
@@ -113,6 +118,16 @@
 }
 @media(prefers-reduced-motion:reduce){
  #turn{height:100svh}
+}
+/* Scripts off. Nothing can turn the beam, so the cover is one still screen, not four
+   screens of scrolling with nothing happening, and the controls that need scripts go.
+   The scripting media feature needs Chrome 120, Firefox 113 or Safari 17. Older
+   browsers with scripts off skip this block: they keep the tall cover and the two
+   idle controls, but still get the still frame above. */
+@media(scripting:none){
+ #turn{height:100vh;height:100svh}
+ #step,.scrub{display:none}
+ .transport{grid-template-columns:1fr}
 }
 /* Three specimen lines are also entry points to their own editable settings. */
 .type-samples{padding-block:var(--space);background:var(--hot);color:var(--ink)}
