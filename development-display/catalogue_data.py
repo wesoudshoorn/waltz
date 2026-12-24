@@ -48,8 +48,9 @@ for record in gsub.FeatureList.FeatureRecord:
     if record.FeatureTag=='ss13':
         lookup=gsub.LookupList.Lookup[record.Feature.LookupListIndex[0]].SubTable[0].mapping
         keys=''.join(c for c in names if cmap[ord(c)] in lookup)
-        assert set(keys)=={'K','Ķ'}
-        variants['K']=['ss13',keys,['Flat']]
+        assert set(keys)=={'K','Ķ','X'}
+        for letter in 'KX':
+            variants[letter]=['ss13',''.join(c for c in keys if ud.normalize('NFD',c)[0]==letter),['Flat']]
         continue
     if not record.FeatureTag.startswith('cv'):continue
     ft=record.Feature

@@ -193,6 +193,18 @@ function glyph(ch,o,alt,factor=1){
   // Inset the centreline until the entire perpendicular end fits.
   let inset=0;
   for(let j=0;j<10;j++)inset=u*(b-a)/Math.hypot(b-a,100-2*inset);
+  if(o.flatX){
+   // Level all four ends with the cap and baseline, as on the flat K.
+   // The outer corners stay at the extremes of the angled form.
+   const edge=u-u*(100-2*inset)/Math.hypot(b-a,100-2*inset);
+   let d=t;
+   for(let j=0;j<10;j++)d=t*Math.hypot(w-2*edge-d,100)/100;
+   for(const [x,y] of [[edge,w-edge-d],[w-edge-d,edge]]){
+    paths.push(coords([[x,0],[x+d,0],[y+d,100],[y,100]]));
+    skeleton.push({points:[[x+d/2,0],[y+d/2,100]],thickness:t,closed:false});tips.push([x+d/2,0],[y+d/2,100]);
+   }
+   break
+  }
   for(const x of [a,b])add([[x,inset],[w-x,100-inset]]);
   break
  }

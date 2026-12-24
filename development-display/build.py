@@ -183,6 +183,8 @@ for suffix in ['', '.flat']:
  mark[:,:,0]+=np.rint((np.array(wd)-np.array(ow))*.5).astype(int)[:,None]
  glyphs['uni0136'+suffix]=(np.concatenate((mark,xy),axis=1),of[:n]+bytes(fl),[n-1,n+ends[0]],wd)
 specs['uni0136.flat']=('Ķ','poster',1)
+# The engine draws the flat X. It joins the flat K under one suffix and feature.
+glyphs['X.flat']=glyphs.pop('X.v1');specs['X.flat']=specs.pop('X.v1')
 print('Compatible outlines ready',len(glyphs),'exceptions',dict(substitutions),flush=True)
 order=['.notdef','space',*glyphs]
 boxes=[g for g in source.getGlyphOrder() if g.endswith('.box') or g.startswith('box')]
@@ -373,7 +375,7 @@ for letter,tag in tags.items():
   variants=[name+f'.v{i+1}' for i in range(len(names))]
   if all(n in specs for n in variants):subs.append(f'sub {name} from ['+' '.join(variants)+'];')
  feature(tag,params+subs)
-feature('ss13',['featureNames { name "Flat-cut K"; };','sub K by K.flat;', 'sub K.beam by K.flat;', 'sub uni0136 by uni0136.flat;', 'sub uni0136.beam by uni0136.flat;'])
+feature('ss13',['featureNames { name "Flat-cut K and X"; };','sub K by K.flat;', 'sub K.beam by K.flat;', 'sub uni0136 by uni0136.flat;', 'sub uni0136.beam by uni0136.flat;', 'sub X by X.flat;'])
 feature('ss12',['featureNames { name "Monospaced"; };']+
  [f'sub {n} by {n}.mono;' for n in mono_names])
 features.extend(compile_pairs(vf,specs))
