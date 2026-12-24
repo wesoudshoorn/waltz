@@ -210,9 +210,9 @@ Two things are deliberately left out, both regenerable:
   the prepared film working directory, with the same import paths as
   `development-display/film/wide/build.sh`. The final I uses the actual cv09
   outline at weight 820, width 100.
-- Link-preview metadata points at `waltztype.com`, the proposed hostname. If the
-  domain changes, search for `waltztype.com` and update the metadata before
-  launch.
+- The public address is one value: `site` at the top of `development-display/shell.py`.
+  Every canonical link, `og:url` and link-preview image address is written from it. To
+  move the site to another domain, change that line and run `shell.py`.
 
 ### Display 0.88
 

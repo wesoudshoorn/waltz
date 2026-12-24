@@ -14,10 +14,72 @@
   if('ResizeObserver' in window)new ResizeObserver(fitHeader).observe(head);
  }
  const selector='input[type=range]';
+ // The three marks on each side of the thumb stand taller, one step each. The first step
+ // moves with the thumb. The second and third are sprung behind it, one after the other.
+ // A step always ends between two marks, so each mark jumps from one height to the next:
+ // the group clicks along the scale, trails the thumb and settles a beat after it.
+ // The homepage keeps its flat marks.
+ const stepped=!document.body.classList.contains('premiere');
+ const pitch=7,first=.9,clear=9.5; // mark spacing, centre of the first mark, room kept beside the thumb (3px at least), in px
+ const springs=[[46,.72],[30,.68]]; // second and third step: rad/s and damping ratio
+ const still=matchMedia('(prefers-reduced-motion: reduce)'),moving=new Set();
+ const sized='ResizeObserver' in window&&new ResizeObserver(all=>{for(const {target} of all)paintRange(target)});
+ let clock=0,then=0;
+ function raise(el){
+  // The gap after the last mark at or before x, and the gap before the first mark at or after x.
+  const after=x=>first+Math.floor((x-first)/pitch)*pitch+pitch/2;
+  const before=x=>first+Math.ceil((x-first)/pitch)*pitch-pitch/2;
+  let left=before(el.at-clear+.01),right=after(el.at+clear-.01);
+  const ends=[left,right];
+  [el.at,...el.trail.map(t=>t.x)].forEach((x,i)=>{
+   const reach=clear+(i+1)*pitch;
+   left=Math.min(left,before(x-reach));right=Math.max(right,after(x+reach));
+   ends.push(left,right);
+  });
+  ends.forEach((x,i)=>{
+   if(el.steps[i]===x)return;
+   el.steps[i]=x;
+   el.style.setProperty((i%2?'--r':'--l')+(i>>1),x.toFixed(1)+'px');
+  });
+ }
+ function follow(now){
+  const dt=then?Math.min(48,now-then):16,turns=Math.ceil(dt/4),h=dt/turns/1000;
+  then=now;
+  for(const el of moving){
+   for(let n=0;n<turns;n++){
+    let lead=el.at;
+    el.trail.forEach((t,i)=>{
+     const [rate,damping]=springs[i];
+     t.v+=(rate*rate*(lead-t.x)-2*damping*rate*t.v)*h;t.x+=t.v*h;lead=t.x;
+    });
+   }
+   // Close and slow counts as arrived, so no mark is left to click over a moment late.
+   if(!el.isConnected||el.trail.every(t=>Math.abs(el.at-t.x)<2&&Math.abs(t.v)<60)){
+    for(const t of el.trail){t.x=el.at;t.v=0}
+    moving.delete(el);
+   }
+   raise(el);
+  }
+  clock=moving.size?requestAnimationFrame(follow):0;
+  if(!clock)then=0;
+ }
  function paintRange(el){
   if(el.resetButton)el.resetButton.disabled=el.atDefault();
   const min=Number(el.min||0),max=Number(el.max||100),r=Math.min(1,Math.max(0,(+el.value-min)/(max-min||1)));
   el.style.setProperty('--pos','calc('+(100*r)+'% + '+((.5-r)*11)+'px)');
+  if(!stepped)return;
+  if(!el.steps){el.steps=[];if(sized)sized.observe(el)}
+  const span=el.clientWidth;
+  if(!span)return;
+  el.at=5.5+r*(span-11);
+  // Arrive in place on the first paint, after a resize, and when motion is reduced.
+  if(!el.trail||el.span!==span||still.matches){
+   el.span=span;el.trail=springs.map(()=>({x:el.at,v:0}));
+   moving.delete(el);raise(el);
+   return;
+  }
+  moving.add(el);
+  if(!clock)clock=requestAnimationFrame(follow);
  }
  function paintRanges(scope=document){scope.querySelectorAll(selector).forEach(paintRange)}
  // A slider may follow a computed default, such as auto-fit or natural leading.

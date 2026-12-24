@@ -5,11 +5,23 @@ from html.parser import HTMLParser
 from urllib.parse import urlparse
 here=Path(__file__).resolve().parent
 root=here.parent/'dist'
+# The public address lives here and nowhere else. To move the site to another domain,
+# change this line and run shell.py: every canonical link, og:url and link-preview
+# image address is rewritten from it.
+site='https://waltz-work.w-oudshoorn.workers.dev'
+# Pages outside the shared shell that carry their own link preview.
+previews=('motion/film/index.html','motion/storyboard/index.html','motion/storyboard/first.html')
 pages={'kerning.html':'workbench','index.html':'showcase','in-use.html':'showcase','origins.html':'editorial','playground.html':'workbench','studio.html':'workbench','specimen/index.html':'workbench'}
 sizes=('text-xs','text','text-lg','title-sm','title','glyph-size')
 errors=[]
 def require(test,msg):
     if not test:errors.append(msg)
+def addressed(s,file):
+    """Write the page's own address and point its preview image at the same host."""
+    url=site+'/'+re.sub(r'(?:index)?\.html$','',file)
+    s=re.sub(r'<link rel="canonical" [^>]*>\s*<meta property="og:url" [^>]*>\s*','',s)
+    s=re.sub(r'(<meta property="og:image" content=")https?://[^/"]+',lambda m:m.group(1)+site,s)
+    return s.replace('<title>',f'<link rel="canonical" href="{url}">\n<meta property="og:url" content="{url}">\n<title>',1)
 def standalone():
     source=(root/'index.html').read_text()
     name='Playground'
@@ -112,6 +124,7 @@ def shared(file):
             pictures.append(f'''<figure id="{key}"><div class="strip-window" role="region" aria-label="{t}"><a class="strip-photo" href="{link}" title="{t}" style="{attr}"><img loading="lazy" decoding="async" src="{m['src']}" style="{pos}" alt="{t}"><img class="overlay" style="{line}" src="{m['overlay']}" loading="lazy" alt=""></a></div><figcaption>{label}{note}</figcaption></figure>''')
         s=re.sub(r'<div class="photo-grid" id="photos">.*?<!-- photos --></div>',lambda _: '<div class="photo-grid" id="photos">\n'+'\n'.join(pictures)+'\n  <!-- photos --></div>',s,flags=re.S)
     s=re.sub(r'<main(?: data-layout="[^"]+")?(?=[ >])',f'<main data-layout="{pages[file]}"',s,count=1)
+    s=addressed(s,file)
     if '--check' in sys.argv:
         require(s==original,file+' has drifted from the template. Run shell.py first.')
     elif s!=original:path.write_text(s)
@@ -156,6 +169,10 @@ def run():
         require(set(page.refs)<=page.ids,file+' missing label target '+str(set(page.refs)-page.ids))
         for f in page.css[1:]: styles.add((path.parent/f).resolve())
     for css in styles:check_css(css)
+    for file in previews:
+        path=root/file;original=path.read_text();s=addressed(original,file)
+        if '--check' in sys.argv:require(s==original,file+' has an address that differs from the template. Run shell.py first.')
+        elif s!=original:path.write_text(s)
     for path,page in inventory.items():
         for link in page.links:
             u=urlparse(link);dest=(path.parent/u.path).resolve() if u.path else path
