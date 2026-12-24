@@ -73,7 +73,7 @@ def check():
     if len(files) > MAX_FILES:
         errors.append(f'{len(files)} files exceeds the {MAX_FILES} asset limit')
 
-    for name in ('index.html', 'WaltzWork-Display.ttf', 'WaltzWork-Display.woff2', 'WaltzWork-UI.woff2'):
+    for name in ('index.html', 'WaltzWork-Display.ttf', 'WaltzWork-Display.woff2', 'WaltzWork-Display-Latin.woff2', 'WaltzWork-UI.woff2'):
         if SITE / name not in files:
             errors.append(f'Missing {name}')
 

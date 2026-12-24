@@ -2,17 +2,21 @@
 // Inline the WOFF2 in an isolated SVG so shaping includes GSUB, GPOS and all six axes.
 (()=>{
  'use strict';
- let face;
- function fontData(){
-  if(!face)face=fetch('WaltzWork-Display.woff2?v=088').then(r=>{
+ // The Latin cut shapes its own characters exactly as the full font does, at less than
+ // half the download. Text with any other character gets the full font.
+ const beyondLatin=/[^\u0020-\u007e\u00a0\u00b7\u00d7\u2013\u2014\u2018\u2019\u201c\u201d\u2026\n]/;
+ const faces={};
+ function fontData(text){
+  const file=beyondLatin.test(text)?'WaltzWork-Display.woff2?v=088':'WaltzWork-Display-Latin.woff2?v=088';
+  if(!faces[file])faces[file]=fetch(file).then(r=>{
    if(!r.ok)throw Error('Could not load Waltz Work.');
    return r.blob();
   }).then(blob=>new Promise((resolve,reject)=>{
    const reader=new FileReader();
    reader.onload=()=>resolve('data:font/woff2;base64,'+reader.result.split(',')[1]);
    reader.onerror=reject;reader.readAsDataURL(blob);
-  })).catch(e=>{face=null;throw e});
-  return face;
+  })).catch(e=>{faces[file]=null;throw e});
+  return faces[file];
  }
  const bound=(n,min,max,fallback=0)=>Number.isFinite(n)?Math.max(min,Math.min(n,max)):fallback;
  const xml=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
@@ -47,10 +51,12 @@
  async function render(text,style,{ink,large=false}={}){
   text=text.slice(0,240).toUpperCase().normalize('NFC').replace(/[\u0000-\u0009\u000b-\u001f]/g,' ');
   const {css,weight,align,leading}=settings(style,text);
-  const [font]=await Promise.all([fontData(),document.fonts.load('400 128px "Waltz Work"')]);
+  // Measure with the same single font the mask is drawn from.
+  const family=beyondLatin.test(text)?'"Waltz Work Complete"':'"Waltz Work"';
+  const [font]=await Promise.all([fontData(text),document.fonts.load('400 128px '+family,text)]);
   const probe=document.createElement('span');
   probe.setAttribute('aria-hidden','true');
-  probe.style.cssText='visibility:hidden;position:fixed;left:0;top:0;white-space:pre;line-height:1;pointer-events:none;text-transform:none;width:max-content;font-size:128px;'+css;
+  probe.style.cssText='visibility:hidden;position:fixed;left:0;top:0;white-space:pre;line-height:1;pointer-events:none;text-transform:none;width:max-content;font-size:128px;'+css.replace('"Waltz Work"',family);
   probe.textContent=text;
   document.body.append(probe);
   const advance=probe.getBoundingClientRect().width/128;

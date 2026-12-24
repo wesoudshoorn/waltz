@@ -1,3 +1,5 @@
+/* This page goes beyond basic Latin, so it sets the display face from the whole font in one piece. */
+:root{--display-face:"Waltz Work Complete",Work,sans-serif}
 .catalogue{--cat-weight:550;--cat-width:100;--cat-round:50;--beam:0;--cat-gap:var(--gap-m);padding-block:var(--space) var(--section)}
 .cat-lead{display:flex;align-items:end;justify-content:space-between;gap:var(--cat-gap);margin-bottom:var(--space)}
 .cat-lead p{max-width:33ch;font-size:var(--text);line-height:1.45;color:var(--grey)}

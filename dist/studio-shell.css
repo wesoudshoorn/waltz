@@ -1,3 +1,5 @@
+/* This page goes beyond basic Latin, so it sets the display face from the whole font in one piece. */
+:root{--display-face:"Waltz Work Complete",Work,sans-serif}
 /* The shared shell supplies typography, page gutters, buttons and ranges.
    This toolbar scopes the workspaces and the archived fonts. */
 .studio-tools{

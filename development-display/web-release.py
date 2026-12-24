@@ -21,6 +21,43 @@ for source in ['WaltzWork-Display.ttf','WaltzWork-UI.woff']:
    assert ga.getCoordinates(a['glyf'])==gb.getCoordinates(b['glyf']),gn
   target.write_bytes(out.read_bytes())
   print(target.name,len(out.read_bytes()),len(a.getGlyphOrder()),'matched glyphs')
+# The site's own pages set the display face in basic Latin. Give them a cut with those
+# characters only: all six axes and every feature stay, so nothing a page asks for is
+# missing. The other characters still come from the full webfont (see system.css).
+# A cut may not move a point: every glyph it keeps is compared with the release.
+from fontTools import subset
+latin=list(range(0x20,0x7f))+[0xA0,0xB7,0xD7,0x2013,0x2014,0x2018,0x2019,0x201C,0x201D,0x2026]
+a=TTFont(d/'WaltzWork-Display.ttf',recalcTimestamp=False)
+b=TTFont(d/'WaltzWork-Display.ttf',recalcTimestamp=False)
+options=subset.Options()
+options.layout_features=['*'];options.name_IDs=['*'];options.glyph_names=True;options.notdef_outline=True
+cut=subset.Subsetter(options=options);cut.populate(unicodes=latin);cut.subset(b)
+b.flavor='woff2'
+target=d/'WaltzWork-Display-Latin.woff2'
+with tempfile.TemporaryDirectory() as td:
+ out=Path(td)/target.name
+ b.save(out)
+ b=TTFont(out)
+ kept=b.getGlyphOrder()
+ assert sorted(b.getBestCmap())==sorted(u for u in latin if u in a.getBestCmap())
+ assert all(a.getBestCmap()[u]==name for u,name in b.getBestCmap().items())
+ assert [x.axisTag for x in a['fvar'].axes]==[x.axisTag for x in b['fvar'].axes]
+ assert {r.FeatureTag for r in a['GSUB'].table.FeatureList.FeatureRecord}=={r.FeatureTag for r in b['GSUB'].table.FeatureList.FeatureRecord}
+ for gn in kept:
+  ga,gb=a['glyf'][gn],b['glyf'][gn]
+  assert a['hmtx'][gn]==b['hmtx'][gn],gn
+  assert ga.getCoordinates(a['glyf'])[0]==gb.getCoordinates(b['glyf'])[0],gn
+  va,vb=a['gvar'].variations.get(gn,[]),b['gvar'].variations.get(gn,[])
+  assert [(v.axes,v.coordinates) for v in va]==[(v.axes,v.coordinates) for v in vb],gn
+ # The first unicode-range in system.css must name exactly these characters.
+ import re
+ stated=re.search(r'WaltzWork-Display-Latin\.woff2[^}]*unicode-range:([^;}]+)',(d/'system.css').read_text()).group(1)
+ named=set()
+ for part in stated.replace('U+','').split(','):
+  lo,_,hi=part.strip().partition('-');named.update(range(int(lo,16),int(hi or lo,16)+1))
+ assert named==set(b.getBestCmap()),'system.css names a different set of characters than the cut holds'
+ target.write_bytes(out.read_bytes())
+ print(target.name,len(out.read_bytes()),len(kept),'glyphs matched to the release,',len(b.getBestCmap()),'characters')
 # Store the installable font alone in a deterministic archive for mobile browsers.
 from zipfile import ZipFile,ZipInfo,ZIP_DEFLATED
 src=d/'WaltzWork-Display.ttf'

@@ -238,7 +238,7 @@ txt.onfocus=()=>{
 };
 function edit(){txt.focus({preventScroll:true});txt.select()}
 txt.parentElement.onclick=e=>{if(e.target!==txt)edit()};
-txt.oninput=()=>{savedSample=txt.value;$('your-text').hidden=false;$('sample').value='';highlight(null);fit()};
+txt.oninput=()=>{wholeFont();savedSample=txt.value;$('your-text').hidden=false;$('sample').value='';highlight(null);fit()};
 $('sample').onchange=e=>chooseText(e.target.value);
 for(const b of document.querySelectorAll('button.flip'))b.onclick=()=>pressed(b,b.closest('.paper').classList.toggle('inverse'));
 // Place corresponding forms in facing groups. Keep feature IDs independent of layout.
@@ -330,7 +330,19 @@ document.addEventListener('keydown',e=>{
 window.waltzProof=(text=txt.value)=>({text:txt.value,wght:state.wght,wdth:state.wdth,bowl:state.bowl,drift:state.drift,xbar:state.xbar,lean:state.lean,tracking:trackingFor(text),
  features:tags(state.base,active(),state.mono),kern:state.kern&&!state.mono});
 function variantDefault(c){return c==='L'?(state.base==='beam'?2:1):0}
+// The page loads a Latin cut of the display face. Text with any other character is set
+// from the whole font in one piece, so kerning never stops where the two files meet.
+// Switch only once that font has arrived, so the headline never drops to the fallback.
+const beyondLatin=/[^\u0020-\u007e\u00a0\u00b7\u00d7\u2013\u2014\u2018\u2019\u201c\u201d\u2026\n]/;
+let whole=false;
+function wholeFont(){
+ if(whole||!txt||!beyondLatin.test(txt.value))return;
+ whole=true;
+ // On the root, so the hidden line that measures the fit is set from the same font.
+ document.fonts.load('400 90px "Waltz Work Complete"').then(()=>{document.documentElement.classList.add('whole-font');fit()}).catch(()=>{whole=false});
+}
 function render(){
+ wholeFont();
  for(const b of document.querySelectorAll('[data-base]'))pressed(b,b.dataset.base===state.base);
  for(const b of document.querySelectorAll('.mono'))pressed(b,state.mono);
  const total=Object.keys(state.letters).length;

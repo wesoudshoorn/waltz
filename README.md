@@ -89,6 +89,7 @@ All font binaries live in `dist/`, so the site can serve them directly.
 | File | What it is |
 | --- | --- |
 | `WaltzWork-Display.woff2` · `.woff` | The shipped 0.88 webfont, six axes |
+| `WaltzWork-Display-Latin.woff2` | The same font cut to basic Latin (105 characters, all six axes, every feature). The site loads this first; the full webfont arrives only for other characters |
 | `WaltzWork-Display.ttf` | The same face, installable |
 | `WaltzWork-Display-0.88.zip` | What the download button hands out — the TTF above |
 | `WaltzWork-Display-0.81 … 0.87.zip` | Earlier releases, deliberately kept reachable |
