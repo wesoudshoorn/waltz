@@ -213,7 +213,7 @@ for(const name of ['mill-type.js','heat/heat.js'])assert(get(name).includes('Wal
 for(const tag of ['RNDS','slnt','XBAR','HAND','wght','wdth'])assert(get('font-mask.js').includes('"'+tag+'" '));
 assert(logic.includes('"RNDS" ')&&get('specimen/catalogue.css').includes("'RNDS' var(--cat-round)"));
 assert(get('studio-shell.css').includes("'RNDS' var(--roundness,50)"));
-assert(html.includes('<span class="beam-word">I-beam</span><i class="fullstop"></i>'));
+assert(html.includes('<h2>A 90-year-old<br> new typeface<i class="fullstop"></i></h2>'));
 assert(story.includes('<span class="beam-word">I-beam.</span>'));
 for (const tag of ['watch','film','type-samples','mill-section','mill-roll-view'])assert.equal(html.split('id="'+tag+'"').length,2);
 assert(!/drawn in tokens|proof-stack|film\/cuts\.js|from the film/i.test(html));
