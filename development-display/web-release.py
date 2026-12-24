@@ -73,3 +73,5 @@ with ZipFile(z) as package:
 print('Verified',z.name,z.stat().st_size)
 # The ZIP is left out: its packing differs between machines, and published.sha256 holds the font inside it.
 release.record(*(d/n for n in ['WaltzWork-Display.woff2','WaltzWork-Display-Latin.woff2','WaltzWork-UI.woff2']))
+# Permanent copies for sites that link the webfonts from outside. published.sha256 guards them.
+release.keep()

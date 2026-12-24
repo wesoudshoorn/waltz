@@ -1,8 +1,9 @@
 # Cloudflare response headers for the Waltz Work site.
 #
 # Caching policy follows how the site versions its assets:
-#   - Fonts are requested with a version query (?v=088) and release archives
-#     carry the version in the filename, so both are safe to pin for a year.
+#   - Release archives and the fonts under /release/ carry the version in
+#     their address and never change, so they are pinned for a year.
+#   - Fonts under their plain name are kept for a day (see below).
 #   - CSS and JS are NOT content-hashed (site.css, site.js are referenced bare),
 #     so they get a short cache with revalidation. Marking them immutable would
 #     strand visitors on a stale stylesheet after the next deploy.
@@ -46,30 +47,40 @@
 /*.wasm
   Cache-Control: public, max-age=300, must-revalidate
 
-# --- Fonts: versioned by query, pinned for a year ----------------------------
+# --- Fonts: a day under the plain name, a year under the release ------------
 # Access-Control-Allow-Origin lets the webfonts be used from a subdomain or an
 # external demo page; a cross-origin font request is blocked without it.
+#
+# A plain name (WaltzWork-Display.woff2) always holds the newest release, so it
+# may only be kept for a day: another site linking it gets a fix within a day.
+# The site's own pages add ?v=088 to refresh at once. The copies under
+# /release/0.88/ never change and are pinned for a year.
 #
 # One rule per extension and no per-file duplicates: Cloudflare APPENDS the
 # values of every rule that matches, so a file covered twice comes back with
 # "font/woff2, font/woff2" and, worse, "Access-Control-Allow-Origin: *, *",
-# which is not a valid CORS value and defeats the point of setting it.
+# which is not a valid CORS value and defeats the point of setting it. The
+# /release/ rule is also matched by /*.woff2, so it removes that rule's
+# Cache-Control ("! Cache-Control") before setting its own.
 
 /*.woff2
   Content-Type: font/woff2
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=86400
   Access-Control-Allow-Origin: *
   Timing-Allow-Origin: *
 /*.woff
   Content-Type: font/woff
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=86400
   Access-Control-Allow-Origin: *
   Timing-Allow-Origin: *
 /*.ttf
   Content-Type: font/ttf
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=86400
   Access-Control-Allow-Origin: *
   Timing-Allow-Origin: *
+/release/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
 
 # --- Release archives: version is in the filename ----------------------------
 

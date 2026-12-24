@@ -1,0 +1,7 @@
+# For poster_press.py, scripts/beam-headline.py and scripts/beam-profile.py, on
+# top of requirements.txt. The beam scripts import the film tools, which load
+# Pycairo and Pillow. The versions are the ones CI last ran with.
+# System packages on Ubuntu 24.04: inkscape imagemagick g++ libharfbuzz-dev
+# libcairo2-dev pkg-config.
+pycairo==1.29.2
+pillow==13.0.0

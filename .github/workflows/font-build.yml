@@ -7,9 +7,14 @@ name: Rebuild the font
 # beyond the two listed there.
 #
 # "release-files" then makes everything the site hands out from that font: the
-# TTF, the WOFF and WOFF2 files, the UI cut and the download ZIP. It fails if
-# the committed files are not the ones it made, and keeps its own as the
-# "release-files" artifact. A release publishes those files, not a rebuild of them.
+# TTF, the WOFF and WOFF2 files, the UI cut, the download ZIP, the four live
+# posters and the beam headline. It fails if the committed files are not the
+# ones it made, and keeps its own as the "release-files" artifact. A release
+# publishes those files, not a rebuild of them.
+#
+# The posters and the beam scripts run only here. They need Inkscape,
+# ImageMagick, the film tools and one exact HarfBuzz (requirements.txt), which
+# is the one Ubuntu 24.04 installs. Keep this job on ubuntu-24.04, not -latest.
 on:
   workflow_dispatch:
   push:
@@ -17,6 +22,11 @@ on:
       - development-display/**
       - scripts/compare-fonts.py
       - scripts/same-release.py
+      - scripts/beam-headline.py
+      - scripts/beam-profile.py
+      - dist/beam/headline.js
+      - dist/beam/profile.js
+      - dist/specimen/posters/**
       - dist/system.css
       - dist/WaltzWork-*.woff
       - dist/WaltzWork-*.woff2
@@ -37,6 +47,11 @@ on:
       - development-display/**
       - scripts/compare-fonts.py
       - scripts/same-release.py
+      - scripts/beam-headline.py
+      - scripts/beam-profile.py
+      - dist/beam/headline.js
+      - dist/beam/profile.js
+      - dist/specimen/posters/**
       - dist/system.css
       - dist/WaltzWork-*.woff
       - dist/WaltzWork-*.woff2
@@ -101,8 +116,8 @@ jobs:
 
   release-files:
     name: Build the release files
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
         with:
@@ -113,7 +128,9 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - run: python -m pip install -r development-display/requirements.txt
+      # System packages first: Pycairo compiles against libcairo.
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq inkscape imagemagick g++ libharfbuzz-dev libcairo2-dev pkg-config > /dev/null
+      - run: python -m pip install -r development-display/requirements.txt -r development-display/requirements-art.txt
       - name: Keep the committed site for comparison
         run: cp -R dist "$RUNNER_TEMP/committed"
       - name: Build the font and everything made from it
@@ -124,6 +141,16 @@ jobs:
           python development-display/catalogue_data.py
           python development-display/pair_profiles.py
           python development-display/k-web.py
+      - name: Print the posters and set the beam headline
+        run: |
+          python development-display/poster_press.py
+          # The beam scripts read the film's own modules from a prepared folder.
+          FILM="$PWD/development-display/film"; wide="$FILM/wide"
+          export FILM PYTHONPATH="$wide:$FILM:$FILM/press:$FILM/storyboard:$FILM/demo" WALTZ_TTF="$PWD/dist/WaltzWork-Display.ttf"
+          mkdir -p "$wide/.build" && cd "$wide/.build"
+          bash "$FILM/prepare-beam.sh" > "$RUNNER_TEMP/prepare-beam.log" 2>&1 || (tail -20 "$RUNNER_TEMP/prepare-beam.log"; exit 1)
+          python "$GITHUB_WORKSPACE/scripts/beam-headline.py"
+          python "$GITHUB_WORKSPACE/scripts/beam-profile.py"
       - name: The font is the recorded one
         run: |
           want=$(grep -v '^#' development-display/build.sha256 | awk 'NF{print $1; exit}')
@@ -139,7 +166,11 @@ jobs:
           mkdir "$RUNNER_TEMP/release-files"
           cp dist/WaltzWork-Display.ttf dist/WaltzWork-Display.woff dist/WaltzWork-Display.woff2 dist/WaltzWork-Display-Latin.woff2 dist/WaltzWork-UI.woff dist/WaltzWork-UI.woff2 "$RUNNER_TEMP/release-files/"
           cp "dist/$(python -c "import sys;sys.path.insert(0,'development-display');import release;print(release.archive())").zip" development-display/generated.json "$RUNNER_TEMP/release-files/"
-          (cd "$RUNNER_TEMP/release-files" && sha256sum * | tee SHA256SUMS)
+          mkdir -p "$RUNNER_TEMP/release-files/beam" "$RUNNER_TEMP/release-files/specimen/posters" "$RUNNER_TEMP/release-files/specimen/thumbs"
+          cp dist/beam/headline.js dist/beam/profile.js "$RUNNER_TEMP/release-files/beam/"
+          for k in balls temper weld shift; do cp "dist/specimen/posters/$k.svg" "$RUNNER_TEMP/release-files/specimen/posters/"; cp "dist/specimen/thumbs/$k.webp" "$RUNNER_TEMP/release-files/specimen/thumbs/"; done
+          cp dist/specimen/posters/runs.js "$RUNNER_TEMP/release-files/specimen/posters/"
+          (cd "$RUNNER_TEMP/release-files" && find . -type f ! -name SHA256SUMS | sort | xargs sha256sum | tee SHA256SUMS)
       - uses: actions/upload-artifact@v5
         if: always()
         with:

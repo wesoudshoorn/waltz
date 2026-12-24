@@ -5,3 +5,11 @@
 fonttools[woff]==4.61.1
 numpy
 scipy
+
+# HarfBuzz is a system library, not a pip package, so pip skips this line.
+# release.py reads it, and the poster press and the two beam scripts refuse to
+# run on any other version. HarfBuzz places the letters in the posters and the
+# beam headline, and versions round differently: 14.2.1 sets one line of the
+# "temper" poster a unit lower than 8.3.0 does. 8.3.0 is what Ubuntu 24.04
+# installs, which is where CI runs those three scripts.
+# harfbuzz==8.3.0

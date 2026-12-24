@@ -25,4 +25,4 @@ for key, value in data.items():
     lines[i] = prefix+json.dumps(value,separators=(',',':'))+';\n'
 target.write_text(''.join(lines))
 import sys;sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'development-display'))
-import release;release.record(target)
+import release;release.pinned();release.record(target)

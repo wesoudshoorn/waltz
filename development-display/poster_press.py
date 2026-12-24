@@ -2,6 +2,12 @@
 
 Requires Python with fontTools, libharfbuzz, ImageMagick and Inkscape.
 The seven original photographs in specimen/posters/ remain untouched.
+
+Only four posters are made here: balls, temper, weld and shift. The other eight
+SVGs in specimen/posters/ (after, beam, coil, nerve, pressure, roll, scrap,
+stress) are prints from a 0.87 build. Their recipes are no longer in this file
+or anywhere in the repository, so they cannot be regenerated and do not follow
+the font. They are archive artwork. Do not look for their source.
 """
 import base64, json, math, subprocess, sys
 from pathlib import Path
@@ -11,6 +17,7 @@ from concurrent.futures import ThreadPoolExecutor
 from html import escape
 from hashlib import sha256
 sys.path.insert(0,str(Path(__file__).resolve().parent/'film'))
+import release;release.pinned()
 from faces import Font
 from fontTools.ttLib import TTFont
 from fontTools.pens.svgPathPen import SVGPathPen
@@ -118,4 +125,4 @@ if __name__=='__main__':
  with ThreadPoolExecutor(max_workers=4) as pool:list(pool.map(render,posters.keys()))
  assert sha256(font.read_bytes()).hexdigest()==font_id
  (out/'runs.js').write_text('window.wwRuns='+json.dumps(meta,separators=(',',':'))+';')
- import release;release.record(out/'runs.js',*(out/(key+'.svg') for key in posters),*(thumbs/(key+'.webp') for key in posters))
+ release.record(out/'runs.js',*(out/(key+'.svg') for key in posters),*(thumbs/(key+'.webp') for key in posters))

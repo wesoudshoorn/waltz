@@ -67,9 +67,12 @@ Node 24 and Python 3.10+ are needed only to run the checks below, not to deploy.
 [`dist/_headers`](dist/_headers) sets the caching policy, and it follows how the
 site versions its own assets:
 
-- **Fonts and release archives are immutable for a year.** Fonts are requested
-  with a version query (`WaltzWork-Display.woff2?v=088`) and archives carry the
-  version in the filename, so a new release is a new URL.
+- **A font under its plain name is kept for a day.** `WaltzWork-Display.woff2`
+  always holds the newest release, so a longer cache would leave another site
+  that links it on the old file. The site's own pages add a version query
+  (`?v=088`) so a release reaches them at once.
+- **Release archives and the fonts under `/release/0.88/` are immutable for a
+  year.** The version is in the address and the file never changes.
 - **Fonts also send `Access-Control-Allow-Origin: *`**, so the webfonts can be
   used from a subdomain or an external demo page. A cross-origin font request
   fails without it.
@@ -92,6 +95,7 @@ All font binaries live in `dist/`, so the site can serve them directly.
 | `WaltzWork-Display-Latin.woff2` | The same font cut to basic Latin (105 characters, all six axes, every feature). The site loads this first; the full webfont arrives only for other characters |
 | `WaltzWork-Display.ttf` | The same face, installable |
 | `WaltzWork-Display-0.88.zip` | What the download button hands out — the TTF above |
+| `release/0.88/WaltzWork-Display.woff2` · `release/0.88/WaltzWork-Display-Latin.woff2` | The two webfonts again, at an address that names the release. Never changed, never removed |
 | `WaltzWork-Display-0.81 … 0.87.zip` | Earlier releases, deliberately kept reachable |
 | `WaltzWork-UI.woff2` · `.woff` | The site's own interface face |
 | `WaltzWork-VF.ttf` · `WaltzWork-0.6-VF.ttf` | The 0.6 release (identical files) |
@@ -100,6 +104,30 @@ All font binaries live in `dist/`, so the site can serve them directly.
 
 Formats: **WOFF2** for the web, **WOFF** as a fallback, **TTF** for installing,
 and **ZIP** for the download. All of them are OFL 1.1 — see below.
+
+### Linking the webfont from another site
+
+Each webfont has two addresses. Pick one on purpose.
+
+| Address | What you get | Cached |
+| --- | --- | --- |
+| `/release/0.88/WaltzWork-Display.woff2` | Exactly release 0.88, forever | One year, immutable |
+| `/WaltzWork-Display.woff2` | Whatever the newest release is | One day |
+
+- **The versioned address never breaks and never changes under you.** It also
+  never improves: a fix reaches your site only when you edit the link to the
+  next release. Use it when a page must keep looking the way you checked it.
+- **The plain address follows the font.** A fix reaches you within a day, and
+  so does every other change: a redrawn letter or new kerning can move your
+  line breaks without warning. Use it when you want the latest and can live
+  with that.
+- The same holds for `WaltzWork-Display-Latin.woff2`, the basic-Latin cut. To
+  load it first and the full font only when needed, copy the two `@font-face`
+  rules and their `unicode-range` values from [`dist/system.css`](dist/system.css),
+  and take both files from the same release folder. Mixing releases in one
+  family mixes two sets of letter shapes and kerning in one line.
+- Every release from 0.88 on keeps its folder. `published.sha256` holds the
+  checksums, and the site check fails if one is missing or altered.
 
 ## Licence
 
@@ -277,15 +305,34 @@ it when updating the download.
 - **Every generated file says which font made it.** Each generator notes its
   output in `development-display/generated.json`, with the checksum of the
   font it read. The site check fails if one is left over from an older font
-  or was changed since. `beam-headline.py`, `beam-profile.py` and
-  `poster_press.py` need the Linux film tools, ImageMagick and Inkscape.
+  or was changed since.
+- **Three generators run in CI, not on a laptop.** They stop unless HarfBuzz
+  is exactly the version named in `development-display/requirements.txt`
+  (8.3.0, the one Ubuntu 24.04 installs): it places the letters, and other
+  versions round a position differently. The *Build the release files* job
+  runs all three and keeps their output in its `release-files` artifact.
+  - `development-display/poster_press.py` prints the four live posters. It
+    needs Inkscape, ImageMagick (`convert`) and the HarfBuzz library.
+  - `scripts/beam-headline.py` and `scripts/beam-profile.py` set the beam
+    page's headline and inscription. They need g++ and the HarfBuzz headers
+    to compile the film's shaping helper, Inkscape, Pycairo and Pillow
+    (`requirements-art.txt`), and a folder prepared by
+    `development-display/film/prepare-beam.sh` with the film directories on
+    `PYTHONPATH`. The workflow file shows the exact commands.
+- **Eight posters are archive prints and cannot be regenerated.** `after`,
+  `beam`, `coil`, `nerve`, `pressure`, `roll`, `scrap` and `stress` in
+  `dist/specimen/posters/` were printed from a 0.87 build. Their recipes are
+  no longer in `poster_press.py` or anywhere in the repository. They do not
+  follow the font, and no check covers them. Do not look for their source.
 - **A release, in order.** Set `revision` and the date in `build.py`. Run
-  `build.py`, `ui-font.py`, `web-release.py`, the other generators, then
-  `shell.py`. Put the new checksum in `build.sha256`, empty its `allow` list
-  and run `python3 development-display/release.py publish`. The *Rebuild the
-  font* workflow then builds the same files itself and fails unless the
-  committed ones are byte for byte the fonts it made; its `release-files`
-  artifact is what gets published.
+  `build.py`, `ui-font.py`, `web-release.py`, `catalogue_data.py`,
+  `pair_profiles.py` and `k-web.py`, then `shell.py`. Put the new checksum in
+  `build.sha256`, empty its `allow` list and push. The *Build the release
+  files* job builds everything again, posters and beam headline included.
+  Copy its `release-files` artifact over `dist/` (keep `generated.json`), run
+  `python3 development-display/release.py publish` to list the release and its
+  `/release/` folder in `published.sha256`, and push again. From then on the
+  job fails unless the committed files are byte for byte the fonts it makes.
 
 ### Type Lab axes
 

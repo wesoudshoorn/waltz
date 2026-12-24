@@ -33,6 +33,23 @@ def version(path=font):
   if tag==b'head':return f"{struct.unpack('>i',data[offset+4:offset+8])[0]/65536:.2f}"
  raise ValueError(f'{path} has no head table')
 def tag():return version().replace('.','')
+# The webfonts also stand at an address that names the release, for sites that link
+# them from outside: dist/release/0.88/WaltzWork-Display.woff2. Those copies stay forever.
+webfonts=('WaltzWork-Display.woff2','WaltzWork-Display-Latin.woff2')
+def pinned():
+ """Stop unless the HarfBuzz on this machine is the version requirements.txt names."""
+ import ctypes
+ from ctypes.util import find_library
+ want=re.search(r'^# harfbuzz==(\S+)',(here/'requirements.txt').read_text(),re.M).group(1)
+ found=find_library('harfbuzz')
+ if not found:sys.exit(f'HarfBuzz {want} is needed and none is installed.')
+ hb=ctypes.CDLL(found);hb.hb_version_string.restype=ctypes.c_char_p;have=hb.hb_version_string().decode()
+ if have!=want:sys.exit(f'This machine has HarfBuzz {have}; the posters and the beam headline are set with {want} (requirements.txt), and other versions round positions differently. The "Build the release files" job in CI runs this script with the right one.')
+def keep():
+ """Copy the current webfonts to their permanent address. Returns the copies."""
+ folder=dist/'release'/version();folder.mkdir(parents=True,exist_ok=True)
+ for name in webfonts:(folder/name).write_bytes((dist/name).read_bytes())
+ return [folder/name for name in webfonts]
 def archive():return f'WaltzWork-Display-{version()}'
 # Three digits after ?v= is the release tag. Other ?v= values (?v=scan, ?v=4) belong to the film and photographs.
 tagged=re.compile(r'\?v=\d{3}\b')
@@ -84,6 +101,12 @@ def problems():
   with ZipFile(pack) as z:
    for name in z.namelist():
     if name.endswith('.ttf') and name in sums and sums[name]!=sha(z.read(name)):errors.append(f'{pack.name} is not the {name} that was published. A release never changes once it is out.')
+ for name,was in sums.items():
+  if not name.startswith('release/'):continue
+  if not (dist/name).is_file():errors.append(f'{name} is gone. Other sites link that address; it stays forever.')
+  elif sha(dist/name)!=was:errors.append(f'{name} is not the file that was published. A release never changes once it is out.')
+ for name in webfonts:
+  if f'release/{current}/{name}' not in sums:errors.append(f'release/{current}/{name} is not listed in published.sha256. Run web-release.py, then release.py publish.')
  if sums.get(archive()+'.ttf')!=now:
   errors.append(f'WaltzWork-Display.ttf says it is {current}, but {"that release was published as a different file" if archive()+".ttf" in sums else "no such release is listed in published.sha256"}. A changed font needs a new version: set it in build.py, rebuild, and add the new line.')
  for rel,note in (json.loads(generated.read_text()) if generated.exists() else {}).items():
@@ -95,7 +118,7 @@ def problems():
 if __name__=='__main__':
  if sys.argv[1:2]==['publish']:
   # Once per release, when the font is final: from here on this version may never change.
-  line=f'{sha(font)}  {archive()}.ttf'
+  line='\n'.join([f'{sha(font)}  {archive()}.ttf',*(f'{sha(copy)}  {copy.relative_to(dist).as_posix()}' for copy in keep())])
   if archive()+'.ttf' in published.read_text():sys.exit(f'{version()} is already published. A changed font needs a new version.')
   published.write_text(published.read_text().rstrip('\n')+'\n'+line+'\n');print(line)
  elif sys.argv[1:2]==['record']:
