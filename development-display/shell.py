@@ -30,6 +30,7 @@ def standalone():
 <link rel="stylesheet" href="site.css">
 {caret}
 <script defer src="site.js"></script>
+<script defer src="svg-export.js"></script>
 </head>
 <body>
 <header data-shell></header>

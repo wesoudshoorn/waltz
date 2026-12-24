@@ -131,6 +131,17 @@ photographs — the comparison scans on the origins pages and the ones in
 `lab/source/refs/` — are reproduced for research and remain the property of
 their respective owners. OFL and MIT cover Wes Oudshoorn's own work only.
 
+### Third-party code
+
+One library ships with the site: [harfbuzzjs](https://github.com/harfbuzz/harfbuzzjs) 1.6.4 (MIT),
+in `dist/vendor/harfbuzzjs-1.6.4/`. The three files are copied unmodified from the npm package
+(tarball SHA-256 `79451cab97566a87d0d9ed21127bea01e87361f8d8dbf76256cb018b05fdcfd0`), with its
+`LICENSE` beside them. It is the text-shaping engine behind **Copy SVG** in the Playground
+(`dist/svg-export.js`): it turns the current setting into outlines that match the proof on screen.
+It loads only when a visitor presses the button, together with `WaltzWork-Display.ttf`.
+To update it, replace the folder with the new version's three files and change the folder name
+in `dist/svg-export.js`.
+
 ## The research add-on
 
 [`lab/`](lab/) is a **separate, earlier investigation** into the same steel-mill

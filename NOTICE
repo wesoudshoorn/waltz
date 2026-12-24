@@ -21,3 +21,9 @@ Neither licence covers third-party material. The historical archive
 photographs, both the comparison scans on the origins pages and the ones
 in lab/source/refs/, are reproduced for research and remain the property
 of their respective owners.
+
+The same goes for the one third-party library the site ships:
+dist/vendor/harfbuzzjs-1.6.4/ is harfbuzzjs 1.6.4, copied unmodified from
+the npm package (index.mjs, harfbuzz.js, harfbuzz.wasm). It is MIT licensed
+by the harfbuzzjs project authors; their LICENSE file sits beside it. The
+Playground loads it only when a visitor presses Copy SVG.
