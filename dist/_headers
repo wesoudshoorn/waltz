@@ -43,6 +43,11 @@
 # --- Fonts: versioned by query, pinned for a year ----------------------------
 # Access-Control-Allow-Origin lets the webfonts be used from a subdomain or an
 # external demo page; a cross-origin font request is blocked without it.
+#
+# One rule per extension and no per-file duplicates: Cloudflare APPENDS the
+# values of every rule that matches, so a file covered twice comes back with
+# "font/woff2, font/woff2" and, worse, "Access-Control-Allow-Origin: *, *",
+# which is not a valid CORS value and defeats the point of setting it.
 
 /*.woff2
   Content-Type: font/woff2
@@ -59,50 +64,6 @@
   Cache-Control: public, max-age=31536000, immutable
   Access-Control-Allow-Origin: *
   Timing-Allow-Origin: *
-
-# Explicit per-file rules for the ten font binaries, in case wildcard matching
-# on extensions behaves differently from a literal path.
-
-/WaltzWork-Display.woff2
-  Content-Type: font/woff2
-  Cache-Control: public, max-age=31536000, immutable
-  Access-Control-Allow-Origin: *
-/WaltzWork-Display.woff
-  Content-Type: font/woff
-  Cache-Control: public, max-age=31536000, immutable
-  Access-Control-Allow-Origin: *
-/WaltzWork-Display.ttf
-  Content-Type: font/ttf
-  Cache-Control: public, max-age=31536000, immutable
-  Access-Control-Allow-Origin: *
-/WaltzWork-UI.woff2
-  Content-Type: font/woff2
-  Cache-Control: public, max-age=31536000, immutable
-  Access-Control-Allow-Origin: *
-/WaltzWork-UI.woff
-  Content-Type: font/woff
-  Cache-Control: public, max-age=31536000, immutable
-  Access-Control-Allow-Origin: *
-/WaltzWork-VF.ttf
-  Content-Type: font/ttf
-  Cache-Control: public, max-age=31536000, immutable
-  Access-Control-Allow-Origin: *
-/WaltzWork-0.6-VF.ttf
-  Content-Type: font/ttf
-  Cache-Control: public, max-age=31536000, immutable
-  Access-Control-Allow-Origin: *
-/WaltzWork-0.7-VF.ttf
-  Content-Type: font/ttf
-  Cache-Control: public, max-age=31536000, immutable
-  Access-Control-Allow-Origin: *
-/WaltzWork-0.71-VF.ttf
-  Content-Type: font/ttf
-  Cache-Control: public, max-age=31536000, immutable
-  Access-Control-Allow-Origin: *
-/specimen/assets/HutaKrolewska-V5.1-VF.ttf
-  Content-Type: font/ttf
-  Cache-Control: public, max-age=31536000, immutable
-  Access-Control-Allow-Origin: *
 
 # --- Release archives: version is in the filename ----------------------------
 
