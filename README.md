@@ -253,6 +253,18 @@ it when updating the download.
   `node development-display/marks.cjs` and `node development-display/photo-layers.cjs`
   after changing the underlying drawings, then refresh the shell. After any TTF
   change, run `node posters.cjs` to regenerate the four featured A3 prints.
+- **The rebuild is the same file on every machine, and all but two glyphs of
+  the release.** `build.py` writes a byte-identical TTF on Linux and macOS,
+  Intel and ARM, once `SOURCE_DATE_EPOCH` keeps the build date out of it. The
+  *Rebuild the font* workflow proves that against
+  [`development-display/build.sha256`](development-display/build.sha256)
+  whenever the font tooling changes. Against the shipped 0.88 it matches 1,183
+  of 1,185 glyphs exactly, with kerning, metrics and features. The 8 and its
+  beam variant differ: 0.88 was built while the outline matcher still let the
+  processor settle near-ties (see the note in `development-display/align.c`),
+  and no machine tried since gives that 8. The gap is at most 2.4 units on a
+  1,400-unit em, at the lightest, narrowest, slanted setting. The next release
+  is cut from this build, which closes it.
 
 ### Type Lab axes
 

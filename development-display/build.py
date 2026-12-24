@@ -35,7 +35,10 @@ loc=[(w,d,r,lift) for r,lift in [(50,0),(0,0),(60,0),(50,100)] for w,d in grid]
 source=TTFont(dist/'WaltzWork-0.71-VF.ttf')
 target=dist/'WaltzWork-Display.ttf'
 subprocess.run(['cc','-fPIC','-shared','-O3',str(base/'align.c'),'-o',str(work/'align.so'),'-lm'],check=True)
-warp=ctypes.CDLL(str(work/'align.so')).warp
+align=ctypes.CDLL(str(work/'align.so'))
+# align.c explains: the font must not depend on the machine that builds it.
+assert align.exact(),'align.c: this compiler fuses multiply-add, so the build would not be reproducible'
+warp=align.warp
 warp.argtypes=[ctypes.c_void_p,ctypes.c_int,ctypes.c_void_p,ctypes.c_int,ctypes.c_void_p,ctypes.c_double]
 warp.restype=None
 def extract(a):
