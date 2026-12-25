@@ -41,7 +41,7 @@ approval for the queue and does not want a plan for each step.
   at the masters **and between them**. One fixed place cured narrow `Ø` at weight 450 and broke it at 300.
 - A short slope that vanishes lies down on the straight beside it (`slopes`), only next to a master that draws it.
 - A fix for one setting is checked along the whole range before it is called a fix. Both nicks moved once.
-- A stretch under three units that hardly turns is one point. Rounded piece by piece it becomes a step.
+- A stretch of two units that hardly turns is one point. Rounded piece by piece it becomes a step.
 - Masters are matched by the **name** of each edge. An edge that is hidden at one master keeps its
   place with no length. A contour with no common order stops the build. No donor master, no quiet
   replacement by a polygon.

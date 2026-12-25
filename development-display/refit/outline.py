@@ -164,7 +164,7 @@ def slopes(ref,ms,slots):
   for j,(m,slot) in enumerate(zip(ms,slots)):
    if slot[k] is not None:continue
    # Only next to a master that draws it. Further off, and across an arc drawn next door, it put a dent in thin Ą.
-   at=[i for i in beside[j] if seen[i][k]]
+   at=[i for i in beside[j] if seen[i][k] and size2(ms[i][slots[i][k]][2][-1]-ms[i][slots[i][k]][2][0])>=WIDE]
    if not at:continue
    p,q=(k-1)%n,(k+1)%n
    while slot[p] is None:p=(p-1)%n
@@ -299,7 +299,7 @@ def contour(ms):
    cost[side]=kink(ends,{j:J for j,J in v.items() if not loc[j][3]},size[k]-2,side)
   # The side most masters choose, unless the other one is clearly smoother.
   if os.environ.get('SHOW'):print('sides of',k,ref[k][1],'vote',sides[k],{z:round(q,2) for z,q in cost.items()},flush=True)
-  if cost[-sides[k]]+.1<cost[sides[k]]:sides[k]=-sides[k]
+  if 2*cost[-sides[k]]+.1<cost[sides[k]]:sides[k]=-sides[k]
  rows=[]
  for j,(m,slot) in enumerate(zip(ms,slots)):
   body=[None]*n;joint=[None]*n;have=[i for i in range(n) if slot[i] is not None]
@@ -329,14 +329,14 @@ def contour(ms):
   rows.append(np.concatenate([z for k in range(n) for z in ([body[k]]+([joint[k]] if cut[k] else []))]))
  flags=np.concatenate([[1]+[0]*(size[k]-2)+[1]+([1,0,1] if cut[k] else []) for k in range(n)])
  X=np.array(rows)[twin];X=np.stack([X[:,:,0]*10+57,1000-X[:,:,1]*10],2);R=np.rint(X).astype(int)
- # A stretch under three units that hardly turns is a point. Rounded piece by piece it becomes a step of a whole
+ # A stretch of two units that hardly turns is a point. Rounded piece by piece it becomes a step of a whole
  # unit, as in the tail of Ę.
  for j in range(len(X)):
   i=0
   while i<len(flags)-1:
    e=i
    for q in range(i+1,len(flags)):
-    if size2(X[j,q]-X[j,i])>=3:break
+    if size2(X[j,q]-X[j,i])>2.1:break
     if flags[q]:e=q
    d=[v for v in (X[j,q+1]-X[j,q] for q in range(i,e)) if size2(v)>1e-6] if flags[i] else []
    if d and dot(d[0],d[-1])>.97*size2(d[0])*size2(d[-1]):R[j,i:e+1]=np.rint((X[j,i]+X[j,e])/2).astype(int);i=e
