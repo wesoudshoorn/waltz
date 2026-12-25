@@ -40,8 +40,8 @@
   Cache-Control: public, max-age=300, must-revalidate
 /*.json
   Cache-Control: public, max-age=300, must-revalidate
-# The shaping engine behind Copy SVG sits in a versioned folder (vendor/harfbuzzjs-x.y.z),
-# but stays on the short cache like the other scripts: one rule per extension only.
+# Third-party libraries sit in versioned folders (vendor/<name>-x.y.z), but stay on the
+# short cache like the other scripts: one rule per extension only.
 /*.mjs
   Cache-Control: public, max-age=300, must-revalidate
 /*.wasm

@@ -22,8 +22,17 @@ photographs, both the comparison scans on the origins pages and the ones
 in lab/source/refs/, are reproduced for research and remain the property
 of their respective owners.
 
-The same goes for the one third-party library the site ships:
-dist/vendor/harfbuzzjs-1.6.4/ is harfbuzzjs 1.6.4, copied unmodified from
-the npm package (index.mjs, harfbuzz.js, harfbuzz.wasm). It is MIT licensed
-by the harfbuzzjs project authors; their LICENSE file sits beside it. The
-Playground loads it only when a visitor presses Copy SVG.
+The same goes for the two third-party libraries the site ships. Both are
+copied unmodified from their npm packages, with the authors' LICENSE file
+beside them, and a browser fetches them only when a visitor asks for
+something that needs them.
+
+dist/vendor/harfbuzzjs-1.6.4/ is harfbuzzjs 1.6.4 (index.mjs, harfbuzz.js,
+harfbuzz.wasm, harfbuzz-subset.wasm). It is MIT licensed by the harfbuzzjs
+project authors. Tarball SHA-256:
+79451cab97566a87d0d9ed21127bea01e87361f8d8dbf76256cb018b05fdcfd0
+
+dist/vendor/woff2-encoder-2.0.0/ is woff2-encoder 2.0.0 (index.js). It is
+MIT licensed by Kyedo, and contains Google's WOFF2 encoder with Brotli,
+both MIT licensed by their authors. Tarball SHA-256:
+579d13c0474c84ae1e96a180178de3afcbe397fcb414329174420012389eaeba

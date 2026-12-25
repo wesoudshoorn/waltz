@@ -162,14 +162,38 @@ their respective owners. OFL and MIT cover Wes Oudshoorn's own work only.
 
 ### Third-party code
 
-One library ships with the site: [harfbuzzjs](https://github.com/harfbuzz/harfbuzzjs) 1.6.4 (MIT),
-in `dist/vendor/harfbuzzjs-1.6.4/`. The three files are copied unmodified from the npm package
-(tarball SHA-256 `79451cab97566a87d0d9ed21127bea01e87361f8d8dbf76256cb018b05fdcfd0`), with its
-`LICENSE` beside them. It is the text-shaping engine behind **Copy SVG** in the Playground
-(`dist/svg-export.js`): it turns the current setting into outlines that match the proof on screen.
-It loads only when a visitor presses the button, together with `WaltzWork-Display.ttf`.
-To update it, replace the folder with the new version's three files and change the folder name
-in `dist/svg-export.js`.
+Two libraries ship with the site. Everything else is the author's own code, including the
+Studio's **Export static TTF** (`dist/custom-export.js`), which writes its font by hand with
+no library.
+
+Both are copied unmodified from their npm packages, each in a folder named after its pinned
+version, with the authors' `LICENSE` beside it. Neither loads with a page: a browser fetches
+them only after a visitor presses a button that needs them.
+
+- **[harfbuzzjs](https://github.com/harfbuzz/harfbuzzjs) 1.6.4 (MIT)**, in
+  `dist/vendor/harfbuzzjs-1.6.4/`. Tarball SHA-256
+  `79451cab97566a87d0d9ed21127bea01e87361f8d8dbf76256cb018b05fdcfd0`.
+  HarfBuzz is the text engine Chrome and Firefox use themselves. It is here for two jobs.
+  - **Copy SVG** in the Playground (`dist/svg-export.js`) uses `index.mjs`, `harfbuzz.js` and
+    `harfbuzz.wasm`. They turn the current setting into outlines that match the proof on
+    screen. Why a library: kerning, alternates and the six axes have to come out exactly as
+    the browser draws them, and that means running the same engine, not a copy of its rules.
+    It loads when a visitor presses the button, together with `WaltzWork-Display.ttf`.
+  - **Cutting a smaller font** uses `harfbuzz-subset.wasm` (684 KB, 221 KB over the wire).
+    It takes characters out of the release font and fixes axes at one value, in the visitor's
+    browser, and keeps the name, licence and embedding records as they are. Why a library:
+    removing an axis from a variable font rewrites every glyph and every kerning value.
+    Nothing loads it yet. It is here for the Download page, which is not built.
+- **[woff2-encoder](https://github.com/itskyedo/woff2-encoder) 2.0.0 (MIT)**, in
+  `dist/vendor/woff2-encoder-2.0.0/`. Tarball SHA-256
+  `579d13c0474c84ae1e96a180178de3afcbe397fcb414329174420012389eaeba`.
+  One file, `index.js` (1 MB, 362 KB over the wire): Google's WOFF2 compressor, built to run
+  in a browser. Why a library: a browser can read WOFF2 but has no way to write it, and a cut
+  font left as TTF is three to five times the size. Nothing loads it yet. It is here for the
+  Download page, which is not built.
+
+To update one, replace its folder with the new version's files, change the folder name in the
+script that loads it, and put the new tarball hash here and in `NOTICE`.
 
 ## The research add-on
 
