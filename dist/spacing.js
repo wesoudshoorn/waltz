@@ -6,7 +6,7 @@
  function group(c,cut='poster',v=0){
   if(c.length!==1)return '';
   const k=base(c);
-  if(k==='L'&&(v===2||!v&&cut==='beam'))return 'l';
+  if(k==='L'&&(v===2||!v&&cut==='beam'&&c==='L'))return 'l';
   if(k==='T')return v?'x':cut==='beam'?'t':'T';
   if(k==='K'&&cut==='beam'&&!v)return 'k';
   if(k==='I'&&v)return 'i';
