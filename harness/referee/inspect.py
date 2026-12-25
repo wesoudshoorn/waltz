@@ -453,6 +453,11 @@ def since_section(previous, glyphs, entries):
     return body + '</table></section>'
 
 
+ONE_PER_GLYPH = ('This report shows one fault per glyph for each kind of check: the largest. Anything smaller in the same glyph is not '
+                 'listed and is unknown. A glyph listed once is not a glyph with one fault, and a fault that appears after a fix may have been '
+                 'there all along. A note from a person covers only the picture they saw. For every nick, run harness/jags.')
+
+
 def write_html(out, entries, extra, spec, n, curved=(), focus='', since=''):
     import html
     e_ = html.escape
@@ -497,6 +502,7 @@ def write_html(out, entries, extra, spec, n, curved=(), focus='', since=''):
     (out / 'index.html').write_text(
         f"<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width'><title>Curves against 0.88</title><style>{style}</style>"
         f"{banner}<h1>Curve build against 0.88, glyph by glyph</h1>"
+        f"<p style='border-left:6px solid #c22;padding:4px 14px;font-size:17px'><b>{html.escape(ONE_PER_GLYPH)}</b></p>"
         f"<p>{n['glyphs']} glyphs at {n['positions']} positions. {n['changed']} are stored differently; {n['over']} move more than 2 units or gain a fault. "
         f"Those are {len(entries)} distinct changes. Worst at a master {n['master'][0]:.1f} units ({e_(n['master'][1])}), between masters {n['between'][0]:.1f} ({e_(n['between'][1])}). "
         "Ranked worst first inside each group. Each picture: 0.88, new, overlay (red only 0.88, green only new), close-up (grey 0.88, red new, green direct drawing), real pixels at 17 and 32px.</p>"
@@ -687,6 +693,7 @@ def main(argv):
     say('done')
     counts = {b: sum(e['bucket'] == b for e in entries) for b in ORDER}
     print(f'{len(names)} glyphs, {len(glyphs)} not byte-identical, {len(glyphs) - len(small)} over {SHOW_OVER:g} units or with a new defect, {len(entries)} distinct changes: {counts}')
+    print(ONE_PER_GLYPH)
     print(f'file://{out}/index.html')
     return 0
 

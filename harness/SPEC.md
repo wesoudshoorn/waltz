@@ -37,6 +37,29 @@ the number again. The number is easy to produce and it is not what the eye sees.
 **Only `jags` writes its report in this order.** `check` and `inspect` were built earlier and
 still rank by distance and severity. Use them to find candidates, then reorder by hand.
 
+## A clean list does not mean a clean glyph
+
+**`check` and `inspect` keep one fault per glyph for each kind of check: the largest.** Everything
+smaller in that glyph is unlisted and unknown. Glyphs that changed the same way also share one
+row. An eye verdict covers only the picture that was looked at. So:
+
+- "Not listed" does not mean "not there".
+- A fault that appears in the list after a fix may have been there all along: the fix removed a
+  bigger one above it. **Never call something a regression by comparing two lists.** Measure both
+  builds at the same setting, at the same spot, and look at both.
+- This hid the `Ø` nick at 450/80/0 (square): 7.7 units, identical in `536477e`, `fd0098a` and
+  `d5a8b27`, never listed, because `Ø`'s one row was at weight 280 where the rebuild looked
+  cleaner. The `Ą` nick is the other case: it was measured on both builds and really is new in
+  `fd0098a`. Only measuring tells the two apart.
+
+`jags` is different: it lists every place it finds in a glyph. But each place is listed once, at
+its worst **sampled** setting (the `Ø` bump is worst near 450, between samples at 400 and 500),
+and faults within about 40 units count as one. Listing every fault in `inspect` is not done; it
+is the first thing worth building.
+
+**And a distance that grew is not a fault that grew.** Beam `Ø` at 955/115/20 went 9 → 19 units
+from the drawing because `fd0098a` removed a notch. It got cleaner. Look before reporting.
+
 ## Set up from a fresh clone
 
 Needs Python 3.11 to 3.13, node and a C compiler. The first run of any command installs pinned
@@ -213,8 +236,9 @@ wherever the candidate is nearer the drawing.
 - 0.90 is staged, not released. Preview: https://font-090-waltz-work.w-oudshoorn.workers.dev
   (a Cloudflare preview version of `refit` `d5a8b27`; four font files checked byte-identical to
   `dist/`). Production is 0.89.
-- With the builder: waist pinch on `8`/`3`; `⑭`; beam `Ø` (955/115/20) and `Ą`/beam `Ą` (1000/118)
-  worse in `fd0098a` than in `536477e`.
+- With the builder: waist pinch on `8`/`3`; `⑭`; the nib on the tail of `Ą`/beam `Ą`, created in
+  `fd0098a` (measured on both builds: none at `536477e`; 6.4 units at 1000/117 after).
+- **Withdrawn:** beam `Ø` (955/115/20) as "worse". It is cleaner. Nothing to fix there.
 - Whole-font `jags` on `d5a8b27` is done: 478 places, 224 judged by eye
   (`harness/verdicts/jags-d5a8b27.json`, numbered as in `jags.csv`). 237 "new point" hits on
   redrawn symbols and 17 mono repeats were not looked at.

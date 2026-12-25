@@ -174,6 +174,9 @@ def describe(e):
     return ', '.join(bits) or 'no outline movement'
 
 
+ONE_PER_GLYPH = 'One row per glyph per check: its largest difference. Smaller faults in the same glyph are not listed and are unknown.'
+
+
 def text(r, cfg, lines):
     ok = all(p for _, p, _ in lines)
     out = [f"{'PASS' if ok else 'FAIL'}  {r['candidate']} against release 0.88  ({r['mode']} mode, {r['glyphs_checked']} glyphs × {len(r['positions'])} positions)", '']
@@ -245,6 +248,7 @@ def text(r, cfg, lines):
             f"max-kern {cfg['max_kern']:g}. Candidate added {r['peaks'][0]} positions of its own variation peaks ({r['peaks'][1]} over the cap, not checked)."]
     if r['unchecked']:
         out += ['Not checked: ' + '; '.join(r['unchecked'])]
+    out += ['', ONE_PER_GLYPH]
     return ok, '\n'.join(out) + '\n'
 
 
@@ -273,5 +277,5 @@ table{{border-collapse:collapse;width:100%}}td{{border-top:1px solid #ddd;paddin
 figure{{margin:24px 0;border:1px solid #ddd;border-radius:8px;overflow:hidden}}img{{width:100%;display:block}}figcaption{{padding:8px 12px;background:#f6f6f3}}
 h2.bad{{color:#d62828}}h2.fix{{color:#148c50}}h2.kept{{color:#b06a00}}pre{{background:#f6f6f3;padding:14px;overflow:auto;font-size:12.5px}}</style>
 <h1><span>{'PASS' if ok else 'FAIL'}</span> {html.escape(r['candidate'])} against 0.88</h1>
-<table>{rows}</table>{figures}<h2>Full text report</h2><pre>{html.escape(body)}</pre>''')
+<p><b>{ONE_PER_GLYPH}</b></p><table>{rows}</table>{figures}<h2>Full text report</h2><pre>{html.escape(body)}</pre>''')
     return ok, body, lines

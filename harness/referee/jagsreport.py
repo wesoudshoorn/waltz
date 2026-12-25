@@ -13,7 +13,9 @@ CAVEAT = ('Every hit needs an eye. This check also flags deliberate cleanups: wh
           'or a corner moved, the clean new corner is listed as "new". It only sees joins that got sharper, '
           'not softer. It ignores anything within 1 unit of the release outline or under 14 degrees sharper, '
           'and it says nothing about a letter that did not change. A flaw the release has too, but '
-          'more than 22 units away (a bump that slides with weight), is listed as "new".')
+          'more than 22 units away (a bump that slides with weight), is listed as "new". '
+          'Each place is listed once, at its worst sampled setting (the true peak may lie between samples), and faults within '
+          'about 40 units of each other count as one.')
 BASIC = set('0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ.,:;!?\'"‘’“”-–—()[]{}/\\&@#%$€£+=*_…·•|<>~^`§©®™№°')
 TIERS = ('Letters, digits and punctuation, at the settings people start on',
          'Letters, digits and punctuation, at other settings',
