@@ -15,17 +15,20 @@ function corners(g){
   return v;
  }));
 }
-module.exports={corners};
+module.exports={corners,display:D,geometry:G};
 if(require.main===module){
 const [w,d,target,r='50',lift='0']=process.argv.slice(2),data={};
-const opts={bowlBlend:(Number(r)-50)/50,barLift:+lift};
+const native=process.argv.includes('--curves');
 for(let c of glyphs){
+ // Nested forms such as ⑧ and ₿ still use the original component masks.
+ const opts={bowlBlend:(Number(r)-50)/50,barLift:+lift};
+ if(native&&['B','8','⑳'].includes(c))opts.nativeCurves=true;
  let k=ctx.WWProportions.root(c);
  if(+lift&&!'AEFH'.includes(k))continue;
  const count=c==='Ł'?0:D.forms[k]||0;
  for(let cut of 'HUTAKROLNP28'.includes(k)&&c!=='O/S'?['poster','beam']:['poster'])for(let v=0;v<=count;v++){
   let g=D.glyph(c,+w,+d,cut,v,opts);if(!g.path)throw Error(c);
-  data[[c,cut,v].join('|')]={w:g.w,p:corners(g)};
+  data[[c,cut,v].join('|')]=g.curves?{w:g.w,curves:g.curves}:{w:g.w,p:corners(g)};
  }
 }
 fs.writeFileSync(target,JSON.stringify(data));

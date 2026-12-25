@@ -36,6 +36,85 @@ function rounded(poly,t,opt,tips=[]){
   return q.pre.map(round).join(' ')+(q.setback>.02?' Q'+q.point.map(round).join(' ')+' '+q.post.map(round).join(' '):'')
  }).join(' L')+' Z';
 }
+// Keep the centre-line boxes through stroke expansion. Clipper supplies the
+// exposed waist and its cutter limit, never the order or points of a curve.
+// A segment contains [start,end] or [start,control,end] in drawing units.
+function doubleBowlCurves(boxes,u,stem,mask,opt){
+ const [upper,lower]=boxes, quarter=Math.PI/2;
+ const reverse=run=>run.slice().reverse().map(s=>s.slice().reverse());
+ const line=(a,b)=>[a,b];
+ function join(...runs){
+  // Straight slots (including zero length) are part of the variation model.
+  const result=[];
+  for(const run of runs){
+   if(result.length)result.push(line(result.at(-1).at(-1),run[0][0]));
+   result.push(...run);
+  }
+  result.push(line(result.at(-1).at(-1),result[0][0]));
+  return result;
+ }
+ function arc(x,y,r,start,end){
+  const point=(a,d=r)=>[x+d*Math.cos(a),y+d*Math.sin(a)];
+  const step=(end-start)/3, d=r/Math.cos(step/2);
+  return [0,1,2].map(i=>[point(start+i*step),point(start+(i+.5)*step,d),point(start+(i+1)*step)]);
+ }
+ function cutter(x,y,q,r,n){
+  // Trim a single quadratic at equal parameter intervals by de Casteljau.
+  const [dx,dy]=[[1,1],[-1,1],[-1,-1],[1,-1]][q];
+  const a=q%2?[0,-dy*r]:[-dx*r,0], b=q%2?[dx*r,0]:[0,dy*r];
+  const split=(t,v)=>[x,y].map((p,i)=>p+(1-t)*(1-v)*a[i]+t*v*b[i]);
+  return Array.from({length:n},(_,i)=>{
+   const t=i/n,v=(i+1)/n;
+   return [split(t,t),split(t,v),split(v,v)];
+  });
+ }
+ function hole({l,a,h,b,k}){
+  const turns=[[h-u,a+u],[h-u,b-u],[l+u,b-u],[l+u,a+u]];
+  const runs=turns.map(([x,y],q)=>{
+   if(stem&&q>=2)return cutter(x,y,q,opt.cutterRadius,1);
+   if(k<=u)return cutter(x,y,q,opt.cutterRadius,3);
+   const r=k-u;
+   return arc(x+(q<2?-r:r),y+(q===0||q===3?r:-r),r,(q-1)*quarter,q*quarter);
+  });
+  return reverse(join(...runs));
+ }
+ const s=upper.b, k=upper.k,j=lower.k, U=k+u,V=j+u;
+ const A=upper.h-k,C=lower.h-j;
+ // Intersect the two outer circles on the monotone part of both spans.
+ const difference=y=>A+Math.sqrt(Math.max(0,U*U-(k+y)**2))-C-Math.sqrt(Math.max(0,V*V-(j-y)**2));
+ let lo=Math.max(-u,-k),hi=Math.min(u,j);
+ if(difference(lo)<0||difference(hi)>0)throw Error('Unbracketed bowl intersection');
+ for(let i=0;i<52;i++){
+  const y=(lo+hi)/2;
+  if(difference(y)>0)lo=y;else hi=y;
+ }
+ const y=(lo+hi)/2, width=lower.l+lower.h;
+ function side(left){
+  const corners=mask.filter(c=>c.inside&&Math.abs(c.point[1]-s)<=u+.1&&(c.point[0]<width/2)===left);
+  // Mask quantization can split the intersection across two neighbouring
+  // vertices (Beam 8 at 600/80/25). Match the analytic intersection.
+  if(!corners.length)throw Error('Missing exposed bowl waist');
+  const hit=A+Math.sqrt(Math.max(0,U*U-(k+y)**2));
+  const distance=({point:[x,v]})=>Math.hypot((left?width-x:x)-hit,v-s-y);
+  const cut=corners.reduce((p,q)=>distance(p)<=distance(q)?p:q).setback;
+  const a=Math.asin((k+y)/U)-cut/U, b=-Math.asin((j-y)/V)+cut/V;
+  const top=arc(A,s-k,U,0,a),bottom=arc(C,s+j,V,b,0);
+  const p=top.at(-1)[2],q=bottom[0][0];
+  // Tangent directions are (-sin(angle),cos(angle)).
+  const d=((q[0]-p[0])*Math.cos(b)+(q[1]-p[1])*Math.sin(b))/Math.sin(b-a);
+  const waist=[p,[p[0]-d*Math.sin(a),p[1]+d*Math.cos(a)],q];
+  const runs=[arc(A,upper.a+k,U,-quarter,0),[...top,waist,...bottom],arc(C,lower.b-j,V,0,quarter)];
+  if(!left)return runs;
+  return runs.reverse().map(run=>reverse(run).map(seg=>seg.map(([x,y])=>[width-x,y])));
+ }
+ const back=stem?[cutter(lower.l-u,lower.b+u,2,opt.terminalRadius,1),
+                  cutter(upper.l-u,upper.a-u,3,opt.terminalRadius,1)]:side(true);
+ return [join(...side(false),...back),hole(upper),hole(lower)];
+}
+function curvePath(rings){
+ return rings.map(run=>'M'+run[0][0].join(' ')+run.map(seg=>
+  seg.length===3?' Q'+seg[1].join(' ')+' '+seg[2].join(' '):' L'+seg[1].join(' ')).join('')+' Z').join(' ');
+}
 const weightMasters=[[100,2.5,100],[200,5,100],[300,7.5,100],[400,10,100],[500,11.25,100],[600,12.5,100],[700,13.75,100],[800,15,100],[900,19,105],[1000,23,119]];
 function settings(weight=400,overrides={}){
  const w=clamp(+weight||400,100,1000);let i=Math.min(weightMasters.length-2,Math.floor((w-100)/100)),a=weightMasters[i],b=weightMasters[i+1],f=(w-a[0])/(b[0]-a[0]);
@@ -109,9 +188,10 @@ function glyph(ch,o,alt,factor=1){
  paths.push(...result)}
  function line(...v){let p=[];for(let i=0;i<v.length;i+=2)p.push([v[i],v[i+1]]);add(p)}
  function arc(x,y,r,start,end,ry=r){return Array.from({length:11},(_,i)=>{let q=(start+(end-start)*i/10)*Math.PI/180;return [x+r*Math.cos(q),y+ry*Math.sin(q)]})}
- function rect(l,top,r,bot,rad,th=t){let k=Math.max(.2,Math.min((r-l)/2,(bot-top)/2,rad)),ry='OQ0'.includes(c)?taller(k,(bot-top)/2):k;add([...arc(r-k,top+ry,k,-90,0,ry),...arc(r-k,bot-ry,k,0,90,ry),...arc(l+k,bot-ry,k,90,180,ry),...arc(l+k,top+ry,k,180,270,ry)],th,true)}
+ const bowls=o.nativeCurves&&(ch==='8'||ch==='B')?[]:null;
+ function rect(l,top,r,bot,rad,th=t){let k=Math.max(.2,Math.min((r-l)/2,(bot-top)/2,rad)),ry='OQ0'.includes(c)?taller(k,(bot-top)/2):k;if(bowls)bowls.push({l,a:top,h:r,b:bot,k});add([...arc(r-k,top+ry,k,-90,0,ry),...arc(r-k,bot-ry,k,0,90,ry),...arc(l+k,bot-ry,k,90,180,ry),...arc(l+k,top+ry,k,180,270,ry)],th,true)}
  function dot(x,y,d=t){if(d>.2){let pts=arc(x,y,d/2,0,360);paths.push(coords(pts));skeleton.push({points:[[x,y]],thickness:d,closed:false})}}
- function bowl(y1,y2,right=b,open=0){let k=Math.min(rr,(y2-y1)/2,(right-a)*.7),ry=c==='D'?taller(k,(y2-y1)/2):k;add([[a,y1],...arc(right-k,y1+ry,k,-90,0,ry),...arc(right-k,y2-ry,k,0,90,ry),[a+open,y2]])}
+ function bowl(y1,y2,right=b,open=0){let k=Math.min(rr,(y2-y1)/2,(right-a)*.7),ry=c==='D'?taller(k,(y2-y1)/2):k;if(bowls)bowls.push({l:a,a:y1,h:right,b:y2,k});add([[a,y1],...arc(right-k,y1+ry,k,-90,0,ry),...arc(right-k,y2-ry,k,0,90,ry),[a+open,y2]])}
  let stem=()=>line(a,100,a,0),top=()=>line(0,u,w,u),bottom=()=>line(0,z,w,z);
  switch(c){
  case '[':case ']':w=32;if(c==='[')line(w,u,u,u,u,z,w,z);else line(0,u,w-u,u,w-u,z,0,z);break;case 'A':case 'V':{
@@ -263,7 +343,17 @@ function glyph(ch,o,alt,factor=1){
   band[0]=Math.min(band[0],p.X/100);band[1]=Math.min(band[1],w-p.X/100)
  }
  let contours=shape.map(p=>p.map(q=>[q.X/100,q.Y/100])),bounds=getBounds(contours);
- return {w,profile,path:shape.map(p=>rounded(p,t,opt,tips)).join(' '),contours,skeleton,bounds,tips,stroke:t,cornerData:shape.map(p=>p.map((_,i)=>cornerInfo(p,i,t,opt,tips)))};
+ const cornerData=shape.map(p=>p.map((_,i)=>cornerInfo(p,i,t,opt,tips)));
+ let curves,path;
+ if(bowls){
+  const exterior=shape.findIndex(p=>C.Clipper.Area(p)>0);
+  curves=doubleBowlCurves(bowls,u,ch==='B',cornerData[exterior],opt);
+  path=curvePath(curves);
+  contours=samplePathContours(path,8);
+  bounds=getBounds(contours);
+ }
+ else path=shape.map(p=>rounded(p,t,opt,tips)).join(' ');
+ return {w,profile,path,contours,skeleton,bounds,tips,stroke:t,cornerData,curves};
 
 }
 let cache=new Map(),pending=0,timer,prev,altPending;

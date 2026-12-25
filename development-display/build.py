@@ -6,6 +6,7 @@ VariableScalar onto a new VariableScalarBuilder, and the rounding patch below
 fails on it. See requirements.txt beside this file.
 Run python development-display/build.py. Intermediates stay in a temporary directory.
 """
+import argparse
 import sys, copy, json, os, subprocess, tempfile, ctypes, itertools, unicodedata
 from pathlib import Path
 from collections import defaultdict
@@ -21,10 +22,17 @@ from fontTools.designspaceLib import DesignSpaceDocument, AxisDescriptor, Source
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from fontTools.varLib import build
 from fontTools.varLib.instancer import instantiateVariableFont
+parser=argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--curves',type=Path,metavar='DIR',
+                    help='Build the native bowl proof in DIR without changing the release')
+proof=parser.parse_args().curves
 base=Path(__file__).resolve().parent
 dist=base.parent/'dist'
 tmp=tempfile.TemporaryDirectory()
 work=Path(os.getenv('WW_WORK',tmp.name))
+if proof:
+ proof.mkdir(parents=True,exist_ok=True)
+ work=work/'curves'
 work.mkdir(parents=True,exist_ok=True)
 tags=dict(zip('AYMWVNPHILTE', [f'cv{i:02}' for i in range(1,13)]))
 wts=[400,100,200,600,800,900,950,1000]
@@ -33,7 +41,7 @@ grid=list(itertools.product(wts,[100,80,125]))
 # The crossbar strokes are straight and independent of the bowl masters.
 loc=[(w,d,r,lift) for r,lift in [(50,0),(0,0),(60,0),(50,100)] for w,d in grid]
 source=TTFont(dist/'WaltzWork-0.71-VF.ttf')
-target=dist/'WaltzWork-Display.ttf'
+target=proof/'WaltzWork-Curves.ttf' if proof else dist/'WaltzWork-Display.ttf'
 subprocess.run(['cc','-fPIC','-shared','-O3',str(base/'align.c'),'-o',str(work/'align.so'),'-lm'],check=True)
 align=ctypes.CDLL(str(work/'align.so'))
 # align.c explains: the font must not depend on the machine that builds it.
@@ -51,7 +59,7 @@ warp.restype=None
 def extract(a):
  w,d,r,lift=a;path=work/(f'bar-{w}-{d}.json' if lift else f'{w}-{d}-{r}.json')
  if not path.exists() or not os.getenv('WW_CACHE'):
-  subprocess.run(['node',str(base/'export.cjs'),str(w),str(d),str(path),str(r),str(lift)],check=True)
+  subprocess.run(['node',str(base/'export.cjs'),str(w),str(d),str(path),str(r),str(lift)]+(['--curves'] if proof else []),check=True)
  return json.loads(path.read_text())
 with ThreadPoolExecutor(max_workers=5) as pool:
  data=list(pool.map(extract,loc))
@@ -125,8 +133,42 @@ def corner_match(ms,variable):
  mask=np.repeat(curved,3);mask[1::3]=True
  flags=np.ones(len(mask),dtype=np.uint8);flags[1::3]=~curved
  return q.reshape(len(q),-1,2)[:,mask,:],bytes(flags[mask])
+def native_paths(key,entries):
+ # An on-curve start and optional off-curve control per segment. The next
+ # start is the endpoint, including across the closing edge.
+ rows=[]
+ for entry in entries:
+  row=[]; flags=bytearray(); ends=[]
+  for ring in entry['curves']:
+   for i,seg in enumerate(ring):
+    if len(seg) not in (2,3) or not np.allclose(seg[-1],ring[(i+1)%len(ring)][0],rtol=0,atol=1e-8):
+     raise ValueError(f'{key}: disconnected curve at {i}')
+    row.extend(seg[:-1])
+    flags.extend([1,0] if len(seg)==3 else [1])
+   ends.append(len(row)-1)
+  if rows and (flags,ends)!=schedule:raise ValueError(f'{key}: incompatible curve schedule')
+  schedule=bytes(flags),ends
+  rows.append(row)
+ pos=np.asarray(rows)*[10,-10]+[57,1000]
+ if not np.isfinite(pos).all():raise ValueError(f'{key}: non-finite curve')
+ # Suppress floating noise at exact half-grid positions before ties-to-even.
+ pos=np.rint(np.round(pos,9)).astype(int)
+ flags,ends=schedule
+ start=0
+ for end in ends:
+  for i in range(start,end+1):
+   if flags[i]:continue
+   # A nonzero handle between identical rounded endpoints retraces itself.
+   a=pos[:,i-1]; b=pos[:,start if i==end else i+1]
+   collapsed=np.all(a==b,axis=1)
+   pos[collapsed,i]=a[collapsed]
+  start=end+1
+ return pos,flags,ends,[round(e['w']*10+114) for e in entries]
+
 def build_paths(key,drawings=data):
  entries=[d[key] for d in drawings]
+ if proof and key in ('B|poster|0','8|poster|0','8|beam|0'):
+  return native_paths(key,entries)
  def shape(e):return [np.ascontiguousarray(p,dtype='f8') for p in e['p'] if len(p)>=3]
  paths=list(map(shape,entries))
  perms=[np.array([ringinfo(r) for r in p]) for p in paths]
@@ -136,6 +178,8 @@ def build_paths(key,drawings=data):
  available=[i for i in range(len(loc)) if topology(i)==topology(0)]
  for m,(w,d,r,lift) in enumerate(loc):
   if topology(m)==topology(0):continue
+  if proof and key=='⑳|poster|0':
+   raise ValueError(f'{key}: topology changed at {loc[m]}')
   j=min(available,key=lambda i:((loc[i][0]-w)/6)**2+(d-loc[i][1])**2+(r-loc[i][2])**2)
   paths[m]=paths[j];perms[m]=perms[j];entries[m]=entries[j]
   substitutions[key].append([loc[m],loc[j]])
@@ -293,7 +337,8 @@ doc=DesignSpaceDocument()
 for tag,name,minv,defv,maxv in [('wght','Weight',100,400,1000),('wdth','Width',80,100,125),('RNDS','Roundness',0,50,60),('HAND','Hand setting',0,0,100),('XBAR','Crossbar height',-100,0,100),('slnt','Slant',-6,0,6)]:
  ax=AxisDescriptor();ax.name=name;ax.tag=tag;ax.minimum=minv;ax.default=defv;ax.maximum=maxv;doc.addAxis(ax)
 def location(w,d=100,r=50,lift=0):return {'Weight':w,'Width':d,'Roundness':r,'Hand setting':0,'Crossbar height':lift,'Slant':0}
-family='Waltz Work Display'
+family='Waltz Work Curves' if proof else 'Waltz Work Display'
+ps_family=family.replace(' ','')
 original=TTFont(dist/'specimen/assets/HutaKrolewska-V5.1-VF.ttf')
 boxsrc={}
 for i,(w,d,rnd,lift) in enumerate(loc):
@@ -321,7 +366,7 @@ for i,(w,d,rnd,lift) in enumerate(loc):
  fb.setupGlyphOrder(order);fb.setupCharacterMap(cmap);fb.setupGlyf(shapes);fb.setupHorizontalMetrics(metrics)
  fb.setupHorizontalHeader(ascent=1490,descent=-420)
  style=styles.get(w,'Heavy')
- fb.setupNameTable({'familyName':family,'styleName':style,'uniqueFontIdentifier':'WaltzWorkDisplay-'+revision+'-'+style,'fullName':family+' '+style,'psName':'WaltzWorkDisplay-'+style.replace(' ',''),'version':'Version '+revision})
+ fb.setupNameTable({'familyName':family,'styleName':style,'uniqueFontIdentifier':ps_family+'-'+revision+'-'+style,'fullName':family+' '+style,'psName':ps_family+'-'+style.replace(' ',''),'version':'Version '+revision})
  fb.setupOS2(sTypoAscender=1490,sTypoDescender=-420,usWinAscent=1840,usWinDescent=460,sxHeight=1000,sCapHeight=1000,usWeightClass=w)
  fb.setupPost(keepGlyphNames=True)
  s=SourceDescriptor();s.name=f'master-{w}-{d}-{rnd}-{lift}';s.familyName=family;s.styleName=style;s.location=location(w,d,rnd,lift);s.font=fb.font
@@ -331,11 +376,46 @@ for w,style in styles.items():
  s=InstanceDescriptor();s.familyName=family;s.styleName=style;s.name=family+' '+style;s.location=location(w)
  doc.addInstance(s)
 print('Building variable outlines',flush=True)
-vf,_,_=build(doc,optimize=False)
+vf,model,_=build(doc,optimize=False)
 print('Built axes',flush=True)
 # The horizontal bars travel on straight stems and diagonal rails.
 # Mirror the rise to get the same travel below the native position.
 from fontTools.ttLib.tables.TupleVariation import TupleVariation
+def local_deltas(name):
+ # A long weight support contributes fractional deltas at later masters.
+ # Rounding each residual then moves the compiled outline off its grid.
+ # Use tents ending at the adjacent weights. Each earlier contribution at
+ # a grid point is now either exactly zero or the full integer delta.
+ weights=sorted({p.get('wght',0) for p in model.locations})
+ points=glyphs[name][0]
+ regions={}
+ for i,peak in zip(model.reverseMapping,model.locations):
+  delta=points[i].copy()
+  for subset,prior in regions.items():
+   if subset<=peak.items():delta-=prior
+  regions[frozenset(peak.items())]=delta
+ # Keep varLib's original phantom points on their original supports so
+ # advances still agree with HVAR, including between weight stops.
+ variations={}
+ for tv in vf['gvar'].variations[name]:
+  if any(x or y for x,y in tv.coordinates[-4:]):
+   variations[tuple(sorted(tv.axes.items()))]=[(0,0)]*points.shape[1]+list(tv.coordinates[-4:])
+ for peak,delta in regions.items():
+  if not peak or not delta.any():continue
+  axes={}
+  for tag,x in peak:
+   if tag=='wght':
+    j=weights.index(x)
+    axes[tag]=(weights[max(0,j-1)],x,weights[min(j+1,len(weights)-1)])
+   else:
+    assert abs(x)==1
+    axes[tag]=(min(0,x),x,max(0,x))
+  key=tuple(sorted(axes.items()))
+  phantoms=variations[key][-4:] if key in variations else [(0,0)]*4
+  variations[key]=list(map(tuple,delta.tolist()))+phantoms
+ vf['gvar'].variations[name]=[TupleVariation(dict(k),v) for k,v in variations.items()]
+if proof:
+ for name in ('B','eight','eight.beam',oldmap[ord('⑳')]):local_deltas(name)
 for variations in vf['gvar'].variations.values():
  for tv in variations[:]:
   if 'XBAR' in tv.axes:
@@ -376,7 +456,8 @@ for letter,tag in tags.items():
 feature('ss13',['featureNames { name "Flat-cut K"; };','sub K by K.flat;', 'sub K.beam by K.flat;', 'sub uni0136 by uni0136.flat;', 'sub uni0136.beam by uni0136.flat;'])
 feature('ss12',['featureNames { name "Monospaced"; };']+
  [f'sub {n} by {n}.mono;' for n in mono_names])
-features.extend(compile_pairs(vf,specs))
+# Keep the published kerning grid fixed when comparing outline changes.
+features.extend(compile_pairs(vf,specs,release_pairs=bool(proof)))
 # Apply one small seating offset per glyph. Longest sequence wins. Do
 # this after GSUB so that the same rhythm survives every cut and alternate.
 seat=[23,-50,36,-13,54,-30,7,-56,28]
@@ -401,7 +482,7 @@ def rounded_deltas(scalar,model_cache=None,avar=None):
 with patch.object(VariableScalar,'get_deltas_and_supports',rounded_deltas):
  addOpenTypeFeaturesFromString(vf,fea,tables={'GSUB','GPOS','GDEF','name'})
 for table in ('name',):
- for idx,label in [(3,'WaltzWorkDisplay-'+revision),(6,'WaltzWorkDisplay-Regular'),(16,family),(17,'Regular'),(10,'Display capitals drawn from steelwork markings. Variable weight, width, roundness, hand setting, crossbar height and slant.')]:
+ for idx,label in [(3,ps_family+'-'+revision),(6,ps_family+'-Regular'),(16,family),(17,'Regular'),(10,'Display capitals drawn from steelwork markings. Variable weight, width, roundness, hand setting, crossbar height and slant.')]:
   vf[table].setName(label,idx,3,1,0x409)
 # The licence travels in the binary, not only in the repository. Written to the
 # Mac record as well as the Windows one so every reader sees it. fsType 0 is
@@ -411,7 +492,10 @@ for idx,label in [(0,'Copyright (c) 2026 Wes Oudshoorn (https://github.com/wesou
   vf['name'].setName(label,idx,pid,eid,lid)
 vf['OS/2'].usWeightClass=400;vf['head'].fontRevision=float(revision);vf['OS/2'].fsType=0
 vf.save(work/'Unshared.ttf')
-subprocess.run([sys.executable,str(base/'share-contours.py'),str(work/'Unshared.ttf'),str(work/'Display.ttf')],check=True)
+# The corrected ring matches other circled digits. Keep ⑳ simple in this
+# proof so its new match doesn't insert a helper and renumber later glyphs.
+keep_simple=[oldmap[ord('⑳')]] if proof else []
+subprocess.run([sys.executable,str(base/'share-contours.py'),str(work/'Unshared.ttf'),str(work/'Display.ttf'),*keep_simple],check=True)
 subprocess.run([sys.executable,str(base/'posture.py'),str(work/'Display.ttf'),str(work/'Posture.ttf')],check=True)
 vf=TTFont(work/'Posture.ttf',recalcTimestamp=False)
 print('Written TTF',flush=True)
@@ -424,4 +508,9 @@ for ext in ['ttf','woff']:
  assert all(t in {r.FeatureTag for r in f['GSUB'].table.FeatureList.FeatureRecord} for t in [*tags.values(),'ss11','ss12','ss13','calt'])
  out.write_bytes(src.read_bytes())
  print(out.name,out.stat().st_size)
-import release;release.record(target.with_suffix('.woff'))
+if proof:
+ vf.flavor='woff2'
+ vf.save(target.with_suffix('.woff2'))
+ print('Curve proof',target,target.with_suffix('.woff2').stat().st_size,'bytes WOFF2')
+else:
+ import release;release.record(target.with_suffix('.woff'))

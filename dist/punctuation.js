@@ -217,11 +217,26 @@ function punctuationGlyph(c,o,alt=0,f=1){
   }
   case '©':case '®':case 'Ⓚ':case '⓪':case '①':case '②':case '③':case '④':case '⑤':case '⑥':case '⑦':case '⑧':case '⑨':case '⑩':case '⑪':case '⑫':case '⑬':case '⑭':case '⑮':case '⑯':case '⑰':case '⑱':case '⑲':case '⑳':{
    let text=c==='©'?'C':c==='®'?'R':c==='Ⓚ'?'K':c==='⓪'?'0':String(c.codePointAt(0)-9311);
-   let ring=Math.min(sh*.7,11);ellipse(h,50,(w-ring)*.5-1,50-ring/2-1,ring);
-   let size=text.length>1?.46:.52;
+   let ring=Math.min(sh*.7,11),fit=1,shift=0;
+   if(c==='⑳'&&o.nativeCurves){
+    // Scale the pair as one drawing, then shift it to balance the square
+    // foot of the 2 against the round right edge of the zero.
+    const weight=o.displayWeight, narrow=clamp((100-o.width)/20);
+    const stops=[[200,1],[400,1],[600,.96],[800,.915],[900,.88],[950,.875],[1000,.85]];
+    for(let i=1;i<stops.length;i++){
+     const [a,x]=stops[i-1],[b,y]=stops[i];
+     if(weight>=a&&weight<=b)fit=1+narrow*(x+(y-x)*(weight-a)/(b-a)-1);
+    }
+    shift=1.8*narrow*clamp((weight-200)/200);
+    // The ring hits its cap near 847. Follow the font's interpolation
+    // between these masters so the direct preview also clears the digits.
+    if(weight>800&&weight<900)ring=9.765+(11-9.765)*(weight-800)/100;
+   }
+   ellipse(h,50,(w-ring)*.5-1,50-ring/2-1,ring);
+   let size=(text.length>1?.46:.52)*fit;
    let letters=Array.from(text).map(ch=>glyph(ch,{...o,wear:0,width:100,weight:o.weight*.9},0,f));
-   let len=letters.reduce((s,g)=>s+g.w*size,0)+(letters.length-1)*3,xx=h-len/2;
-   for(let j=0;j<text.length;j++){baseChar(text[j],xx,50-50*size,size,.9,100,0);xx+=letters[j].w*size+3}
+   let gap=3*fit,len=letters.reduce((s,g)=>s+g.w*size,0)+(letters.length-1)*gap,xx=h-len/2+shift;
+   for(let j=0;j<text.length;j++){baseChar(text[j],xx,50-50*size,size,.9,100,0);xx+=letters[j].w*size+gap}
    break
   }
   case '℅':{baseChar('C',0,0,.60,.9,100,0);baseChar('O',w-40*widthScale,40,.60,.9,100,0);line(w*.32,100,w*.68,0,Math.min(sh*.55,12));break}

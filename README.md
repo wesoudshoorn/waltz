@@ -281,6 +281,17 @@ it when updating the download.
   `node development-display/marks.cjs` and `node development-display/photo-layers.cjs`
   after changing the underlying drawings, then refresh the shell. After any TTF
   change, run `node posters.cjs` to regenerate the four featured A3 prints.
+- **Try the native quadratic proof.** With the same environment, run
+  `python development-display/build.py --curves .build/proof`. This writes
+  Waltz Work Curves as TTF, WOFF and WOFF2 in that folder. It uses the
+  published kerning, draws B and both 8s with compatible quadratic segments
+  across all 96 masters, and fits ⑳ inside its own ring at narrow widths.
+  The regular release command and files stay unchanged. Check the drawings
+  with `node development-display/test-bowls.cjs` and
+  `node development-display/test-twenty.cjs`. Install `shapely>=2` for
+  `python development-display/test-curves.py .build/proof/WaltzWork-Curves.ttf`.
+  It compares the compiled proof with the release at the masters and
+  reports interpolated differences against both the release and the drawing.
 - **The rebuild is the same file on every machine, and all but two glyphs of
   the release.** `build.py` writes a byte-identical TTF on Linux and macOS,
   Intel and ARM; the build date is fixed in `build.py` beside the version. The

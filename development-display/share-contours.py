@@ -13,8 +13,9 @@ import numpy as np, sys
 from collections import defaultdict
 from fontTools.ttLib.tables.ttProgram import Program
 from hashlib import sha256
-if len(sys.argv)!=3 or not sys.argv[2].endswith('.ttf'):
- raise SystemExit('Usage: python share-contours.py input.ttf output.ttf')
+if len(sys.argv)<3 or not sys.argv[2].endswith('.ttf'):
+ raise SystemExit('Usage: python share-contours.py input.ttf output.ttf [keep-simple ...]')
+keep_simple=set(sys.argv[3:])
 f=TTFont(sys.argv[1],recalcTimestamp=False)
 glyf=f['glyf'];gvar=f['gvar'].variations
 order=list(f.getGlyphOrder())
@@ -90,7 +91,7 @@ for key,names in whole.items():
  for item,isdup in zip(groups,duplicate):
   if not runs or isdup!=runs[-1][0]:runs.append((isdup,[]))
   runs[-1][1].append(item)
- if len(groups)==1:continue
+ if len(groups)==1 or n in keep_simple:continue
  components=[part(run) for _,run in runs]
  composite(n,components,phantoms)
  count+=1
