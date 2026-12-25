@@ -218,6 +218,40 @@ def flats(ref,ms,slots):
     if way<0:c=trim(e[2],far);m[slot[z]]=(e[0],e[1],c,None);m.append(('l',ref[k][1],np.array([c[-1],e[2][-1]]),e[3]))
     else:c=trim(e[2][::-1],far)[::-1];m[slot[z]]=(e[0],e[1],c,e[3]);m.append(('l',ref[k][1],np.array([e[2][0],c[0]]),None))
     slot[k]=len(m)-1;break
+def rests(ref,ms,slots):
+ """Where a bowl runs into a slash, its last arc is gone at roundness 0: a flat runs to the corner. The arc then lies on
+ that flat and the corner stays a corner. Folded into the corner, it bent the bowl of Ø beside the slash halfway.
+ At every master where the arc is gone, or at none: inside the bowl the slash meets another side from one weight to the next."""
+ n=len(ref);seen=[[slot[k] is not None for k in range(n)] for slot in slots]
+ for k in range(n):
+  if ref[k][0]!='a':continue
+  lay=[]
+  for j,(m,slot) in enumerate(zip(ms,slots)):
+   at=[i for i in range(len(ms)) if seen[i][k] and loc[i][:2]==loc[j][:2] and loc[i][3]==loc[j][3]] if slot[k] is None else []
+   if not at:continue
+   i=near(j,at);A=ms[i][slots[i][k]]
+   def step(slot,way):
+    z=(k+way)%n
+    while slot[z] is None:z=(z+way)%n
+    return z
+   for way in (-1,1): # the side the flat is on
+    y,x,o=step(slot,way),step(slot,-way),step(slots[i],-way);I=ms[i][slots[i][step(slots[i],-1)]]
+    if ref[y][0]!='l' or '?' in ref[y][1] or ref[x][0]!='l' or not (x==o or kin(ref[x],ref[o])):continue
+    J=A[3] if way<0 else I[3];e=m[slot[y]];K=e[3] if way<0 else m[slot[x]][3]
+    if J is None or K is None:continue
+    P=A[2] if way<0 else A[2][::-1];E=e[2] if way<0 else e[2][::-1];d=E[-1]-E[0];h=P[1]-P[0]
+    if dot(h,d)<.995*size2(h)*size2(d):continue
+    f=dot(P[0]-E[0],d)/dot(d,d)
+    if not .02<f<.98:continue
+    # The handle beside the corner is to the corner's own as it is where the arc is drawn, so the two keep one direction.
+    far=size2(E[-1]-(E[0]+f*d));c,g=(J[1]-J[0],K[1]-K[0]) if way<0 else (J[2]-J[1],K[2]-K[1])
+    q=len(P)-2;last=min(size2(P[-1]-P[-2])*size2(g)/(size2(c) or 1),far*q/(q+1));u=d/size2(d);S=E[0]+f*d
+    L=np.array([S]+[S+u*(far-last)*(z+.5)/(q-.5) for z in range(q)]+[E[-1]])
+    if way<0:lay.append((j,y,(e[0],e[1],np.array([E[0],S]),None),(ref[k][0],ref[k][1],L,e[3])))
+    else:lay.append((j,y,(e[0],e[1],np.array([S,E[0]]),e[3]),(ref[k][0],ref[k][1],L[::-1],None)))
+    break
+  if len(lay)<sum(not q[k] for q in seen):continue
+  for j,y,flat,arc in lay:ms[j][slots[j][y]]=flat;ms[j].append(arc);slots[j][k]=len(ms[j])-1
 def contour(ms):
  """One contour at 96 masters on one schedule: every arc and every straight keeps its slot, even at no length."""
  seqs=[]
@@ -250,7 +284,7 @@ def contour(ms):
    e,f=m[q],m[(q+1)%len(m)];gap=f[2][0]-e[2][-1]
    if e[3] is None and 0<size2(gap)<.3:
     P=e[2][-1]+gap/2;x,y=e[2].copy(),f[2].copy();x[-1]=P;y[0]=P;m[q]=(e[0],e[1],x,None);m[(q+1)%len(m)]=(f[0],f[1],y,f[3])
- islands(ref,ms,slots);slopes(ref,ms,slots);flats(ref,ms,slots)
+ islands(ref,ms,slots);rests(ref,ms,slots);slopes(ref,ms,slots);flats(ref,ms,slots)
  if os.environ.get('SHOW'):
   rows={}
   for i,slot in enumerate(slots):rows.setdefault(' '.join('.' if j is None else ('=' if np.abs(ms[i][j][2][0]-ms[i][j][2][-1]).max()<1e-6 else 'x')+('J' if ms[i][j][3] is not None else '') for j in slot),[]).append(loc[i][:3])
