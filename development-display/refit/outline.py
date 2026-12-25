@@ -1,0 +1,216 @@
+"""Letters with arcs, written from the drawing's own curves instead of matched polygons.
+
+curves.cjs names every edge of every letter at one master. redraw() puts the 96 masters of each
+contour on one schedule by those names, and returns the same tables build_paths() does in build.py.
+Straight letters, and the few symbols listed in SPECIAL, stay with build_paths()."""
+import os,json,subprocess,collections,multiprocessing
+from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor
+import numpy as np
+from scipy.optimize import linear_sum_assignment
+here=Path(__file__).resolve().parent
+QUADS=3 # quadratics per quarter turn
+# Contours appear and disappear between masters. Owned by a separate piece of work.
+SPECIAL={'uni2473','OSFraction','uni246B','uni246E','uni2470','uni22EE','dollar','percent','uni246D','twothirds'}
+loc=[]
+# Plain arithmetic: matrix products and hypot may round differently from machine to machine.
+def dot(a,b):return float(a[0])*float(b[0])+float(a[1])*float(b[1])
+def size2(v):return dot(v,v)**.5
+def area(p):q=np.roll(p,-1,0);return ((p[:,0]-q[:,0])*(p[:,1]+q[:,1])).sum()/2
+def ring_info(p):lo,hi=p.min(0),p.max(0);a=area(p);return [np.sign(a)*3,*(lo+hi)/200,*(hi-lo)/100,abs(a)**.5/100]
+class Misfit(Exception):pass
+def fits(a,b):
+ """Can these two edges be the same edge of the design? Cost, or None."""
+ if a[0]!=b[0]:return None
+ away=size2(a[2]-b[2])
+ if a[1]&b[1]:return (0 if a[1]!={'?'} else .25*(1-dot(a[3],b[3])))+.05*away
+ return .55+away if a[0]=='l' and ('?' in a[1] or '?' in b[1]) and dot(a[3],b[3])>.8 else None
+GAP=.35
+def align(ref,seq):
+ """Match by name, in order round the contour. Pairs (ref index or None, seq index or None)."""
+ n,m=len(ref),len(seq);C=[[fits(a,b) for b in seq] for a in ref]
+ pick=[(C[i][j],i,j) for i in range(n) for j in range(m) if C[i][j] is not None and '?' not in ref[i][1] and sum(C[k][j] is not None for k in range(n))==1 and sum(z is not None for z in C[i])==1]
+ starts=[min(pick)[1:]] if pick else [(0,j) for j in range(m)]+[(1%n,j) for j in range(m)]
+ best=None
+ for b,s in starts:
+  D=[[(i+j)*GAP if not i or not j else 0. for j in range(m+1)] for i in range(n+1)]
+  for i in range(n):
+   c=C[(i+b)%n];u=D[i];v=D[i+1]
+   for j in range(m):
+    z=c[(j+s)%m];v[j+1]=min(u[j]+z if z is not None else 1e9,u[j+1]+GAP,v[j]+GAP)
+  if best is None or D[n][m]<best[0]-1e-9:best=(D[n][m],b,s,D)
+ cost,b,s,D=best;i,j=n,m;out=[]
+ while i or j:
+  z=C[(i-1+b)%n][(j-1+s)%m] if i and j else None
+  if z is not None and abs(D[i][j]-D[i-1][j-1]-z)<1e-9:i-=1;j-=1;out.append(((i+b)%n,(j+s)%m))
+  elif i and abs(D[i][j]-D[i-1][j]-GAP)<1e-9:i-=1;out.append(((i+b)%n,None))
+  else:j-=1;out.append((None,(j+s)%m))
+ out=out[::-1];k=next(x for x,(i,_) in enumerate(out) if i==0);return out[k:]+out[:k]
+def split(p,k):
+ """The same quadratic in k equal pieces: start, k controls, end. Exact."""
+ a,c,z=p
+ return np.array([a]+[(1-j/k)*((1-(j+1)/k)*a+(j+1)/k*c)+j/k*((1-(j+1)/k)*c+(j+1)/k*z) for j in range(k)]+[z])
+def kin(a,b):return a[0]==b[0]=='l' and bool((a[1]&b[1])-{'?'})
+def host_arc(ref,a,b,gone):
+ """The vanished arc a corner stands in for: the one that joins these same two edges elsewhere."""
+ n=len(ref);best=[]
+ for k in gone:
+  if ref[k][0]!='a':continue
+  p,q=(k-1)%n,(k+1)%n;best.append(-((p==a or kin(ref[p],ref[a]) or p in gone and ref[p][0]=='a')+(q==b or kin(ref[q],ref[b]) or q in gone and ref[q][0]=='a')))
+ arcs=[k for k in gone if ref[k][0]=='a']
+ if not arcs or min(best)==0:return None
+ good=[k for k,s in zip(arcs,best) if s==min(best)];return good[len(good)//2]
+def islands(ref,ms,slots):
+ """One straight edge at some masters is two at others, where something pokes through it or cuts it.
+ Cut it there at every master, so what vanishes does so in place and not at a corner."""
+ n=len(ref)
+ for k in range(n):
+  for way in (1,-1):
+   for j,(m,slot) in enumerate(zip(ms,slots)):
+    if slot[k] is not None:continue
+    p=(k-way)%n
+    while p!=k and slot[p] is None:p=(p-way)%n
+    if p==k or (k-p)*way%n<2 or not kin(ref[p],ref[k]):continue
+    x,y=(p,k) if way==1 else (k,p)
+    seen=[i for i in range(len(ms)) if slots[i][x] is not None and slots[i][y] is not None]
+    if not seen:continue
+    i=min(seen,key=lambda i:((loc[i][0]-loc[j][0])/6)**2+(loc[i][1]-loc[j][1])**2+(loc[i][2]-loc[j][2])**2/4+(1e4 if loc[i][3]!=loc[j][3] else 0))
+    A,B=ms[i][slots[i][x]][2],ms[i][slots[i][y]][2];s,e=A[0],B[-1];d=e-s;gap=[ref[z%n][0] for z in range(x+1,x+1+(y-x-1)%n)]
+    # A curve that ends against a straight shrinks towards that straight. Anything else closes in its middle.
+    at=B[0] if gap[0]=='a' and gap[-1]=='l' else A[-1] if gap[0]=='l' and gap[-1]=='a' else (A[-1]+B[0])/2
+    f=min(max(dot(at-s,d)/(dot(d,d) or 1),.02),.98)
+    q=m[slot[p]];run=q[2][-1]-q[2][0]
+    # Same weight and width: the spot itself. Otherwise the same share of the edge.
+    if loc[i][:2]==loc[j][:2]:f=min(max(dot(at-q[2][0],run)/(dot(run,run) or 1),.02),.98)
+    P=q[2][0]+f*run;first=(q[0],q[1],np.array([q[2][0],P]),None);second=(q[0],q[1],np.array([P,q[2][-1]]),q[3])
+    m[slot[p]]=first if way==1 else second;m.append(second if way==1 else first);slot[k]=len(m)-1
+def contour(ms):
+ """One contour at 96 masters on one schedule: every arc and every straight keeps its slot, even at no length."""
+ seqs=[]
+ for m in ms:
+  P=np.concatenate([q[2] for q in m]);lo,hi=P.min(0),P.max(0);s=np.maximum(hi-lo,1);S=[]
+  for k,n,p,_ in m:d=p[-1]-p[0];S.append((k,n,(p.mean(0)-lo)/s,d/(size2(d) or 1)))
+  seqs.append(S)
+ first=max(range(len(ms)),key=lambda i:(len(seqs[i]),-i));ref=list(seqs[first])
+ for q in seqs:
+  new=[]
+  for i,j in align(ref,q):new.append(q[j] if i is None else ref[i] if j is None else (ref[i][0],ref[i][1]|q[j][1] if '?' not in ref[i][1]|q[j][1] else ref[i][1],*ref[i][2:]))
+  ref=new
+ if os.environ.get('SHOW'):print('order',[('/'.join(sorted(r[1])) if r[0]=='a' else ','.join(sorted(r[1]))) for r in ref],'from master',loc[first],flush=True)
+ n=len(ref);size=[2]*n;slots=[];same=True
+ for m,q in zip(ms,seqs):
+  pairs=align(ref,q)
+  if any(i is None for i,_ in pairs):raise Misfit('no common order')
+  slot=[j for _,j in pairs];slots.append(slot);same&=None not in slot
+  for i,j in enumerate(slot):
+   if j is not None and ref[i][0]=='a':size[i]=max(size[i],len(m[j][2]))
+ ms=[list(m) for m in ms];islands(ref,ms,slots)
+ if os.environ.get('SHOW'):
+  rows={}
+  for i,slot in enumerate(slots):rows.setdefault(' '.join('.' if j is None else ('=' if np.abs(ms[i][j][2][0]-ms[i][j][2][-1]).max()<1e-6 else 'x')+('J' if ms[i][j][3] is not None else '') for j in slot),[]).append(loc[i][:3])
+  print('\n'.join('   %-60s %2d %s'%(k,len(v),v[:5]) for k,v in rows.items()),flush=True)
+ # A corner between neighbours needs its own slot. One that swallowed an arc lives in that arc's slot.
+ cut=[False]*n;late=[]
+ for m,slot in zip(ms,slots):
+  have=[i for i in range(n) if slot[i] is not None]
+  for a,b in zip(have,have[1:]+[have[0]+n]):
+   if m[slot[a]][3] is None:continue
+   gone=[k%n for k in range(a+1,b)]
+   if not gone:cut[a]=True
+   elif host_arc(ref,a,b%n,gone) is None:late.append([k%n for k in range(a,b)])
+ for ks in late:
+  if not any(cut[k] for k in ks):cut[ks[len(ks)//2]]=True
+ rows=[]
+ for m,slot in zip(ms,slots):
+  body=[None]*n;joint=[None]*n;have=[i for i in range(n) if slot[i] is not None]
+  for a,b in zip(have,have[1:]+[have[0]+n]):
+   e=m[slot[a]];f=m[slot[b%n]];body[a]=e[2];J=e[3];gone=[k%n for k in range(a+1,b)];here=[k%n for k in range(a,b)]
+   pre,post=(J[0],J[2]) if J is not None else (e[2][-1],f[2][0]);host=None;arc=host_arc(ref,a,b%n,gone)
+   if J is not None:host=('arc',arc) if arc is not None else ('cut',next(k for k in here if cut[k]))
+   # A corner that is two corners elsewhere, with a short edge between them, is shared by both.
+   cuts=[k for k in here if cut[k]];mid=None
+   if host and host[0]=='cut' and gone and len(cuts)>1:h=split(J,2);mid=(h[1]+h[2])/2
+   at=pre
+   for k in here:
+    if k!=a%n:
+     if host==('arc',k):body[k]=split(J,size[k]-2);at=post
+     else:body[k]=np.repeat(at[None],size[k],0)
+    if cut[k]:
+     if mid is not None and k==cuts[0]:joint[k]=np.array([J[0],h[1],mid]);at=mid
+     elif mid is not None and k==cuts[-1]:joint[k]=np.array([mid,h[2],J[2]]);at=post
+     elif mid is None and host==('cut',k):joint[k]=J;at=post
+     else:joint[k]=np.repeat(at[None],3,0)
+  rows.append(np.concatenate([z for k in range(n) for z in ([body[k]]+([joint[k]] if cut[k] else []))]))
+ flags=np.concatenate([[1]+[0]*(size[k]-2)+[1]+([1,0,1] if cut[k] else []) for k in range(n)])
+ X=np.array(rows);X=np.stack([X[:,:,0]*10+57,1000-X[:,:,1]*10],2);X=np.rint(X).astype(int)
+ # Two on-curve points that share a place at every master are one point. So is a corner never rounded.
+ changed=True
+ while changed:
+  changed=False;N=len(flags)
+  for i in range(N):
+   a,b=i-1,(i+1)%N
+   if flags[i] and flags[a] and np.abs(X[:,i]-X[:,a]).max()<=1:X=np.delete(X,i,1);flags=np.delete(flags,i);changed=True;break
+   if not flags[i] and flags[a] and flags[b] and N>3 and np.abs(X[:,a]-X[:,b]).max()<=1:
+    drop=[i,b];X=np.delete(X,drop,1);flags=np.delete(flags,drop);changed=True;break
+ # Rounding must not leave a loop: a corner whose ends share a place is a point.
+ N=len(flags)
+ for i in range(N):
+  if not flags[i] and flags[i-1] and flags[(i+1)%N]:z=(X[:,i-1]==X[:,(i+1)%N]).all(1);X[z,i]=X[z,i-1]
+ # Start at the lowest, then leftmost on-curve point of the default, so repeated shapes stay identical.
+ on=[i for i in range(N) if flags[i]];s=min(on,key=lambda i:(X[0,i,1],X[0,i,0]))
+ return np.roll(X,-s,1),np.roll(flags,-s),same
+def attempt(ms):
+ try:return contour(ms)
+ except Misfit as e:return str(e)
+def stamp(ms):return hash(tuple(tuple((q[0],q[2].tobytes()) for q in m) for m in ms))
+def export(work,at,workers):
+ """The named edges at every master. The crossbar masters hold only the letters with a crossbar."""
+ def one(a):
+  w,d,r,l=a;p=Path(work)/f'curves-{w}-{d}-{r}-{l}.json'
+  if not p.exists() or not os.getenv('WW_CACHE'):
+   p.write_bytes(subprocess.run(['node',str(here/'curves.cjs'),*map(str,(w,d,r,l,QUADS))],check=True,stdout=subprocess.PIPE).stdout)
+  return json.loads(p.read_text())
+ with ThreadPoolExecutor(workers) as pool:data=list(pool.map(one,at))
+ n=at.index(next(a for a in at if a[3]));first=[at.index((w,d,50,0)) for w,d,_,l in at[n:]]
+ for j,k in enumerate(first):data[n+j]={**data[k],**data[n+j]}
+ return data
+def redraw(names,data,at,build_paths):
+ """{glyph: key} to {glyph: (points at every master, flags, contour ends, widths)}, for the letters with arcs.
+ Only the contours with arcs are redrawn. A straight one, such as the A in Å, stays as build_paths() has it,
+ so it is still the same shape as in the plain letter and can be shared with it."""
+ loc[:]=at;ready=[];todo={};out={}
+ for name,key in names.items():
+  if name in SPECIAL:continue
+  entry=[d[key]['c'] for d in data]
+  if any(e is None for e in entry):raise ValueError(f'{key}: an outline without named edges')
+  rings=[[[(q[0],frozenset(q[1]),np.array(q[2],float),None if q[3] is None else np.array(q[3],float)) for q in r] for r in e] for e in entry]
+  if not any(q[0]=='a' for m in rings for r in m for q in r):continue
+  infos=[np.array([ring_info(np.concatenate([q[2] for q in r])) for r in m]) for m in rings]
+  topo=[tuple(sorted(i[:,0])) for i in infos]
+  for a,t in zip(at,topo):
+   if t!=topo[0]:raise ValueError(f'{key} at {a}: expected winding {topo[0]}, got {t}')
+  for i in range(1,len(at)):
+   known=[[frozenset().union(*(q[1] for q in r))-{'?'} for r in rings[k]] for k in (0,i)]
+   _,o=linear_sum_assignment(np.linalg.norm(infos[0][:,None]-infos[i][None],axis=2)+np.array([[2*(not a&b) for b in known[1]] for a in known[0]]));rings[i]=[rings[i][j] for j in o]
+  marks=[]
+  for ms in zip(*rings):
+   if not any(q[0]=='a' for r in ms for q in r):marks.append(None);continue
+   h=stamp(ms);todo.setdefault(h,list(ms));marks.append(h)
+  ready.append((name,key,marks,rings[0]))
+ # Accented letters repeat their base letter's contours: solve each distinct one once, on all cores.
+ with multiprocessing.get_context('fork').Pool() as pool:solved=dict(zip(todo,pool.map(attempt,todo.values(),chunksize=2)))
+ for name,key,marks,default in ready:
+  if None in marks:
+   pos,fl,ends,_=build_paths(key);starts=[0,*(e+1 for e in ends)]
+   if len(ends)!=len(marks):raise ValueError(f'{key}: {len(ends)} contours as polygons, {len(marks)} as curves')
+   for k,h in enumerate(marks): # both list the contours in the order of the default drawing
+    if h is None:
+     p=np.concatenate([z for q in default[k] for z in (q[2],q[3]) if z is not None]);p=np.stack([p[:,0]*10+57,1000-p[:,1]*10],1);q=pos[0,starts[k]:starts[k+1]]
+     if max(abs(p.min(0)-q.min(0)).max(),abs(p.max(0)-q.max(0)).max())>2:raise ValueError(f'{key}: contour {k} is not the same one in both drawings')
+  done=[(pos[:,starts[k]:starts[k+1]],np.frombuffer(bytes(fl),np.uint8)[starts[k]:starts[k+1]]) if h is None else solved[h] for k,h in enumerate(marks)]
+  for d in done:
+   if isinstance(d,str):raise ValueError(f'{key}: {d}')
+  flags=np.concatenate([d[1] for d in done]).astype(np.uint8)
+  ends=[int(e) for e in np.cumsum([len(d[1]) for d in done])-1]
+  out[name]=(np.concatenate([d[0] for d in done],1),bytes(flags),ends,[round(d[key]['w']*10+114) for d in data])
+ return out
