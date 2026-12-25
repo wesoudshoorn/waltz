@@ -191,6 +191,10 @@ them only after a visitor presses a button that needs them.
   in a browser. Why a library: a browser can read WOFF2 but has no way to write it, and a cut
   font left as TTF is three to five times the size. Nothing loads it yet. It is here for the
   Download page, which is not built.
+  The file has Google's WOFF2 encoder and Brotli compiled in (both MIT). The npm package does
+  not carry their licences, so `LICENSE-woff2` and `LICENSE-brotli` sit beside it, copied from
+  the commits the package's own build recipe names (google/woff2 `4721483`, google/brotli
+  `533843e`).
 
 To update one, replace its folder with the new version's files, change the folder name in the
 script that loads it, and put the new tarball hash here and in `NOTICE`.

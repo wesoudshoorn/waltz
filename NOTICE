@@ -33,6 +33,12 @@ project authors. Tarball SHA-256:
 79451cab97566a87d0d9ed21127bea01e87361f8d8dbf76256cb018b05fdcfd0
 
 dist/vendor/woff2-encoder-2.0.0/ is woff2-encoder 2.0.0 (index.js). It is
-MIT licensed by Kyedo, and contains Google's WOFF2 encoder with Brotli,
-both MIT licensed by their authors. Tarball SHA-256:
+MIT licensed by Kyedo. Tarball SHA-256:
 579d13c0474c84ae1e96a180178de3afcbe397fcb414329174420012389eaeba
+
+That file contains Google's WOFF2 encoder and Brotli, compiled in. Both are
+MIT licensed, by the WOFF2 Authors and the Brotli Authors. The npm package
+does not carry their licence texts, so they sit beside it as LICENSE-woff2
+and LICENSE-brotli, copied from the commits the package was built from
+(google/woff2 4721483ad780ee2b63cb787bfee4aa64b61a0446 and google/brotli
+533843e3546cd24c8344eaa899c6b0b681c8d222).
