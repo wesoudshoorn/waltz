@@ -37,9 +37,15 @@ approval for the queue and does not want a plan for each step.
 - The 24 crossbar masters of a letter without a crossbar are copies of its plain masters. Solved on their
   own they borrowed from other neighbours, and broke beam `Ø` and `Ǿ`.
 - What a corner does when the arc beside it vanishes is decided for the whole contour, not per master: which arc
-  hosts it (`hosts`), which side shares it, and where it is cut (`places`). The cut is chosen on the kink it leaves
-  at the masters **and between them**. One fixed place cured narrow `Ø` at weight 450 and broke it at 300.
-- A short slope that vanishes lies down on the straight beside it (`slopes`), only next to a master that draws it.
+  hosts it (`hosts`) and which side shares it. Most masters decide the side; the other side wins only when it is
+  clearly smoother, measured at the masters **and between them** (`kink`). Decided per master, the outline changed its
+  mind along the way. That one cause was behind every step in `Ø`, where the slash passes through the bowl and arcs
+  come and go four times (`Ø`, `Ǿ`, beam `Ø`: fixed, unverified).
+- A shared corner is cut halfway. Two cleverer places were tried: each cured narrow `Ø` at one weight and broke it at
+  another.
+- What vanishes lies down along its neighbour instead of shrinking to a point. A short slope lies on the straight beside
+  it (`slopes`); a straight that carries an arc on lies along the end of that arc (`flats`). Only next to a master that
+  draws it, and never across an arc drawn within two masters: that put a dent in the wide `Ą`.
 - A fix for one setting is checked along the whole range before it is called a fix. Both nicks moved once.
 - A stretch of two units that hardly turns is one point. Rounded piece by piece it becomes a step.
 - Masters are matched by the **name** of each edge. An edge that is hidden at one master keeps its
@@ -74,8 +80,11 @@ them on the strength of a number; only a new look by the designer reopens them.
 
 An accepted difference and a tolerated defect are not the same. `®` and `§` are on this list because the same shape
 is drawn in another way: rounder, or as one curve instead of short lines. Nothing is broken. A nick is never on this
-list. Narrow `Ø` and `Ą` once were, as "small nicks we live with". That was a tolerated defect under another name,
-and both are fixed.
+list. Narrow `Ø` and `Ą` once were, as "small nicks we live with". That was a tolerated defect under another name.
+**Both: fixed, unverified.** The builder's own checks no longer find them. The referee has not confirmed it yet.
+
+The same goes for every fault the builder closes: it reads "fixed, unverified" here until the referee has inspected that
+exact commit. Only the referee's result changes the wording.
 
 Open: at weight 150 the tip of a counter in `§` has a small double point. The drawing does not have it; 0.89 has two
 bumps near it. That one is a nick, not a difference in drawing, so the row above does not cover it.
@@ -129,7 +138,12 @@ Kerning, features, alternates, frames, ligatures, mono, widths, names, licence t
 
 Both sides of `build.py` were kept and everything was built fresh. At all 96 masters the 20 forms of the ten
 symbols match the symbol branch and the other 953 glyphs match this one. If the symbol branch changes again
-(`⑭` is being looked at), merge its source and repeat every step below. Never carry its built files over.
+since (`⑭` did, on this branch: see below), merge its source and repeat every step below. Never carry its built files over.
+
+`⑭` has changed here since. At 1000/80 its digits had been made 10% smaller. They are 460 units tall again, as in 0.89, and
+as wide. Only taking the shrink out is not enough: the digits then keep growing and run into the ring from weight 960. 0.89
+never showed that, because its build reused the 950 drawing there. So the digits now stop growing just before 950.
+Nothing is narrowed. A narrower pair (15%) was on the branch for a day; nobody had asked for it, and it is out.
 
 ## The release: staged as 0.90, not published
 
@@ -167,6 +181,13 @@ Turn the ten symbols into curves too. They are the last polygons. They hold abou
 - Between masters both fonts stray from the direct drawing, by up to about 75 units in the worst tips
   (`?`, `Ø`, beam `Ø`). A slash that slides from an arc to a straight does not move in a straight line,
   and there is no master at that moment. More masters would fix it and would make the file bigger.
+- `Œ`: the notch at the bottom is up to 11 to 13 units deeper than in the drawing. Only between two roundness masters;
+  at the masters it is right. It is as deep as in 0.89, within 2 units. A master for it is ruled out, so this waits for
+  the designer to accept it (issue #5).
+- `6` at 1000/125/0 and `9` at 1000/100/0 have a wave of 1 to 2 units beside the rounded notch.
+- The font stores movements in whole units. Halfway between, two points that share a place can end up one unit apart.
+  0.89 has these too, at other settings (`Ø` 850/100/60 and `Ǿ` 925/100/60 now). Rounding halves up instead of to even
+  removes most of them for about 1% more data, and moves every glyph by up to a unit. Not done.
 - `Œ` 5.1 and `ẞ` 5.0 at 433 settings. At 2,812 settings `Œ` has 16.0 at weight 875, width 90, roundness 25:
   that is the half letter above, and a notch that shrinks faster in the drawing.
 - `Ç Ģ Ş` have a small stub inside the bowl at the thinnest weight. The drawing has it, and so has 0.88: the

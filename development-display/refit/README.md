@@ -20,6 +20,7 @@ points at all 96 masters. Nothing here is fitted. `build.py` uses it for every c
 - `pairs.py`: kerning tables before and after
 - `grid.sh`, `local.py`: a glyph drawn directly at 2,812 settings, and where the new font is worse than the
   old one at the same spot
+- `nicks.py`: steps and jags that the old font does not have, at and between masters
 - `crossbar.py`: letters that move with the crossbar and did not before. Seconds; run it on every build
 
 Status, 25 December 2026, full build, same font otherwise:

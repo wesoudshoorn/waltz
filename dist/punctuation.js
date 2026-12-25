@@ -246,7 +246,7 @@ function punctuationGlyph(c,o,alt=0,f=1){
    }
    ellipse(h,50,(w-ring)*.5-1,50-ring/2-1,ring);
    let size=text.length>1?.46:.52;
-   let pair=1,dx=0;
+   let pair=1,dx=0,heft=1;
    if(c==='⑳'){
      // Keep the full digit height and horizontal strokes of the family.
      // Condense both digits and their gap together inside the native ring.
@@ -256,16 +256,16 @@ function punctuationGlyph(c,o,alt=0,f=1){
      pair=adjust(c==='⑰'?[1,1,1,1,1,.990,.965]:[1,1,1,1,1,.985,.930]);
      dx=adjust([0,0,0,0,-2,-2,-2],0);
    }else if(c==='⑭'){
-     // As ⑳: full digit height, narrower as a pair. Made smaller instead, it
-     // stood 10% below its neighbours and still had no room inside the ring.
-     pair=adjust([1,1,1,1,1,.95,.85]);
+     // In the narrow ring the digits stop growing just before weight 950, as they
+     // did at 950 in 0.89. Heavier, the 4 runs into the ring.
+     heft=adjust([1,1,1,1,1,20.7/21,20.7/23]);
    }
-   let letters=Array.from(text).map(ch=>glyph(ch,{...o,wear:0,width:100,weight:o.weight*.9},0,f));
+   let letters=Array.from(text).map(ch=>glyph(ch,{...o,wear:0,width:100,weight:o.weight*.9*heft},0,f));
    let len=letters.reduce((s,g)=>s+g.w*size,0)+(letters.length-1)*3,xx=h-len/2;
    for(let j=0;j<text.length;j++){
      const x=h+(xx-h)*pair+dx;
-     if(c==='⑳'||c==='⑭')baseChar(text[j],x,50-50*size,size,.9,100,0,()=>[pair,1,x,0]);
-     else baseChar(text[j],x,50-50*size*pair,size*pair,.9,100,0);
+     if(c==='⑳')baseChar(text[j],x,50-50*size,size,.9,100,0,()=>[pair,1,x,0]);
+     else baseChar(text[j],x,50-50*size*pair,size*pair,.9*heft,100,0);
      xx+=letters[j].w*size+3;
    }
    break
