@@ -157,7 +157,7 @@ invisible in a paragraph, which is the right place to land.
 
 That list was not taken on trust. Every letter was looked for in the plates
 before being declared absent, using the per-plate index of legible glyphs at
-`.context/PROMPT.md`. Two entries moved as a result:
+`lab/research/REFERENCE-PACK-BRIEF.md`. Two entries moved as a result:
 
 - **`6` came off.** Plate 03 reads `1936` and the 6 is legible. Every digit
   0–9 now has a casting behind it.

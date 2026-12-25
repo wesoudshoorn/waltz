@@ -137,7 +137,7 @@ accident.
 
 ## Revision 2 — the Walzzeichen research document
 
-A dedicated research pass (`.context/walzzeichen-research.md`) went back to all
+A dedicated research pass (`lab/walzzeichen-research.md`) went back to all
 twelve plates and derived letterform characteristics **cause first**. It
 corrected several things this file had guessed at. Every correction below is
 now in the parametric model.
@@ -184,7 +184,7 @@ and it is called out as fitted rather than measured.
 ## Revision 3 — the plate catalogue and the index
 
 A parallel worker catalogued all twelve plates and wrote the index at
-`.context/PROMPT.md`. Three of its claims contradicted work already built and
+`REFERENCE-PACK-BRIEF.md` in this folder. Three of its claims contradicted work already built and
 verified, so each was taken back to the photograph rather than resolved on
 authority. All three measurements below were made this pass.
 

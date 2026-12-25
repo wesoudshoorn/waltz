@@ -1,0 +1,455 @@
+{
+ "Oslash.beam": {
+  "bucket": "ours",
+  "note": "Broken: a loop of outline hangs into both counters.",
+  "old": "No. 0.88 is clean here.",
+  "at": "fault"
+ },
+ "Oslashacute": {
+  "bucket": "ours",
+  "note": "Broken: a thin slit and hook below the slash, where 0.88 is solid.",
+  "old": "No. 0.88 has only a 1 to 2 unit nick.",
+  "at": "fault"
+ },
+ "OE": {
+  "bucket": "ours",
+  "note": "The notch under the top bar is drawn about 30 units to the side. Small at normal size.",
+  "old": "No. 0.88 has the same notch, in the right place.",
+  "at": "fault"
+ },
+ "OE.mono": {
+  "bucket": "ours",
+  "note": "The notch under the top bar is drawn about 30 units to the side. Small at normal size.",
+  "old": "No. 0.88 has the same notch, in the right place.",
+  "at": "fault"
+ },
+ "O.beam": {
+  "bucket": "ours",
+  "note": "The counter corner is a smooth curve where 0.88 has a flat lump. Neither follows the drawing. Stays a regression until 0.88 is proven wrong.",
+  "old": "Yes, both miss the drawing: 0.88 by 34.0 units, new by 34.3.",
+  "at": "fault"
+ },
+ "Otilde.beam": {
+  "bucket": "ours",
+  "note": "The counter corner is a smooth curve where 0.88 has a flat lump. Neither follows the drawing. Stays a regression until 0.88 is proven wrong.",
+  "old": "Yes, both miss the drawing: 0.88 by 34.0 units, new by 34.3.",
+  "at": "fault"
+ },
+ "eight": {
+  "bucket": "ours",
+  "note": "The 8's counter is smooth where 0.88 is lumpy. This is 0.88's known-bad spot, but new does not land on the drawing either.",
+  "old": "Yes. 0.88 is visibly ragged here.",
+  "at": "fault"
+ },
+ "eight.beam": {
+  "bucket": "ours",
+  "note": "The 8's counter is smooth where 0.88 is lumpy. This is 0.88's known-bad spot, but new does not land on the drawing either.",
+  "old": "Yes. 0.88 is visibly ragged here.",
+  "at": "fault"
+ },
+ "sterling": {
+  "bucket": "look",
+  "note": "New draws this end clean where 0.88 has a small ledge or bulge. Wes decides: keep the ledge or the clean shape.",
+  "old": "Yes: 0.88 has a bulge with a step here. From the drawing: 0.88 12.5 units, new 24.0.",
+  "at": "fault"
+ },
+ "sterling.mono": {
+  "bucket": "look",
+  "note": "New draws this end clean where 0.88 has a small ledge or bulge. Wes decides: keep the ledge or the clean shape.",
+  "old": "Yes: 0.88 has a bulge with a step here. From the drawing: 0.88 34.5 units, new 26.8.",
+  "at": "fault"
+ },
+ "braceright.mono": {
+  "bucket": "look",
+  "note": "New draws this end clean where 0.88 has a small ledge or bulge. Wes decides: keep the ledge or the clean shape.",
+  "old": "Yes: 0.88 has a ledge at the tip. From the drawing: 0.88 12.9 units, new 21.1.",
+  "at": "fault"
+ },
+ "braceleft.mono": {
+  "bucket": "look",
+  "note": "New draws this end clean where 0.88 has a small ledge or bulge. Wes decides: keep the ledge or the clean shape.",
+  "old": "Yes: 0.88 has a ledge at the tip. From the drawing: 0.88 14.1 units, new 21.1.",
+  "at": "fault"
+ },
+ "braceleft": {
+  "bucket": "look",
+  "note": "New draws this end clean where 0.88 has a small ledge or bulge. Wes decides: keep the ledge or the clean shape.",
+  "old": "Yes: 0.88 has a ledge at the tip. From the drawing: 0.88 28.2 units, new 30.4.",
+  "at": "fault"
+ },
+ "braceright": {
+  "bucket": "look",
+  "note": "New draws this end clean where 0.88 has a small ledge or bulge. Wes decides: keep the ledge or the clean shape.",
+  "old": "Yes: 0.88 has a ledge at the tip. From the drawing: 0.88 27.7 units, new 29.9.",
+  "at": "fault"
+ },
+ "uni1E9E": {
+  "bucket": "look",
+  "note": "Both have a step where the diagonal meets the bowl; new has a smaller one with a tiny nib.",
+  "old": "Yes: 0.88 has a bigger bulge and step. From the drawing: 0.88 43.4 units, new 21.1.",
+  "at": "fault"
+ },
+ "uni20B9.mono": {
+  "bucket": "look",
+  "note": "New draws this end clean where 0.88 has a small ledge or bulge. Wes decides: keep the ledge or the clean shape.",
+  "old": "Yes: 0.88 has a bulge with a step here. From the drawing: 0.88 30.7 units, new 22.0.",
+  "at": "fault"
+ },
+ "uni20B9": {
+  "bucket": "look",
+  "note": "New draws this end clean where 0.88 has a small ledge or bulge. Wes decides: keep the ledge or the clean shape.",
+  "old": "Yes: 0.88 has a bulge with a step here. From the drawing: 0.88 45.6 units, new 39.5.",
+  "at": "fault"
+ },
+ "J": {
+  "bucket": "look",
+  "note": "J: the foot notch is a clean U. 0.88 has a ledge inside it. Wes's call.",
+  "old": "Yes: 0.88 has the ledge; neither matches the drawing (0.88 26.8 units off, new 16.2).",
+  "at": "fault"
+ },
+ "Oslash": {
+  "bucket": "look",
+  "note": "New removes the big ledges inside the counter. It looks much cleaner, but neither matches the drawing.",
+  "old": "Yes: 0.88 has large ledges inside this counter. From the drawing: 0.88 29.1 units, new 28.2.",
+  "at": "fault"
+ },
+ "uni013B": {
+  "bucket": "theirs",
+  "note": "Good change: 0.88's thick step along the foot is gone. New keeps only 0.88's small tick.",
+  "old": "Yes, and worse: 0.88 has a thick step along the foot as well as a tick.",
+  "at": "gain"
+ },
+ "approxequal": {
+  "bucket": "theirs",
+  "note": "0.88 has a tiny notch or facet here that new smooths away. Only visible zoomed in; nothing to fix.",
+  "old": "Yes: the flaw is 0.88 itself. New is about as close to the drawing, or closer."
+ },
+ "Itilde": {
+  "bucket": "theirs",
+  "note": "0.88 has a tiny notch or facet here that new smooths away. Only visible zoomed in; nothing to fix.",
+  "old": "Yes: the flaw is 0.88 itself. New is about as close to the drawing, or closer."
+ },
+ "asciitilde": {
+  "bucket": "theirs",
+  "note": "0.88 has a tiny notch or facet here that new smooths away. Only visible zoomed in; nothing to fix.",
+  "old": "Yes: the flaw is 0.88 itself. New is about as close to the drawing, or closer."
+ },
+ "Atilde.v1": {
+  "bucket": "theirs",
+  "note": "0.88 has a tiny notch or facet here that new smooths away. Only visible zoomed in; nothing to fix.",
+  "old": "Yes: the flaw is 0.88 itself. New is about as close to the drawing, or closer."
+ },
+ "Utilde": {
+  "bucket": "theirs",
+  "note": "0.88 has a tiny notch or facet here that new smooths away. Only visible zoomed in; nothing to fix.",
+  "old": "Yes: the flaw is 0.88 itself. New is about as close to the drawing, or closer."
+ },
+ "Nacute": {
+  "bucket": "theirs",
+  "note": "0.88 has a tiny notch or facet here that new smooths away. Only visible zoomed in; nothing to fix.",
+  "old": "Yes: the flaw is 0.88 itself. New is about as close to the drawing, or closer."
+ },
+ "registered.mono": {
+  "bucket": "small",
+  "note": "The outer corner of the R is rounder than 0.88 and the drawing.",
+  "at": "fault"
+ },
+ "registered": {
+  "bucket": "small",
+  "note": "The outer corner of the R is rounder than 0.88 and the drawing.",
+  "at": "fault"
+ },
+ "at": {
+  "bucket": "small",
+  "note": "A small sharp bend on the tail of the @.",
+  "at": "fault"
+ },
+ "uni20B4": {
+  "bucket": "small",
+  "note": "The tip of the tail sticks out about 9 units further.",
+  "at": "fault"
+ },
+ "at.mono": {
+  "bucket": "small",
+  "note": "The outer ring sits about 9 units outward.",
+  "at": "fault"
+ },
+ "uni20BF": {
+  "bucket": "small",
+  "note": "An inner corner is rounded off. New is closer to the drawing than 0.88.",
+  "old": "0.88 is worse here (17.9 units from the drawing, new 8.4).",
+  "at": "fault"
+ },
+ "ampersand": {
+  "bucket": "small",
+  "note": "An inner corner that 0.88 draws sharp is rounded.",
+  "at": "fault"
+ },
+ "ampersand.mono": {
+  "bucket": "small",
+  "note": "An inner corner that 0.88 draws sharp is rounded.",
+  "at": "fault"
+ },
+ "six": {
+  "bucket": "small",
+  "note": "An inner corner that 0.88 draws sharp is rounded.",
+  "at": "fault"
+ },
+ "nine": {
+  "bucket": "small",
+  "note": "An inner corner that 0.88 draws sharp is rounded.",
+  "at": "fault"
+ },
+ "B": {
+  "bucket": "small",
+  "note": "An inner corner that 0.88 draws sharp is rounded.",
+  "at": "fault"
+ },
+ "three": {
+  "bucket": "small",
+  "note": "An inner corner that 0.88 draws sharp is rounded.",
+  "at": "fault"
+ },
+ "Q": {
+  "bucket": "small",
+  "note": "An inner corner that 0.88 draws sharp is rounded.",
+  "at": "fault"
+ },
+ "zero": {
+  "bucket": "small",
+  "note": "Top of the counter is a few units off; 0.88 is lumpy there.",
+  "old": "Yes, 0.88 is about as far off.",
+  "at": "fault"
+ },
+ "two.beam": {
+  "bucket": "small",
+  "note": "The inner edge of the neck bows about 7 units.",
+  "at": "fault"
+ },
+ "two": {
+  "bucket": "small",
+  "note": "The inner edge of the neck bows about 7 units.",
+  "at": "fault"
+ },
+ "question": {
+  "bucket": "small",
+  "note": "New drops the tiny step at the end of the hook.",
+  "old": "0.88 is the one with the step; new is clean.",
+  "at": "fault"
+ },
+ "section": {
+  "bucket": "small",
+  "note": "A tip or crotch reaches about 7 units further.",
+  "at": "fault"
+ },
+ "infinity": {
+  "bucket": "small",
+  "note": "A tip or crotch reaches about 7 units further.",
+  "at": "fault"
+ },
+ "Aogonek": {
+  "bucket": "small",
+  "note": "A small step where the ogonek joins.",
+  "old": "0.88's join is rough too, at a slightly different spot.",
+  "at": "fault"
+ },
+ "Aogonek.beam": {
+  "bucket": "small",
+  "note": "A small step where the ogonek joins.",
+  "old": "0.88's join is rough too, at a slightly different spot.",
+  "at": "fault"
+ },
+ "uni0136.beam": {
+  "bucket": "small",
+  "note": "A tiny curl at the inner corner of the comma below.",
+  "at": "fault"
+ },
+ "uni20BA": {
+  "bucket": "small",
+  "note": "A curve sits about 6 units outward.",
+  "at": "fault"
+ },
+ "uni20BD": {
+  "bucket": "small",
+  "note": "A curve sits about 6 units outward.",
+  "at": "fault"
+ },
+ "cent": {
+  "bucket": "small",
+  "note": "A curve sits about 6 units outward.",
+  "at": "fault"
+ },
+ "uni0122": {
+  "bucket": "small",
+  "note": "A tick pokes up from the bottom stroke, above the comma below.",
+  "old": "Yes: 0.88 has the same tick on this stroke, further to the right. Do not chase it as new.",
+  "at": "fault"
+ },
+ "Iogonek.mono": {
+  "bucket": "small",
+  "note": "A small square shoulder where the ogonek joins.",
+  "old": "No. 0.88 has only a slight kink at this join.",
+  "at": "fault"
+ },
+ "Iogonek": {
+  "bucket": "small",
+  "note": "A small square shoulder where the ogonek joins.",
+  "old": "No. 0.88 has only a slight kink at this join.",
+  "at": "fault"
+ },
+ "uni2460.mono": {
+  "bucket": "small",
+  "note": "Mono circled numbers: the ring is about 6 units off between masters.",
+  "at": "fault"
+ },
+ "uni2464.mono": {
+  "bucket": "small",
+  "note": "Mono circled numbers: the ring is about 6 units off between masters.",
+  "at": "fault"
+ },
+ "uni0145": {
+  "bucket": "small",
+  "note": "An inner corner of the N is rounded.",
+  "at": "fault"
+ },
+ "uni0145.beam": {
+  "bucket": "small",
+  "note": "An inner corner of the N is rounded.",
+  "at": "fault"
+ },
+ "Aogonek.v1": {
+  "bucket": "small",
+  "note": "A small hook where the ogonek joins.",
+  "old": "0.88's join has small nicks of its own, not this hook.",
+  "at": "fault"
+ },
+ "Aogonek.beam.v2": {
+  "bucket": "small",
+  "note": "A small hook where the ogonek joins.",
+  "old": "0.88's join has small nicks of its own, not this hook.",
+  "at": "fault"
+ },
+ "Aogonek.v2": {
+  "bucket": "small",
+  "note": "A small hook where the ogonek joins.",
+  "old": "0.88's join has small nicks of its own, not this hook.",
+  "at": "fault"
+ },
+ "Uogonek": {
+  "bucket": "small",
+  "note": "An inner corner above the ogonek is rounded.",
+  "at": "fault"
+ },
+ "Uogonek.beam": {
+  "bucket": "small",
+  "note": "An inner corner above the ogonek is rounded.",
+  "at": "fault"
+ },
+ "comma.mono": {
+  "bucket": "small",
+  "note": "The comma head is a few units rounder. Neither follows the drawing.",
+  "at": "fault"
+ },
+ "comma": {
+  "bucket": "small",
+  "note": "The comma head is a few units rounder. Neither follows the drawing.",
+  "at": "fault"
+ },
+ "R.beam": {
+  "bucket": "small",
+  "note": "A corner of the leg is rounded.",
+  "at": "fault"
+ },
+ "R": {
+  "bucket": "small",
+  "note": "A corner of the bowl sits a few units off.",
+  "at": "fault"
+ },
+ "uni0156": {
+  "bucket": "small",
+  "note": "A corner of the bowl sits a few units off.",
+  "at": "fault"
+ },
+ "Euro": {
+  "bucket": "small",
+  "note": "An edge sits about 5 units outward.",
+  "at": "fault"
+ },
+ "parenright.mono": {
+  "bucket": "small",
+  "note": "An edge sits about 5 units outward.",
+  "at": "fault"
+ },
+ "florin": {
+  "bucket": "small",
+  "note": "A tiny nick at the end of the hook.",
+  "old": "Yes: 0.88 has the same nick.",
+  "at": "fault"
+ },
+ "Itilde.v1": {
+  "bucket": "small",
+  "note": "New drops a tiny tooth in the tilde.",
+  "old": "0.88 is the one with the tooth.",
+  "at": "fault"
+ },
+ "Eth": {
+  "bucket": "small",
+  "note": "A long edge sits about 4 units from 0.88. Neither font is exactly on the drawing here.",
+  "at": "fault"
+ },
+ "P": {
+  "bucket": "small",
+  "note": "A long edge sits about 4 units from 0.88. Neither font is exactly on the drawing here.",
+  "at": "fault"
+ },
+ "P.beam": {
+  "bucket": "small",
+  "note": "A long edge sits about 4 units from 0.88. Neither font is exactly on the drawing here.",
+  "at": "fault"
+ },
+ "Sacute": {
+  "bucket": "small",
+  "note": "A long edge sits about 4 units from 0.88. Neither font is exactly on the drawing here.",
+  "at": "fault"
+ },
+ "Utilde.beam": {
+  "bucket": "small",
+  "note": "A long edge sits about 4 units from 0.88. Neither font is exactly on the drawing here.",
+  "at": "fault"
+ },
+ "D": {
+  "bucket": "small",
+  "note": "A long edge sits about 4 units from 0.88. Neither font is exactly on the drawing here.",
+  "at": "fault"
+ },
+ "Aring": {
+  "bucket": "small",
+  "note": "A long edge sits about 4 units from 0.88. Neither font is exactly on the drawing here.",
+  "at": "fault"
+ },
+ "P.beam.mono": {
+  "bucket": "small",
+  "note": "A long edge sits about 4 units from 0.88. Neither font is exactly on the drawing here.",
+  "at": "fault"
+ },
+ "O": {
+  "bucket": "small",
+  "note": "A long edge sits about 4 units from 0.88. Neither font is exactly on the drawing here.",
+  "at": "fault"
+ },
+ "Otilde": {
+  "bucket": "small",
+  "note": "A long edge sits about 4 units from 0.88. Neither font is exactly on the drawing here.",
+  "at": "fault"
+ },
+ "Ntilde.beam": {
+  "bucket": "small",
+  "note": "A long edge sits about 4 units from 0.88. Neither font is exactly on the drawing here.",
+  "at": "fault"
+ },
+ "S": {
+  "bucket": "small",
+  "note": "A long edge sits about 4 units from 0.88. Neither font is exactly on the drawing here.",
+  "at": "fault"
+ }
+}

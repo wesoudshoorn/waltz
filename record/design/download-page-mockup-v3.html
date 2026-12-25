@@ -1,0 +1,214 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Waltz Work · Download builder mockup</title>
+<meta name="conductor-theme" content="none"><meta name="conductor-embed-aspect" content="16:9">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1a1815;--muted:#6f6a63;--accent:#c65a11;--paper:#faf9f7;--canvas:#f1efeb;--dot:#d8d4cc;--line:#e3e0da;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.65 "Newsreader",ui-serif,Georgia,serif}
+.doc{max-width:660px;margin:0 auto;padding:0 24px}
+header.doc{padding-top:56px}
+h1{font-size:34px;line-height:1.15;font-weight:600;letter-spacing:-.01em;margin:0 0 10px}
+h2{font-size:22px;line-height:1.25;font-weight:600;margin:44px 0 10px}
+.meta{font:12px/1.4 Inter,system-ui;color:var(--muted);text-transform:uppercase;letter-spacing:.09em;margin-bottom:8px}
+p{margin:0 0 20px}ul{margin:0 0 20px;padding-left:22px}li{margin-bottom:6px}
+figure{max-width:960px;margin:40px auto;padding:0 24px}
+.canvas{background:var(--canvas);background-image:radial-gradient(circle,var(--dot) 1px,transparent 1px);background-size:16px 16px;border:1px solid var(--line);border-radius:12px;padding:36px}
+.sketch{background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.06),0 10px 28px rgba(26,24,21,.05);padding:20px;font:13px/1.5 Inter,system-ui;color:#3b3833}
+figcaption{font:13px/1.5 Inter,system-ui;color:var(--muted);margin-top:14px}
+.figno{font-weight:600;color:var(--ink);margin-right:10px}
+.mark{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px;position:relative}
+.mark-label{position:absolute;top:-20px;left:0;font:600 10px/1 Inter;color:var(--accent);text-transform:uppercase;letter-spacing:.08em;white-space:nowrap}
+.gone{opacity:.35;text-decoration:line-through}.dim{opacity:.42}
+.question{border-left:3px solid var(--accent);padding:2px 0 2px 22px;margin:48px 0;font-size:20px;font-style:italic}
+.question .lead{display:block;font:600 11px/1 Inter;font-style:normal;color:var(--muted);text-transform:uppercase;letter-spacing:.09em;margin-bottom:10px}
+/* wireframe kit */
+.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.logo{font-weight:600;letter-spacing:.04em}.nav{display:flex;gap:18px;color:#8b867e}
+.btn{display:inline-block;padding:8px 14px;border-radius:3px;font-weight:600;white-space:nowrap}
+.btn.solid{background:#2b2926;color:#fff}.btn.line{border:1.5px solid #2b2926}.btn small{font-weight:400;opacity:.75}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.cols{display:grid;grid-template-columns:1.15fr .85fr;gap:36px}
+.h{font-weight:600;font-size:15px;color:#1a1815;margin:0 0 4px}
+.sub{color:#8b867e;margin:0 0 12px}
+.sec{margin-top:26px}
+.opts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.opt{border:1.5px solid #cfcbc3;border-radius:4px;padding:9px 10px}.opt b{display:block;color:#1a1815}.opt span{color:#8b867e;font-size:12px}
+.opt.on{border-color:#2b2926;background:#f3f1ed}
+.axis{display:grid;grid-template-columns:112px 150px 1fr 78px;gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid #eeebe5}
+.seg{display:inline-grid;grid-template-columns:1fr 1fr;border:1.5px solid #cfcbc3;border-radius:4px;overflow:hidden;font-size:12px;text-align:center}
+.seg i{font-style:normal;padding:4px 8px;color:#8b867e}.seg i.on{background:#2b2926;color:#fff}
+.track{height:10px;border-radius:2px;background:repeating-linear-gradient(90deg,#cfcbc3 0 2px,transparent 2px 7px);position:relative}
+.track u{position:absolute;top:-4px;width:6px;height:18px;background:#2b2926}
+.track.range{background:repeating-linear-gradient(90deg,#8b867e 0 2px,transparent 2px 7px)}
+.num{white-space:nowrap;text-align:right;color:#1a1815;font-variant-numeric:tabular-nums}
+.size{border:1px solid var(--line);background:#f7f5f1;border-radius:6px;padding:16px}
+.big{font-size:30px;font-weight:600;color:#1a1815;line-height:1.1;font-variant-numeric:tabular-nums}
+.meter{height:8px;background:#e6e2da;border-radius:2px;margin:12px 0 6px}.meter b{display:block;height:8px;background:#2b2926;border-radius:2px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;color:#8b867e;margin-top:12px}.kv b{font-weight:500;color:#3b3833;text-align:right;font-variant-numeric:tabular-nums}
+.input{border:1.5px solid #cfcbc3;border-radius:4px;padding:7px 10px;color:#8b867e;margin-top:8px}
+.code{font:12px/1.55 ui-monospace,Menlo,monospace;background:#f3f1ed;border-radius:4px;padding:10px 12px;color:#3b3833;white-space:pre}
+.links a{display:block;color:#1a1815;text-decoration:underline;margin-bottom:6px}
+.modal{max-width:560px;margin:0 auto;border:1.5px solid #2b2926;border-radius:4px;padding:18px}
+.note{color:#8b867e;font-size:12px;margin-top:8px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.tile{border:1px solid var(--line);border-radius:6px;padding:12px}
+table{border-collapse:collapse;width:100%;font:14px/1.5 Inter,system-ui;margin:0 0 22px}td,th{text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid var(--line)}th{font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}td.n{text-align:right;font-variant-numeric:tabular-nums}
+.lic{border-left:3px solid #cfcbc3;padding:1px 0 1px 12px;color:#3b3833;margin:14px 0 0;max-width:520px}
+.sample{border:1px solid var(--line);background:#f7f5f1;border-radius:6px;padding:14px 16px 10px;margin:4px 0 12px}
+.sample b{display:block;font:800 34px/1 Inter,system-ui;letter-spacing:.01em;color:#1a1815;white-space:nowrap;overflow:hidden}
+.sample.lt b{font-weight:500}
+.sample span{display:block;color:#8b867e;font-size:12px;margin-top:8px}
+.sample.mark{margin-top:30px}.sample .mark-label{display:block;color:var(--accent);font-size:10px;margin:0;top:-18px}
+.rule{border-top:1px solid var(--line);margin:26px 0 0;padding-top:18px}
+.arch{color:#8b867e}.arch u{margin-right:10px;color:#3b3833}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.cap{font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#8b867e;margin-bottom:10px}
+.ph{display:inline-block;font:600 10px/1 Inter,system-ui;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);border:1.5px dashed var(--accent);border-radius:3px;padding:3px 6px;margin:0 0 6px}
+.lic{border-left-style:dashed}
+</style></head><body>
+<header class="doc"><div class="meta">Mockup v3 · Waltz Work · 25 December 2026 · structure only, not visual design</div>
+<h1>One download button that shrinks: 986&nbsp;KB&nbsp;→&nbsp;163&nbsp;KB as you choose</h1></header>
+<div class="doc">
+<p>A new <b>Download page</b> opens set to the whole font. Untouched, it is the plain one-click download. Narrow the characters or fix an axis, and the same button's size drops, live and real. A line of sample text shows the style as you fix it. The Playground keeps its own export: one button that hands over exactly the style on screen.</p>
+<p>The header's <i>Download font</i> button does not change. It stays a direct download, so the builder is beside the file, never in front of it.</p>
+</div>
+
+<figure><div class="canvas"><div class="sketch">
+ <div class="bar"><span class="logo">WALTZ WORK</span><span class="nav"><span>In use</span><span>Origins</span><span>Playground</span><span>Glyphs</span></span><span class="btn solid">Download font <small>→ ZIP, 1.6 MB</small></span></div>
+ <div class="three">
+  <div class="tile"><div class="h">Header, every page</div><div class="sub">One click, one ZIP. Size only in a tooltip. Nothing says what the licence allows.</div></div>
+  <div class="tile"><div class="h">Playground panel</div><div class="row"><span class="btn solid">Get CSS</span><span class="btn line">Copy SVG</span><span class="btn line">Webfont</span></div><div class="note">"Webfont" is always the full 986 KB file, whatever style is on screen.</div></div>
+  <div class="tile"><div class="h">Page footer</div><div class="links"><a>Webfont · 986 KB</a><a>Variable TTF · 4.76 MB</a></div><div class="note">Earlier releases have no link anywhere.</div></div>
+ </div>
+</div></div>
+<figcaption><span class="figno">Figure 1 · Before</span>Three ways to get a file today. All of them hand over everything; none lets you take less.</figcaption></figure>
+
+<div class="doc"><h2>The Download page, as it opens</h2>
+<p>Everything is selected, every axis is variable, and the button is the full file. Someone who only wants the font clicks once and leaves. This is also what the page is with JavaScript off (Figure 4).</p></div>
+
+<figure><div class="canvas"><div class="sketch">
+ <div class="bar"><span class="logo">WALTZ WORK</span><span class="nav"><span>In use</span><span>Origins</span><span>Playground</span><span>Glyphs</span></span><span class="btn solid dim">Download font</span></div>
+ <div class="cols mark"><span class="mark-label">new page · download.html</span>
+  <div>
+   <div class="h" style="font-size:20px">Download Waltz Work</div><div class="sub">Display 0.89 · one variable font, six axes, 396 characters</div><div class="lic mark" style="margin:22px 0 6px"><span class="mark-label">new · a licence sentence goes here</span><span class="ph">Placeholder · wording not approved by Wes</span><br><b style="color:#1a1815">Free to use, also commercially.</b> Print, websites, apps, products, logos. You may change it and share it. Two limits: do not sell the font by itself, and a changed version needs a different name. <u>Full licence: SIL OFL 1.1</u></div>
+   <div class="sec"><div class="h">Characters</div>
+    <div class="opts"><div class="opt on"><b>Everything</b><span>396 characters</span></div><div class="opt"><b>Western European</b><span>about 220</span></div><div class="opt"><b>Basic Latin</b><span>105</span></div><div class="opt"><b>Only what I type</b><span>logo, headline</span></div></div></div>
+   <div class="sec"><div class="h">Axes</div><div class="sub">Keep an axis variable, or fix it at one value. A fixed axis costs almost nothing.</div><div class="sample lt"><b>HEAVY INDUSTRY 0123</b><span>Set in Waltz Work at the values below. A variable axis previews at its default.</span></div>
+    <div class="axis"><span>Weight</span><span class="seg"><i class="on">Variable</i><i>Fixed</i></span><span class="track range"></span><span class="num">100–1000</span></div>
+    <div class="axis"><span>Width</span><span class="seg"><i class="on">Variable</i><i>Fixed</i></span><span class="track range"></span><span class="num">80–125</span></div>
+    <div class="axis"><span>Roundness</span><span class="seg"><i class="on">Variable</i><i>Fixed</i></span><span class="track range"></span><span class="num">0–60</span></div>
+    <div class="axis"><span>Hand setting</span><span class="seg"><i class="on">Variable</i><i>Fixed</i></span><span class="track range"></span><span class="num">0–100</span></div>
+    <div class="axis"><span>Crossbar</span><span class="seg"><i class="on">Variable</i><i>Fixed</i></span><span class="track range"></span><span class="num">−100–100</span></div>
+    <div class="axis"><span>Slant</span><span class="seg"><i class="on">Variable</i><i>Fixed</i></span><span class="track range"></span><span class="num">−6–6</span></div></div>
+   <div class="sec"><div class="h">Format</div><div class="row"><span class="seg" style="width:260px"><i class="on">Web · WOFF2</i><i>Desktop · TTF</i></span></div></div>
+  </div>
+  <div>
+   <div class="size"><div class="sub" style="margin:0">Your file</div><div class="big">986 KB</div><div class="meter"><b style="width:100%"></b></div><div class="note" style="margin:0">The whole font: every character, every style.</div>
+    <div style="margin-top:14px"><span class="btn solid" style="display:block;text-align:center">Download · 986 KB</span></div>
+    <div class="kv"><span>Characters</span><b>396</b><span>Variable axes</span><b>6 of 6</b><span>Licence</span><b>OFL 1.1, inside the file</b></div></div>
+   <div class="note">For desktop apps: <u>ZIP with TTF and licence · 1.6 MB</u></div>
+  </div>
+ <div class="rule arch"><span class="h" style="display:inline;font-size:13px;margin-right:12px">Earlier releases</span><u>0.88</u><u>0.87</u><u>0.86</u><u>0.85</u><u>0.84</u><u>0.83</u><u>0.82</u><u>0.81</u></div>
+ </div>
+</div></div>
+<figcaption><span class="figno">Figure 2 · After, untouched</span>One primary action. The full download is the default state of the builder, not a separate block above it.</figcaption></figure>
+
+<div class="doc"><h2>The same page after three choices</h2>
+<p>Western European characters, weight kept variable, the other five axes fixed. The size, the bar and the button all follow. The numbers are measured from real cuts of the font, not estimated.</p></div>
+
+<figure><div class="canvas"><div class="sketch">
+ <div class="cols">
+  <div>
+   <div class="h" style="font-size:20px">Download Waltz Work</div><div class="sub">Display 0.89 · one variable font, six axes, 396 characters</div><div class="lic"><span class="ph">Placeholder · wording not approved by Wes</span><br><b style="color:#1a1815">Free to use, also commercially.</b> Print, websites, apps, products, logos. You may change it and share it. Two limits: do not sell the font by itself, and a changed version needs a different name. <u>Full licence: SIL OFL 1.1</u></div>
+   <div class="sec"><div class="h">Characters</div>
+    <div class="opts"><div class="opt"><b>Everything</b><span>396 characters</span></div><div class="opt on mark"><b>Western European</b><span>about 220</span></div><div class="opt"><b>Basic Latin</b><span>105</span></div><div class="opt"><b>Only what I type</b><span>logo, headline</span></div></div></div>
+   <div class="sec"><div class="h">Axes</div><div class="sub">Keep an axis variable, or fix it at one value. A fixed axis costs almost nothing.</div><div class="sample lt mark"><span class="mark-label">new · the style you are fixing, live</span><b>HEAVY INDUSTRY 0123</b><span>Set in Waltz Work at the values below. Drag a fixed row and this line follows. <u style="color:#3b3833">Type your own</u></span></div>
+    <div class="axis"><span>Weight</span><span class="seg"><i class="on">Variable</i><i>Fixed</i></span><span class="track range"></span><span class="num">100–1000</span></div>
+    <div class="axis mark"><span>Width</span><span class="seg"><i>Variable</i><i class="on">Fixed</i></span><span class="track"><u style="left:44%"></u></span><span class="num">100</span></div>
+    <div class="axis"><span>Roundness</span><span class="seg"><i>Variable</i><i class="on">Fixed</i></span><span class="track"><u style="left:83%"></u></span><span class="num">50</span></div>
+    <div class="axis"><span>Hand setting</span><span class="seg"><i>Variable</i><i class="on">Fixed</i></span><span class="track"><u style="left:0"></u></span><span class="num">0</span></div>
+    <div class="axis"><span>Crossbar</span><span class="seg"><i>Variable</i><i class="on">Fixed</i></span><span class="track"><u style="left:50%"></u></span><span class="num">0</span></div>
+    <div class="axis"><span>Slant</span><span class="seg"><i>Variable</i><i class="on">Fixed</i></span><span class="track"><u style="left:50%"></u></span><span class="num">0</span></div>
+    <div class="note"><u>Use the style from my Playground</u> · <u>Fix all (one static style)</u> · <u>Reset to everything</u></div></div>
+   <div class="sec"><div class="h">Format</div><div class="row"><span class="seg" style="width:260px"><i class="on">Web · WOFF2</i><i>Desktop · TTF</i></span></div></div>
+  </div>
+  <div>
+   <div class="size mark"><span class="mark-label">live, real size</span><div class="sub" style="margin:0">Your file</div><div class="big">163 KB</div><div class="meter"><b style="width:16.5%"></b></div><div class="note" style="margin:0">17% of the whole font (986 KB).</div>
+    <div style="margin-top:14px"><span class="btn solid" style="display:block;text-align:center">Download · 163 KB</span></div>
+    <div class="kv"><span>Characters</span><b>about 220</b><span>Variable axes</span><b>1 of 6 · weight</b><span>File</span><b>WaltzWork-Wght.woff2</b><span>Licence</span><b>OFL 1.1, inside the file</b></div></div>
+   <div class="sec mark" style="margin-top:30px"><span class="mark-label">name = one value (Wes's OFL call)</span><div class="note" style="margin:0">A cut file is a changed version. Whether it may still be called "Waltz Work" is Wes's decision. File name, font name and CSS all read one setting.</div></div>
+   <div class="sec"><div class="h">CSS for this file</div><div class="code">@font-face{
+  font-family:"Waltz Work";
+  src:url(WaltzWork-Wght.woff2);
+  font-weight:100 1000;
+}</div><div class="note"><u>Copy CSS</u></div></div>
+  </div>
+ </div>
+ <div class="rule arch"><span class="h" style="display:inline;font-size:13px;margin-right:12px">Earlier releases</span><u>0.88</u><u>0.87</u><u>0.86</u><u>0.85</u><u>0.84</u><u>0.83</u><u>0.82</u><u>0.81</u></div>
+</div></div>
+<figcaption><span class="figno">Figure 3 · After, narrowed</span>Outlined: what the person changed, and what answered. Fixing an axis turns its range into a single value you can drag.</figcaption></figure>
+
+<div class="doc"><h2>With JavaScript off</h2>
+<p>The page is still a download page. The button is a plain link to the full file, and the cuts that already exist as files are plain links too. Only the choosing needs scripts.</p></div>
+
+<figure><div class="canvas"><div class="sketch">
+ <div class="cols">
+  <div><div class="h" style="font-size:20px">Download Waltz Work</div><div class="sub">Display 0.89 · one variable font, six axes, 396 characters</div><div class="lic"><span class="ph">Placeholder · wording not approved by Wes</span><br><b style="color:#1a1815">Free to use, also commercially.</b> Print, websites, apps, products, logos. You may change it and share it. Two limits: do not sell the font by itself, and a changed version needs a different name. <u>Full licence: SIL OFL 1.1</u></div>
+   <div class="sec links mark"><span class="mark-label">plain links, no script</span>
+    <a>Whole font for the web · WOFF2 · 986 KB</a><a>Whole font for desktop · ZIP with TTF and licence · 1.6 MB</a><a>Basic Latin for the web · WOFF2 · 436 KB</a></div>
+   <div class="sec note">Choosing characters and axes needs JavaScript. Everything above works without it.</div><div class="rule arch"><span class="h" style="display:inline;font-size:13px;margin-right:12px">Earlier releases</span><u>0.88</u><u>0.87</u><u>0.86</u><u>0.85</u><u>0.84</u><u>0.83</u><u>0.82</u><u>0.81</u></div></div>
+  <div><div class="size"><div class="sub" style="margin:0">Your file</div><div class="big">986 KB</div><div style="margin-top:14px"><span class="btn solid" style="display:block;text-align:center">Download · 986 KB</span></div></div></div>
+ </div>
+</div></div>
+<figcaption><span class="figno">Figure 4 · After, JavaScript off</span>Same page, same button. The builder controls are simply not there.</figcaption></figure>
+
+<div class="doc"><h2>The Playground: one button, exactly this style</h2>
+<p>No form here. The choices were already made on the sliders, so the button simply hands over that style as one small file. The CSS in the dialog is written for that file.</p></div>
+
+<figure><div class="canvas"><div class="sketch">
+ <div class="pair">
+  <div><div class="cap">Panel, before</div><div class="row"><span class="btn solid dim">Get CSS</span><span class="btn line dim">Copy SVG</span><span class="btn line gone">Webfont</span></div>
+   <div class="cap" style="margin-top:30px">Panel, after</div><div class="row"><span class="btn solid dim">Get CSS</span><span class="btn line dim">Copy SVG</span><span class="btn line mark">This style · 45 KB<span class="mark-label">replaces "webfont"</span></span></div>
+   <div class="note" style="margin-top:14px">Weight 750, width 100, roundness 50: whatever the sliders say. With JavaScript off the same button is a plain link to the whole webfont.</div></div>
+  <div><div class="cap">"Use this style" dialog, after</div>
+   <div class="modal" style="max-width:none"><div class="h" style="font-size:16px">Use this style</div>
+    <div class="code" style="margin-top:12px">@font-face{
+  font-family:"Waltz Work";
+  src:url(WaltzWork-750.woff2);
+}
+.waltz-work{font-family:"Waltz Work"}</div>
+    <div class="row" style="margin-top:14px"><span class="btn solid">Copy CSS</span><span class="btn line mark">Get this style · 45 KB</span></div>
+    <div class="note mark" style="margin-top:16px"><span class="mark-label" style="top:-16px">new link</span>Need every style, or fewer characters? <u>Download page</u></div></div></div>
+ </div>
+</div></div>
+<figcaption><span class="figno">Figure 5 · After, Playground</span>One button in the panel, the same button in the dialog. No choices added. The whole font stays one link away.</figcaption></figure>
+
+<div class="doc"><h2>What the sizes are today</h2>
+<p>Measured from real cuts of 0.88, packed as WOFF2. They are computed from the actual output each time, never written into the page, so they drop by themselves when the outline refit lands (it measures about a third smaller).</p>
+<table><tr><th>Choice</th><th>Web file</th><th>Desktop file</th></tr>
+<tr><td>Everything</td><td class="n">986 KB</td><td class="n">4,762 KB</td></tr>
+<tr><td>Western European, all axes</td><td class="n">644 KB</td><td class="n">2,821 KB</td></tr>
+<tr><td>Basic Latin, all axes</td><td class="n">436 KB</td><td class="n">1,757 KB</td></tr>
+<tr><td>Western, weight + width</td><td class="n">356 KB</td><td class="n">1,059 KB</td></tr>
+<tr><td>Western, weight only</td><td class="n">163 KB</td><td class="n">482 KB</td></tr>
+<tr><td>Everything, one fixed style</td><td class="n">45 KB</td><td class="n">183 KB</td></tr>
+<tr><td>Western, one fixed style</td><td class="n">30 KB</td><td class="n">96 KB</td></tr></table>
+<h2>Decided</h2>
+<ul><li><b>One button, as drawn.</b> The page opens on the whole font, so the full download is first and is the only filled button.</li>
+<li><b>In the Playground, "This style" replaces the Webfont button.</b> The link to the Download page covers anyone who wants the whole font.</li>
+<li><b>Six Variable / Fixed rows stay</b>, with a live sample line above them. "Use the style from my Playground" is the bridge.</li>
+<li><b>"Only what I type"</b> stays as the fourth character option.</li>
+<li><b>WOFF2 packing in the browser is proven.</b> Files come out the same size as offline, with nothing lost. A wordmark is 4 KB.</li></ul>
+<h2>Rules the build must keep</h2>
+<ul><li><b>Never an estimate shown as real.</b> Packing a large cut takes up to 4 seconds, so the size reads "measuring" until the true number arrives.</li>
+<li><b>The tools load on first interaction only.</b> Cutter and packer are about 585 KB together. Opening the page costs none of it.</li>
+<li><b>The whole font is never packed in the browser.</b> Untouched, the button is the release file, so the common case is instant.</li>
+<li><b>The name of a cut file is one value.</b> File name, font name and CSS all read it; Wes's OFL answer sets it.</li></ul>
+<h2>Still open</h2>
+<ul><li><b>The licence sentence is a placeholder.</b> It is my reading of OFL 1.1 and the <code>NOTICE</code> file. It is a public statement about Wes's own work, so the words should be his.</li>
+<li><b>"Everything" with an axis removed</b> breaks the in-browser cutter. Pre-made files cover it; the person sees no difference.</li>
+<li><b>No existing control for Variable / Fixed.</b> Closest pattern on the site is the Poster / Beam pair of tiles; I would reuse it.</li></ul>
+<p style="font:13px/1.5 Inter,system-ui;color:var(--muted)">Gate: pass. Dedicated page (own identity, about twelve controls), one filled button, two border levels. Canon: the repo has no design docs, so the site's own parts are the canon: page shell, action buttons, option tiles, slider tracks, the <code>#code</code> dialog, footer text links.</p>
+<div class="question"><span class="lead">The question</span>What should the licence sentence say, in your words? Or should the page say nothing and only link the licence?</div>
+</div>
+</body></html>
