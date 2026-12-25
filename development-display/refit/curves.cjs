@@ -335,6 +335,11 @@ function structure(poly,t,opt,tips){
   // Unless the corner it would make stands clear of it: then the slope is drawn (where a thin Į meets its tail).
   if(len>.5&&Math.abs(cross([e.b[0]-e.a[0],e.b[1]-e.a[1]],[m.p[0]-e.a[0],m.p[1]-e.a[1]]))/len>.3)continue;
   p.b=m.p;q.a=m.p;p.loose.push(e.a,e.b);run.splice(i,1)}
+ // What lay between two pieces of one straight edge may be gone by now: then it is one edge again. Left in two at the
+ // crossbar masters alone, the leg of Ą folded over itself at Crossbar -100 and a white crack ran through its tail.
+ for(let i=run.length-1;i>0&&run.length>3;i--){const l=run[i-1],e=run[i];
+  if(l.arc||e.arc||!l.on.some(o=>e.on.some(q=>q.name===o.name))||dot([l.b[0]-l.a[0],l.b[1]-l.a[1]],[e.b[0]-e.a[0],e.b[1]-e.a[1]])<=0)continue;
+  l.b=e.b;l.loose.push(...e.loose);for(const o of e.on)if(!l.on.includes(o))l.on.push(o);run.splice(i,1)}
  // The list was cut open somewhere: its two ends may be one edge too.
  if(run.length>2){const f=run[0],l=run.at(-1);if(f.arc?l.arc?.label===f.arc.label&&l.arc.dir===f.arc.dir:!l.arc&&l.on.some(o=>f.on.includes(o))&&dot([l.b[0]-l.a[0],l.b[1]-l.a[1]],[f.b[0]-f.a[0],f.b[1]-f.a[1]])>0){f.a=l.a;f.from=l.from;f.cut0=l.cut0;run.pop()}}
  const m=run.length;
