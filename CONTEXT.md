@@ -199,7 +199,7 @@ close before 0.90 is published are in the milestone
 | | |
 |---|---|
 | [#2](https://github.com/wesoudshoorn/waltz/issues/2) | `8` and `3`: the waist pinches to a point at thin weights |
-| [#3](https://github.com/wesoudshoorn/waltz/issues/3) | Beam `Ø` and `Ą` got worse between `536477e` and `fd0098a` |
+| [#3](https://github.com/wesoudshoorn/waltz/issues/3) | Heavy `Ą`: a nib on the tail, new in `fd0098a` (the beam `Ø` half is withdrawn) |
 | [#4](https://github.com/wesoudshoorn/waltz/issues/4) | Two nicks: the leg of `Ą` and the counter tip of narrow `Ø` |
 | [#5](https://github.com/wesoudshoorn/waltz/issues/5) | `Œ`: the bottom notch is 11 to 13 units too deep |
 | [#6](https://github.com/wesoudshoorn/waltz/issues/6) | `⑭` lost 10% of its height at 1000/80 and gained no room: undo the shrink |
