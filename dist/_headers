@@ -53,7 +53,7 @@
 #
 # A plain name (WaltzWork-Display.woff2) always holds the newest release, so it
 # may only be kept for a day: another site linking it gets a fix within a day.
-# The site's own pages add ?v=088 to refresh at once. The copies under
+# The site's own pages add ?v=089 to refresh at once. The copies under
 # /release/0.88/ never change and are pinned for a year.
 #
 # One rule per extension and no per-file duplicates: Cloudflare APPENDS the

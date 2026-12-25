@@ -41,11 +41,11 @@ assert align.exact(),'align.c: doubles are not rounded the IEEE 754 way here, so
 warp=align.warp
 # The version is written here and nowhere else. The site, the download name and the
 # ?v= tag on every font address read it back from the built font (release.py).
-revision='0.880'
+revision='0.890'
 # The build date, fixed so the same source gives the same file byte for byte on any
 # machine, with no setting to remember. Move it along with the version.
 import calendar
-os.environ.setdefault('SOURCE_DATE_EPOCH',str(calendar.timegm((2026,12,24,0,0,0))))
+os.environ.setdefault('SOURCE_DATE_EPOCH',str(calendar.timegm((2026,12,25,0,0,0))))
 warp.argtypes=[ctypes.c_void_p,ctypes.c_int,ctypes.c_void_p,ctypes.c_int,ctypes.c_void_p,ctypes.c_double]
 warp.restype=None
 def extract(a):

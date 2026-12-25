@@ -2,7 +2,7 @@
 
 A display typeface of capitals, drawn from the lettering that steel mills pressed
 into their beams and rails — letters cut in reverse, by hand, into a hardened
-finishing roll. It ships as **Display 0.88** with six variable axes: weight,
+finishing roll. It ships as **Display 0.89** with six variable axes: weight,
 width, roundness, hand setting, crossbar height and slant.
 
 This repository holds the finished typeface, the website that presents it, the
@@ -70,9 +70,9 @@ site versions its own assets:
 - **A font under its plain name is kept for a day.** `WaltzWork-Display.woff2`
   always holds the newest release, so a longer cache would leave another site
   that links it on the old file. The site's own pages add a version query
-  (`?v=088`) so a release reaches them at once.
-- **Release archives and the fonts under `/release/0.88/` are immutable for a
-  year.** The version is in the address and the file never changes.
+  (`?v=089`) so a release reaches them at once.
+- **Release archives and the fonts under `/release/0.89/` (and every earlier
+  release folder) are immutable for a year.** The version is in the address and the file never changes.
 - **Fonts also send `Access-Control-Allow-Origin: *`**, so the webfonts can be
   used from a subdomain or an external demo page. A cross-origin font request
   fails without it.
@@ -91,12 +91,12 @@ All font binaries live in `dist/`, so the site can serve them directly.
 
 | File | What it is |
 | --- | --- |
-| `WaltzWork-Display.woff2` · `.woff` | The shipped 0.88 webfont, six axes |
+| `WaltzWork-Display.woff2` · `.woff` | The shipped 0.89 webfont, six axes |
 | `WaltzWork-Display-Latin.woff2` | The same font cut to basic Latin (105 characters, all six axes, every feature). The site loads this first; the full webfont arrives only for other characters |
 | `WaltzWork-Display.ttf` | The same face, installable |
-| `WaltzWork-Display-0.88.zip` | What the download button hands out — the TTF above |
-| `release/0.88/WaltzWork-Display.woff2` · `release/0.88/WaltzWork-Display-Latin.woff2` | The two webfonts again, at an address that names the release. Never changed, never removed |
-| `WaltzWork-Display-0.81 … 0.87.zip` | Earlier releases, deliberately kept reachable |
+| `WaltzWork-Display-0.89.zip` | What the download button hands out — the TTF above and `OFL.txt` |
+| `release/0.89/WaltzWork-Display.woff2` · `release/0.89/WaltzWork-Display-Latin.woff2` | The two webfonts again, at an address that names the release. Never changed, never removed. `release/0.88/` holds the same two files for 0.88 |
+| `WaltzWork-Display-0.81 … 0.88.zip` | Earlier releases, deliberately kept reachable |
 | `WaltzWork-UI.woff2` · `.woff` | The site's own interface face |
 | `WaltzWork-VF.ttf` · `WaltzWork-0.6-VF.ttf` | The 0.6 release (identical files) |
 | `WaltzWork-0.7-VF.ttf` · `WaltzWork-0.71-VF.ttf` | Four-axis development prototypes |
@@ -111,7 +111,7 @@ Each webfont has two addresses. Pick one on purpose.
 
 | Address | What you get | Cached |
 | --- | --- | --- |
-| `/release/0.88/WaltzWork-Display.woff2` | Exactly release 0.88, forever | One year, immutable |
+| `/release/0.89/WaltzWork-Display.woff2` | Exactly release 0.89, forever | One year, immutable |
 | `/WaltzWork-Display.woff2` | Whatever the newest release is | One day |
 
 - **The versioned address never breaks and never changes under you.** It also
@@ -231,7 +231,7 @@ Two things are deliberately left out, both regenerable:
   change lands at 38.40 seconds. The master includes chapters; the English
   captions are `dist/motion/film/film.vtt`.
 - `/playground.html` lets a visitor copy the selected CSS. Everyone downloads the
-  same 0.88 ZIP. Earlier proofs and versioned releases stay directly accessible.
+  same 0.89 ZIP. Earlier proofs and versioned releases stay directly accessible.
 - The scroll illustration uses projected SVG geometry. In `dist/beam/`,
   `profile.js` holds the section and inscription, `sequence.js` composes the
   frames and `scroll.js` ties them to the page. To refresh the outlines after a
@@ -242,6 +242,19 @@ Two things are deliberately left out, both regenerable:
 - The public address is one value: `site` at the top of `development-display/shell.py`.
   Every canonical link, `og:url` and link-preview image address is written from it. To
   move the site to another domain, change that line and run `shell.py`.
+
+### Display 0.89
+
+Seventeen pairs that had no rule, or too weak a one, are kerned: AV and VA (with
+AY and YA, which share their rule), BY, DY, BV, DV, BT, DT, PT, RT, FO, FC, FG,
+FS, KV, KY, LU and LQ. Each takes the rule `spacing.py` already used for the
+same shape, so the values follow the outlines at every weight and width. OY and
+YO join the rule of OV, so O matches D and B beside Y. Stylistic set 13 now
+flattens X as well as K (`X.flat`), and the Playground names the option *K and
+X*. The beam Ĺ, Ļ and Ľ have no returns and now kern as the plain L does; before,
+A closed on them to 53 units. The download ZIP carries `OFL.txt` beside the
+font. `python scripts/collision-scan.py` sets every kerned pair at all 96
+masters: nothing overlaps and the closest pair stands 77 units apart.
 
 ### Display 0.88
 
@@ -281,18 +294,17 @@ it when updating the download.
   `node development-display/marks.cjs` and `node development-display/photo-layers.cjs`
   after changing the underlying drawings, then refresh the shell. After any TTF
   change, run `node posters.cjs` to regenerate the four featured A3 prints.
-- **The rebuild is the same file on every machine, and all but two glyphs of
-  the release.** `build.py` writes a byte-identical TTF on Linux and macOS,
-  Intel and ARM; the build date is fixed in `build.py` beside the version. The
-  *Rebuild the font* workflow proves that against
+- **The rebuild is the release, byte for byte, on every machine.** `build.py`
+  writes a byte-identical TTF on Linux and macOS, Intel and ARM; the build date
+  is fixed in `build.py` beside the version. The *Rebuild the font* workflow
+  proves that against
   [`development-display/build.sha256`](development-display/build.sha256)
-  whenever the font tooling changes. Against the shipped 0.88 it matches 1,183
-  of 1,185 glyphs exactly, with kerning, metrics and features. The 8 and its
-  beam variant differ: 0.88 was built while the outline matcher still let the
-  processor settle near-ties (see the note in `development-display/align.c`),
-  and no machine tried since gives that 8. The gap is at most 2.4 units on a
-  1,400-unit em, at the lightest, narrowest, slanted setting. The next release
-  is cut from this build, which closes it.
+  whenever the font tooling changes, and from 0.89 on that checksum is the
+  checksum of the font people download. 0.88 was the last release built before
+  the outline matcher stopped letting the processor settle near-ties (see the
+  note in `development-display/align.c`): no machine tried since gives its 8
+  or its beam 8, which differ from a rebuild by at most 2.4 units on a
+  1,400-unit em.
 
 - **One version, written once.** `revision` in `build.py` is the only place the
   version is typed. `development-display/release.py` reads it back from the

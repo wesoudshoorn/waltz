@@ -1,31 +1,28 @@
 {
  "dist/WaltzWork-Display-Latin.woff2": {
   "by": "development-display/web-release.py",
-  "font": "2030763bf50d511d929e86bc6d1c8790148525d45b2a3a16b7406c1625aabef5",
-  "sha256": "3e5c6e49184f93601fb0781ccc5030f0ee3b1d71ed4216468712e16fbc6fb240"
+  "font": "e3465fc56b5c419bae6d3b420e7bee220d128883b070389ac7c3c085bfdf9982",
+  "sha256": "d1e0ddc651afcb3e60803bc4c8422c6f9442a1cfadc070d1c74faec5855fee19"
  },
  "dist/WaltzWork-Display.woff": {
   "by": "development-display/build.py",
-  "font": "2030763bf50d511d929e86bc6d1c8790148525d45b2a3a16b7406c1625aabef5",
-  "sha256": "378298b69fc1a4c4749215e00be93318649748672b14a3f5805009a2bc5704bc",
-  "note": "Checked, not rebuilt: every table but the date equals the TTF."
+  "font": "e3465fc56b5c419bae6d3b420e7bee220d128883b070389ac7c3c085bfdf9982",
+  "sha256": "69a9fd199f2ad4871f738d96b1fb9413b8d648fa54351b24bcc945876f2ff83f"
  },
  "dist/WaltzWork-Display.woff2": {
   "by": "development-display/web-release.py",
-  "font": "2030763bf50d511d929e86bc6d1c8790148525d45b2a3a16b7406c1625aabef5",
-  "sha256": "68d7d45811541a9c8cec21b6e326e0dcfb3c204e97fd08843b05720478b346a8"
+  "font": "e3465fc56b5c419bae6d3b420e7bee220d128883b070389ac7c3c085bfdf9982",
+  "sha256": "1c55d7b78fcad50cb81a81d61dbeeca57c8fbeae5921320fbe7a4cb7d5709140"
  },
  "dist/WaltzWork-UI.woff": {
   "by": "development-display/ui-font.py",
-  "font": "2030763bf50d511d929e86bc6d1c8790148525d45b2a3a16b7406c1625aabef5",
-  "sha256": "b3954e9f21924f9c45360d9c2c54ce63f8b2f99b3df54cd778646e117efb58bf",
-  "note": "Checked, not rebuilt: running ui-font.py today gives this file with a different date and nothing else. Kept as shipped, because fonts under one ?v= tag never change."
+  "font": "e3465fc56b5c419bae6d3b420e7bee220d128883b070389ac7c3c085bfdf9982",
+  "sha256": "00a019f0259e323818843ce89bde8e630562586435b56e243adf330c0fc146e6"
  },
  "dist/WaltzWork-UI.woff2": {
   "by": "development-display/web-release.py",
-  "font": "2030763bf50d511d929e86bc6d1c8790148525d45b2a3a16b7406c1625aabef5",
-  "sha256": "07dd91be9ff73a7ea26f29e0d1ace9df6d5882872596e48bd98e8f7d6275e466",
-  "note": "Checked, not rebuilt: running ui-font.py and web-release.py today gives this file with a different date and nothing else. Kept as shipped, because fonts under one ?v= tag never change."
+  "font": "e3465fc56b5c419bae6d3b420e7bee220d128883b070389ac7c3c085bfdf9982",
+  "sha256": "77298174e82feddda0cefbfc55f1ba98b75e7d9b80a727b586bcd2b1b6b6c36c"
  },
  "dist/beam/headline.js": {
   "by": "scripts/beam-headline.py",
@@ -41,18 +38,18 @@
  },
  "dist/pair-profiles.js": {
   "by": "development-display/pair_profiles.py",
-  "font": "2030763bf50d511d929e86bc6d1c8790148525d45b2a3a16b7406c1625aabef5",
+  "font": "e3465fc56b5c419bae6d3b420e7bee220d128883b070389ac7c3c085bfdf9982",
   "sha256": "f736f19feabbae4927c589e14edbd35a7f8a65db39173e0ac04d1c2fe900d643"
  },
  "dist/specimen/catalogue-data.js": {
   "by": "development-display/catalogue_data.py",
-  "font": "2030763bf50d511d929e86bc6d1c8790148525d45b2a3a16b7406c1625aabef5",
-  "sha256": "9e3d87f883d89429c3aa7447c6e65f206cfea04adf455175be8f5bf6d37fe32a"
+  "font": "e3465fc56b5c419bae6d3b420e7bee220d128883b070389ac7c3c085bfdf9982",
+  "sha256": "09e8e0ee5316b345f72d751cc513f4914dc946351c6c527046696c50ea5a71fc"
  },
  "dist/specimen/display-forms.js": {
   "by": "development-display/k-web.py",
-  "font": "2030763bf50d511d929e86bc6d1c8790148525d45b2a3a16b7406c1625aabef5",
-  "sha256": "4c7327e64d6b94cd99aae421dcc7d8bf27df578bfba13d542d82c497a3943cfa"
+  "font": "e3465fc56b5c419bae6d3b420e7bee220d128883b070389ac7c3c085bfdf9982",
+  "sha256": "4f7daf58d7745932477a18bff68ff8c2c98666da1aabbb8157d4f65f3b82c9bb"
  },
  "dist/specimen/posters/balls.svg": {
   "by": "development-display/poster_press.py",

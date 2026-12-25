@@ -163,11 +163,11 @@
  };
  $('show-saved').onclick=()=>{find.value='';order.value='saved';listStart()};
  $('csv').onclick=()=>{
-  const csv=['pair,style,weight,width,roundness,kern_v084,kern_v088,adjustment,proposed_kern'];
+  const csv=['pair,style,weight,width,roundness,kern_v084,kern_v089,adjustment,proposed_kern'];
   for(const x of saved.values())csv.push([x.pair,x.cut,x.w,x.d,50,x.old,x.kern,x.delta,x.kern+x.delta].join(','));
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob(['\ufeff'+csv.join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'}));
-  a.download='WaltzWork-kerning-0.88.csv';document.body.append(a);a.click();a.remove();
+  a.download='WaltzWork-kerning-0.89.csv';document.body.append(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),2000);
  };
  $('prev-page').onclick=()=>movePage(-1);$('next-page').onclick=()=>movePage(1);

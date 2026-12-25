@@ -7,7 +7,7 @@
  const beyondLatin=/[^\u0020-\u007e\u00a0\u00b7\u00d7\u2013\u2014\u2018\u2019\u201c\u201d\u2026\n]/;
  const faces={};
  function fontData(text){
-  const file=beyondLatin.test(text)?'WaltzWork-Display.woff2?v=088':'WaltzWork-Display-Latin.woff2?v=088';
+  const file=beyondLatin.test(text)?'WaltzWork-Display.woff2?v=089':'WaltzWork-Display-Latin.woff2?v=089';
   if(!faces[file])faces[file]=fetch(file).then(r=>{
    if(!r.ok)throw Error('Could not load Waltz Work.');
    return r.blob();
