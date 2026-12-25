@@ -28,11 +28,12 @@ rebuild redraws the font with smooth curves and far fewer points. The referee as
 
 **Why, and do not relearn this.** On the Conductor's account of 25-26 December, distance ranking
 twice buried faults that Wes caught by eye in seconds, and once manufactured a worry about the
-`1` that turned out to be nothing. The buried ones were small breaks in smooth edges (the tip of
-the `Ø` counter, the leg of `Ą`): a few units each, so they sat low or under "too small to see".
-The `1` is identical in 0.89 and 0.90, outline and spacing. Separately, a distance comparison
-produced a false "27 units wrong" on `Œ` (see Traps). Whoever inherits this will want to sort by
-the number again. The number is easy to produce and it is not what the eye sees.
+`1` that turned out to be nothing (it is identical in 0.89 and 0.90, outline and spacing). What
+this referee's own measurements add: small breaks in smooth edges are a few units each, so a
+number ranks them low; a distance comparison produced a false "27 units wrong" on `Œ` and a
+false "got worse" on beam `Ø`; and the missing `Ø` nick was also hidden by structure, see below.
+Whoever inherits this will want to sort by the number again. The number is easy to produce and
+it is not what the eye sees.
 
 **Only `jags` writes its report in this order.** `check` and `inspect` were built earlier and
 still rank by distance and severity. Use them to find candidates, then reorder by hand.
