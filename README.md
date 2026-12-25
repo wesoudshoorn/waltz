@@ -155,6 +155,21 @@ copyright, the OFL notice and <https://openfontlicense.org> are in the name
 table of every font, and `fsType` is `0` (installable embedding), which is what
 the OFL expects. No trademark is claimed.
 
+**Every path that makes a font file must put four things in it: the copyright
+(name record 0), the licence notice (13), the licence URL (14) and `fsType` 0.**
+There are six such paths. Offline, `development-display/build.py` writes the four
+into the release TTF, and `web-release.py` (the WOFF2 files and the Latin cut),
+`ui-font.py` (the small UI face) and `release.py` (the ZIP and the `release/`
+copies) carry them through. In the browser, `dist/font-cut.js` cuts the release
+for the Download page and the Playground's "This style" and keeps its records,
+and `dist/custom-export.js`, the Studio's "Export static TTF", writes a new font
+and takes the notices from `dist/font-name.js`. A path that drops them still makes
+a file that loads and looks right, so nobody sees it: that has happened in this
+repository three times. `scripts/check-cut.mjs` opens every font
+file under `dist/`, makes a file through each browser path, and fails if one of
+the four is missing. A new way of making a font goes in this list and in that
+check before it ships.
+
 **Neither licence covers the third-party material.** The historical archive
 photographs — the comparison scans on the origins pages and the ones in
 `lab/source/refs/` — are reproduced for research and remain the property of
@@ -233,8 +248,10 @@ node development-display/film/wide/check.cjs   # also needs ffprobe
 headers and the contents of the download ZIP, refuses anything
 credential-shaped, and enforces Cloudflare's 20,000-file and 25 MB-per-file
 limits. `check-pairs.cjs` pins kerning values, so a kerning change must
-update it. `check-cut.mjs` cuts the release font the way the Download page does and
-checks that the licence records, the variations and the outlines survive. CI runs the
+update it. `check-cut.mjs` opens every font file the site ships, cuts the release font
+the way the Download page does and builds a font the way the Studio does, and checks that
+each carries its copyright, licence and embedding records, and that a cut keeps its
+variations and outlines. CI runs the
 first six on every push
 ([`.github/workflows/check.yml`](.github/workflows/check.yml)).
 
@@ -423,6 +440,8 @@ as one static file. Both make the file in the visitor's browser; there is no ser
   a worker (`font-worker.js`), which fetches the cutter (221 KB over the wire), the packer
   (362 KB) and the release webfont it cuts from (986 KB). The sample line draws in the
   page's small UI face until then, which is the same design at its default style.
+  The page says what that first choice costs. `shell.py` adds the figure up from the files
+  the worker fetches, with scripts counted as gzip packs them, so it reads "up to".
 - **The whole font is never rebuilt in the browser.** Untouched, the button is the release
   file. So is Basic Latin with every axis, which the release already has. The worker
   refuses to make either.
@@ -435,7 +454,9 @@ as one static file. Both make the file in the visitor's browser; there is no ser
 - **Licence, copyright and the permission to embed stay in every cut.** The check fails
   if a cut loses one.
 - **What a cut is called is one value**, `naming` in `dist/font-name.js`. The file name,
-  the name inside the font and the CSS the pages hand out all read it. A cut is a changed
+  the name inside the font and the CSS the pages hand out all read it. So does the
+  Studio's export (`custom-export.js`), which names its font "Waltz Work Custom" plus a
+  number. A cut is a changed
   version of the font and the licence reserves the name "Waltz Work"; whether a cut keeps
   the name is the author's decision, and until he makes it cuts keep the release's name.
 - **The licence sentence on the page is a placeholder**, marked as one on the page itself.
