@@ -15,8 +15,9 @@ const [W,D,R='50',LIFT='0',Q='2']=process.argv.slice(2),perQuarter=+Q;
 let nextId=0,strokes=0,lines=[],samples=[],indexed=-1,cells=new Map(),store=new Map();
 const reset=()=>{nextId=0;strokes=0;lines=[];samples=[];indexed=-1;store=new Map()};
 const cellKey=(x,y)=>x+','+y;
+let letter='';// the one being drawn, and after it the one inside its ring or frame: ⑧8
 function tagged(F,n,sweep){
- const a={id:nextId++,F,n,sweep};
+ const a={id:nextId++,F,n,sweep,letter};
  return Array.from({length:n+1},(_,i)=>{const p=F(i/n);p.tags=[{a,i}];if(sweep===360&&i%n===0)p.tags.push({a,i:n-i});return p});
 }
 const arcF=(x,y,rx,ry,s,e)=>t=>{const q=(s+(e-s)*t)*Math.PI/180;return [x+rx*Math.cos(q),y+ry*Math.sin(q)]};
@@ -108,8 +109,8 @@ ctx.__restart=()=>{if(nested)return;nextId=0;strokes=0;lines=[];samples=[];index
 // Letters trimmed to the cap height get their flat ends from the trim, not from a stroke.
 ctx.__clip=w=>{for(const y of [0,100])lines.push({name:strokes+':'+(y?'foot':'head'),a:[-100,y],b:[w+100,y],reach:0,trim:true})};
 ctx.__sides=w=>{for(const x of [0,w])lines.push({name:strokes+':'+(x?'right':'left'),a:[x,-100],b:[x,200],reach:0,trim:true});ctx.__clip(w)};
-ctx.__mark=()=>{nested++;return [samples.length,lines.length]};
-ctx.__move=([a,b],k,dx,dy)=>{nested--;const m=moved(k,dx,dy);samples=samples.slice(0,a).concat(samples.slice(a).map(m.sample));lines=lines.slice(0,b).concat(lines.slice(b).map(m.line));indexed=-1};
+ctx.__mark=ch=>{nested++;const m=[samples.length,lines.length,letter];letter+=ch;return m};
+ctx.__move=([a,b,outer],k,dx,dy)=>{nested--;letter=outer;const m=moved(k,dx,dy);samples=samples.slice(0,a).concat(samples.slice(a).map(m.sample));lines=lines.slice(0,b).concat(lines.slice(b).map(m.line));indexed=-1};
 // Clipper rounds to 0.01 and re-intersects inner edges, which slides a shallow corner by up to about 0.1.
 function lookup(x,y,tol=.15){
  index();
@@ -136,7 +137,7 @@ const patches={
   [" const co=new C.ClipperOffset(3,.1),out=[];"," __merge(points,closed);__reg(points,th,closed);const co=new C.ClipperOffset(3,.1),out=[];"],
   ["{return contours.map(p=>p.map(([x,y])=>[round(x+dx),round(y+dy)]))}","{__shift(dx,dy);return contours.map(p=>p.map(([x,y])=>[round(x+dx),round(y+dy)]))}"]],
  'punctuation.js':[
-  ["   const g=glyph(ch,{...o,weight:o.weight*st,width:ww,wear:0},at,f);","   const mark=__mark(),g=glyph(ch,{...o,weight:o.weight*st,width:ww,wear:0},at,f);__move(mark,scale,x,y);"],
+  ["   const g=glyph(ch,{...o,weight:o.weight*st,width:ww,wear:0},at,f);","   const mark=__mark(ch),g=glyph(ch,{...o,weight:o.weight*st,width:ww,wear:0},at,f);__move(mark,scale,x,y);"],
   ["return Array.from({length:n+1},(_,i)=>{let q=(start+(end-start)*i/n)*Math.PI/180;return [x+rx*Math.cos(q),y+ry*Math.sin(q)]})","return __arc(x,y,rx,start,end,ry,n)"],
   ["return Array.from({length:n+1},(_,i)=>{let j=i/n,k=1-j; return [k*k*k*p0[0]+3*k*k*j*p1[0]+3*k*j*j*p2[0]+j*j*j*p3[0],k*k*k*p0[1]+3*k*k*j*p1[1]+3*k*j*j*p2[1]+j*j*j*p3[1]]})","return __curve(p0,p1,p2,p3,n)"],
   ["   points=points.filter((p,i)=>!i||","   __merge(points,closed);points=points.filter((p,i)=>!i||"],
@@ -378,15 +379,17 @@ function structure(poly,t,opt,tips){
  // Cutter radius at each true corner. The free length is the exposed edge. On an arc 0.88 used
  // whatever part of a facet the merge left, anything from none to a whole one, so the rounding
  // jumped from master to master. Half a nominal facet is its average, and continuous.
- // At the thinnest weight 0.88 did have whole ones in the 8 and 3. Half pinched their waist to a point, so there
- // every joint gets a whole facet. From weight 200 up it is half.
+ // At the thinnest weight 0.88 did have whole ones in the 8 and 3. Half pinched their waist to a point, so there they get
+ // a whole facet. So do Ø and Ǿ, where half left a corner beside the slash, and the bars of ₿. No other letter: it blunted the thin B, 6, 9,
+ // Œ, @, R and Q by up to 9 units. From weight 200 up it is half everywhere.
  // Where a curve runs on to a sharp corner nothing cuts the last facet, so 0.88 always had all of it.
  // That average is for bowls. A drawn curve crossing another (& ∞) keeps the length the mask left it.
  // Even a crumb: next to one the drawing leaves the corner sharp.
  const left=(e,end)=>{const V=(end?e:run[(run.indexOf(e)+m-1)%m]).joint.p,i=v.reduce((a,p,j)=>dist2(p,V)<dist2(v[a],V)?j:a,0);return Math.sqrt(dist2(v[(i+(end?-1:1)+n)%n],v[i]))};
- const room=(e,end)=>{const X=e.X;if(X.arc?.drawn&&!X.tip[end])return Math.max(.01,Math.min(left(e,end),Math.abs(e.end-e.start)*X.len));if(X.arc&&X.tip[end]){const v=X.tip[end],q=X.at(end?1-1/X.arc.n:1/X.arc.n).p;return Math.sqrt(dist2(v,q))}if(X.arc)return Math.max(.01,Math.min(X.facet*NOTCH,Math.abs(e.end-e.start)*X.len));return Math.max(.01,e.end-e.start)};
+ const whole=(X,next)=>/[38ØǾ]$/.test(X.arc.letter)||X.arc.letter[0]==='₿'&&!next.arc;
+ const room=(e,end,next)=>{const X=e.X;if(X.arc?.drawn&&!X.tip[end])return Math.max(.01,Math.min(left(e,end),Math.abs(e.end-e.start)*X.len));if(X.arc&&X.tip[end]){const v=X.tip[end],q=X.at(end?1-1/X.arc.n:1/X.arc.n).p;return Math.sqrt(dist2(v,q))}if(X.arc)return Math.max(.01,Math.min(X.facet*(whole(X,next)?NOTCH:.5),Math.abs(e.end-e.start)*X.len));return Math.max(.01,e.end-e.start)};
  run.forEach((e,i)=>{
-  if(!e.joint)return;const f=run[(i+1)%m],V=e.joint.p,x=e.X.at(e.end).d,y=f.X.at(f.start).d,l=room(e,1),q=room(f,0);
+  if(!e.joint)return;const f=run[(i+1)%m],V=e.joint.p,x=e.X.at(e.end).d,y=f.X.at(f.start).d,l=room(e,1,f.X),q=room(f,0,e.X);
   const c=info([[V[0]-x[0]*l,V[1]-x[1]*l],V,[V[0]+y[0]*q,V[1]+y[1]*q]],1,t,opt,tips);
   // Two bars that all but touch leave a slot with no height. Its end is a fold, not a corner to round.
   if(!e.X.arc&&!f.X.arc&&dot(x,y)<-.996)c.setback=0;
@@ -417,6 +420,7 @@ const wanted=process.env.GLYPHS;
 const glyphs=wanted?wanted.split(' '):vm.runInNewContext("[...new Set([...chars,...accentChars,...punctuationInventory,'[',']','O/S'])]",ctx);
 const opts={bowlBlend:(Number(R)-50)/50,barLift:+LIFT};
 for(const c of glyphs){
+ letter=c;
  const k=ctx.WWProportions.root(c);if(+LIFT&&!'AEFH'.includes(k))continue;
  const count=c==='Ł'?0:Disp.forms[k]||0;
  for(const cut of 'HUTAKROLNP28'.includes(k)&&c!=='O/S'?['poster','beam']:['poster'])for(let v=0;v<=count;v++){
