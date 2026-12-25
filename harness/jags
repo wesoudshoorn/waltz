@@ -1,0 +1,4 @@
+#!/bin/sh
+# harness/jags CANDIDATE.ttf --against RELEASE.ttf --out FILE.json
+here=$(cd "$(dirname "$0")" && pwd)
+PYTHONPATH="$here" PYTHONDONTWRITEBYTECODE=1 exec "$here/.venv/bin/python" -m referee.jags "$@"

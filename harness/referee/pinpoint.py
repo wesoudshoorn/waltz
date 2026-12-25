@@ -72,7 +72,7 @@ class Probe:
         if key not in self.seen:
             a, b = rings(self.ref, self.name, loc), rings(self.cand, self.name, loc)
             if self.kind in ('fault', 'gain'):
-                drawn = self.worker.direct(self.name, loc)[0]
+                drawn = G.aligned(a, b, self.worker.direct(self.name, loc)[0])[0]
                 value, at = wrong(b, a, drawn) if self.kind == 'fault' else wrong(a, b, drawn)
             elif self.kind == 'retrace':
                 value, at = spur(a, b)
@@ -178,9 +178,11 @@ def pinpoint(worker, name, issues, starts, difference):
     for f in out['found'].values():
         loc = {**f['loc'], 'HAND': 0, 'slnt': 0}
         if worker.src.covers(name):
-            drawn = worker.direct(name, loc)[0]
-            f['old_drawing'] = round(near(rings(worker.ref, name, loc), drawn, f['at']), 1)
-            f['new_drawing'] = round(near(rings(worker.cand, name, loc), drawn, f['at']), 1)
+            old, new = rings(worker.ref, name, loc), rings(worker.cand, name, loc)
+            drawn, shift = G.aligned(old, new, worker.direct(name, loc)[0])
+            f['old_drawing'] = round(near(old, drawn, f['at']), 1)
+            f['new_drawing'] = round(near(new, drawn, f['at']), 1)
+            f['edge_shift'] = shift if any(shift) else None
             f['drawing_at'] = None if loc == f['loc'] else css(loc)
     return out
 

@@ -447,3 +447,54 @@ def unexplained(cand, ref, drawing, limit, allowed):
     changed = np.vstack((moved, gone)) if len(moved) or len(gone) else np.zeros((0, 2))
     return worst, at, changed
 
+
+
+def aligned(old, new, drawn, off=4.0, on=2.5):
+    """The drawing, read from the letter's own edges.
+
+    Both fonts sometimes put an outer edge somewhere else than the drawing does, and agree with each
+    other about it. Absolute distances then blame whichever font moved its features with the edge and
+    clear the one that left them behind. Where that happens, the drawing beyond a split is moved to
+    the fonts' edge. The split is where the geometry the two fonts share fits best; among equal fits,
+    as much as possible travels with the edge. Returns (drawing, (left shift, right shift))."""
+    if not (old and new and drawn):
+        return drawn, (0.0, 0.0)
+    ends = [np.concatenate(r)[:, 0] for r in (old, new, drawn)]
+    shifts = []
+    for pick in (np.min, np.max):
+        a, b = (float(pick(e) - pick(ends[2])) for e in ends[:2])
+        shifts.append((a + b) / 2 if min(abs(a), abs(b)) > off and abs(a - b) <= off else 0.0)
+    if not any(shifts):
+        return drawn, (0.0, 0.0)
+    pts = samples(segments(visible(new)[0]))
+    pts = np.ascontiguousarray(pts[nearest(pts, visible(old)[0]) <= on])
+    applied = [0.0, 0.0]
+    for side, shift in enumerate(shifts):
+        if not shift or not len(pts):
+            continue
+
+        def moved(cut):
+            out = []
+            for r in drawn:
+                r = r.copy()
+                r[(r[:, 0] > cut) if side else (r[:, 0] < cut), 0] += shift
+                out.append(r)
+            return out
+
+        # Each shared point fits the drawing where it was, or where it was moved to. A cut scores the
+        # points on its far side by the first and on its near side by the second.
+        every = np.inf if side == 0 else -np.inf
+        plain, carried = nearest(pts, drawn) <= on, nearest(pts, moved(every)) <= on
+        x = np.concatenate(drawn)[:, 0]
+        cuts = np.linspace(x.min() - 1, x.max() + 1, 65)
+        order = np.argsort(pts[:, 0])
+        below = np.searchsorted(pts[order, 0], cuts)
+        first, second = (plain, carried) if side else (carried, plain)
+        a = np.r_[0, np.cumsum(first[order])]
+        b = np.r_[0, np.cumsum(second[order])]
+        score = a[below] + b[-1] - b[below]
+        # Ties go to the cut that moves the most with this edge.
+        best = int(score.argmax()) if side else len(cuts) - 1 - int(score[::-1].argmax())
+        if score[best] > plain.sum():
+            drawn, applied[side] = moved(cuts[best]), shift
+    return drawn, (round(applied[0], 1), round(applied[1], 1))

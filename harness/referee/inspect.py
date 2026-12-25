@@ -45,7 +45,7 @@ def measure(job):
     if moved:
         W.src.want([row['name'] for row, _, _ in moved], loc)
         for row, ref, cand in moved:
-            drawn = W.direct(row['name'], loc)[0]
+            drawn = G.aligned(ref, cand, W.direct(row['name'], loc)[0])[0]
             row['rd'] = round(float(shapes.close(ref, drawn, SHOW_OVER)[0]), 2)
             row['cd'] = round(float(shapes.close(cand, drawn, SHOW_OVER)[0]), 2)
     return rows

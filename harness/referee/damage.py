@@ -14,7 +14,7 @@ from fontTools.varLib.hvar import add_HVAR
 from fontTools.varLib.iup import iup_delta
 from fontTools.varLib.models import supportScalar
 
-from . import geometry, reference
+from . import geometry, jags, pinpoint, reference
 from .locations import MASTER_LOCS, Masters
 from .source import Source
 
@@ -412,6 +412,44 @@ def failing(report):
     return sorted(s['section'] for s in report['sections'] if not s['passed'])
 
 
+def jag_case():
+    """A smooth edge. A 2 unit nick and a small step must be found; a smooth drift of 6 units and
+    a ledge the new font cleaned away must not."""
+    def letter(edge):
+        return [np.array([(0, 0), (0, 400)] + edge + [(600, 0), (0, 0)], dtype=float)]
+
+    x = np.linspace(0, 600, 121)
+    arc = lambda lift=0.0: [(float(v), float(400 + 60 * np.sin(v / 600 * np.pi) + lift * np.sin(v / 600 * np.pi))) for v in x]
+    plain = arc()
+    nick = plain[:60] + [(plain[59][0] + 1, plain[59][1] - 2.5), (plain[60][0] - 1, plain[60][1] - 2.5)] + plain[60:]
+    step = [(px, py + (4 if px > 300 else 0)) for px, py in plain]
+    ledged = [(px, py + (12 if 200 < px < 260 else 0)) for px, py in plain]
+    got = dict(nick=jags.find(letter(plain), letter(nick)), step=jags.find(letter(plain), letter(step)),
+               drift=jags.find(letter(plain), letter(arc(6))), cleaned=jags.find(letter(ledged), letter(plain)))
+    ok = bool(got['nick'] and got['step']) and not got['drift'] and not got['cleaned']
+    return ok, 'found: ' + ', '.join(f'{k} {len(v)}' for k, v in got.items())
+
+
+def offset_case():
+    """Both fonts set the right half 24 units beside the drawing. The old one leaves a dent where
+    the drawing has it in absolute terms, so it has slid along the letter; the new one carries it."""
+    def box(x0, y0, x1, y1):
+        return np.array([(x0, y0), (x0, y1), (x1, y1), (x1, y0), (x0, y0)], dtype=float)
+
+    def letter(right, dent):
+        outline = np.array([(0, 0), (0, 700), (1000 + right, 700), (1000 + right, 0), (dent + 60, 0), (dent + 60, 80),
+                            (dent, 80), (dent, 0), (0, 0)], dtype=float)
+        return [outline, box(100, 200, 250, 500)[::-1], box(700 + right, 200, 850 + right, 500)[::-1]]
+
+    drawn, old, new = letter(0, 450), letter(24, 450), letter(24, 474)
+    trap = pinpoint.wrong(new, old, drawn)[0]
+    read, shift = geometry.aligned(old, new, drawn)
+    mine, theirs = pinpoint.wrong(new, old, read)[0], pinpoint.wrong(old, new, read)[0]
+    ok = trap > 10 and shift == (0.0, 24.0) and mine <= 2 and theirs > 10
+    return ok, (f'in absolute position the new dent reads {trap:.0f} units wrong; from the edge '
+                f'new {mine:.0f}, old {theirs:.0f}')
+
+
 def merge_case():
     """OE from refit 536477e at weight 850, width 125: a hair of a self-crossing that makes
     the merge library drop more than half the letter."""
@@ -499,6 +537,8 @@ CASES = [
          want='pass', extra=DECLARE),
     Case('looks-in-defect', "a change inside 8's known-defective counter that does not land on the drawing", inside_known_defect, [OUTLINES], 'eight'),
     Case('looks-in-floor', 'the same, hidden where the width floor makes it unverifiable', inside_width_floor, [OUTLINES], 'eight'),
+    Case('jag', 'the edge check: nicks and steps found, smooth drift and cleaned ledges left alone', None, direct=jag_case),
+    Case('offset', "the referee's own trap: both fonts sit beside the drawing, and the one that slid looks right", None, direct=offset_case),
     Case('merge', "the referee's own trap: a shape the merge library silently half-empties", None, direct=merge_case),
 ]
 

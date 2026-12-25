@@ -5,8 +5,9 @@
 ## The job
 
 A **glyph-by-glyph visual inspection of `refit` against 0.88**, ranked worst first, rendered,
-not tabulated, with the same three-category sorting. **Current version: `536477e`** (replaces
-`4a500a9`). That report is what Wes will be shown.
+not tabulated, with the same three-category sorting. **Current version: `fd0098a`** (replaces
+`536477e`). The job is now short: confirm the builder's fixes, confirm nothing new broke,
+settle `Œ`.
 
 The damage-case proof (`harness/selftest`) stays. If forced to choose, the inspection comes first.
 
@@ -22,13 +23,14 @@ Same treatment for the list of **small construction faults** (38 in the 4a500a9 
 
 ## Where things are (paths from this `harness/` folder)
 
-- Candidate font (CI run 51784598655, the recorded one):
-  `../../ci536/release-files/WaltzWork-Display.ttf`
-- Output: `out/refit536/` (`index.html`, `faults.csv`). Last pass, for comparison:
-  `out/refit-inspect/inspection.json`.
-- Eye verdicts: `../../inspect/looked536.json`. Contact sheets: `../../inspect/sheets536.py`.
-- Run: `./inspect FONT --out out/refit536 --looked ... --curved auto --focus J,uni0145,uni0145.v1,uni0145.v2,N --previous out/refit-inspect/inspection.json`
-- Delete `out/refit536/pinned-*.json` and `measured-*.json` when measuring logic changes.
+- Candidate font (CI run 51807108453, matches the recorded sha):
+  `../../cifd/release-files/WaltzWork-Display.ttf`
+- Output: `out/refitfd/` (`index.html`, `faults.csv`). Last pass, for comparison:
+  `out/refit536/inspection.json`.
+- Eye verdicts: `../../inspect/looked_fd.json` (last pass `looked536.json`). Contact sheets:
+  `../../inspect/sheetsfd.py`. What changed between builds: `../../inspect/changed_fd.json`.
+- Run: `./inspect FONT --out out/refitfd --looked ... --curved auto --previous out/refit536/inspection.json`
+- Delete `out/refitfd/pinned-*.json` and `measured-*.json` when measuring logic changes.
 - Page for the report: `../../../artifacts/curves-inspection/index.html` (`--embed`), under 8 MB.
 
 ## Status, 25 December
@@ -39,17 +41,52 @@ Same treatment for the list of **small construction faults** (38 in the 4a500a9 
 - Next, if asked: move the reference to 0.89.
 
 Traps:
+- **A shared offset fools absolute comparison.** Both fonts can sit beside the drawing (`Œ` at
+  width 90: right side 24 units). The font that moved a feature with the edge then looks wrong
+  and the one that left it behind looks right. `geometry.aligned()` reads the drawing from the
+  letter's edge; selftest case `offset`. This produced a false 27-unit finding on 536477e.
 - Close-ups are **grey 0.88, red new, green direct drawing**. Check before judging from one.
 - Eye verdicts are keyed by glyph name in `looked536.json`. `verdicts536.py` picks cards by
   number from an unsorted run; never re-run it on a page that already used verdicts.
 - "Does 0.88 have it" compares the same spot. A bump that only moved reads as "No"; check it.
+
+## Standing rule: the designer's ruling beats the number
+
+**When the eye and the number disagree on a shape the designer has ruled on, the ruling wins.**
+Keep reporting the number. Do not fail the build on it, and do not list it as a regression or
+as an open question.
+
+Ruled so far (Wes, 25 December 2026): **clean shapes win**, the small ledges go.
+`{ }` `£` `₹` `ẞ` `Ø` `J` (all 11 ledge cases) are accepted design. The same covers `®` `§` `Ą`
+and narrow `Ø` being further from the direct drawing than 0.88.
+This covers the shape that was ruled on, not a new fault in the same letter.
+
+## Standing rule: no new jagged edges
+
+**Any nick, step or jag the rebuild introduces that 0.89 does not have is a defect. It gets fixed
+however small the number is** (Wes, 25 December 2026). Never "accepted", never "too small to see".
+A nick is not a "clean shape", so the ruling above does not cover it.
+
+Check: `./jags CANDIDATE.ttf --against 0.89.ttf --out FILE.json` (selftest case `jag`). It also
+flags deliberate cleanups whose corner moved, so look at every hit, old beside new, filled.
+
+## How to rank (distance buried what Wes saw at once)
+
+1. **What people see first:** A-Z, 0-9, punctuation at the Playground default (750/100/50) and at
+   400. Corners of the design space and rare symbols after.
+2. **Smoothness:** new nicks, steps, points (`jags`).
+3. **Character:** joins and terminals sharper or softer than the release. `jags` only sees
+   sharper. Say whether it shows at 17px and 32px.
+4. **Distance last,** as a diagnostic. It is not the ranking.
+
+Judge shapes filled and in the browser with the web fonts the site serves, not from outlines.
 
 ## Decisions from the Conductor (25 December 2026)
 
 - **Move the reference to 0.89, but only after both candidates are judged against 0.88.**
 - **Beam `O` stays a regression** until 0.88 is proven wrong there against the direct drawing,
   with a number. "I think the old one is wrong" is not proof.
-- **`J` and `Ņ` shape changes are Wes's call.** Keep their pictures easy to find.
+- `J` is ruled (above). `Ņ` forms have no ruling needed so far; report movement in units.
 - **`⑭` question, symbol branch:** digits in `⑫ ⑮ ⑰ ⑳` look smaller or narrower than `⑭`.
   Say how confident, at which settings. If real, `⑭` is revisited before the merge.
 - Hairline doubled-back edges also in a plain rebuild of `main` are pre-existing: keep them listed.
