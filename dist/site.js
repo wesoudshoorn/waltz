@@ -399,8 +399,12 @@ $('reset').onclick=()=>{
  state=defaults();
  highlight(null);render();settings.scrollTop=0;txt.scrollTop=txt.scrollLeft=0;
 };
+// With style-export.js running, the CSS is for the one small file its button makes. The six
+// axes are fixed inside that file, so the rule names only its weight. Without that script
+// the CSS is for the whole variable font, as it always was.
 function cssText(text=sampleValue()){
- return '@font-face {\n  font-family: "Waltz Work";\n  src: url("./'+font+'") format("woff2");\n  font-weight: 100 1000;\n  font-stretch: 80% 125%;\n  font-display: swap;\n}\n\n.waltz-work {\n  font-family: "Waltz Work", sans-serif;\n  font-weight: '+state.wght+';\n  font-variation-settings: '+fontAxes(state.wght,state.wdth)+';\n  font-feature-settings: '+tags(state.base,active(),state.mono)+';\n  font-kerning: '+(state.mono||!state.kern?'none':'normal')+';\n  letter-spacing: '+(trackingFor(text)/100)+'em;\n  text-align: '+state.align+';\n  line-height: '+(lineHeight(text)/100)+';\n  '+(state.size?'font-size: '+state.size+'px;\n  ':'')+'text-transform: uppercase;\n}';
+ const style=typeof WaltzStyle==='object'?WaltzStyle:null,family=style?style.family:'Waltz Work';
+ return '@font-face {\n  font-family: "'+family+'";\n  src: url("./'+(style?style.file():font)+'") format("woff2");\n  font-weight: '+(style?state.wght:'100 1000')+';\n'+(style?'':'  font-stretch: 80% 125%;\n')+'  font-display: swap;\n}\n\n.waltz-work {\n  font-family: "'+family+'", sans-serif;\n  font-weight: '+state.wght+';\n'+(style?'':'  font-variation-settings: '+fontAxes(state.wght,state.wdth)+';\n')+'  font-feature-settings: '+tags(state.base,active(),state.mono)+';\n  font-kerning: '+(state.mono||!state.kern?'none':'normal')+';\n  letter-spacing: '+(trackingFor(text)/100)+'em;\n  text-align: '+state.align+';\n  line-height: '+(lineHeight(text)/100)+';\n  '+(state.size?'font-size: '+state.size+'px;\n  ':'')+'text-transform: uppercase;\n}';
 }
 function cssModal(){
  $('hand-note').hidden=!state.drift;

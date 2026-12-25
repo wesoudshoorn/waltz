@@ -1,5 +1,5 @@
 """Assemble static pages and reject drift before publishing. Run with --check for CI."""
-import re,sys,json,html
+import re,sys,json,html,struct
 from pathlib import Path
 from html.parser import HTMLParser
 from urllib.parse import urlparse
@@ -14,7 +14,7 @@ version,stamp,archive=release.version(),release.tag(),release.archive()
 site='https://waltz-work.w-oudshoorn.workers.dev'
 # Pages outside the shared shell that carry their own link preview.
 previews=('motion/film/index.html','motion/storyboard/index.html','motion/storyboard/first.html')
-pages={'kerning.html':'workbench','index.html':'showcase','in-use.html':'showcase','origins.html':'editorial','playground.html':'workbench','studio.html':'workbench','specimen/index.html':'workbench'}
+pages={'kerning.html':'workbench','index.html':'showcase','in-use.html':'showcase','origins.html':'editorial','playground.html':'workbench','studio.html':'workbench','specimen/index.html':'workbench','download.html':'editorial'}
 sizes=('text-xs','text','text-lg','title-sm','title','glyph-size')
 errors=[]
 def require(test,msg):
@@ -25,6 +25,55 @@ def addressed(s,file):
     s=re.sub(r'<link rel="canonical" [^>]*>\s*<meta property="og:url" [^>]*>\s*','',s)
     s=re.sub(r'(<meta property="og:image" content=")https?://[^/"]+',lambda m:m.group(1)+site,s)
     return s.replace('<title>',f'<link rel="canonical" href="{url}">\n<meta property="og:url" content="{url}">\n<title>',1)
+def table(data,want):
+    for i in range(struct.unpack('>H',data[4:6])[0]):
+        tag,_,offset,length=struct.unpack('>4sIII',data[12+16*i:28+16*i])
+        if tag==want:return data[offset:offset+length]
+def characters(data):
+    """Every character the font's own map draws. Standard library only, like release.py."""
+    cmap=table(data,b'cmap');found=set()
+    for i in range(struct.unpack('>H',cmap[2:4])[0]):
+        at=struct.unpack('>I',cmap[8+8*i:12+8*i])[0];kind=struct.unpack('>H',cmap[at:at+2])[0]
+        if kind==4:
+            count=struct.unpack('>H',cmap[at+6:at+8])[0]//2
+            word=lambda offset,signed=False:struct.unpack('>h' if signed else '>H',cmap[offset:offset+2])[0]
+            for n in range(count):
+                end,start,delta,spot=word(at+14+2*n),word(at+16+2*count+2*n),word(at+16+4*count+2*n,True),at+16+6*count+2*n
+                for c in range(start,min(end,0xfffe)+1):
+                    if (word(spot+word(spot)+2*(c-start)) if word(spot) else (c+delta)&0xffff):found.add(c)
+        elif kind==12:
+            for n in range(struct.unpack('>I',cmap[at+12:at+16])[0]):
+                first,last=struct.unpack('>II',cmap[at+16+12*n:at+24+12*n]);found.update(range(first,last+1))
+    return found
+def measured(n):
+    """986 KB, 1.62 MB. font-export.js writes sizes the same way."""
+    return f'{max(1,round(n/1000))} KB' if n<999500 else f'{n/1e6:.2f} MB'
+def download(s):
+    """Fill the Download page from the files: nothing on it is typed in."""
+    font=(root/'WaltzWork-Display.ttf').read_bytes();drawn=characters(font)
+    # The small webfont covers the first range system.css declares for the display face.
+    declared=re.search(r'WaltzWork-Display-Latin\.woff2[^}]*unicode-range:([^;}]+)',(root/'system.css').read_text()).group(1)
+    latin=set()
+    for part in declared.split(','):
+        ends=[int(x,16) for x in part.strip()[2:].split('-')];latin.update(range(ends[0],ends[-1]+1))
+    facts={'version':version,'characters':str(len(drawn)),'axes':str(struct.unpack('>H',table(font,b'fvar')[8:10])[0]),'zip':measured((root/(archive+'.zip')).stat().st_size)}
+    def value(m):
+        key=m.group(1)
+        return f'<data value="{key}">{facts[key] if key in facts else measured((root/key).stat().st_size)}</data>'
+    s=re.sub(r'<data value="([^"]+)">[^<]*</data>',value,s)
+    s=re.sub(r'(<a [^>]*data-current href=")[^"]*"',lambda m:m.group(1)+archive+'.zip"',s)
+    files={
+        'woff2':{'href':f'WaltzWork-Display.woff2?v={stamp}','name':'WaltzWork-Display.woff2','bytes':(root/'WaltzWork-Display.woff2').stat().st_size,'characters':len(drawn)},
+        'ttf':{'href':f'WaltzWork-Display.ttf?v={stamp}','name':archive+'.ttf','bytes':len(font),'characters':len(drawn)},
+        'latin':{'href':f'WaltzWork-Display-Latin.woff2?v={stamp}','name':'WaltzWork-Display-Latin.woff2','bytes':(root/'WaltzWork-Display-Latin.woff2').stat().st_size,'characters':len(drawn&latin)}}
+    s=re.sub(r"data-release='[^']*'",lambda _:"data-release='"+json.dumps(files,separators=(',',':'))+"'",s)
+    older=sorted((m.group(1) for m in (re.fullmatch(r'WaltzWork-Display-(\d\.\d\d)\.zip',p.name) for p in root.glob('WaltzWork-Display-*.zip')) if m and m.group(1)<version),reverse=True)
+    s=re.sub(r'<p class="older">.*?</p>',lambda _:'<p class="older">Earlier releases'+''.join(f'<a href="WaltzWork-Display-{v}.zip" download>{v}</a>' for v in older)+'<!-- older --></p>',s,flags=re.S)
+    # The licence the page links is the repository's own file.
+    licence=root/'OFL.txt';text=(root.parent/'OFL.txt').read_text()
+    if '--check' in sys.argv:require(licence.exists() and licence.read_text()==text,'dist/OFL.txt differs from OFL.txt. Run shell.py first.')
+    elif not licence.exists() or licence.read_text()!=text:licence.write_text(text)
+    return s
 def standalone():
     source=(root/'index.html').read_text()
     name='Playground'
@@ -46,6 +95,8 @@ def standalone():
 {caret}
 <script defer src="site.js"></script>
 <script defer src="svg-export.js"></script>
+<script defer src="font-export.js"></script>
+<script type="module" src="style-export.js"></script>
 </head>
 <body>
 <header data-shell></header>
@@ -91,7 +142,7 @@ def shared(file):
  <h2>Go deeper</h2>
  <nav class="directory" aria-label="Explore Waltz Work">{rows}</nav>
  <a class="sign" href="#top"><img src="{base}signature.svg" alt="Waltz Work · Back to top" width="750" height="102" loading="lazy"></a>
- <div class="foot"><span>Waltz Work Display · v{version}</span><a class="text-link" href="{base}WaltzWork-Display.woff2?v={stamp}" download>Webfont · {web_kb} KB</a><a class="text-link" href="{base}WaltzWork-Display.ttf?v={stamp}" download="{archive}.ttf">Variable TTF · {ttf_mb:.2f} MB</a></div>
+ <div class="foot"><span>Waltz Work Display · v{version}</span><a class="text-link" href="{base}WaltzWork-Display.woff2?v={stamp}" download>Webfont · {web_kb} KB</a><a class="text-link" href="{base}WaltzWork-Display.ttf?v={stamp}" download="{archive}.ttf">Variable TTF · {ttf_mb:.2f} MB</a>{'' if file=='download.html' else f'<a class="text-link" href="{base}download.html">Smaller files</a>'}</div>
 </footer>'''
     for tag,template in [('header',shell),('footer',foot)]:
         if file=='studio.html' and tag=='footer':continue
@@ -126,6 +177,7 @@ def shared(file):
             label=f'<a href="{link}">{t}</a>' if home_gallery else f'<span>{t}</span>'
             pictures.append(f'''<figure id="{key}"><div class="strip-window" role="region" aria-label="{t}"><a class="strip-photo" href="{link}" title="{t}" style="{attr}"><img loading="lazy" decoding="async" src="{m['src']}" style="{pos}" alt="{t}"><img class="overlay" style="{line}" src="{m['overlay']}" loading="lazy" alt=""></a></div><figcaption>{label}{note}</figcaption></figure>''')
         s=re.sub(r'<div class="photo-grid" id="photos">.*?<!-- photos --></div>',lambda _: '<div class="photo-grid" id="photos">\n'+'\n'.join(pictures)+'\n  <!-- photos --></div>',s,flags=re.S)
+    if file=='download.html':s=download(s)
     s=re.sub(r'<main(?: data-layout="[^"]+")?(?=[ >])',f'<main data-layout="{pages[file]}"',s,count=1)
     s=addressed(s,file)
     if '--check' in sys.argv:

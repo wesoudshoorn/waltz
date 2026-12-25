@@ -54,9 +54,10 @@ def archive():return f'WaltzWork-Display-{version()}'
 # Three digits after ?v= is the release tag. Other ?v= values (?v=scan, ?v=4) belong to the film and photographs.
 tagged=re.compile(r'\?v=\d{3}\b')
 linked=re.compile(r'''(?:url\(|href="|src=")(?:\.\./)*WaltzWork-(?:Display-Latin|Display|UI)\.(?:woff2|woff|ttf)(?!\w|\?v=\d{3}\b)''')
-# The download by name. The archive page links older releases on purpose.
+# The download by name. The archive page and the Download page link older releases on purpose;
+# shell.py writes the Download page's own link to the current one.
 named=re.compile(r'WaltzWork-Display-\d\.\d\d(?=\.(?:zip|ttf)\b)')
-history=('specimen/archive.html',)
+history=('specimen/archive.html','download.html')
 # Sentences that name the release. Nothing can rewrite prose, so these are only checked:
 # the README must name this release, and these pages may not still name the one before.
 spoken=('README.md',)

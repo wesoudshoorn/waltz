@@ -183,14 +183,15 @@ them only after a visitor presses a button that needs them.
     It takes characters out of the release font and fixes axes at one value, in the visitor's
     browser, and keeps the name, licence and embedding records as they are. Why a library:
     removing an axis from a variable font rewrites every glyph and every kerning value.
-    Nothing loads it yet. It is here for the Download page, which is not built.
+    It loads on the first choice on the Download page that needs a new file, or the first
+    press of **This style** in the Playground.
 - **[woff2-encoder](https://github.com/itskyedo/woff2-encoder) 2.0.0 (MIT)**, in
   `dist/vendor/woff2-encoder-2.0.0/`. Tarball SHA-256
   `579d13c0474c84ae1e96a180178de3afcbe397fcb414329174420012389eaeba`.
   One file, `index.js` (1 MB, 362 KB over the wire): Google's WOFF2 compressor, built to run
   in a browser. Why a library: a browser can read WOFF2 but has no way to write it, and a cut
-  font left as TTF is three to five times the size. Nothing loads it yet. It is here for the
-  Download page, which is not built.
+  font left as TTF is three to five times the size. It also unpacks the release webfont,
+  which is what the cuts are made from. It loads together with the cutter, never before.
   The file has Google's WOFF2 encoder and Brotli compiled in (both MIT). The npm package does
   not carry their licences, so `LICENSE-woff2` and `LICENSE-brotli` sit beside it, copied from
   the commits the package's own build recipe names (google/woff2 `4721483`, google/brotli
@@ -224,6 +225,7 @@ python3 development-display/shell.py --check
 node development-display/check-site.cjs
 node scripts/check-beam.cjs
 node development-display/check-pairs.cjs
+node scripts/check-cut.mjs
 node development-display/film/wide/check.cjs   # also needs ffprobe
 ```
 
@@ -231,7 +233,9 @@ node development-display/film/wide/check.cjs   # also needs ffprobe
 headers and the contents of the download ZIP, refuses anything
 credential-shaped, and enforces Cloudflare's 20,000-file and 25 MB-per-file
 limits. `check-pairs.cjs` pins kerning values, so a kerning change must
-update it. CI runs the first five on every push
+update it. `check-cut.mjs` cuts the release font the way the Download page does and
+checks that the licence records, the variations and the outlines survive. CI runs the
+first six on every push
 ([`.github/workflows/check.yml`](.github/workflows/check.yml)).
 
 > `scripts/publish-github.sh` is the author's original one-time import script.
@@ -402,6 +406,41 @@ so apps without that positioning may show only the rotations. Crossbar height
 (`XBAR`) raises and lowers the A, E, F and H bars. Slant (`slnt`) is a mechanical
 oblique around half the cap height, −6° to +6°. `HAND`, `XBAR` and `slnt` all
 default to 0.
+
+### The Download page and "This style"
+
+`dist/download.html` offers the whole font, or a smaller file with only the characters and
+axes someone needs. The Playground's **This style** button hands over the setting on screen
+as one static file. Both make the file in the visitor's browser; there is no server.
+
+- **Without JavaScript the page is three plain links** to release files, and the button is
+  the whole webfont. The choices replace the links only when the script runs.
+- **Every size on the page is a real file's size.** `shell.py` writes the release sizes,
+  the character count and the list of earlier releases from the files themselves. A cut's
+  size is read from the cut. While one is being made the page says "Measuring". Never
+  type a size in.
+- **Opening the page fetches no font tools.** The first choice that needs a new file starts
+  a worker (`font-worker.js`), which fetches the cutter (221 KB over the wire), the packer
+  (362 KB) and the release webfont it cuts from (986 KB). The sample line draws in the
+  page's small UI face until then, which is the same design at its default style.
+- **The whole font is never rebuilt in the browser.** Untouched, the button is the release
+  file. So is Basic Latin with every axis, which the release already has. The worker
+  refuses to make either.
+- **`dist/font-cut.js` does the cutting**, in the worker and in `scripts/check-cut.mjs`.
+  HarfBuzz's subsetter runs in a fixed 65 MB of memory. That is too little to remove an
+  axis from all 1,187 glyphs in one run while other axes stay variable: it returns a font
+  without its variation table and reports no error. `cut()` notices, makes the same cut in
+  parts of a few hundred glyphs, and joins their variation tables. The check proves the
+  joined font equals a single run wherever a single run works.
+- **Licence, copyright and the permission to embed stay in every cut.** The check fails
+  if a cut loses one.
+- **What a cut is called is one value**, `naming` in `dist/font-name.js`. The file name,
+  the name inside the font and the CSS the pages hand out all read it. A cut is a changed
+  version of the font and the licence reserves the name "Waltz Work"; whether a cut keeps
+  the name is the author's decision, and until he makes it cuts keep the release's name.
+- **The licence sentence on the page is a placeholder**, marked as one on the page itself.
+  `scripts/check.py` fails on the `main` branch while it is there. Replace it with the
+  author's words or remove it; do not take the mark off and leave the sentence.
 
 ### Playground and Hot steel
 

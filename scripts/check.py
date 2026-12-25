@@ -21,6 +21,18 @@ PRIVATE_FILE = re.compile(
 CSS_URL = re.compile(r'''(?:url\(\s*|@import\s+)(?:["']([^"']+)["']|([^)"'\s]+))''', re.I)
 
 
+def branch():
+    """The branch being checked: CI names it, a checkout knows it."""
+    import os
+    import subprocess
+    if os.environ.get('GITHUB_REF_NAME'):
+        return os.environ['GITHUB_REF_NAME']
+    try:
+        return subprocess.run(['git', '-C', str(SITE), 'branch', '--show-current'], capture_output=True, text=True, timeout=10).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return ''
+
+
 def css_urls(css):
     for quoted, plain in CSS_URL.findall(re.sub(r'/\*.*?\*/', '', css, flags=re.S)):
         yield quoted or plain
@@ -88,6 +100,8 @@ def check():
         rel = path.relative_to(SITE)
         if '.chatgpt.site' in text.lower():
             errors.append(f'{rel} still references the previous host')
+        if 'data-unapproved' in text and branch() == 'main':
+            errors.append(f'{rel} still shows wording its author has not approved. Use his words or remove the sentence.')
         if 'PRIVATE KEY-----' in text:
             errors.append(f'{rel} may contain an exposed private key')
         if path.suffix == '.html':

@@ -61,6 +61,9 @@ body:not(.web-ready) .machine .display,body:not(.web-ready) .display.measure{fon
 .rack .text-link,.rack .toggle{font-size:var(--text-xs)}
 .rack-heading,.rack>.actions{padding:var(--tray);flex:none}
 .rack-heading h1,.rack-heading h2{font-size:var(--title-sm)}
+/* Three buttons, and the third grows when it shows a file size. */
+.rack>.actions{gap:.5em}
+.rack>.actions .action{padding-inline:.5em}
 .rack-heading{border-bottom:1px solid var(--rule)}
 .rack>.actions{border-top:1px solid var(--rule)}
 .settings{padding:0 var(--tray);flex:1 1 auto;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--grey) var(--box);scroll-padding-block:var(--gap-s)}
@@ -135,6 +138,7 @@ body:has(dialog[open]){overflow:hidden}
 #code{padding:var(--gap-m);width:min(92vw,720px)}
 #code p{margin-top:.8em}
 #code p:empty{display:none}
+#code p a{text-decoration:underline;text-underline-offset:.22em}
 #code p code{font-size:var(--text-xs);text-transform:none;color:var(--hot)}
 #snippet{display:block;background:var(--box);color:var(--paper);padding:1.1em;white-space:pre-wrap;word-break:break-word;font-size:var(--text-xs);font-family:var(--code-face);line-height:1.48;text-transform:none;letter-spacing:0;user-select:all}
 .modal-head{display:flex;align-items:center;justify-content:space-between}

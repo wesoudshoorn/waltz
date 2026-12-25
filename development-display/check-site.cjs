@@ -49,6 +49,18 @@ for(const [,id] of js.matchAll(/\$\('([\w-]+)'\)/g))assert(id==='roll-dialog'||h
 for(const [,name] of pick('const series=','const rail=').matchAll(/\['(\w+)',/g)){
  for(const file of ['specimen/thumbs/'+name+'.webp','specimen/posters/'+name+'.svg'])assert(fs.statSync(path.join(__dirname,'../dist',file)).size>100);
 }
+// With "This style" running, the CSS is for one static file: its name, its weight, no axes.
+{
+ Object.assign(state,{wght:620,wdth:90,base:'beam',mono:false,bowl:20,drift:40,lean:3,xbar:-50,letters:{W:2}});
+ const output={style:{}};apply(output,620,90,'beam',active(),false);
+ context.WaltzStyle={family:'Waltz Work',file:()=>'WaltzWork-620.woff2'};
+ const css=cssText();delete context.WaltzStyle;
+ assert(css.includes('src: url("./WaltzWork-620.woff2") format("woff2");'));
+ assert.equal(css.match(/font-weight: 620;/g).length,2);
+ assert(!css.includes('font-variation-settings')&&!css.includes('font-stretch')&&!css.includes('WaltzWork-Display.woff2'));
+ assert(css.includes('font-feature-settings: '+output.style.fontFeatureSettings+';')&&css.includes('"HSET" 1'));
+ assert(cssText().includes('WaltzWork-Display.woff2'));
+}
 console.log(count,'CSS settings match their previews.');
 
 // All primary destinations must work without depending on the homepage.

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#141513">
+<meta name="description" content="Download Waltz Work Display: the whole variable font, or a smaller file with only the characters and axes you need.">
+<link rel="canonical" href="https://waltz-work.w-oudshoorn.workers.dev/download">
+<meta property="og:url" content="https://waltz-work.w-oudshoorn.workers.dev/download">
+<title>Download · Waltz Work</title>
+<link rel="icon" href="mill.svg" type="image/svg+xml">
+<link rel="preload" href="WaltzWork-UI.woff2?v=089" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="system.css">
+<script defer src="system.js"></script>
+<link rel="stylesheet" href="download.css">
+<script defer src="font-export.js"></script>
+<script type="module" src="download.js"></script>
+</head>
+<body>
+<header data-shell class="site-head pad" id="top">
+ <a class="brand" href="./" aria-label="Waltz Work home"><i aria-hidden="true"></i>Waltz Work</a>
+ <nav id="site-nav" aria-label="Main navigation">
+  <a href="in-use.html">In use</a><a href="origins.html">Origins</a><a href="playground.html">Playground</a><a href="specimen/">Glyphs</a>
+ </nav>
+ <a class="action hot" href="WaltzWork-Display-0.89.zip" download title="Waltz Work Display · v0.89 · ZIP · 1619 KB">Download font</a>
+ <button class="menu" aria-label="Menu" aria-controls="site-nav" aria-expanded="false"><i></i><i></i></button>
+</header>
+<main data-layout="editorial" class="pad chapter download">
+ <div class="download-head">
+  <h1>Download</h1>
+  <p>Waltz Work Display <data value="version">0.89</data> · one variable font, <data value="axes">6</data> axes, <data value="characters">396</data> characters</p>
+  <!-- The sentence below is a placeholder. The author has not approved its wording.
+       scripts/check.py refuses it on the main branch. Replace it with his words, or remove it. -->
+  <p class="unapproved" data-unapproved><b>Placeholder · wording not approved by Wes</b>Free to use, also commercially: print, websites, apps, products, logos. You may change it and share it. Two limits: do not sell the font by itself, and a changed version needs a different name. <a href="OFL.txt">Full licence: SIL OFL 1.1</a></p>
+ </div>
+ <div class="builder">
+  <div class="choices">
+   <div class="plain" id="plain">
+    <a class="text-link" href="WaltzWork-Display.woff2?v=089" download>Whole font for the web · WOFF2 · <data value="WaltzWork-Display.woff2">986 KB</data></a>
+    <a class="text-link" data-current href="WaltzWork-Display-0.89.zip" download>Whole font for desktop · ZIP with TTF and licence · <data value="zip">1.62 MB</data></a>
+    <a class="text-link" href="WaltzWork-Display-Latin.woff2?v=089" download>Basic Latin for the web · WOFF2 · <data value="WaltzWork-Display-Latin.woff2">437 KB</data></a>
+    <p>Choosing characters and axes needs JavaScript. Everything above works without it.</p>
+   </div>
+   <div id="choices" data-release='{"woff2":{"href":"WaltzWork-Display.woff2?v=089","name":"WaltzWork-Display.woff2","bytes":986416,"characters":396},"ttf":{"href":"WaltzWork-Display.ttf?v=089","name":"WaltzWork-Display-0.89.ttf","bytes":4762472,"characters":396},"latin":{"href":"WaltzWork-Display-Latin.woff2?v=089","name":"WaltzWork-Display-Latin.woff2","bytes":436676,"characters":105}}' hidden>
+    <section aria-labelledby="characters-title">
+     <h2 id="characters-title">Characters</h2>
+     <div class="kinds" id="kinds" role="group" aria-labelledby="characters-title">
+      <button type="button" data-scope="all" aria-pressed="true"><b>Everything</b><span>All <data value="characters">396</data> characters</span></button>
+      <button type="button" data-scope="western" aria-pressed="false"><b>Western European</b><span>English, French, German, Spanish and their neighbours</span></button>
+      <button type="button" data-scope="basic" aria-pressed="false"><b>Basic Latin</b><span>A to Z, figures and common punctuation</span></button>
+      <button type="button" data-scope="typed" aria-pressed="false"><b>Only what I type</b><span>A logo or a headline</span></button>
+     </div>
+     <div class="words" id="words-row" hidden>
+      <label for="words">The words to keep</label>
+      <input id="words" type="text" maxlength="200" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type them here">
+      <p>The file holds these characters and the kerning between them. Capitals and small letters both work.</p>
+     </div>
+    </section>
+    <section aria-labelledby="axes-title">
+     <h2 id="axes-title">Axes</h2>
+     <p>Keep an axis variable, or fix it at one value. Every fixed axis makes the file smaller.</p>
+     <div class="sample light">
+      <input id="sample" type="text" value="HEAVY INDUSTRY 0123" maxlength="48" autocomplete="off" spellcheck="false" aria-label="Sample text" aria-describedby="sample-note">
+      <p id="sample-note">Set in Waltz Work at the values below. A variable axis shows at its default. Click the line to type your own.</p>
+     </div>
+     <div id="axes"></div>
+     <p class="shortcuts"><button type="button" class="text-link" id="from-playground" hidden>Use the style from my Playground</button><button type="button" class="text-link" id="fix-all">Fix all: one static style</button><button type="button" class="text-link" id="reset">Reset to everything</button></p>
+    </section>
+    <section aria-labelledby="format-title">
+     <h2 id="format-title">Format</h2>
+     <div class="segments" id="format" role="group" aria-labelledby="format-title"><button type="button" data-format="woff2" aria-pressed="true">Web · WOFF2</button><button type="button" data-format="ttf" aria-pressed="false">Desktop · TTF</button></div>
+    </section>
+   </div>
+  </div>
+  <div class="side">
+   <div class="file light" id="file">
+    <p class="file-label">Your file</p>
+    <p class="file-size" id="size" role="status"><data value="WaltzWork-Display.woff2">986 KB</data></p>
+    <div class="meter" aria-hidden="true"><i id="meter"></i></div>
+    <p class="file-note" id="share">The whole font: every character, every style.</p>
+    <a class="action hot" id="get" href="WaltzWork-Display.woff2?v=089" download>Download ·&nbsp;<data value="WaltzWork-Display.woff2">986 KB</data></a>
+    <dl class="facts">
+     <dt>Characters</dt><dd id="fact-characters"><data value="characters">396</data></dd>
+     <dt>Variable axes</dt><dd id="fact-axes"><data value="axes">6</data> of <data value="axes">6</data></dd>
+     <dt>File</dt><dd id="fact-name">WaltzWork-Display.woff2</dd>
+     <dt>Licence</dt><dd>OFL 1.1, inside the file</dd>
+    </dl>
+   </div>
+   <a class="text-link" id="zip" data-current href="WaltzWork-Display-0.89.zip" download>For desktop apps: ZIP with TTF and licence · <data value="zip">1.62 MB</data></a>
+   <section class="css" id="css-block" aria-labelledby="css-title" hidden>
+    <h2 id="css-title">CSS for this file</h2>
+    <pre><code id="css"></code></pre>
+    <p><button type="button" class="text-link" id="copy-css">Copy CSS</button><span id="copy-status" role="status"></span></p>
+   </section>
+  </div>
+ </div>
+ <p class="older">Earlier releases<a href="WaltzWork-Display-0.88.zip" download>0.88</a><a href="WaltzWork-Display-0.87.zip" download>0.87</a><a href="WaltzWork-Display-0.86.zip" download>0.86</a><a href="WaltzWork-Display-0.85.zip" download>0.85</a><a href="WaltzWork-Display-0.84.zip" download>0.84</a><a href="WaltzWork-Display-0.83.zip" download>0.83</a><a href="WaltzWork-Display-0.82.zip" download>0.82</a><a href="WaltzWork-Display-0.81.zip" download>0.81</a><!-- older --></p>
+</main>
+<footer data-shell class="site-foot pad chapter">
+ <h2>Go deeper</h2>
+ <nav class="directory" aria-label="Explore Waltz Work"><a href="origins.html"><span>Origins <small>Story &amp; photographs</small></span><i aria-hidden="true"></i></a><a href="specimen/"><span>Glyphs <small>Characters &amp; weights</small></span><i aria-hidden="true"></i></a><a href="playground.html"><span>Playground <small>Try the font &amp; copy CSS</small></span><i aria-hidden="true"></i></a><a href="in-use.html"><span>In use <small>Poster collection</small></span><i aria-hidden="true"></i></a></nav>
+ <a class="sign" href="#top"><img src="signature.svg" alt="Waltz Work · Back to top" width="750" height="102" loading="lazy"></a>
+ <div class="foot"><span>Waltz Work Display · v0.89</span><a class="text-link" href="WaltzWork-Display.woff2?v=089" download>Webfont · 986 KB</a><a class="text-link" href="WaltzWork-Display.ttf?v=089" download="WaltzWork-Display-0.89.ttf">Variable TTF · 4.76 MB</a></div>
+</footer>
+</body>
+</html>
