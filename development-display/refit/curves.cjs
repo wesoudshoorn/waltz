@@ -102,6 +102,7 @@ let nested=0;
 ctx.__restart=()=>{if(nested)return;nextId=0;strokes=0;lines=[];samples=[];indexed=-1};
 // Letters trimmed to the cap height get their flat ends from the trim, not from a stroke.
 ctx.__clip=w=>{for(const y of [0,100])lines.push({name:strokes+':'+(y?'foot':'head'),a:[-100,y],b:[w+100,y],reach:0,trim:true})};
+ctx.__sides=w=>{for(const x of [0,w])lines.push({name:strokes+':'+(x?'right':'left'),a:[x,-100],b:[x,200],reach:0,trim:true});ctx.__clip(w)};
 ctx.__mark=()=>{nested++;return [samples.length,lines.length]};
 ctx.__move=([a,b],k,dx,dy)=>{nested--;const m=moved(k,dx,dy);samples=samples.slice(0,a).concat(samples.slice(a).map(m.sample));lines=lines.slice(0,b).concat(lines.slice(b).map(m.line));indexed=-1};
 // Clipper rounds to 0.01 and re-intersects inner edges, which slides a shallow corner by up to about 0.1.
@@ -121,6 +122,7 @@ const patches={
   [" if(th<.15)return;\n"," if(th<.15)return;__merge(points,closed);\n"],
   [" let co=new C.ClipperOffset(3,.1),result=[];"," __reg(points,th,closed);let co=new C.ClipperOffset(3,.1),result=[];"],
   [" if(trim)result=boolean("," if(trim)__clip(w);if(trim)result=boolean("],
+  ["||'KZ17'.includes(c))shape=boolean(shape,","||'KZ17'.includes(c))__sides(w),shape=boolean(shape,"],
   ["let pts=arc(x,y,d/2,0,360);","let pts=arc(x,y,d/2,0,360);__merge(pts,true);__reg(pts,0,true);"],
   ["add(c==='6'?pts:pts.map(([x,y])=>[w-x,100-y]))","add(c==='6'?pts:__map(pts,([x,y])=>[w-x,100-y]))"]],
  'accents.js':[
@@ -164,6 +166,8 @@ function arcPrimitive(e,first,last){
  // stretch that runs forward and that the mask showed is part of the letter.
  let lo=-9,hi=9,loops=false;{
   const N=48,ahead=[],q=Array.from({length:N+1},(_,i)=>at(i/N));for(let i=0;i<N;i++){const v=[q[i+1].p[0]-q[i].p[0],q[i+1].p[1]-q[i].p[1]];ahead.push(dot(v,q[i].d)>-1e-4?Math.hypot(...v):-1)}
+  // A tiny turn-back in the middle (the inside of a tight breve) is only a pinch: the edge runs through it.
+  {const step=q.slice(1).map((p,i)=>Math.sqrt(dist2(p.p,q[i].p))),all=step.reduce((a,b)=>a+b,0);for(let i=1;i<N;i++)if(ahead[i]<0&&ahead[i-1]>=0){let k=i,back=0;while(k<N&&ahead[k]<0)back+=step[k++];if(k<N&&back<all*.08)for(let j=i;j<k;j++)ahead[j]=0;i=k}}
   if(ahead.includes(-1)&&first!==last){loops=true;const x=Math.min(f(first/e.tag.a.n),f(last/e.tag.a.n)),y=Math.max(f(first/e.tag.a.n),f(last/e.tag.a.n));let best=-1;
    for(let i=0;i<N;){if(ahead[i]<0){i++;continue}let k=i,sum=0;while(k<N&&ahead[k]>=0){if((k+1)/N>x&&k/N<y)sum+=ahead[k];k++}
     if(sum>best){best=sum;lo=i?i/N:-9;hi=k<N?k/N:9}i=k}}}
@@ -225,7 +229,7 @@ function edgeNames(p,q){
 }
 // Does this arc carry on smoothly from the straight before it (end 0) or into the one after it (end 1)?
 function flows(e,o,end){if(o.arc||!o.on.length)return false;const l=Math.sqrt(dist2(o.a,o.b)),q=arcPrimitive(e.arc,0,0).at(end),z=end?o.a:o.b;
- return l>.5&&dist2(q.p,z)<.02&&bend(q.d,[(o.b[0]-o.a[0])/l,(o.b[1]-o.a[1])/l])<5}
+ return l>.5&&dist2(q.p,z)<.3&&bend(q.d,[(o.b[0]-o.a[0])/l,(o.b[1]-o.a[1])/l])<5}
 // The merged polygon is only a mask: which source edges are exposed, in what order.
 function structure(poly,t,opt,tips){
  const v=poly.map(q=>[q.X/100,q.Y/100]),n=v.length,tags=v.map(p=>lookup(p[0],p[1]));
@@ -241,7 +245,13 @@ function structure(poly,t,opt,tips){
  for(const e of list)if(!e.arc){e.on=edgeNames(e.a,e.b);if(!e.on.length&&e.len<.45)e.drop=true;if(e.len<.015)e.drop=true}
  // The first bit of an arc is nearly in line with the straight before it. Its angle says which it is.
  list.forEach((e,j)=>{
-  if(e.arc||!e.on.length||e.len<.2)return;const d=[e.b[0]-e.a[0],e.b[1]-e.a[1]],lean=v=>{const x=bend(v,d);return Math.min(x,180-x)},off=Math.min(...e.on.map(l=>lean([l.b[0]-l.a[0],l.b[1]-l.a[1]])));if(off<2.5)return;
+  if(e.arc)return;
+  if(e.len>.03&&e.len<.2){ // too short for an angle: an arc's first sample, then a sharp corner
+   const p=list[(j+n-1)%n],q=list[(j+1)%n],v=o=>[o.b[0]-o.a[0],o.b[1]-o.a[1]];
+   for(const [at,o,z,way] of [[j,p,q,1],[(j+1)%n,q,p,-1]]){if(o.arc||!o.on?.length||o.len<1||z.len<1||bend(v(o),v(z))<95)continue;
+    const t=tags[at].find(t=>t.off<.05&&(!t.i||t.i===t.a.n)&&chord(t,t.i?-1:1));if(!t)continue;
+    e.arc={tag:t,label:t.a.id+'/'+t.s,dir:(t.i?-1:1)*way,from:t.i,to:t.i};e.tail=true;e.drop=false;return}}
+  if(!e.on.length||e.len<.2)return;const d=[e.b[0]-e.a[0],e.b[1]-e.a[1]],lean=v=>{const x=bend(v,d);return Math.min(x,180-x)},off=Math.min(...e.on.map(l=>lean([l.b[0]-l.a[0],l.b[1]-l.a[1]])));if(off<2.5)return;
   for(const [at,far,way] of [[j,e.b,1],[(j+1)%n,e.a,-1]])for(const t of tags[at]){
    if(t.off>.03||t.i&&t.i!==t.a.n)continue;const step=t.i?-1:1,o=chord(t,step);if(!o)continue;
    const v=[o.x-t.x,o.y-t.y],w=[far[0]-t.x,far[1]-t.y];if(dot(v,w)<=0||lean(v)>off/3)continue;
@@ -326,7 +336,7 @@ function structure(poly,t,opt,tips){
   if(closeX&&!Y.arc){const k=Y.near(endX.p),q=Y.at(k);if(dist2(q.p,endX.p)<.03&&bend(endX.d,q.d)<7){e.end=1;f.start=k;e.joint=null;return}}
   if(closeY&&!X.arc){const k=X.near(startY.p),q=X.at(k);if(dist2(q.p,startY.p)<.03&&bend(startY.d,q.d)<7){f.start=0;e.end=k;e.joint=null;return}}
   // A curve that ends at a sharp corner runs on straight to it. The corner is where the mask has it.
-  const past=(Z,end)=>{if(!Z.arc||Z.arc.sweep===360||!(end?Z.hi>1&&Z.last===1:Z.lo<0&&Z.first===0))return false;const o=Z.at(end),v=[guess[0]-o.p[0],guess[1]-o.p[1]];return Math.hypot(...v)>.3&&dot(v,o.d)*(end?1:-1)>.95*Math.hypot(...v)};
+  const past=(Z,end)=>{if(!Z.arc||Z.arc.sweep===360||!(end?Z.hi>1:Z.lo<0))return false;const o=Z.at(end),v=[guess[0]-o.p[0],guess[1]-o.p[1]];return Math.hypot(...v)>.3&&dot(v,o.d)*(end?1:-1)>.8*Math.hypot(...v)};
   const beyond=[past(X,1),past(Y,0)];if(beyond[0])X.tip[1]=guess;if(beyond[1])Y.tip[0]=guess;
   const z=beyond[0]&&beyond[1]?{s:X.near(guess),t:Y.near(guess),p:guess}:meet(X,Y,guess);
   if(z){e.end=z.s;f.start=z.t;e.joint={p:z.p}}else{e.end=X.near(guess);f.start=Y.near(guess);e.joint={p:guess}}
@@ -343,7 +353,6 @@ function structure(poly,t,opt,tips){
  });
  run.forEach((e,i)=>{
   if(!e.joint)return;const f=run[(i+1)%m],{p:V,c}=e.joint;
-  if(process.env.DBG)console.error(e.X.names+'',f.X.names+'','V',V+'','post',c.post+'','k',f.X.near(c.post),'lo',f.X.lo,f.X.hi,'first',f.X.first,f.X.last,'st',f.start,'tip',f.X.tip+'');
   if(c.setback<=.02){e.joint.pts=[V,V,V];return}
   const s=e.X.near(c.pre),k=f.X.near(c.post);e.joint.s=s;e.joint.k=k;
   const A=e.X.at(s),B=f.X.at(k);const q=control(A,B);e.joint.pts=[A.p,dist2(q,V)<.25*c.setback**2?q:V,B.p];
