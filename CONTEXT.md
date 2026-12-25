@@ -14,6 +14,7 @@ Written 26 December 2026. The open work is tracked as
 |---|---|
 | **Live** | Display **0.89**, from `main`, at https://waltz-work.w-oudshoorn.workers.dev (Cloudflare Worker `waltz-work`) |
 | **Staged, not published** | Display **0.90** on the branch `refit`. The whole font redrawn with smooth curves. Web font 589,476 bytes, 40.2% below 0.89. It still has open faults; see the issues |
+| **Work in progress** | `refit` moved past `d5a8b27` on 26 December 2026 (to `7b7c9fa`), with fixes for the nicks, the thin waists and `⑭`. Its first commit says "not ready to release", and nobody has checked those fixes yet. The preview still shows `d5a8b27` |
 | **Preview of 0.90** | https://font-090-waltz-work.w-oudshoorn.workers.dev, built from `refit` at `d5a8b27`. A Cloudflare preview version: it can be removed at any time and is not production |
 | **Parked** | The branch `download-builder`: a Download page that cuts a smaller font file in the browser, and "This style" in the Playground. Built and checked. It waits for the designer's approval and must not be merged or deployed before that |
 
@@ -23,13 +24,41 @@ Written 26 December 2026. The open work is tracked as
 |---|---|---|
 | `main` | The live site and Display 0.89 | [README](README.md) |
 | `refit` | The rebuild with curves, staged as 0.90 | [`development-display/refit/SPEC.md`](https://github.com/wesoudshoorn/waltz/blob/refit/development-display/refit/SPEC.md) |
-| `harness` | The referee: an independent check that a rebuild did not make anything worse | [`harness/SPEC.md`](https://github.com/wesoudshoorn/waltz/blob/harness/harness/SPEC.md) |
+| `harness` | The referee: an independent check that a rebuild did not make anything worse. Fully pushed and self-contained, so the checking travels whether or not the font work lands | [`harness/SPEC.md`](https://github.com/wesoudshoorn/waltz/blob/harness/harness/SPEC.md) |
 | `wesoudshoorn/symbol-clearance` | Ten symbols redrawn. Already merged into `refit` | the `refit` SPEC, "The merge with the symbol branch" |
 | `download-builder` | The Download page and the Playground export | its README, "The fonts" |
 | `repro-check`, `wesoudshoorn/bezier-outlines` | Earlier experiments, kept for reference | — |
 
 The two SPEC files are the working rules of the rebuild. They are written as handovers and
 are kept up to date on their own branches. Read them before touching an outline.
+
+## The referee, in short
+
+The referee lives on `harness` and needs nothing from the other branches but the fonts it
+compares. The full instructions are in [`harness/SPEC.md`](https://github.com/wesoudshoorn/waltz/blob/harness/harness/SPEC.md).
+
+| Command | What it answers | Compares with |
+|---|---|---|
+| `harness/jags` | Is the new build jagged where the release is smooth? Run this one first | the font you pass, use 0.89 |
+| `harness/check` | Is it the same typeface, row by row? | 0.88 |
+| `harness/inspect` | What changed, glyph by glyph? | 0.88 |
+| `harness/selftest` | Does the referee itself still work? It plants damage and checks each case | 0.88 plus damage |
+
+Four things that cost an hour if nobody tells you:
+
+- **It is proven from a fresh clone.** The referee's own run of `harness/selftest` from a new
+  clone had all 35 cases behave as intended, at `87162cb` and again at `9ca85cf`. This is the
+  only part of the project whose readiness for another machine has been shown, not assumed.
+- **Only on macOS so far.** Before you trust a verdict on Linux, run `harness/selftest` there.
+- **`harness/check` fails on the live 0.89 as well.** It demands 0.88 to within 2 units, and
+  0.89 changed kerning and names after 0.88. So a FAIL alone means nothing, and the live font
+  is not broken. Run it on 0.89 and on the new build, and compare the rows.
+- **`check` and `inspect` keep one fault per glyph**, the largest. A clean row does not mean a
+  clean glyph, and two lists cannot show a regression: measure both builds at the same spot.
+
+On the staged `d5a8b27` a whole-font `jags` run exists: 478 places, 224 of them judged by eye
+(`harness/verdicts/jags-d5a8b27.json` on `harness`). The rest, mostly hits on the redrawn
+symbols, were not looked at. No `inspect` run exists for it.
 
 ## Where to find things
 
@@ -61,7 +90,8 @@ are kept up to date on their own branches. Read them before touching an outline.
 - In the `fd0098a` list the groups are the machine's proposal and **nobody has reviewed them**:
   69 ours, 17 small, 8 theirs. The jump from 8 to 69 is a change of rule, not of the font:
   after 25 December a new nick counts as a fault however small it is.
-- Both lists compare with 0.88. No list exists yet for `d5a8b27`, the staged 0.90.
+- Both lists compare with 0.88. Neither covers `d5a8b27`, the staged 0.90; for that commit only
+  the `jags` run above exists.
 - The `picture` column in the `fd0098a` list names files that are not checked in. See "Left out".
 - **Each list keeps one row per glyph**, at the place where that glyph differs most. A second
   fault in the same glyph is not low in the list; it is not in the list. The nick in the
