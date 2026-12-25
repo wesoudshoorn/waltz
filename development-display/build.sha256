@@ -8,4 +8,4 @@
 # before the outline matcher was made independent of the machine (align.c),
 # and no machine we tried gives its 8. Empty this list at the next release.
 # allow: eight,eight.beam
-2ea28d9f0f72c347c0f6c81f4531c9c9b9ef65bc31ddee91d24ba13195004fd9  WaltzWork-Display.ttf
+8e84ceee8f8c1e6816a38b3ca487fa256a3cc85d52c28343bbe66c8d9b9ab3b8  WaltzWork-Display.ttf
