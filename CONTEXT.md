@@ -1,0 +1,224 @@
+# Context: where things are, and what was decided
+
+This file is for someone who opens the repository with no history. It says where the
+research, the fault lists and the decisions live, and what state the work is in. The
+[README](README.md) covers the site, the fonts, the licence and the release notes; this
+file does not repeat them.
+
+Written 26 December 2026. The open work is tracked as
+[GitHub issues](https://github.com/wesoudshoorn/waltz/issues); the list is at the end.
+
+## State of the work
+
+| | |
+|---|---|
+| **Live** | Display **0.89**, from `main`, at https://waltz-work.w-oudshoorn.workers.dev (Cloudflare Worker `waltz-work`) |
+| **Staged, not published** | Display **0.90** on the branch `refit`. The whole font redrawn with smooth curves. Web font 589,476 bytes, 40.2% below 0.89. It still has open faults; see the issues |
+| **Work in progress** | `refit` moved past `d5a8b27` on 26 December 2026 (to `7b7c9fa`), with fixes for the nicks, the thin waists and `⑭`. Its first commit says "not ready to release", and nobody has checked those fixes yet. The preview still shows `d5a8b27` |
+| **Preview of 0.90** | https://font-090-waltz-work.w-oudshoorn.workers.dev, built from `refit` at `d5a8b27`. A Cloudflare preview version: it can be removed at any time and is not production |
+| **Parked** | The branch `download-builder`: a Download page that cuts a smaller font file in the browser, and "This style" in the Playground. Built and checked. It waits for the designer's approval and must not be merged or deployed before that |
+
+## Branches
+
+| Branch | What it holds | Read first |
+|---|---|---|
+| `main` | The live site and Display 0.89 | [README](README.md) |
+| `refit` | The rebuild with curves, staged as 0.90 | [`development-display/refit/SPEC.md`](https://github.com/wesoudshoorn/waltz/blob/refit/development-display/refit/SPEC.md) |
+| `harness` | The referee: an independent check that a rebuild did not make anything worse. Fully pushed and self-contained, so the checking travels whether or not the font work lands | [`harness/SPEC.md`](https://github.com/wesoudshoorn/waltz/blob/harness/harness/SPEC.md) |
+| `wesoudshoorn/symbol-clearance` | Ten symbols redrawn. Already merged into `refit` | the `refit` SPEC, "The merge with the symbol branch" |
+| `download-builder` | The Download page and the Playground export | its README, "The fonts" |
+| `repro-check`, `wesoudshoorn/bezier-outlines` | Earlier experiments, kept for reference | — |
+
+The two SPEC files are the working rules of the rebuild. They are written as handovers and
+are kept up to date on their own branches. Read them before touching an outline.
+
+## The referee, in short
+
+The referee lives on `harness` and needs nothing from the other branches but the fonts it
+compares. The full instructions are in [`harness/SPEC.md`](https://github.com/wesoudshoorn/waltz/blob/harness/harness/SPEC.md).
+
+| Command | What it answers | Compares with |
+|---|---|---|
+| `harness/jags` | Is the new build jagged where the release is smooth? Run this one first | the font you pass, use 0.89 |
+| `harness/check` | Is it the same typeface, row by row? | 0.88 |
+| `harness/inspect` | What changed, glyph by glyph? | 0.88 |
+| `harness/selftest` | Does the referee itself still work? It plants damage and checks each case | 0.88 plus damage |
+
+Four things that cost an hour if nobody tells you:
+
+- **It is proven from a fresh clone.** The referee's own run of `harness/selftest` from a new
+  clone had all 35 cases behave as intended, at `87162cb` and again at `9ca85cf`. This is the
+  only part of the project whose readiness for another machine has been shown, not assumed.
+- **Only on macOS so far.** Before you trust a verdict on Linux, run `harness/selftest` there.
+- **`harness/check` fails on the live 0.89 as well.** It demands 0.88 to within 2 units, and
+  0.89 changed kerning and names after 0.88. So a FAIL alone means nothing, and the live font
+  is not broken. Run it on 0.89 and on the new build, and compare the rows.
+- **`check` and `inspect` keep one fault per glyph**, the largest. A clean row does not mean a
+  clean glyph, and two lists cannot show a regression: measure both builds at the same spot.
+
+On the staged `d5a8b27` a whole-font `jags` run exists: 478 places, 224 of them judged by eye
+(`harness/verdicts/jags-d5a8b27.json` on `harness`). The rest, mostly hits on the redrawn
+symbols, were not looked at. No `inspect` run exists for it.
+
+## Where to find things
+
+| What | Where | What it is for |
+|---|---|---|
+| Research into the rolling marks | [`lab/walzzeichen-research.md`](lab/walzzeichen-research.md) | The history and the evidence behind the lettering: who rolled it, when, and what each mark means |
+| Reference photographs | [`lab/source/beam.png`](lab/source/beam.png), [`lab/source/refs/`](lab/source/refs) | The twelve photographs of the original marks |
+| Brief for the photographs | [`lab/research/REFERENCE-PACK-BRIEF.md`](lab/research/REFERENCE-PACK-BRIEF.md) | What each photograph shows, and which to trust for what. Other files in `lab/` cite it |
+| Measurements and identification | [`lab/research/`](lab/research) | What the lettering is and when it dates from, and the proportions measured from the flattened photograph |
+| Survey of font download pages | [`record/research/font-download-patterns.md`](record/research/font-download-patterns.md) | How fourteen foundries offer a download. The basis for the Download page |
+| Fault list, rebuild at `536477e` | [`record/inspection/refit-536477e/`](record/inspection/refit-536477e) | `index.html` is the inspection page with a picture per fault (open it in a browser). `faults.csv` has the exact setting of each of the 98 faults. `eye-verdicts.json` is what a person saw for each |
+| Fault list, rebuild at `fd0098a` | [`record/inspection/refit-fd0098a/`](record/inspection/refit-fd0098a) | `faults.csv` and `faults.json`: 94 faults with settings. `changed-glyphs.json`: the 159 glyphs that changed since `536477e`. **Not reviewed by eye**; see below |
+| Pictures that carry a decision | [`record/decisions/`](record/decisions/README.md) | 32 comparison pictures, each with what was decided on it |
+| Download page mockup | [`record/design/download-page-mockup-v3.html`](record/design/download-page-mockup-v3.html) | The sketch that waits for approval |
+| Logo, round five | [`record/design/logo-round-5.html`](record/design/logo-round-5.html) | The stripped-back set. A direction is chosen; no logo is picked |
+| Outline audit | [`record/reports/outline-audit.html`](record/reports/outline-audit.html) | What was done to the font up to 0.89, and a verdict on the quality of the outlines |
+| Winding of the symbols | [`record/reports/symbols-winding.html`](record/reports/symbols-winding.html) | The check that the redrawn symbols hold their winding (which side is ink) in all 960 cases |
+| Release notes | [README, "Review notes from the author"](README.md#review-notes-from-the-author) | What changed in each release |
+
+### How to read the two fault lists
+
+- Each row has the glyph, the exact setting (weight, width, roundness, crossbar, hand, slant),
+  the place in the glyph, the size in font units, and whether 0.88 has the same fault.
+- The `group` column is a label: `ours` (a fault of the rebuild), `look` (needs a person),
+  `small`, `theirs` (0.88 is the defective one).
+- In the `536477e` list the groups are 8 ours, 11 look, 72 small, 7 theirs. A person looked at 84 of
+  the 98 rows (`eye-verdicts.json`). The other 14, all small edges that double back, carry the
+  machine's label only.
+- In the `fd0098a` list the groups are the machine's proposal and **nobody has reviewed them**:
+  69 ours, 17 small, 8 theirs. The jump from 8 to 69 is a change of rule, not of the font:
+  after 25 December a new nick counts as a fault however small it is.
+- Both lists compare with 0.88. Neither covers `d5a8b27`, the staged 0.90; for that commit only
+  the `jags` run above exists.
+- The `picture` column in the `fd0098a` list names files that are not checked in. See "Left out".
+- **Each list keeps one row per glyph**, at the place where that glyph differs most. A second
+  fault in the same glyph is not low in the list; it is not in the list. The nick in the
+  counter tip of narrow `Ø` at 450/80/0 has no row in either list, and the designer found it
+  by eye. So a list is where to start looking, never proof that the rest is clean. See
+  [#1](https://github.com/wesoudshoorn/waltz/issues/1).
+
+## Rulings that hold
+
+These were made by Wes Oudshoorn, the designer. Do not reopen them on the strength of a number.
+
+1. **The brief for the rebuild:** make the typeface smaller, simpler and cleaner without
+   changing its core.
+2. **Clean shapes win.** Where 0.88 has a small ledge and the curves are clean, the curves
+   stay (25 December 2026).
+3. **No new jagged edges.** A nick, step or jag that the rebuild adds is a defect, however
+   small in units (25 December 2026).
+4. **The waist of `8` and `3` pinching to a point at thin weights is a defect** (26 December 2026).
+5. **`⑭` goes back to its full height** (26 December 2026).
+6. **Order of judgement:** what people see first, then smoothness, then character. Distance
+   from a reference is printed and never ranks. Judge shapes filled, in a browser, with the
+   web fonts the site serves. A fault list does not replace looking: it holds one fault per
+   glyph.
+7. **What may be claimed for 0.90:** about 40% smaller, with several faults fixed. Not "more
+   accurate".
+8. **Every path that makes a font file** writes the copyright, the licence, the licence URL
+   and `fsType` 0. `scripts/check-fonts.mjs` enforces it.
+9. **The name "Waltz Work"** is a Reserved Font Name under the OFL. Whether a cut-down file
+   may keep the name is an open question with the designer.
+
+## Left out, and how to get it back
+
+The repository is kept lean on purpose. `record/` adds about 9 MB. These were left out:
+
+| Left out | Size | Why | How to get it back |
+|---|---|---|---|
+| The pictures of the `fd0098a` fault list | 9 MB | Regenerable | On `harness`: build or fetch the font of `fd0098a`, then `harness/inspect <font> --out harness/out/refitfd --curved auto`. The steps are in `harness/SPEC.md` |
+| Loose pictures of the `536477e` list | 6 MB | The same pictures are inside `index.html` | Open the page |
+| The referee's measurement caches | 25 MB each | Regenerable | Any `harness/inspect` run rebuilds them |
+| Built fonts from CI runs | — | GitHub deletes them after a while | The build gives the same bytes on every machine (`build.sha256`). Rebuild from the commit |
+| Screenshots of foundry sites | 3 MB | Other people's pages | The survey names each page |
+| Logo rounds one to four | 3 MB | Superseded by round five | — |
+| Working plans and one-off scripts | 0.3 MB | Superseded by the SPEC files | — |
+| Screenshots of the site | 60 MB | The site itself is in `dist/` | Serve `dist/` and look |
+
+The README lists two more, both older: the audio masters and the UFO masters.
+
+## Running this from a fresh clone
+
+**The checks need nothing but Python 3 and Node.** A new clone of `main` passes all six
+(tried on 26 December 2026):
+
+```sh
+python3 scripts/check.py
+python3 development-display/shell.py --check
+node development-display/check-site.cjs
+node scripts/check-beam.cjs
+node development-display/check-pairs.cjs
+node scripts/check-fonts.mjs
+```
+
+**Building the font needs more**, and CI is the reference for it
+(`.github/workflows/`): Python 3.12, Node 24, the libraries in
+`development-display/requirements.txt`, and HarfBuzz 8.3.0, which Ubuntu 24.04 installs.
+Two things are loose: `numpy` and `scipy` have no pinned version there.
+
+**Deploying needs access to one Cloudflare account, and nothing in a clone gives it.** This
+is the first thing a cloud agent will hit.
+
+- The command is `npx wrangler@4.107.1 deploy`, from the repository root. It publishes `dist/`
+  to the Worker `waltz-work`, which is production. 4.107.1 is the version every deploy so far
+  was made with; use it, so a new Wrangler cannot change the result unnoticed.
+- Until now Wrangler was logged in by hand on one machine. A clone has no login. Without a
+  browser, Wrangler reads two environment variables instead: `CLOUDFLARE_API_TOKEN` and
+  `CLOUDFLARE_ACCOUNT_ID`.
+- The token must belong to the account that owns the Worker `waltz-work`, and may edit
+  Workers scripts there (Cloudflare's token template "Edit Cloudflare Workers" does that).
+  The owner of the account makes it and hands it over as a secret of the environment.
+  **Never write the token or the account id into a file here.** The repository is public.
+- To check access without changing anything: `npx wrangler@4.107.1 whoami`, then
+  `npx wrangler@4.107.1 deployments status`.
+- To show a build without publishing it:
+  `npx wrangler@4.107.1 versions upload --preview-alias <name>`. That is how the 0.90 preview
+  was made. It gets its own address and leaves production alone.
+- A custom domain or a DNS change is not part of a deploy and needs the designer.
+- After a deploy, read the result from the live site. Do not trust the command's output.
+
+**Pushing needs access too:** write access to `wesoudshoorn/waltz` on GitHub.
+
+**Screenshots** were made with a headless Chrome on one machine. No tool for them is in the
+repository; any browser that can save a 2x screenshot will do.
+
+No tracked file on `main`, `refit`, `harness` or `download-builder` refers to a path on a
+particular machine.
+
+## Open work
+
+Tracked as GitHub issues, written so that someone with no history can act on them. Labels:
+`0.90`, `outline`, `release-blocker`, `needs-designer`, `site`, `method`. The ones that must
+close before 0.90 is published are in the milestone
+[Display 0.90](https://github.com/wesoudshoorn/waltz/milestone/1).
+
+**The font**
+
+| | |
+|---|---|
+| [#2](https://github.com/wesoudshoorn/waltz/issues/2) | `8` and `3`: the waist pinches to a point at thin weights |
+| [#3](https://github.com/wesoudshoorn/waltz/issues/3) | Heavy `Ą`: a nib on the tail, new in `fd0098a` (the beam `Ø` half is withdrawn) |
+| [#4](https://github.com/wesoudshoorn/waltz/issues/4) | Two nicks: the leg of `Ą` and the counter tip of narrow `Ø` |
+| [#5](https://github.com/wesoudshoorn/waltz/issues/5) | `Œ`: the bottom notch is 11 to 13 units too deep |
+| [#6](https://github.com/wesoudshoorn/waltz/issues/6) | `⑭` lost 10% of its height at 1000/80 and gained no room: undo the shrink |
+| [#7](https://github.com/wesoudshoorn/waltz/issues/7) | 72 small construction faults in the rebuild, listed with their settings |
+| [#8](https://github.com/wesoudshoorn/waltz/issues/8) | Kerning in 0.90: measured again on the new outlines, not yet proofed by eye |
+| [#9](https://github.com/wesoudshoorn/waltz/issues/9) | Ten symbols are still polygons: turn them into curves |
+| [#10](https://github.com/wesoudshoorn/waltz/issues/10) | Publish Display 0.90: the steps, and what blocks them |
+| [#14](https://github.com/wesoudshoorn/waltz/issues/14) | Beam `Ĺ` `Ļ` `Ľ` have no return where the plain beam `L` has one: bug or intent? |
+
+**The site**
+
+| | |
+|---|---|
+| [#11](https://github.com/wesoudshoorn/waltz/issues/11) | Download page: three decisions needed before it can ship |
+| [#12](https://github.com/wesoudshoorn/waltz/issues/12) | Move the site to `waltz.works` once the domain is registered |
+| [#13](https://github.com/wesoudshoorn/waltz/issues/13) | Logo: pick one from the stripped-back set |
+
+**The method**
+
+| | |
+|---|---|
+| [#1](https://github.com/wesoudshoorn/waltz/issues/1) | Method: a fault list shows one fault per glyph, and distance must never rank |

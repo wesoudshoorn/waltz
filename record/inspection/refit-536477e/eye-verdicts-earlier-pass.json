@@ -1,0 +1,390 @@
+{
+ "uni1E9E": {
+  "bucket": "ours",
+  "note": "A square bite is cut out where the diagonal meets the lower bowl. Obvious at heading size. 0.88 has only a small jog there, and the drawing turns that corner smoothly."
+ },
+ "OE": {
+  "bucket": "ours",
+  "note": "The notch on the top bar is replaced by a long slope."
+ },
+ "OE.mono": {
+  "bucket": "ours",
+  "note": "The notch on the top bar is replaced by a long slope."
+ },
+ "question": {
+  "bucket": "ours",
+  "note": "A stray square step sits on the end of the hook."
+ },
+ "Ccedilla": {
+  "bucket": "ours",
+  "note": "A square bite is missing from the lower left corner."
+ },
+ "comma": {
+  "bucket": "ours",
+  "note": "A notch is bitten out of the head of the comma. Semicolon and quotes share the shape."
+ },
+ "uni0122": {
+  "bucket": "ours",
+  "note": "A step in the lower right corner of the G."
+ },
+ "sterling": {
+  "bucket": "ours",
+  "note": "The top bowl sits about 12 units lower than 0.88 and the drawing."
+ },
+ "at": {
+  "bucket": "ours",
+  "note": "The outer ring moves about 10 units when the crossbar is lowered. 0.88 matches the drawing."
+ },
+ "uni20BF": {
+  "bucket": "ours",
+  "note": "A sharp inner corner is now rounded off. 0.88 matches the drawing."
+ },
+ "uni2116": {
+  "bucket": "ours",
+  "note": "A sharp inner corner is now rounded off. 0.88 matches the drawing."
+ },
+ "ampersand": {
+  "bucket": "ours",
+  "note": "The bottom of a curve is pulled into a sharper point, about 9 units."
+ },
+ "infinity": {
+  "bucket": "ours",
+  "note": "The bottom of a curve is pulled into a sharper point, about 9 units."
+ },
+ "two": {
+  "bucket": "ours",
+  "note": "A small step appears at the lower left of the 2."
+ },
+ "two.beam": {
+  "bucket": "ours",
+  "note": "A small step appears at the lower left of the 2."
+ },
+ "registered": {
+  "bucket": "small",
+  "note": "A corner is rounded or shifted 6 to 8 units. You need the zoom to see it."
+ },
+ "registered.mono": {
+  "bucket": "small",
+  "note": "A corner is rounded or shifted 6 to 8 units. You need the zoom to see it."
+ },
+ "uni2116.mono": {
+  "bucket": "small",
+  "note": "A corner is rounded or shifted 6 to 8 units. You need the zoom to see it."
+ },
+ "uni20BA": {
+  "bucket": "small",
+  "note": "A corner is rounded or shifted 6 to 8 units. You need the zoom to see it."
+ },
+ "Euro": {
+  "bucket": "small",
+  "note": "A corner is rounded or shifted 6 to 8 units. You need the zoom to see it."
+ },
+ "Obreve.beam": {
+  "bucket": "small",
+  "note": "A corner is rounded or shifted 6 to 8 units. You need the zoom to see it."
+ },
+ "cent": {
+  "bucket": "small",
+  "note": "A corner is rounded or shifted 6 to 8 units. You need the zoom to see it."
+ },
+ "Aogonek": {
+  "bucket": "small",
+  "note": "A tiny loop (about 10 units) sticks out where the hook joins: a real construction bug, about 1px at 300px."
+ },
+ "Aogonek.v1": {
+  "bucket": "small",
+  "note": "A tiny loop (about 10 units) sticks out where the hook joins: a real construction bug, about 1px at 300px."
+ },
+ "Aogonek.v2": {
+  "bucket": "small",
+  "note": "A tiny loop (about 10 units) sticks out where the hook joins: a real construction bug, about 1px at 300px."
+ },
+ "Aogonek.beam": {
+  "bucket": "small",
+  "note": "A tiny loop (about 10 units) sticks out where the hook joins: a real construction bug, about 1px at 300px."
+ },
+ "Aogonek.beam.v1": {
+  "bucket": "small",
+  "note": "A tiny loop (about 10 units) sticks out where the hook joins: a real construction bug, about 1px at 300px."
+ },
+ "Uogonek": {
+  "bucket": "small",
+  "note": "A tiny loop (about 10 units) sticks out where the hook joins: a real construction bug, about 1px at 300px."
+ },
+ "Uogonek.beam": {
+  "bucket": "small",
+  "note": "A tiny loop (about 10 units) sticks out where the hook joins: a real construction bug, about 1px at 300px."
+ },
+ "Eogonek": {
+  "bucket": "small",
+  "note": "A tiny loop (about 10 units) sticks out where the hook joins: a real construction bug, about 1px at 300px."
+ },
+ "Eogonek.v1": {
+  "bucket": "small",
+  "note": "A tiny loop (about 10 units) sticks out where the hook joins: a real construction bug, about 1px at 300px."
+ },
+ "Iogonek": {
+  "bucket": "small",
+  "note": "A tiny loop (about 10 units) sticks out where the hook joins: a real construction bug, about 1px at 300px."
+ },
+ "Iogonek.v1": {
+  "bucket": "small",
+  "note": "A tiny loop (about 10 units) sticks out where the hook joins: a real construction bug, about 1px at 300px."
+ },
+ "Otilde": {
+  "bucket": "small",
+  "note": "A tiny loop or nick on the tilde."
+ },
+ "Otilde.beam": {
+  "bucket": "small",
+  "note": "A tiny loop or nick on the tilde."
+ },
+ "Atilde": {
+  "bucket": "small",
+  "note": "A tiny loop or nick on the tilde."
+ },
+ "Scedilla": {
+  "bucket": "small",
+  "note": "An edge doubles back on itself over a unit or two. Invisible, but a real construction bug."
+ },
+ "Ubreve.beam": {
+  "bucket": "small",
+  "note": "An edge doubles back on itself over a unit or two. Invisible, but a real construction bug."
+ },
+ "zero": {
+  "bucket": "small",
+  "note": "An edge doubles back on itself over a unit or two. Invisible, but a real construction bug."
+ },
+ "U.beam": {
+  "bucket": "small",
+  "note": "An edge doubles back on itself over a unit or two. Invisible, but a real construction bug."
+ },
+ "degree": {
+  "bucket": "small",
+  "note": "An edge doubles back on itself over a unit or two. Invisible, but a real construction bug."
+ },
+ "O": {
+  "bucket": "small",
+  "note": "An edge doubles back on itself over a unit or two. Invisible, but a real construction bug."
+ },
+ "Uring.beam": {
+  "bucket": "small",
+  "note": "An edge doubles back on itself over a unit or two. Invisible, but a real construction bug."
+ },
+ "P.beam": {
+  "bucket": "small",
+  "note": "An edge doubles back on itself over a unit or two. Invisible, but a real construction bug."
+ },
+ "threequarters": {
+  "bucket": "small",
+  "note": "An edge doubles back on itself over a unit or two. Invisible, but a real construction bug."
+ },
+ "onehalf": {
+  "bucket": "small",
+  "note": "An edge doubles back on itself over a unit or two. Invisible, but a real construction bug."
+ },
+ "O.beam": {
+  "bucket": "theirs",
+  "note": "0.88 has a flat lump inside the counter. The curves follow the drawing and remove it."
+ },
+ "J": {
+  "bucket": "look",
+  "note": "The J foot loses its little step. The drawing wants a notch that neither font has: new is 20 units off, 0.88 is 41. Your call."
+ },
+ "uni0145.v2": {
+  "bucket": "look",
+  "note": "Under the hand setting this Ņ now leans like N does. In 0.88 every Ņ stays upright (a 0.88 bug). Only this alternate is fixed, so the three Ņ forms now disagree."
+ },
+ "B": {
+  "bucket": "approved",
+  "note": "Bowl notch rounded evenly (the change you approved). About 5 units: I could not see it at reading or heading size."
+ },
+ "eight": {
+  "bucket": "approved",
+  "note": "Two changes. The known slip in the lower counter is mostly fixed (13.9 units from the drawing down to 6.5, not to zero). The bowl notch is rounded (approved, about 5 units)."
+ },
+ "eight.beam": {
+  "bucket": "approved",
+  "note": "Two changes. The known slip in the upper hole is mostly fixed (12.3 units from the drawing down to 6.5, not to zero). The bowl notch is rounded (approved, about 5 units)."
+ },
+ "six": {
+  "bucket": "approved",
+  "note": "Bowl notch rounded evenly (the change you approved). About 5 units: I could not see it at reading or heading size."
+ },
+ "nine": {
+  "bucket": "approved",
+  "note": "Bowl notch rounded evenly (the change you approved). About 5 units: I could not see it at reading or heading size."
+ },
+ "three": {
+  "bucket": "approved",
+  "note": "Bowl notch rounded evenly (the change you approved). About 5 units: I could not see it at reading or heading size."
+ },
+ "R": {
+  "bucket": "approved",
+  "note": "Bowl notch rounded evenly (the change you approved). About 5 units: I could not see it at reading or heading size."
+ },
+ "R.beam": {
+  "bucket": "approved",
+  "note": "Bowl notch rounded evenly (the change you approved). About 5 units: I could not see it at reading or heading size."
+ },
+ "uni0156": {
+  "bucket": "approved",
+  "note": "Bowl notch rounded evenly (the change you approved). About 5 units: I could not see it at reading or heading size."
+ },
+ "uni2461": {
+  "bucket": "fine",
+  "note": "A thin ring is drawn about 4 units off. Invisible."
+ },
+ "uni2463": {
+  "bucket": "fine",
+  "note": "A thin ring is drawn about 4 units off. Invisible."
+ },
+ "uni2461.mono": {
+  "bucket": "fine",
+  "note": "A thin ring is drawn about 4 units off. Invisible."
+ },
+ "copyright": {
+  "bucket": "fine",
+  "note": "A thin ring is drawn about 4 units off. Invisible."
+ },
+ "Q": {
+  "bucket": "fine",
+  "note": "Same shape drawn as curves. I see no difference at any size."
+ },
+ "uni2460": {
+  "bucket": "fine",
+  "note": "Same shape drawn as curves. I see no difference at any size."
+ },
+ "Ubreve": {
+  "bucket": "fine",
+  "note": "Same shape drawn as curves. I see no difference at any size."
+ },
+ "Ibreve.v1": {
+  "bucket": "fine",
+  "note": "Same shape drawn as curves. I see no difference at any size."
+ },
+ "Obreve": {
+  "bucket": "fine",
+  "note": "Same shape drawn as curves. I see no difference at any size."
+ },
+ "uni00B2": {
+  "bucket": "fine",
+  "note": "Same shape drawn as curves. I see no difference at any size."
+ },
+ "uni0162.v1": {
+  "bucket": "fine",
+  "note": "Same shape drawn as curves. I see no difference at any size."
+ },
+ "uni20BD": {
+  "bucket": "fine",
+  "note": "Same shape drawn as curves. I see no difference at any size."
+ },
+ "bullet": {
+  "bucket": "fine",
+  "note": "Same shape drawn as curves. I see no difference at any size."
+ },
+ "Aring": {
+  "bucket": "fine",
+  "note": "Same shape drawn as curves. I see no difference at any size."
+ },
+ "parenleft": {
+  "bucket": "fine",
+  "note": "Same shape drawn as curves. I see no difference at any size."
+ },
+ "uni0162": {
+  "bucket": "fine",
+  "note": "Same shape drawn as curves. I see no difference at any size."
+ },
+ "uni0162.beam": {
+  "bucket": "fine",
+  "note": "Same shape drawn as curves. I see no difference at any size."
+ },
+ "uni013B": {
+  "bucket": "fine",
+  "note": "Same shape drawn as curves. I see no difference at any size."
+ },
+ "uni013B.v2": {
+  "bucket": "fine",
+  "note": "Same shape drawn as curves. I see no difference at any size."
+ },
+ "uni0145.beam": {
+  "bucket": "fine",
+  "note": "Same shape drawn as curves. I see no difference at any size."
+ },
+ "uni0145": {
+  "bucket": "fine",
+  "note": "Same shape drawn as curves. I see no difference at any size."
+ },
+ "Ibreve": {
+  "bucket": "fine",
+  "note": "Same shape drawn as curves. I see no difference at any size."
+ },
+ "uni00B3": {
+  "bucket": "fine",
+  "note": "Same shape drawn as curves. I see no difference at any size."
+ },
+ "Eth": {
+  "bucket": "fine",
+  "note": "Same shape drawn as curves. I see no difference at any size."
+ },
+ "D": {
+  "bucket": "fine",
+  "note": "Same shape drawn as curves. I see no difference at any size."
+ },
+ "U": {
+  "bucket": "fine",
+  "note": "Same shape drawn as curves. I see no difference at any size."
+ },
+ "Ebreve": {
+  "bucket": "fine",
+  "note": "Same shape drawn as curves. I see no difference at any size."
+ },
+ "periodcentered": {
+  "bucket": "fine",
+  "note": "Same shape drawn as curves. I see no difference at any size."
+ },
+ "Gbreve": {
+  "bucket": "fine",
+  "note": "Same shape drawn as curves. I see no difference at any size."
+ },
+ "ellipsis": {
+  "bucket": "fine",
+  "note": "Same shape drawn as curves. I see no difference at any size."
+ },
+ "Ebreve.v1": {
+  "bucket": "fine",
+  "note": "Same shape drawn as curves. I see no difference at any size."
+ },
+ "Sacute": {
+  "bucket": "fine",
+  "note": "Same shape drawn as curves. I see no difference at any size."
+ },
+ "C": {
+  "bucket": "fine",
+  "note": "Same shape drawn as curves. I see no difference at any size."
+ },
+ "P": {
+  "bucket": "fine",
+  "note": "Same shape drawn as curves. I see no difference at any size."
+ },
+ "uni2105": {
+  "bucket": "fine",
+  "note": "Same shape drawn as curves. I see no difference at any size."
+ },
+ "onethird": {
+  "bucket": "fine",
+  "note": "Same shape drawn as curves. I see no difference at any size."
+ },
+ "S": {
+  "bucket": "fine",
+  "note": "Same shape drawn as curves. I see no difference at any size."
+ },
+ "five": {
+  "bucket": "fine",
+  "note": "Same shape drawn as curves. I see no difference at any size."
+ },
+ "Abreve.beam": {
+  "bucket": "fine",
+  "note": "Same shape drawn as curves. I see no difference at any size."
+ }
+}

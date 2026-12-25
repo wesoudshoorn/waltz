@@ -10,7 +10,7 @@ milling cutter in a hardened roll can make. `smooth()` is the whole vocabulary:
 give it a polyline and a radius per corner and it hands back the cutter path.
 
 Direct evidence, checked letter by letter against the twelve plates and their
-index (.context/PROMPT.md), covers A B C D E G H I J K L N O P R S T U Z,
+index (lab/research/REFERENCE-PACK-BRIEF.md), covers A B C D E G H I J K L N O P R S T U Z,
 Ś Ł Ó Ö Ü, ALL TEN DIGITS, `.` `%` `✕` `→` and both framed works numbers.
 
 No evidence at all for F M Q V W X Y. Those seven are extrapolated by the
