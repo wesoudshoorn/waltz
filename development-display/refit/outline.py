@@ -198,12 +198,13 @@ def trim(p,far):
  return np.array(out+[q[-1][0]])
 def flats(ref,ms,slots):
  """A straight that runs on from an arc and vanishes lies down along the end of that arc. Shrunk to a point where the
- arc slants, it left a level step where the slash crosses a thin, wide Ø."""
+ arc slants, it left a level step where the slash crosses a thin, wide Ø. Its length comes from a master that differs in
+ two ways at most: one further off put a nick in narrow Ǿ."""
  n=len(ref);seen=[[slot[k] is not None for k in range(n)] for slot in slots];beside=beyond()
  for k in range(n):
   if ref[k][0]!='l' or '?' in ref[k][1]:continue
   for j,(m,slot) in enumerate(zip(ms,slots)):
-   at=[i for i in beside[j] if seen[i][k]] if slot[k] is None else []
+   at=[i for i in beside[j] if seen[i][k] and sum(x!=y for x,y in zip(loc[i],loc[j]))<=2] if slot[k] is None else []
    if not at:continue
    i=near(j,at);F=ms[i][slots[i][k]];run=F[2][-1]-F[2][0]
    for z,way in (((k-1)%n,-1),((k+1)%n,1)):
@@ -214,6 +215,12 @@ def flats(ref,ms,slots):
     # Only a straight that carries the arc on, and only where the arc has turned away from it.
     if dot(was,run)<.99*size2(was)*size2(run) or dot(now,run)>.995*size2(now)*size2(run):continue
     far=min(size2(run),.3*size2(e[2][-1]-e[2][0]))
+    # A straight over a long stretch cuts across the curve. It sloped the bowl above the cedilla of Ç and Ģ.
+    end=e[2] if way<0 else e[2][::-1]
+    while far>=.5:
+     c=trim(end,far);v,w=c[-1]-c[-2],end[-1]-c[-1]
+     if abs(float(v[0])*float(w[1])-float(v[1])*float(w[0]))<=.2*size2(v):break
+     far*=.9
     if far<.5:continue
     if way<0:c=trim(e[2],far);m[slot[z]]=(e[0],e[1],c,None);m.append(('l',ref[k][1],np.array([c[-1],e[2][-1]]),e[3]))
     else:c=trim(e[2][::-1],far)[::-1];m[slot[z]]=(e[0],e[1],c,e[3]);m.append(('l',ref[k][1],np.array([e[2][0],c[0]]),None))
