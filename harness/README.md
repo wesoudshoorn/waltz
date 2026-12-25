@@ -1,12 +1,14 @@
 # The referee
 
 Is this build the same typeface as release 0.88, and how much smaller is it?
-The rules it follows are in [SPEC.md](SPEC.md).
+**New here? Read [SPEC.md](SPEC.md) first.** It has the setup from a fresh clone, the rules, and how
+to read the output.
 
 ```sh
 harness/check path/to/WaltzWork-Display.ttf          # quick
 harness/check path/to/WaltzWork-Display.ttf --full   # every glyph, more positions
 harness/inspect path/to/WaltzWork-Display.ttf        # every changed glyph, old beside new, worst first
+harness/jags NEW.ttf --against OLD.ttf --out x.json  # new nicks and steps the old build does not have
 harness/selftest                                     # plants defects, checks each is caught
 ```
 

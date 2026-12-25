@@ -11,7 +11,8 @@ from .fonts import Font
 
 CAVEAT = ('Every hit needs an eye. This check also flags deliberate cleanups: where a ledge was removed '
           'or a corner moved, the clean new corner is listed as "new". It only sees joins that got sharper, '
-          'not softer, and it says nothing about a letter that did not change.')
+          'not softer. It ignores anything within 1 unit of the release outline or under 14 degrees sharper, '
+          'and it says nothing about a letter that did not change.')
 BASIC = set('0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ.,:;!?\'"‘’“”-–—()[]{}/\\&@#%$€£+=*_…·•|<>~^`§©®™№°')
 TIERS = ('Letters, digits and punctuation, at the settings people start on',
          'Letters, digits and punctuation, at other settings',
@@ -105,7 +106,7 @@ def write(found, out):
         also = f" · also in {html.escape(', '.join(e['also'][:6]))}{' …' if len(e['also']) > 6 else ''}" if e['also'] else ''
         body.append(f'<figure>{picture}<figcaption><b>{i}. {html.escape(chars.get(e["glyph"], ""))} {html.escape(e["glyph"])}</b> '
                     f'{e["kind"]}, {e["degrees"]}°, {e["units"]} u<br>{setting(e["loc"])}{"<br>worst at " + e["worst"] if e.get("worst") else ""}{also}</figcaption></figure>')
-    title = f'{counts[0]} new nicks or points on letters people see first'
+    title = f'{counts[0]} places to check on letters people see first'
     (out / 'index.html').write_text(f'''<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>{title}</title>
 <style>body{{font:14px/1.4 system-ui,sans-serif;margin:24px;background:#fff;color:#161616}}h1{{font-size:44px;line-height:1.1;margin:0 0 12px}}

@@ -1,139 +1,213 @@
-# Referee specification
+# The referee: handover
 
-**Read this at the start of every turn.** It outlives context compaction.
+Read this first, and again at the start of every turn. It is written for someone with a fresh
+clone and no history.
 
-## The job
+The referee is an independent check on a rebuild of the typeface **Waltz Work Display**. The
+rebuild redraws the font with smooth curves and far fewer points. The referee asks one question:
+**did anything get worse?** It does not fix the font. Another worker (the builder) does that.
 
-A **glyph-by-glyph visual inspection of `refit` against 0.88**, ranked worst first, rendered,
-not tabulated, with the same three-category sorting. **Current version: `d5a8b27`** (0.90, staged). Now: the whole-font jag sweep, then inspect the
-builder's next push. Ruled defects going back to the builder: waist pinch on `8` and `3` at thin
-weights, beam `Ø` and `Ą` worse in `fd0098a` than `536477e`; `⑭` shrink to be undone (approved).
+## Before you judge anything
 
-The damage-case proof (`harness/selftest`) stays. If forced to choose, the inspection comes first.
+1. **A nick, step or jag that the rebuild introduces is a defect, however small in units.**
+   It is never "accepted" and never "too small to see". (Wes, the designer, 25 December 2026.)
+2. **The designer's ruling beats a number.** Where Wes has ruled on a shape, keep printing the
+   number, but do not fail the build or list it as a regression or an open question. A ruling
+   covers the shape that was ruled on, not a new fault in the same letter.
+3. **Do not sort by distance.** See "The order of every report".
+4. **Every hit needs an eye.** `jags` also flags deliberate cleanups.
 
-For the builder, every fault must carry:
+## The order of every report
+
+1. **Exposure.** A-Z, 0-9 and punctuation at the settings people start on (weight 750 and 400,
+   width 100, roundness 50), before other settings, rare symbols, alternates and mono forms.
+2. **Smoothness.** New nicks and steps.
+3. **Character.** Joins and terminals sharper or softer than the release. Say whether it shows at
+   17px and 32px.
+4. **Distance.** A diagnostic. It is printed and it never ranks.
+
+**Why, and do not relearn this.** On the Conductor's account of 25-26 December, distance ranking
+twice buried faults that Wes caught by eye in seconds, and once manufactured a worry about the
+`1` that turned out to be nothing. The buried ones were small breaks in smooth edges (the tip of
+the `Ø` counter, the leg of `Ą`): a few units each, so they sat low or under "too small to see".
+The `1` is identical in 0.89 and 0.90, outline and spacing. Separately, a distance comparison
+produced a false "27 units wrong" on `Œ` (see Traps). Whoever inherits this will want to sort by
+the number again. The number is easy to produce and it is not what the eye sees.
+
+**Only `jags` writes its report in this order.** `check` and `inspect` were built earlier and
+still rank by distance and severity. Use them to find candidates, then reorder by hand.
+
+## Set up from a fresh clone
+
+Needs Python 3.11 to 3.13, node and a C compiler. The first run of any command installs pinned
+libraries into `harness/.venv`. No Mac-only paths; not yet run on Linux.
+
+```sh
+git clone https://github.com/wesoudshoorn/waltz.git && cd waltz
+git checkout harness
+mkdir -p harness/out/fonts
+
+# the release to compare against (0.89, what is live)
+git show origin/main:dist/WaltzWork-Display-0.89.zip > harness/out/fonts/0.89.zip
+unzip -p harness/out/fonts/0.89.zip WaltzWork-Display-0.89.ttf > harness/out/fonts/0.89.ttf
+
+# the candidate (0.90, staged). For a newer build use origin/refit
+git show d5a8b27:dist/WaltzWork-Display.ttf > harness/out/fonts/candidate.ttf
+
+shasum -a 256 harness/out/fonts/*.ttf     # 0.89: a5c1994b…   d5a8b27: 5221a830…
+```
+
+Run `harness/selftest` once before trusting any result on a new machine.
+
+## The commands
+
+There are three that judge a font, and `selftest`, which judges the referee.
+
+| Command | Question | Compares with | Rough time on a Mac laptop |
+|---|---|---|---|
+| `jags` | Is the new build jagged where the release is not? | what you pass to `--against` (use 0.89) | 40 min, all glyphs |
+| `check` | Pass or fail: is it the same typeface? | **0.88**, from `dist/` | 90 s quick, 6 min `--full` |
+| `inspect` | What changed, glyph by glyph? | **0.88** | 20 min |
+| `selftest` | Does the referee still catch planted damage? | 0.88 plus damage | 30 min or more |
+
+Note the two references. `check` and `inspect` are fixed to 0.88 (checksum in
+`referee/reference.py`). Moving them to 0.89 is agreed, but only after both candidates were
+judged against 0.88, and has not been done.
+
+### jags: run this one first
+
+```sh
+harness/jags harness/out/fonts/candidate.ttf --against harness/out/fonts/0.89.ttf \
+  --out harness/out/jags-all.json
+```
+
+Writes `jags-all.json`, and `jags-all/index.html` + `jags.csv`. `--glyphs A,B` limits it.
+It always exits 0: it lists places, it does not pass or fail. To rebuild the report from the
+JSON, from `harness/`:
+`PYTHONPATH=. .venv/bin/python -m referee.jagsreport out/jags-all.json out/jags-all`
+
+**Reading it.** Each pair shows the release left, the new build right, filled.
+- "step or nick": the edge bends one way and straight back. "new point": a corner is sharper.
+- The setting under the picture is where to look. "worst at" is the same place at its worst.
+- "also in": the same fault repeated in accented or mono forms. Listed once.
+- Decide each hit by eye: **real** (the new side has a break the old side lacks), or
+  **cleanup** (the old side had the ledge and the new corner is clean).
+
+**What it misses.**
+- Anything within 1 unit of the release outline, or under 14 degrees sharper. So it cannot
+  prove "no nick of any size"; very fine ones need a large view.
+- Joins that got **softer**. Character in that direction needs eyes.
+- A new nick beside a corner the release already had within 22 units.
+- Two faults within about 40 units are reported as one.
+- Settings between its samples (416 quick-mode settings plus a grid of weight, width,
+  roundness and crossbar).
+
+### check
+
+```sh
+harness/check harness/out/fonts/candidate.ttf           # --full for every glyph
+```
+
+Exit 0 pass, 1 fail, 2 could not judge (**not** a pass). Report in `harness/out/<file>-<mode>/`.
+**Expect it to fail on the rebuild.** It demands 0.88 to within 2 units, and the curves, the
+ruled cleanups and the symbol fix all differ on purpose. Read which rows failed. Kerning,
+features, licence records, advances or character map failing is serious; outline rows need eyes.
+`--declared harness/declared/symbol-clearance-52f7801.json` accepts the symbol redraw, but then
+shapes inside that region are **not judged**. Quick mode covers 191 of 1,062 glyphs.
+
+### inspect
+
+```sh
+harness/inspect harness/out/fonts/candidate.ttf --out harness/out/inspect --curved auto
+```
+
+Writes `index.html`, `faults.csv` (exact setting per fault, and whether 0.88 has it),
+`inspection.json`. `--previous old/inspection.json` says what became of earlier faults.
+`--looked file.json` adds what a person saw, which outranks the machine's label. The last eye
+verdicts are `harness/verdicts/refit-536477e.json`; they are keyed by glyph name, so carry one
+over only if that glyph is unchanged.
+
+**Its labels are machine proposals** ("our bug", "your call", "too small", "0.88 is wrong",
+"fine"). Never pass on "too small" for a nick: rule 1 overrides it. "Does 0.88 have it" compares
+the same spot, so a bump that only moved reads as "No".
+
+## What every fault must carry
+
 - **The exact setting**: weight, width, roundness, XBAR. The most important field. Most faults
   only show between masters.
 - **A picture** at its worst setting.
-- **Whether 0.88 has the same fault.** This stops someone "fixing" the original's shape or
-  copying a defect to match a number.
+- **Whether the release has the same fault.** This stops someone "fixing" the original's shape
+  or copying a defect to match a number.
 
-Same treatment for the list of **small construction faults** (38 in the 4a500a9 pass).
-`J` / `Ņ` pictures go somewhere Wes can find them.
+Judge shapes filled, and in a browser with the web fonts the site serves, not from outlines.
 
-## Where things are (paths from this `harness/` folder)
+## Known-defective in 0.88 (a candidate that differs here is right)
 
-- Candidate font (CI run 51807108453, matches the recorded sha):
-  `../../cifd/release-files/WaltzWork-Display.ttf`
-- Output: `out/refitfd/` (`index.html`, `faults.csv`). Last pass, for comparison:
-  `out/refit536/inspection.json`.
-- Eye verdicts: `../../inspect/looked_fd.json` (last pass `looked536.json`). Contact sheets:
-  `../../inspect/sheetsfd.py`. What changed between builds: `../../inspect/changed_fd.json`.
-- Run: `./inspect FONT --out out/refitfd --looked ... --curved auto --previous out/refit536/inspection.json`
-- Delete `out/refitfd/pinned-*.json` and `measured-*.json` when measuring logic changes.
-- Page for the report: `../../../artifacts/curves-inspection/index.html` (`--embed`), under 8 MB.
+- `8`: the lower counter, right side. Beam `8`: the upper hole. (Points paired wrongly between
+  square and round.)
+- Ten symbols borrowed another master's drawing: `⑳` `⑫` `⑮` `⑰` `⑭` `⋮` `⅔` `$` `%` and the
+  `O/S` fraction. Advances at width 80: `⑳`/`⑫⑮⑰` +210, `O/S` +220, `⋮` −8. Mono scales:
+  `⑳.mono` .753, `OSFraction.mono` .719.
+- `Ķ`'s mark overlaps the lower arm of the flat K at heavy narrow settings (`uni0136.flat`).
+- Under 1 unit: doubled-back edges on `8` and `8.mono`, also in a plain rebuild of `main`.
 
-## Status, 25 December
+The list the code uses is `referee/register.py`. Add to it only with proof. "I think the old one
+is wrong" is not proof; beam `O` stays a regression until there is a number against it.
 
-- `536477e` inspection done: 8 visible faults, 11 for Wes, 72 too small to see, 7 where 0.88
-  is wrong. Page, `faults.csv` and pictures: `../../../artifacts/curves-inspection/`.
-- Merge bug fixed (`visible()` now checks every merge; selftest case `merge`).
-- Next, if asked: move the reference to 0.89.
+## Known-impossible regions (report as structural, do not ask for a fix)
 
-Traps:
+- **The width floor.** Heavy `W` and `M` stop narrowing at width = 4.9 × stem / 0.93 (`W`) or
+  / 0.89 (`M`). A straight blend between width masters cannot follow that bend.
+- **The counter flip** on `8` at weight 600, width 125, between roundness .25 and .26: the
+  drawing itself jumps.
+
+The "direct drawing" (`harness/source/`, a frozen copy of the drawing programs) is a diagnostic.
+**Never gate on it:** 0.88 itself misses it by more than 2 units across most of the design
+space. A "correction" counts only where 0.88 is specifically established as defective, not
+wherever the candidate is nearer the drawing.
+
+## Rulings so far
+
+- **Clean shapes win; the small ledges go** (25 December): `{ }` `£` `₹` `ẞ` `Ø` `J`, all 11
+  ledge cases. The same covers `®` `§` `Ą` and narrow `Ø` being further from the drawing.
+- **The thin-weight waist pinch on `8` and `3` is a defect** (26 December).
+- **`⑭` is approved to change** (26 December): the shrink cost 10% of its height for no room.
+- `Ņ` forms: no ruling needed so far; report movement in units.
+
+## Traps (each one has already caused a wrong answer)
+
 - **A shared offset fools absolute comparison.** Both fonts can sit beside the drawing (`Œ` at
   width 90: right side 24 units). The font that moved a feature with the edge then looks wrong
   and the one that left it behind looks right. `geometry.aligned()` reads the drawing from the
-  letter's edge; selftest case `offset`. This produced a false 27-unit finding on 536477e.
-- Close-ups are **grey 0.88, red new, green direct drawing**. Check before judging from one.
-- Eye verdicts are keyed by glyph name in `looked536.json`. `verdicts536.py` picks cards by
-  number from an unsorted run; never re-run it on a page that already used verdicts.
-- "Does 0.88 have it" compares the same spot. A bump that only moved reads as "No"; check it.
+  letter's own edge; selftest case `offset`. This produced a false 27-unit finding.
+- **The merge library can silently drop half a letter** when an outline crosses itself by a
+  hair. Every merge is checked and retried (`visible()` in `referee/geometry.py`; case `merge`).
+- In `inspect` close-ups, **grey is 0.88, red is new, green is the direct drawing**.
+- **"Nothing changed" is a valid answer.** The `1` complaint ended that way. Check the outline,
+  the advance and which glyph is really on screen (`[0123]` draws `one.box`, not `one`).
 
-## Standing rule: the designer's ruling beats the number
+## State on 26 December 2026
 
-**When the eye and the number disagree on a shape the designer has ruled on, the ruling wins.**
-Keep reporting the number. Do not fail the build on it, and do not list it as a regression or
-as an open question.
-
-Ruled so far (Wes, 25 December 2026): **clean shapes win**, the small ledges go.
-`{ }` `£` `₹` `ẞ` `Ø` `J` (all 11 ledge cases) are accepted design. The same covers `®` `§` `Ą`
-and narrow `Ø` being further from the direct drawing than 0.88.
-This covers the shape that was ruled on, not a new fault in the same letter.
-
-## Standing rule: no new jagged edges
-
-**Any nick, step or jag the rebuild introduces that 0.89 does not have is a defect. It gets fixed
-however small the number is** (Wes, 25 December 2026). Never "accepted", never "too small to see".
-A nick is not a "clean shape", so the ruling above does not cover it.
-
-Check: `./jags CANDIDATE.ttf --against 0.89.ttf --out FILE.json` (selftest case `jag`). It also
-flags deliberate cleanups whose corner moved, so look at every hit, old beside new, filled.
-
-## The order of every report (adopted by the Conductor, 26 December 2026)
-
-Distance buried what Wes saw at once, twice, and once raised a false alarm.
-
-1. **Exposure:** A-Z, 0-9 and punctuation at the settings people start on (Playground 750/100/50,
-   and 400), before other settings, rare symbols, alternates and mono forms.
-2. **Smoothness:** new nicks and steps.
-3. **Character:** joins and terminals sharper or softer than the release. Say whether it shows at
-   17px and 32px. `jags` only sees sharper.
-4. **Distance:** printed as a diagnostic. It never ranks.
-
-`jags` writes its report in this order (`referee/jagsreport.py`), with the caveat printed on it:
-**it also flags deliberate cleanups, so every hit needs an eye.**
-Judge shapes filled, and in the browser with the web fonts the site serves, not from outlines.
-
-## Where the builds are
-
-- 0.90 preview: https://font-090-waltz-work.w-oudshoorn.workers.dev (a Cloudflare preview version of
-  `refit` `d5a8b27`, files byte-identical to the repo's `dist/`). Production is 0.89.
-- Release to compare against: `../../rel089/WaltzWork-Display.ttf`. Latest CI font: `../../cid5/`.
-- Sweep: `./jags ../../cid5/release-files/WaltzWork-Display.ttf --against ../../rel089/WaltzWork-Display.ttf --out out/jags-all.json`
-  (about 35 minutes; report lands in `out/jags-all/`).
-
-## Decisions from the Conductor (25 December 2026)
-
-- **Move the reference to 0.89, but only after both candidates are judged against 0.88.**
-- **Beam `O` stays a regression** until 0.88 is proven wrong there against the direct drawing,
-  with a number. "I think the old one is wrong" is not proof.
-- `J` is ruled (above). `Ņ` forms have no ruling needed so far; report movement in units.
-- **`⑭` question, symbol branch:** digits in `⑫ ⑮ ⑰ ⑳` look smaller or narrower than `⑭`.
-  Say how confident, at which settings. If real, `⑭` is revisited before the merge.
-- Hairline doubled-back edges also in a plain rebuild of `main` are pre-existing: keep them listed.
-
-## Rules (counter-intuitive, so they get dropped)
-
-1. **Gate on 0.88, never on the construction.** 0.88 already differs from the direct
-   drawing by more than 2 FU across 79.74% of W slider positions and 52.88% of poster caps
-   and digits. A construction gate fails everything.
-2. **Three distances, three categories.** Report candidate-vs-0.88, candidate-vs-direct and
-   0.88-vs-direct. They need not agree. Categories: match, regression, correction.
-   **Correction** only where 0.88 is *specifically established* as defective, not wherever
-   the candidate is closer to the drawing.
-3. **Interpolated positions are first-class.** Masters passing while midpoints fail is the
-   documented failure mode.
-4. **Severity by consequence, not units.** The film's worst moment is 15.5px of outline
-   difference at 449px cap and looks fine.
-5. **Quick mode includes** B, 8, 8.beam and `⑳ O/S ⑫ ⑮ ⑰ ⋮ $ % ⑭ ⅔`.
-6. **Known-defective in 0.88 (a candidate differing here is right):** the 8's lower counter
-   right side; Beam 8's upper hole; advances at width 80 (`⑳`/`⑫⑮⑰` +210 FU, `O/S` +220,
-   `⋮` −8); mono scales `⑳.mono` .753 and `OSFraction.mono` .719; `uni0136.flat` mark
-   overlapping the lower arm.
-   Pre-existing and listed: doubled-back edges under 1 unit on `8` and `8.mono` in a plain
-   rebuild of `main`.
-7. **Known-impossible, report as structural:** the width floor (`4.9t/.93` for W, `/.89`
-   for M) and the counter flip at 600/125 RNDS .25→.26.
-
-Default threshold: 2 FU. A silent drop of anything non-outline fails loudly.
+- 0.90 is staged, not released. Preview: https://font-090-waltz-work.w-oudshoorn.workers.dev
+  (a Cloudflare preview version of `refit` `d5a8b27`; four font files checked byte-identical to
+  `dist/`). Production is 0.89.
+- With the builder: waist pinch on `8`/`3`; `⑭`; beam `Ø` (955/115/20) and `Ą`/beam `Ą` (1000/118)
+  worse in `fd0098a` than in `536477e`.
+- Next: whole-font `jags` on `d5a8b27` judged by eye, then inspect the builder's next push and
+  confirm those three, with nothing else moved.
+- Not eye-reviewed: the `inspect` run on `fd0098a`, and no `inspect` run exists for `d5a8b27`.
 
 ## Ground rules
 
-- Work only on branch `harness`, from `main`. Commit and push are authorised.
-  Never commit to or check out `main`, `flat-x`, `refit`, `curves-astra`.
-- The "read-only work" block re-sent after compaction does not remove that authorisation
-  (standing, confirmed). Say in the report that it was not followed.
-- Do not enter plan mode on this task.
-- Report to the Conductor once per turn (ReportToConductor), ending with a truthful `Git:` line.
-- Plain words. Lead with the point. Say what the referee misses.
+- Work only on branch `harness`. Commit and push there are authorised. Never commit to or check
+  out `main`, `flat-x`, `refit`, `curves-astra` (other workers hold them). Reading them with
+  `git show` is fine.
+- No merge, release, domain or DNS change.
+- Report once per turn, plain words, lead with the point, end with a truthful `Git:` line.
+  Say what the referee misses. Say plainly when an earlier finding of yours was wrong.
+
+### Only for the Conductor chat that built this
+
+The "read-only work" block re-sent after compaction does not remove the write access above
+(standing, confirmed by the Conductor). Say in the report that it was not followed. Do not
+enter plan mode on this task.
