@@ -56,7 +56,9 @@ are kept up to date on their own branches. Read them before touching an outline.
   the place in the glyph, the size in font units, and whether 0.88 has the same fault.
 - The `group` column is a label: `ours` (a fault of the rebuild), `look` (needs a person),
   `small`, `theirs` (0.88 is the defective one).
-- In the `536477e` list the groups were checked by eye: 8 ours, 11 look, 72 small, 7 theirs.
+- In the `536477e` list the groups are 8 ours, 11 look, 72 small, 7 theirs. A person looked at 84 of
+  the 98 rows (`eye-verdicts.json`). The other 14, all small edges that double back, carry the
+  machine's label only.
 - In the `fd0098a` list the groups are the machine's proposal and **nobody has reviewed them**:
   69 ours, 17 small, 8 theirs. The jump from 8 to 69 is a change of rule, not of the font:
   after 25 December a new nick counts as a fault however small it is.
@@ -133,5 +135,36 @@ particular machine.
 
 ## Open work
 
-<!-- issues -->
-See the [issues](https://github.com/wesoudshoorn/waltz/issues).
+Tracked as GitHub issues, written so that someone with no history can act on them. Labels:
+`0.90`, `outline`, `release-blocker`, `needs-designer`, `site`, `method`. The ones that must
+close before 0.90 is published are in the milestone
+[Display 0.90](https://github.com/wesoudshoorn/waltz/milestone/1).
+
+**The font**
+
+| | |
+|---|---|
+| [#2](https://github.com/wesoudshoorn/waltz/issues/2) | `8` and `3`: the waist pinches to a point at thin weights |
+| [#3](https://github.com/wesoudshoorn/waltz/issues/3) | Beam `Ø` and `Ą` got worse between `536477e` and `fd0098a` |
+| [#4](https://github.com/wesoudshoorn/waltz/issues/4) | Two nicks: the leg of `Ą` and the counter tip of narrow `Ø` |
+| [#5](https://github.com/wesoudshoorn/waltz/issues/5) | `Œ`: the bottom notch is 11 to 13 units too deep |
+| [#6](https://github.com/wesoudshoorn/waltz/issues/6) | `⑭` lost 10% of its height at 1000/80 and gained no room: undo the shrink |
+| [#7](https://github.com/wesoudshoorn/waltz/issues/7) | 72 small construction faults in the rebuild, listed with their settings |
+| [#8](https://github.com/wesoudshoorn/waltz/issues/8) | Kerning in 0.90: measured again on the new outlines, not yet proofed by eye |
+| [#9](https://github.com/wesoudshoorn/waltz/issues/9) | Ten symbols are still polygons: turn them into curves |
+| [#10](https://github.com/wesoudshoorn/waltz/issues/10) | Publish Display 0.90: the steps, and what blocks them |
+| [#14](https://github.com/wesoudshoorn/waltz/issues/14) | Beam `Ĺ` `Ļ` `Ľ` have no return where the plain beam `L` has one: bug or intent? |
+
+**The site**
+
+| | |
+|---|---|
+| [#11](https://github.com/wesoudshoorn/waltz/issues/11) | Download page: three decisions needed before it can ship |
+| [#12](https://github.com/wesoudshoorn/waltz/issues/12) | Move the site to `waltz.works` once the domain is registered |
+| [#13](https://github.com/wesoudshoorn/waltz/issues/13) | Logo: pick one from the stripped-back set |
+
+**The method**
+
+| | |
+|---|---|
+| [#1](https://github.com/wesoudshoorn/waltz/issues/1) | Rank findings by what people see, never by how far points moved |
