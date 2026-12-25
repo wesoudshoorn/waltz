@@ -11,8 +11,10 @@ function checksum(a){let sum=0;for(let i=0;i<a.length;i+=4)sum=(sum+(((a[i]||0)<
 function sfnt(t){let keys=Object.keys(t).sort(),n=keys.length,p=2**Math.floor(Math.log2(n)),h=W().u32(0x00010000).u16(n).u16(p*16).u16(Math.log2(p)).u16(n*16-p*16),offset=12+16*n,body=W(),head=0;for(let k of keys){let v=t[k];h.ascii(k).u32(checksum(v)).u32(offset).u32(v.length);if(k==='head')head=offset;body.bytes(v);let pad=(4-v.length%4)%4;body.zero(pad);offset+=v.length+pad}let out=W().bytes(h.data()).bytes(body.data()).data(),adj=(0xB1B0AFBA-checksum(out))>>>0;new DataView(out.buffer).setUint32(head+8,adj);return out}
 const caps='ABCDEFGHIJKLMNOPQRSTUVWXYZ',cvGlyphs='AYMWVNP';
 const alts={A:[0,2],Y:[1,2],M:[1,2],W:[1,2,3],V:[1,2],N:[1],P:[1]};
-function build(state={},G=typeof WaltzGeometry!=='undefined'?WaltzGeometry:null){
+function build(state={},G=typeof WaltzGeometry!=='undefined'?WaltzGeometry:null,font){
  if(!G)throw Error('Glyph engine unavailable');
+ // font-name.js: what the font may be called, and the notices every font file carries.
+ if(!font?.naming||!font?.notice)throw Error('Font name and licence unavailable');
  let weight=Math.max(100,Math.min(1000,+state.weight||400)),width=Number(state.width??100),cutter=Number(state.cutter??3),ecc=Number(state.eccentricity??0);
  let extras=[...(typeof accentChars!=='undefined'?accentChars:[]),...(typeof punctuationInventory!=='undefined'?punctuationInventory:[])];
  let inventory=[...new Set([...G.chars,...extras,...caps,'[',']'])].filter(c=>[...c].length===1&&c!==' ');
@@ -32,8 +34,10 @@ function build(state={},G=typeof WaltzGeometry!=='undefined'?WaltzGeometry:null)
  let f4=W().u16(4).u16(16+8*sc).u16(0).u16(sc*2).u16(pow*2).u16(Math.log2(pow)).u16(sc*2-pow*2);seg.forEach(([cp])=>f4.u16(cp));f4.u16(0);seg.forEach(([cp])=>f4.u16(cp));seg.forEach(([cp,id])=>f4.u16((id-cp)&65535));seg.forEach(()=>f4.u16(0));
  let f12=W().u16(12).u16(0).u32(16+cps.length*12).u32(0).u32(cps.length);cps.forEach(([cp,id])=>f12.u32(cp).u32(cp).u32(id));
  let cmap=W().u16(0).u16(2).u16(3).u16(1).u32(20).u16(3).u16(10).u32(20+f4.a.length).bytes(f4.data()).bytes(f12.data());
- let ident=String(Date.now()).slice(-8),family='Waltz Work Custom '+ident,postName='WaltzWork-Custom-'+ident;
- let names=[[1,family],[2,'Regular'],[3,postName+';0.7'],[4,family],[5,'Version 0.700 Custom'],[6,postName],[16,family],[17,'Regular']];let name=W().u16(0).u16(names.length).u16(6+12*names.length),str=W();for(let [id,s] of names){let a=W();for(let c of s)a.u16(c.charCodeAt(0));name.u16(3).u16(1).u16(0x409).u16(id).u16(a.a.length).u16(str.a.length);str.bytes(a.data())}name.bytes(str.data());
+ let ident=String(Date.now()).slice(-8),family=font.naming.family+' Custom '+ident,postName=font.naming.file+'-Custom-'+ident;
+ // Copyright, licence and licence URL travel in the file, in the Mac record as well as the Windows one, as build.py writes them.
+ let legal=[0,13,14].map(id=>[id,font.notice[id]]),names=[...legal.map(r=>[1,0,0,...r]),...[...legal,[1,family],[2,'Regular'],[3,postName+';0.7'],[4,family],[5,'Version 0.700 Custom'],[6,postName],[16,family],[17,'Regular']].sort((a,b)=>a[0]-b[0]).map(r=>[3,1,0x409,...r])];
+ let name=W().u16(0).u16(names.length).u16(6+12*names.length),str=W();for(let [pid,eid,lid,id,s] of names){let a=W();if(pid===1)a.ascii(s);else for(let c of s)a.u16(c.charCodeAt(0));name.u16(pid).u16(eid).u16(lid).u16(id).u16(a.a.length).u16(str.a.length);str.bytes(a.data())}name.bytes(str.data());
  let os2=W().u16(4).i16(Math.round(adv.reduce((a,b)=>a+b,0)/n)).u16(Math.min(1000,weight)).u16(Math.max(1,Math.min(9,Math.round(width/25)+1))).u16(0);
  [650,600,0,80,650,600,0,400,65,300,0].forEach(v=>os2.i16(v));os2.zero(10).u32(1).u32(0).u32(0).u32(0).ascii('WALT').u16(64).u16(Math.min(...bmp.map(x=>x[0]))).u16(Math.max(...bmp.map(x=>x[0]))).i16(1350).i16(-400).i16(75).u16(Math.max(1350,b[3])).u16(Math.max(400,-b[1])).u32(1).u32(0).i16(1000).i16(1000).u16(0).u16(32).u16(1);
  let post=W().u32(0x30000).u32(0).i16(-120).i16(40).u32(0).zero(16);
@@ -43,5 +47,5 @@ function build(state={},G=typeof WaltzGeometry!=='undefined'?WaltzGeometry:null)
  return {bytes:sfnt(tables),glyphCount:n,codepoints:map.size,omitted,family}
 }
 root.WaltzCustomExport={build};
-if(typeof document!=='undefined')document.addEventListener('click',e=>{let b=e.target.closest('#custom-font-export');if(!b)return;e.preventDefault();let prev=b.textContent;b.disabled=true;b.textContent='Building font…';setTimeout(()=>{try{let state=root.waltzCustomState();let f=build(state),blob=new Blob([f.bytes],{type:'font/ttf'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='WaltzWork-Custom.ttf';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);b.textContent='Exported '+f.glyphCount+' glyphs';let status=document.getElementById('custom-export-status');if(status)status.textContent='Static TTF · '+f.codepoints+' Unicode mappings · selected outlines baked in. '+(f.omitted.length?'Omitted: '+f.omitted.join(' '):'');}catch(err){b.textContent='Export failed';console.error(err);let status=document.getElementById('custom-export-status');if(status)status.textContent=err.message}finally{b.disabled=false;setTimeout(()=>b.textContent=prev,3500)}},30)});
+if(typeof document!=='undefined')document.addEventListener('click',e=>{let b=e.target.closest('#custom-font-export');if(!b)return;e.preventDefault();let prev=b.textContent;b.disabled=true;b.textContent='Building font…';setTimeout(async()=>{try{let font=await import('./font-name.js'),state=root.waltzCustomState();let f=build(state,undefined,font),blob=new Blob([f.bytes],{type:'font/ttf'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=font.naming.file+'-Custom.ttf';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);b.textContent='Exported '+f.glyphCount+' glyphs';let status=document.getElementById('custom-export-status');if(status)status.textContent='Static TTF · '+f.codepoints+' Unicode mappings · selected outlines baked in. '+(f.omitted.length?'Omitted: '+f.omitted.join(' '):'');}catch(err){b.textContent='Export failed';console.error(err);let status=document.getElementById('custom-export-status');if(status)status.textContent=err.message}finally{b.disabled=false;setTimeout(()=>b.textContent=prev,3500)}},30)});
 })(typeof window!=='undefined'?window:globalThis);
