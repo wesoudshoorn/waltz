@@ -2,7 +2,7 @@
 
 sort.py looks only where two fonts disagree. This one also finds places where both are wrong. For each
 glyph and place it takes the furthest distance, both ways, between the font and the drawing.
-ONLY=Oslash,question limits it to those glyphs; the whole font takes minutes."""
+ONLY=Oslash,question limits it to those glyphs; THIN=3 takes every third place. All of it takes minutes."""
 import sys,os,json,importlib.util
 from pathlib import Path
 from concurrent.futures import ProcessPoolExecutor
@@ -14,7 +14,7 @@ M=load('measure',['',fonts[0],fonts[-1],'60','--raw']);C=load('check_master',[''
 from fontTools.ttLib import TTFont
 oldmap=TTFont(here.parent.parent/'dist/WaltzWork-0.71-VF.ttf').getBestCmap()
 def keyname(c,cut,v):return (oldmap[ord(c)] if len(c)==1 else 'OSFraction')+('.beam' if cut=='beam' else '')+('.v'+v if v!='0' else '')
-places=[(k,p) for k,p in M.places if 'XBAR' not in p]
+places=[(k,p) for k,p in M.places if 'XBAR' not in p][::int(os.environ.get('THIN',1))]
 def drawing(k,p):
  w,d,r=p['wght'],p['wdth'],p['RNDS']
  return Path(cur)/f'3-{w}-{d}-{r}-0.json' if k=='master' else Path(direct)/f'at-{w:.4f}-{d:.4f}-{r:.4f}.json'

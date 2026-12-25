@@ -207,8 +207,19 @@ function arcPoints(X,t0,t1){
  const k=pieces(X.arc),N=96,run=[0];let last=null;
  for(let i=0;i<=N;i++){const d=X.at(t0+(t1-t0)*i/N).d;if(last)run.push(run.at(-1)+Math.min(bend(last,d)*Math.PI/180,.5)+.002);last=d}
  let turn=0;{let sign=0;for(let i=1;i<=N;i++){const c=cross(X.at(t0+(t1-t0)*(i-1)/N).d,X.at(t0+(t1-t0)*i/N).d);if(Math.abs(c)<1e-5)continue;if(sign&&Math.sign(c)!==sign&&i>N*.08&&i<N*.92){turn=i/N;break}sign=Math.sign(c)}}
+ // A bend back of a few degrees is not an S. Cutting there leaves one long piece that cannot follow.
+ if(turn){const side=(u,v)=>{let l=0;for(let i=u+1;i<=v;i++)l+=bend(X.at(t0+(t1-t0)*(i-1)/N).d,X.at(t0+(t1-t0)*i/N).d);return l},i=Math.round(turn*N);if(Math.min(side(0,i),side(i,N))<5)turn=0}
  const cut=q=>{const g=q*run[N];let i=1;while(i<N&&run[i]<g)i++;return t0+(t1-t0)*(i-1+(g-run[i-1])/(run[i]-run[i-1]))/N};
- const at=Array.from({length:k+1},(_,j)=>X.at(j===0?t0:j===k?t1:turn&&j===Math.floor(k/2)?t0+(t1-t0)*turn:cut(j/k))),out=[at[0].p];
+ const ts=Array.from({length:k+1},(_,j)=>j===0?t0:j===k?t1:turn&&j===Math.floor(k/2)?t0+(t1-t0)*turn:cut(j/k));
+ // The font keeps only the handles: two pieces meet halfway between theirs. On a circle that is the
+ // cut itself. On an uneven curve, move each cut to where its two handles are equally long.
+ const reach=(u,v,w)=>{const A=X.at(u),B=X.at(v),C=X.at(w);return [Math.sqrt(dist2(control(A,B),B.p)),Math.sqrt(dist2(control(B,C),B.p))]};
+ if(!turn)for(let pass=0;pass<(k>2?12:1);pass++)for(let j=1;j<k;j++){
+  const [l,r]=reach(ts[j-1],ts[j],ts[j+1]);if(Math.abs(l-r)<=.1*Math.max(l,r))continue;
+  let lo=ts[j-1],hi=ts[j+1];for(let i=0;i<30;i++){const m=(lo+hi)/2,[x,y]=reach(ts[j-1],m,ts[j+1]);if(x<y)lo=m;else hi=m}
+  ts[j]=(lo+hi)/2;
+ }
+ const at=ts.map(t=>X.at(t)),out=[at[0].p];
  for(let j=0;j<k;j++)out.push(control(at[j],at[j+1]));
  out.push(at[k].p);return out;
 }
