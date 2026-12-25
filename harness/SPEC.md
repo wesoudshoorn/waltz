@@ -109,9 +109,25 @@ harness/check harness/out/fonts/candidate.ttf           # --full for every glyph
 ```
 
 Exit 0 pass, 1 fail, 2 could not judge (**not** a pass). Report in `harness/out/<file>-<mode>/`.
-**Expect it to fail on the rebuild.** It demands 0.88 to within 2 units, and the curves, the
-ruled cleanups and the symbol fix all differ on purpose. Read which rows failed. Kerning,
-features, licence records, advances or character map failing is serious; outline rows need eyes.
+
+**It fails on the live release too, so never read its FAIL alone.** Run it on 0.89 as well and
+compare the rows:
+
+```sh
+harness/check harness/out/fonts/0.89.ttf
+```
+
+Tried from a fresh clone, 26 December (0.89 against 0.88, then `d5a8b27` against 0.88):
+
+| Row | 0.89 | `d5a8b27` | Meaning |
+|---|---|---|---|
+| kerning, features, names | fail | fail | 0.89 changed these after 0.88. Not the rebuild |
+| two `8` slips, collisions | fail | fail | Inherited. The rebuild roughly halves the `8` slips |
+| known 0.88 defect (symbols) | fail | passes | The symbol fix |
+| outlines vs 0.88, rendering | pass | **fail** | The rebuild and symbol fix. Look at these |
+
+Kerning, 0.89 against `d5a8b27` directly: 227 of 1.1 million pair settings differ, none by more
+than 2 units, only at heavy settings (`C` + `I.v1` and relatives).
 `--declared harness/declared/symbol-clearance-52f7801.json` accepts the symbol redraw, but then
 shapes inside that region are **not judged**. Quick mode covers 191 of 1,062 glyphs.
 
