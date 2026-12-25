@@ -1,6 +1,6 @@
 # Symbol candidate vs Waltz Work Display 0.88
 
-Build commit `73365f5` with `development-display/build.py`. The tracked release
+Build the current branch with `development-display/build.py`. The tracked release
 binaries are still 0.88. The candidate TTF hash is in `build.sha256`.
 
 ## Expected advance changes in font units
@@ -25,7 +25,8 @@ At width 80 the ten symbols use their own drawing instead of a donor.
 Compare the following regions, including their mono forms and interpolated
 positions. Do not ignore entire glyphs or unrelated pixel changes.
 
-- ⑳ moves the pair right from 400 and shrinks it from 600. ⑫ ⑮ ⑰ move
+- ⑳ moves the pair right from 400 and narrows it from 600, preserving digit
+  height. At 1000 the horizontal scale is .820 and dx is +2.4. ⑫ ⑮ ⑰ move
   left from 900 and shrink from 950. ⑭ stays centred at .985/.905 at 950/1000.
   The outer rings retain their native dimensions.
 - O/S shrinks O from 400 and S from 600, anchored at the outer edges.
@@ -43,5 +44,6 @@ GPOS, GDEF, GSUB, fvar, name and OS/2 match byte for byte. Flag changes to
 kerning, feature behavior, axes or licence records. Distinguish shifted text
 caused by advance changes from changed pair adjustments.
 
-Diagnostic only: ⑳ at 800/80 has a .499 FU zero-area retrace after variation
-encoding. Similar reversals exist in 0.88, including .501 FU at 900/80.
+Diagnostic only: ⑳ has sub-unit, zero-area reversals in the variable outline
+at 800, 900 and 950 at width 80. Similar reversals occur in 0.88, including
+.501 FU at 900/80. Distinguish these from contact between digits and ring.

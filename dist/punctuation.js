@@ -248,15 +248,22 @@ function punctuationGlyph(c,o,alt=0,f=1){
    let size=text.length>1?.46:.52;
    let pair=1,dx=0;
    if(c==='⑳'){
-     pair=adjust([1,1,.960,.915,.880,.875,.850]);
-     dx=adjust([0,1.8,1.8,1.8,1.8,1.8,1.8],0);
+     // Keep the full digit height and horizontal strokes of the family.
+     // Condense both digits and their gap together inside the native ring.
+     pair=adjust([1,1,.970,.910,.865,.860,.820]);
+     dx=adjust([0,1.8,2.3,2.4,2.4,2.4,2.4],0);
    }else if('⑫⑮⑰'.includes(c)){
      pair=adjust(c==='⑰'?[1,1,1,1,1,.990,.965]:[1,1,1,1,1,.985,.930]);
      dx=adjust([0,0,0,0,-2,-2,-2],0);
    }else if(c==='⑭')pair=adjust([1,1,1,1,1,.985,.905]);
    let letters=Array.from(text).map(ch=>glyph(ch,{...o,wear:0,width:100,weight:o.weight*.9},0,f));
    let len=letters.reduce((s,g)=>s+g.w*size,0)+(letters.length-1)*3,xx=h-len/2;
-   for(let j=0;j<text.length;j++){baseChar(text[j],h+(xx-h)*pair+dx,50-50*size*pair,size*pair,.9,100,0);xx+=letters[j].w*size+3}
+   for(let j=0;j<text.length;j++){
+     const x=h+(xx-h)*pair+dx;
+     if(c==='⑳')baseChar(text[j],x,50-50*size,size,.9,100,0,()=>[pair,1,x,0]);
+     else baseChar(text[j],x,50-50*size*pair,size*pair,.9,100,0);
+     xx+=letters[j].w*size+3;
+   }
    break
   }
   case '℅':{baseChar('C',0,0,.60,.9,100,0);baseChar('O',w-40*widthScale,40,.60,.9,100,0);line(w*.32,100,w*.68,0,Math.min(sh*.55,12));break}

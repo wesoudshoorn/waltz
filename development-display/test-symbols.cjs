@@ -52,7 +52,15 @@ function check(c,w,d,r=50,lift=0){
   // Repeated calls may hit the engine cache. Measure union inputs on the first pass.
   if(r!==50||lift)return;
   const gap=clearance(c,g);
-  assert.ok(Number.isFinite(gap)&&gap>=.50,label+' gap '+gap);
+  if(c==='⑳'){
+    // The two ring contours precede the digits. Preserve their full 46-unit
+    // height at every width, allowing for the rounded miter offsets.
+    for(const digit of ctx.inputs.slice(2,4)){
+      const ys=digit.map(p=>p.Y/100);
+      assert.ok(Math.abs(Math.max(...ys)-Math.min(...ys)-46)<.1,label+' digit height');
+    }
+    assert.ok(Number.isFinite(gap)&&gap>0,label+' touching ring');
+  }else assert.ok(Number.isFinite(gap)&&gap>=.50,label+' gap '+gap);
   minima[c]=Math.min(minima[c]??Infinity,gap);
 }
 for(const [r,lift] of [[50,0],[0,0],[60,0],[50,100]]){
