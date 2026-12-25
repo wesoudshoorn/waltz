@@ -32,5 +32,10 @@ COLLIDING = ['uni0136.flat', 'uni0136.flat.mono']
 
 
 def in_region(loc, region):
-    """Is this setting inside a declared change? {} means everywhere."""
-    return not region or loc['wdth'] < region.get('wdth_below', -1e9) or loc['wght'] > region.get('wght_above', 1e9)
+    """Is this setting inside a declared change? {} means everywhere. With several limits,
+    any one is enough, unless "all" is set: then every limit has to hold."""
+    if not region:
+        return True
+    hits = [test for key, test in (('wdth_below', loc['wdth'] < region.get('wdth_below', 0)),
+                                   ('wght_above', loc['wght'] > region.get('wght_above', 0))) if key in region]
+    return all(hits) if region.get('all') else any(hits)

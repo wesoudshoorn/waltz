@@ -1,5 +1,5 @@
 {
- "source": "development-display/symbol-referee.md at 52f7801 (the owner's written list of intentional differences)",
+ "source": "development-display/symbol-referee.md at 52f7801 (the owner's written list of intentional differences); uni246D narrowed at 7c3cd5f, which gave its digits their full height back (f271ddf)",
  "glyphs": {
   "uni246B": {
    "wdth_below": 100
@@ -20,10 +20,14 @@
    "wdth_below": 100
   },
   "uni246D": {
-   "wdth_below": 100
+   "all": true,
+   "wdth_below": 100,
+   "wght_above": 900
   },
   "uni246D.mono": {
-   "wdth_below": 100
+   "all": true,
+   "wdth_below": 100,
+   "wght_above": 900
   },
   "twothirds": {
    "wdth_below": 100
