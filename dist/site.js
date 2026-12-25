@@ -48,7 +48,7 @@ $('try-print').onclick=()=>{
 }
 // The same OpenType tags drive the live specimen, thumbnails and exported rule.
 const forms={
- K:['ss13','KILN',['Angled','Flat'],'The angled ends follow the diagonals of X. The flat option lines up with the top of the capitals and the foot of R.'],
+ K:['ss13','KLAXON',['Angled','Flat'],'K and X end on a diagonal cut. Flat levels them with the top of the capitals and the baseline, like the foot of R.','K and X','KX'],
  I:['cv09','MILL',['Stem','Barred'],'The plain I stays a single stroke at every width. The alternate adds a head and a foot.'],
  A:['cv01','ATLAS',['Base','Wide','Extra'],'The alternate spreads the feet, broadens the flat crown and lowers the bar.'],
  M:['cv03','MASS',['Base','Wide','Extra','Classic'],'Classic echoes the open legs of the classic W. Wide spreads the shoulders. Extra lifts the centre.'],
@@ -244,14 +244,14 @@ for(const b of document.querySelectorAll('button.flip'))b.onclick=()=>pressed(b,
 // Place corresponding forms in facing groups. Keep feature IDs independent of layout.
 const keys=['I','T','M','W','A','Y','V','N','H','E','K','L','P'];
 for(const c of keys){
- const group=document.createElement('div');group.dataset.letter=c;group.className='segments';group.setAttribute('role','group');group.setAttribute('aria-label',c+' forms');
+ const group=document.createElement('div');group.dataset.letter=c;group.className='segments';group.setAttribute('role','group');group.setAttribute('aria-label',(forms[c][4]||c)+' forms');
  // Keep feature numbers stable for existing CSS. Pair the two Classic forms visually.
  const order=c==='M'?[0,3,1,2]:forms[c][2].map((_,i)=>i);
  order.forEach(n=>{
   const label=forms[c][2][n];
   if(c==='L'&&n===0)return;
   const b=document.createElement('button');b.dataset.option=n;
-  b.title=c+' · '+label;b.setAttribute('aria-label',label+' '+c);
+  b.title=(forms[c][4]||c)+' · '+label;b.setAttribute('aria-label',label+' '+(forms[c][4]||c));
   b.innerHTML='<span class="display" aria-hidden="true">'+c+'</span>';
   group.append(b);
  });
@@ -273,7 +273,7 @@ function highlight(c,n){
   const run=document.createDocumentFragment();
   for(const ch of text){
    const root=ch==='Ł'?'L':ch.normalize('NFD')[0];
-   if(root!==c){run.append(ch);continue}
+   if(!(forms[c][5]||c).includes(root)){run.append(ch);continue}
    const mark=document.createElement('span');mark.className='lit';mark.textContent=ch;
    run.append(mark);found=true;
   }
@@ -281,7 +281,7 @@ function highlight(c,n){
  }
  sentence.hidden=!found;txt.classList.toggle('masked',found);
  if(found)syncMirror();
- const note=c?c+' · '+forms[c][2][n]+' — '+forms[c][3]:help;
+ const note=c?(forms[c][4]||c)+' · '+forms[c][2][n]+' — '+forms[c][3]:help;
  if($('detail').textContent!==note)$('detail').textContent=note;
 }
 txt.addEventListener('scroll',()=>{if(!sentence.hidden)syncMirror()});
