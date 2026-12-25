@@ -268,7 +268,7 @@ Two things are deliberately left out, both regenerable:
 ### Display 0.90
 
 The font is about 40% smaller, with several faults fixed. The full webfont went
-from 986 KB to 590 KB and the Latin cut from 437 KB to 239 KB. Every letter with a
+from 986 KB to 589 KB and the Latin cut from 437 KB to 238 KB. Every letter with a
 bend is now drawn with true curves. Before, each arc was a row of short straight
 lines; the O had 238 points and now has 40. Only the ten symbols named below are
 still drawn the old way. How it works is in
@@ -276,7 +276,8 @@ still drawn the old way. How it works is in
 
 Some shapes are cleaner by choice. The small ledges in `{ } £ ₹ ẞ Ø` are gone and
 the J is redrawn. The ten symbols `⑳ O/S ⑫ ⑮ ⑰ ⋮ $ % ⑭ ⅔` have more room inside
-at the heaviest and narrowest settings, except ⑭, which looks as it did in 0.89. At
+at the heaviest and narrowest settings, except ⑭, which looks as it did in 0.89. The
+digits in ⑩ to ⑳ all have the same height there. At
 width 80, O/S, ⑳, ⑫, ⑮ and ⑰ are up to 220 units narrower at some weights, so a line
 that uses them can set shorter there.
 

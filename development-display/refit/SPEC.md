@@ -40,20 +40,34 @@ approval for the queue and does not want a plan for each step.
   hosts it (`hosts`) and which side shares it. Most masters decide the side; the other side wins only when it is
   clearly smoother, measured at the masters **and between them** (`kink`). Decided per master, the outline changed its
   mind along the way. That one cause was behind every step in `Ø`, where the slash passes through the bowl and arcs
-  come and go four times (`Ø`, `Ǿ`, beam `Ø`: fixed, unverified).
+  come and go four times. The referee confirmed this one on `7c3cd5f`.
+- At roundness 0 the bowl of `Ø` runs flat into the slash and its last arc is gone. That arc lies on the flat (`rests`).
+  It used to fold into the corner, and between roundness 0 and 50 that bent the bowl into a hard corner beside the slash.
+  The rule holds at every master where the arc is gone, or at none (`Ø`, `Ǿ`, beam `Ø`: fixed, unverified).
 - A shared corner is cut halfway. Two cleverer places were tried: each cured narrow `Ø` at one weight and broke it at
   another.
 - What vanishes lies down along its neighbour instead of shrinking to a point. A short slope lies on the straight beside
   it (`slopes`); a straight that carries an arc on lies along the end of that arc (`flats`). Only next to a master that
-  draws it, and never across an arc drawn within two masters: that put a dent in the wide `Ą`.
-- A fix for one setting is checked along the whole range before it is called a fix. Both nicks moved once.
+  draws it, and never across an arc drawn one or two masters away. Plain `Ą` needs one, its wide second form needs two:
+  with one rule for both, one of them always had a nib. So the letter takes the one whose outline turns least between
+  the masters (`turning`).
+- A straight laid along an arc stays within half a unit of it, and takes its length from a master that differs in two ways
+  at most. Without the first limit the bowl of `Ç` and `Ģ` sloped above the cedilla. Without the second, narrow `Ǿ` had a nick.
+- One straight edge stays one edge. The leg of two `Ą` forms was cut in two at the crossbar masters alone. The build mirrors
+  the crossbar, so at Crossbar -100 the outline folded over itself and a white crack ran through the tail.
+- Two strokes that cross back and forth within ten units cross once. The specks between put a nib on `&`.
+- A fix for one setting is checked along the whole range before the next one starts: every weight and width, roundness 10,
+  25 and 40 as well, Crossbar -100, -50, 50 and 100, and a search for places where an outline crosses itself. Both nicks
+  moved once, and the crack in `Ą` was missed because every scan stood at Crossbar 0.
 - A stretch of two units that hardly turns is one point. Rounded piece by piece it becomes a step.
 - Masters are matched by the **name** of each edge. An edge that is hidden at one master keeps its
   place with no length. A contour with no common order stops the build. No donor master, no quiet
   replacement by a polygon.
 - Fold limit is a fixed 15 units. Tied to stroke width, names flip between weights.
 - Notches where bowls meet round evenly. Approved from weight 200 up. Below it the rounding grows to a whole facet
-  at weight 100, as 0.89 has it in `8` and `3`; with half a facet their waist came to a point.
+  at weight 100 in `8` and `3`, as 0.89 has it; with half a facet their waist came to a point. `Ø`, `Ǿ` and the bars of
+  `₿` get it too, or a corner shows at the crossing. No other letter: for a day every letter had it, and the thin crotches
+  of `B 6 9 Œ @ R Q` were up to 9 units blunter than in 0.89.
   Drawn curves that cross (`& ∞`, the marks) do not: they use the edge length the drawing has there.
 
 ## The eye decides, the numbers inform
@@ -81,7 +95,8 @@ them on the strength of a number; only a new look by the designer reopens them.
 An accepted difference and a tolerated defect are not the same. `®` and `§` are on this list because the same shape
 is drawn in another way: rounder, or as one curve instead of short lines. Nothing is broken. A nick is never on this
 list. Narrow `Ø` and `Ą` once were, as "small nicks we live with". That was a tolerated defect under another name.
-**Both: fixed, unverified.** The builder's own checks no longer find them. The referee has not confirmed it yet.
+The referee confirmed on `7c3cd5f` that the steps in `Ø` are gone, and the nib of `Ą` at 1000/117. It found two others there:
+the crack and a nib at 450 and 475/80 in `Ą`, and a hard corner in `Ø`. **Those: fixed, unverified.**
 
 The same goes for every fault the builder closes: it reads "fixed, unverified" here until the referee has inspected that
 exact commit. Only the referee's result changes the wording.
@@ -149,13 +164,14 @@ asked for it, and it is out.
 
 `⑫ ⑮ ⑰` get the same treatment, chosen on 26 December 2026 from a picture of the whole set. They stood at 428, 428 and 444
 units beside neighbours of 460. With only the shrink out they run into the ring too, from about weight 975 (`⑰` from 990).
-Now all of `⑩` to `⑳` stand 460 tall at 1000/80, with strokes 3% (`⑫ ⑮`) and 7% (`⑰`) thinner than before. In the source,
-**not in a built font yet**: it waits for the next rebuild, together with what the referee finds in `7c3cd5f`.
+Now all of `⑩` to `⑳` stand 460 tall at 1000/80, with strokes 3% (`⑫ ⑮`) and 7% (`⑰`) thinner than before. Measured
+in the built font: `⑫ ⑮` are 491 wide with 16.1 units of room to the ring, `⑰` 490 with 15.1 (0.89: 540, 540 and 512).
+The mono forms are 424 to 426 tall (fixed, unverified). `⑳` has only 6.4 units of room at 900/80, as it had before.
 
 ## The release: staged as 0.90, not published
 
 The font, webfonts, ZIP, kerning tables, page shell and README are 0.90. It is the checked merge: only the
-version in the `head` and `name` tables differs. The web font is 589,848 bytes, 40.2% below 0.89.
+version in the `head` and `name` tables differs. The web font is 589,264 bytes, 40.3% below 0.89.
 `check-pairs.cjs` now pins FO at 111 and OV at 142; the curves moved both by one unit.
 
 Any change to an outline after this means: `build.py` in a new `WW_WORK` folder, `ui-font.py`, `web-release.py`,
@@ -198,8 +214,9 @@ Turn the ten symbols into curves too. They are the last polygons. They hold abou
 - `6` at 1000/125/0 and `9` at 1000/100/0 have a wave of 1 to 2 units beside the rounded notch.
 - `Ą` at 200/125 has a nib of half a unit where the leg meets the tail: a corner of 3 units, rounded to whole units.
   0.89 has two there.
-- In `Ø`, `Ǿ` and beam `Ø` the referee's detector still lists "new point" where the bowl meets the slash: a corner that
-  the drawing has too. 0.89 was flat there. "Step or nick" went from 50 to 61 of 312 settings to none.
+- In `Ø`, `Ǿ` and beam `Ø` the crossing of slash and bowl is 2 to 3 units tighter than in 0.89, in both rebuilds. That is the
+  designer's call. This file once called every "new point" there a corner that the drawing has too. That was wrong: the hard
+  corner at roundness 10 to 25 came from the build.
 - The font stores movements in whole units. Halfway between, two points that share a place can end up one unit apart.
   0.89 has these too, at other settings (`Ø` 850/100/60 and `Ǿ` 925/100/60 now). Rounding halves up instead of to even
   removes most of them for about 1% more data, and moves every glyph by up to a unit. Not done.
