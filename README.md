@@ -262,7 +262,7 @@ masters: nothing overlaps and the closest pair stands 77 units apart.
 Known and left alone: with hand setting at 100 and full slant, Q and the angled
 X come within 9 units at their worst (0.88 did the same). The tail kern of Q is
 measured with the letters at rest; `collision-scan.py` does not cover hand
-setting either. The new pairs keep 37 units or more there, as O and V do.
+setting either. The new pairs keep 36 units or more there, as O and V do.
 
 ### Display 0.88
 
