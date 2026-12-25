@@ -297,7 +297,7 @@ flattens X as well as K (`X.flat`), and the Playground names the option *K and
 X*. The beam Ĺ, Ļ and Ľ have no returns and now kern as the plain L does; before,
 A closed on them to 53 units. The download ZIP carries `OFL.txt` beside the
 font. `python scripts/collision-scan.py` sets every kerned pair at all 96
-masters: nothing overlaps and the closest pair stands 77 units apart.
+masters: nothing overlaps and the closest pair stands 73 units apart.
 
 Known and left alone: with hand setting at 100 and full slant, Q and the angled
 X come within 9 units at their worst (0.88 did the same). The tail kern of Q is

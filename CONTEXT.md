@@ -13,9 +13,9 @@ Written 26 December 2026. The open work is tracked as
 | | |
 |---|---|
 | **Live** | Display **0.89**, from `main`, at https://waltz-work.w-oudshoorn.workers.dev (Cloudflare Worker `waltz-work`) |
-| **Staged, not published** | Display **0.90** on the branch `refit`. The whole font redrawn with smooth curves. Web font 589,476 bytes, 40.2% below 0.89. It still has open faults; see the issues |
-| **Work in progress** | `refit` moved past `d5a8b27` on 26 December 2026 (to `7b7c9fa`), with fixes for the nicks, the thin waists and `⑭`. Its first commit says "not ready to release", and nobody has checked those fixes yet. The preview still shows `d5a8b27` |
-| **Preview of 0.90** | https://font-090-waltz-work.w-oudshoorn.workers.dev, built from `refit` at `d5a8b27`. A Cloudflare preview version: it can be removed at any time and is not production |
+| **Staged, not published** | Display **0.90** on the branch `refit`. The whole font redrawn with smooth curves. Web font 589,848 bytes, 40.2% below 0.89. It still has open faults; see the issues |
+| **Fixed, unverified** | `refit` stands at `7c3cd5f` since 26 December 2026, with fixes for the nicks, the thin waists and `⑭`. The builder marks each one "fixed, unverified". The referee has not inspected that commit, so no fix counts as landed yet |
+| **Preview of 0.90** | https://font-090-waltz-work.w-oudshoorn.workers.dev, built from `refit` at `7c3cd5f` (the font files it serves are byte-identical to that commit; TTF sha256 `bac738a9…`). Both this build and the one before it call themselves "Version 0.900", so only the hash tells them apart. A Cloudflare preview version: it can be removed at any time and is not production |
 | **Parked** | The branch `download-builder`: a Download page that cuts a smaller font file in the browser, and "This style" in the Playground. Built and checked. It waits for the designer's approval and must not be merged or deployed before that |
 
 ## Branches
@@ -56,9 +56,10 @@ Four things that cost an hour if nobody tells you:
 - **`check` and `inspect` keep one fault per glyph**, the largest. A clean row does not mean a
   clean glyph, and two lists cannot show a regression: measure both builds at the same spot.
 
-On the staged `d5a8b27` a whole-font `jags` run exists: 478 places, 224 of them judged by eye
-(`harness/verdicts/jags-d5a8b27.json` on `harness`). The rest, mostly hits on the redrawn
-symbols, were not looked at. No `inspect` run exists for it.
+On `d5a8b27`, the build before the current `7c3cd5f`, a whole-font `jags` run exists: 478
+places, 224 of them judged by eye (`harness/verdicts/jags-d5a8b27.json` on `harness`). The
+rest, mostly hits on the redrawn symbols, were not looked at. No `inspect` run exists for it.
+On `7c3cd5f` the referee has run nothing yet.
 
 ## Where to find things
 
@@ -90,8 +91,8 @@ symbols, were not looked at. No `inspect` run exists for it.
 - In the `fd0098a` list the groups are the machine's proposal and **nobody has reviewed them**:
   69 ours, 17 small, 8 theirs. The jump from 8 to 69 is a change of rule, not of the font:
   after 25 December a new nick counts as a fault however small it is.
-- Both lists compare with 0.88. Neither covers `d5a8b27`, the staged 0.90; for that commit only
-  the `jags` run above exists.
+- Both lists compare with 0.88. Neither covers the staged 0.90: for `d5a8b27` only the `jags` run
+  above exists, and for `7c3cd5f` nothing.
 - The `picture` column in the `fd0098a` list names files that are not checked in. See "Left out".
 - **Each list keeps one row per glyph**, at the place where that glyph differs most. A second
   fault in the same glyph is not low in the list; it is not in the list. The nick in the
