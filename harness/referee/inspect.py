@@ -666,10 +666,16 @@ def main(argv):
     focus = ''
     wanted = [n for n in a.focus.split(',') if n]
     if wanted:
-        worst = {e['name']: e for e in entries}
-        spots = [('Where J differs most', worst.get('J')), ('Where Ņ differs most', worst.get('uni0145.v2'))]
+        by = {m: e for e in entries for m in e['members']}
+
+        def furthest(name):
+            """Of the searched settings, the one where the two fonts are furthest apart."""
+            spots = [f['loc'] for f in by[name]['found'].values()]
+            return max(spots, key=lambda l: shapes.close(pinpoint.rings(ref, name, l), pinpoint.rings(cand, name, l), SHOW_OVER)[0])
+
+        spots = [(f'Where {n} differs most', furthest(n)) for n in wanted if n in by and n != 'N' and not n.startswith('uni0145.')]
         focus = focus_section(out, ref, cand, wanted, [('Regular', {**locations[0], 'wght': 400, 'wdth': 100, 'RNDS': 50, 'XBAR': 0, 'HAND': 0, 'slnt': 0})]
-                              + [(t, e['pin']['loc']) for t, e in spots if e])
+                              + [(t.replace('uni0145', 'Ņ'), l) for t, l in spots])
     since = since_section(a.previous, glyphs, entries) if a.previous else ''
     faults = write_faults(out, entries, cand.tt.getBestCmap())
     say(f'{faults} faults in faults.csv')
