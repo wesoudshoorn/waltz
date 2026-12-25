@@ -1,0 +1,61 @@
+{
+ "source": "development-display/symbol-referee.md at 52f7801 (the owner's written list of intentional differences)",
+ "glyphs": {
+  "uni246B": {
+   "wdth_below": 100
+  },
+  "uni246B.mono": {
+   "wdth_below": 100
+  },
+  "uni246E": {
+   "wdth_below": 100
+  },
+  "uni246E.mono": {
+   "wdth_below": 100
+  },
+  "uni2470": {
+   "wdth_below": 100
+  },
+  "uni2470.mono": {
+   "wdth_below": 100
+  },
+  "uni246D": {
+   "wdth_below": 100
+  },
+  "uni246D.mono": {
+   "wdth_below": 100
+  },
+  "twothirds": {
+   "wdth_below": 100
+  },
+  "twothirds.mono": {
+   "wdth_below": 100
+  },
+  "percent": {
+   "wdth_below": 100
+  },
+  "percent.mono": {
+   "wdth_below": 100
+  },
+  "dollar": {
+   "wdth_below": 100
+  },
+  "dollar.mono": {
+   "wdth_below": 100
+  },
+  "uni2473": {
+   "wdth_below": 100
+  },
+  "OSFraction": {
+   "wdth_below": 100
+  },
+  "uni2473.mono": {},
+  "OSFraction.mono": {},
+  "uni22EE": {
+   "wght_above": 900
+  },
+  "uni22EE.mono": {
+   "wght_above": 900
+  }
+ }
+}

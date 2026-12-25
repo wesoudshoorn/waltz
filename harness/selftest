@@ -1,0 +1,12 @@
+#!/bin/sh
+# harness/selftest [case ...]  — plant defects, check each is caught
+set -e
+here=$(cd "$(dirname "$0")" && pwd)
+if [ ! -x "$here/.venv/bin/python" ]; then
+  py=$(command -v python3.13 || command -v python3.12 || command -v python3.11) || { echo 'referee: needs Python 3.11 to 3.13' >&2; exit 2; }
+  echo 'referee: first run, installing pinned libraries' >&2
+  "$py" -m venv "$here/.venv"
+  "$here/.venv/bin/pip" install -q -r "$here/requirements.txt" || { rm -rf "$here/.venv"; exit 2; }
+fi
+command -v node >/dev/null && command -v cc >/dev/null || { echo 'referee: needs node and a C compiler' >&2; exit 2; }
+PYTHONPATH="$here" PYTHONDONTWRITEBYTECODE=1 exec "$here/.venv/bin/python" -m referee.damage "$@"

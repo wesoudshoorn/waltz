@@ -1,0 +1,10 @@
+# The referee's own pins, apart from the font build's. freetype-py, uharfbuzz,
+# skia-pathops, brotli and pillow carry their C libraries inside the wheel, so
+# these pins fix the rasteriser and the shaper too. referee/env.py checks them.
+fonttools==4.61.1
+numpy==2.5.5
+uharfbuzz==0.57.0
+freetype-py==2.5.1
+skia-pathops==0.9.2
+brotli==1.2.1
+pillow==13.0.0
