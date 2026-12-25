@@ -346,6 +346,14 @@ it when updating the download.
   `dist/specimen/posters/` were printed from a 0.87 build. Their recipes are
   no longer in `poster_press.py` or anywhere in the repository. They do not
   follow the font, and no check covers them. Do not look for their source.
+- **Merging a branch that changes outlines means a fresh build.** Do not carry
+  a branch's built fonts, `build.sha256` or generated files across a merge.
+  Merge the source, then run the release steps below on the merged tree, so
+  every guard in `build.py` runs on the combined result. This matters first
+  for `wesoudshoorn/symbol-clearance` (the ten special symbols and the 21
+  circled numbers): its winding guard only takes effect when the font is
+  built, so artefacts made before the merge would skip it. The same holds
+  when `refit` lands.
 - **A release, in order.** Set `revision` and the date in `build.py`. Run
   `build.py`, `ui-font.py`, `web-release.py`, `catalogue_data.py`,
   `pair_profiles.py` and `k-web.py`, then `shell.py`. Put the new checksum in
