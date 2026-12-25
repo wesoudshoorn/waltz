@@ -320,6 +320,13 @@ function structure(poly,t,opt,tips){
   if(e.arc&&p!==q&&p.arc&&q.arc&&p.arc.label===q.arc.label&&dist2(e.a,e.b)<.04){const big=dist2(p.a,p.b)>=dist2(q.a,q.b)?p:q,same=p.arc.dir===q.arc.dir;Object.assign(p,same?{b:q.b,to:q.to,cut1:q.cut1}:{arc:big.arc,from:big.from,to:big.to,cut0:big.cut0,cut1:big.cut1,b:q.b});p.loose.push(e.a,...q.loose);run.splice(run.indexOf(q),1);run.splice(run.indexOf(e),1);continue}
   if(!e.arc||dist2(e.a,e.b)>.04||p.arc&&q.arc&&p.arc.label===q.arc.label||[[p,0],[q,1]].some(([o,end])=>flows(e,o,end)))continue;
   const z=[(e.a[0]+e.b[0])/2,(e.a[1]+e.b[1])/2];p.b=z;q.a=z;run.splice(i,1)}
+ // Two strokes that run together can cross back and forth: a speck of each, ten units at most, before the outline goes
+ // on along the other. That is one crossing, and there they flow into each other. The specks put a nib on the &.
+ for(let i=0;i<run.length&&run.length>4;i++){const n=run.length,far=e=>Math.sqrt(dist2(e.a,e.b)),arcs=[];let k=i;
+  while(arcs.length<4&&k<i+n){const e=run[k%n];if(e.arc)arcs.push([e,k]);else if(far(e)>.25)break;k++}
+  if(arcs.length<4||arcs[0][1]!==i||arcs[3][1]>=n)continue;const [[p],[b],[a],[q]]=arcs,l=e=>e.arc.label;
+  if(l(p)===l(b)||l(p)!==l(a)||l(b)!==l(q)||far(b)>1.1||far(a)>1.1||far(p)<2||far(q)<2)continue;
+  p.b=q.a=[(b.b[0]+a.a[0])/2,(b.b[1]+a.a[1])/2];p.cut1=q.cut0=p.flows=true;run.splice(i+1,arcs[3][1]-i-1)}
  // Clipper's rounding can tilt part of a flat end by a degree or two. It is still that flat end,
  // unless it leaves the line by 5 units: then the slope is drawn (the foot of the barred I with ogonek).
  // The side of a stroke has less room, 2 units: there it is where Į and Ą meet their tail.
@@ -357,6 +364,7 @@ function structure(poly,t,opt,tips){
   const f=run[(i+1)%m],X=e.X,Y=f.X,guess=[(e.b[0]+f.a[0])/2,(e.b[1]+f.a[1])/2];
   const endX=X.arc?X.at(1):null,startY=Y.arc?Y.at(0):null,reach=1.6/10;
   const closeX=X.arc&&X.arc.sweep<360&&!e.cut1&&X.hi>1&&X.last>1-reach,closeY=Y.arc&&Y.arc.sweep<360&&!f.cut0&&Y.lo<0&&Y.first<reach;
+  if(e.flows){e.end=X.near(guess);f.start=Y.near(guess);e.joint=null;return}
   if(closeX&&closeY&&dist2(endX.p,startY.p)<.12&&bend(endX.d,startY.d)<7){e.end=1;f.start=0;e.joint=null;return}
   if(closeX&&!Y.arc){const k=Y.near(endX.p),q=Y.at(k);if(dist2(q.p,endX.p)<.03&&bend(endX.d,q.d)<7){e.end=1;f.start=k;e.joint=null;return}}
   if(closeY&&!X.arc){const k=X.near(startY.p),q=X.at(k);if(dist2(q.p,startY.p)<.03&&bend(startY.d,q.d)<7){f.start=0;e.end=k;e.joint=null;return}}
