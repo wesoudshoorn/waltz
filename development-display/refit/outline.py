@@ -78,21 +78,15 @@ def hosts(ref,ms,slots):
 def heading(p):
  """Cosine of the angle a piece of outline turns through."""
  d,e=p[1]-p[0],p[-1]-p[-2];return dot(d,e)/(size2(d)*size2(e) or 1)
-def runs(J,e):
- """Where along a corner's quadratic it runs in direction e, from 0 to 1."""
- u,v=J[1]-J[0],J[2]-J[1];x,y=float(u[0])*float(e[1])-float(u[1])*float(e[0]),float(v[0])*float(e[1])-float(v[1])*float(e[0])
- return min(max(x/(x-y),0.),1.) if x!=y else .5
-def share(J,t):
- """Cut a corner's quadratic at t. Two quadratics, the same line."""
- u,v=J[1]-J[0],J[2]-J[1]
- a,b=J[0]+t*u,J[1]+t*v;m=a+t*(b-a);return np.array([J[0],a,m]),np.array([m,b,J[2]])
+def share(J):
+ """A corner's quadratic cut halfway. Two quadratics, the same line."""
+ h=split(J,2);mid=(h[1]+h[2])/2;return np.array([J[0],h[1],mid]),np.array([mid,h[2],J[2]])
 def near(j,seen):
  """The master most like j among those listed."""
  return min(seen,key=lambda i:((loc[i][0]-loc[j][0])/6)**2+(loc[i][1]-loc[j][1])**2+(loc[i][2]-loc[j][2])**2/4+(1e4 if loc[i][3]!=loc[j][3] else 0))
 def beside(ms,slots,j,k):
  """Where the vanished arc k was last seen, did a corner beside it turn more than the arc did? Then
- the rounding belongs to that corner, before (-1) or after (1) the arc, and not to the arc alone.
- Also gives the direction the outline had between the two, for either answer."""
+ the rounding belongs to that corner, before (-1) or after (1) the arc, and not to the arc alone."""
  n=len(slots[j]);i=near(j,[i for i in range(len(ms)) if slots[i][k] is not None])
  p=(k-1)%n
  while slots[i][p] is None:p=(p-1)%n
@@ -100,7 +94,7 @@ def beside(ms,slots,j,k):
  for q,way in ((p,-1),(k,1)):
   J=ms[i][slots[i][q]][3]
   if J is not None and heading(J)<best-1e-6:best=heading(J);side=way
- arc=ms[i][slots[i][k]][2];return side,{1:arc[-1]-arc[-2],-1:arc[1]-arc[0],0:arc[1]-arc[0]}
+ return side
 def between():
  """Places in and between the plain masters: for each, eight masters and their weights."""
  at={a[:3]:i for i,a in enumerate(loc) if not a[3]};axes=[sorted({a[z] for a in at}) for z in range(3)];out={}
@@ -109,42 +103,21 @@ def between():
    here=tuple(axes[z][lo[z]]*(1-f[z])+axes[z][lo[z]+1]*f[z] for z in range(3));c=[(x,y,z) for x in (0,1) for y in (0,1) for z in (0,1)]
    out.setdefault(here,([at[tuple(axes[z][lo[z]+q[z]] for z in range(3))] for q in c],[math.prod(f[z] if q[z] else 1-f[z] for z in range(3)) for q in c]))
  return np.array([v[0] for v in out.values()]),np.array([v[1] for v in out.values()],float)
-STEPS=32
-def places(ends,corners,pieces,side,start):
- """Where each master cuts the corner it shares between a vanished arc and that arc's neighbour, so that the two
- pieces meet smoothly at the masters and between them. ends: {master: the four handles at the two ends of the arc,
- where it is drawn}. corners: {master: the corner, where it is not}. One place for all did for two masters without the arc, but
- left a step towards a master with it; a place per master did the reverse. So they are chosen together."""
- I,W=between();count=len(loc);H=np.zeros((count,4,2));none=np.zeros(2)
+def kink(ends,corners,pieces,side):
+ """How far from smooth the outline is at the two ends of an arc that vanishes at some masters, at the masters and
+ between them, when the corner that replaces it is cut halfway and shared with the arc's neighbour on this side.
+ ends: {master: the four handles there, where the arc is drawn}. corners: {master: the corner, where it is not}."""
+ I,W=between();H=np.zeros((len(loc),4,2));none=np.zeros(2)
  for j,v in ends.items():H[j]=v
- def handles(J,t):
-  one,two=share(J,t)
-  if side>0:return none,(one[1]-one[0])/pieces,(one[2]-one[1])/pieces,two[1]-two[0]
-  return one[2]-one[1],(two[1]-two[0])/pieces,(two[2]-two[1])/pieces,none
- todo=[j for j in corners if not loc[j][3]];table={j:np.array([handles(corners[j],q/STEPS) for q in range(STEPS+1)]) for j in todo}
- touch={j:np.nonzero((I==j).any(1))[0] for j in todo}
- def cost(H,rows):
-  # Written out: sums inside a library may round differently from machine to machine.
-  i,w=I[rows],W[rows];m=np.zeros((len(rows),4,2))
-  for c in range(8):m=m+w[:,c,None,None]*H[i[:,c]]
-  a,b=m[:,(0,2)].reshape(-1,2),m[:,(1,3)].reshape(-1,2);x=np.abs(a[:,0]*b[:,1]-a[:,1]*b[:,0]);big=np.maximum(np.sqrt(a[:,0]*a[:,0]+a[:,1]*a[:,1]),np.sqrt(b[:,0]*b[:,0]+b[:,1]*b[:,1]))
-  z=x/np.maximum(big,1e-9);return math.fsum((z*z).tolist())
- best=None;every=np.arange(len(I))
- for first in start:
-  at={j:min(max(round(first[j]*STEPS),0),STEPS) for j in todo}
-  for j in todo:H[j]=table[j][at[j]]
-  for _ in range(12):
-   moved=False
-   for j in todo:
-    rows=touch[j];was=at[j];low=None
-    for q in [was]+[q for q in range(STEPS+1) if q!=was]:
-     H[j]=table[j][q];z=cost(H,rows)
-     if low is None or z<low[0]-1e-9:low=(z,q)
-    at[j]=low[1];H[j]=table[j][at[j]];moved|=at[j]!=was
-   if not moved:break
-  z=cost(H,every)
-  if best is None or z<best[0]-1e-9:best=(z,dict(at))
- return best[0],{j:q/STEPS for j,q in best[1].items()}
+ for j,J in corners.items():
+  one,two=split(J,2)[[0,1]],split(J,2)[[2,3]];mid=(one[1]+two[0])/2
+  if side>0:H[j]=none,(one[1]-one[0])/pieces,(mid-one[1])/pieces,two[0]-mid
+  else:H[j]=mid-one[1],(two[0]-mid)/pieces,(two[1]-two[0])/pieces,none
+ # Written out: sums inside a library may round differently from machine to machine.
+ m=np.zeros((len(I),4,2))
+ for c in range(8):m=m+W[:,c,None,None]*H[I[:,c]]
+ a,b=m[:,(0,2)].reshape(-1,2),m[:,(1,3)].reshape(-1,2);x=np.abs(a[:,0]*b[:,1]-a[:,1]*b[:,0]);big=np.maximum(np.sqrt(a[:,0]*a[:,0]+a[:,1]*a[:,1]),np.sqrt(b[:,0]*b[:,0]+b[:,1]*b[:,1]))
+ z=x/np.maximum(big,1e-9);return math.fsum((z*z).tolist())
 def islands(ref,ms,slots):
  """One straight edge at some masters is two at others, where something pokes through it or cuts it.
  Cut it there at every master, so what vanishes does so in place and not at a corner."""
@@ -266,18 +239,19 @@ def contour(ms):
    if k is not None and size2(J[2]-J[0])>=WIDE:wide.add(k)
  # Whose rounding it is has one answer for the whole contour, the most common one. Answered master by
  # master, the same corner sat in the arc at one width and beside it at the next, and beam Ø dented between.
- votes={};cutat={}
+ votes={};corners={}
  for j,(m,slot) in enumerate(zip(ms,slots)):
   have=[i for i in range(n) if slot[i] is not None]
   for a,b in zip(have,have[1:]+[have[0]+n]):
    k=host_at.get((j,a))
    if k in wide:
-    side,ways=beside(ms,slots,j,k);votes.setdefault(k,collections.Counter())[side]+=1
-    cutat.setdefault(k,{})[j]=m[slot[a]][3],{z:runs(m[slot[a]][3],w) for z,w in ways.items()}
+    votes.setdefault(k,collections.Counter())[beside(ms,slots,j,k)]+=1;corners.setdefault(k,{})[j]=m[slot[a]][3]
  sides={k:max(v,key=lambda z:(v[z],z)) for k,v in votes.items()}
- for k,v in cutat.items():
+ # The corner itself is cut halfway. Cut where the outline has the direction of the arc, the place jumped from 49% at
+ # one weight to 4% at the next, with a nick in narrow Ø between. Near an end the short handles do not survive rounding.
+ for k,v in corners.items():
   if not sides[k]:continue
-  tried=[]
+  cost={}
   for side in (sides[k],-sides[k]):
    ends={}
    for j,(m,slot) in enumerate(zip(ms,slots)):
@@ -286,13 +260,10 @@ def contour(ms):
     while slot[p] is None:p=(p-1)%n
     arc=m[slot[k]][2];I,J=m[slot[p]][3],m[slot[k]][3];none=np.zeros(2)
     ends[j]=I[2]-I[1] if I is not None else none,arc[1]-arc[0],arc[-1]-arc[-2],J[1]-J[0] if J is not None else none
-   own={j:w[side] for j,(_,w) in v.items()};mid=sorted(own.values())[len(own)//2]
-   tried.append((*places(ends,{j:J for j,(J,_) in v.items()},size[k]-2,side,[own,dict.fromkeys(own,mid)]),side,own))
+   cost[side]=kink(ends,{j:J for j,J in v.items() if not loc[j][3]},size[k]-2,side)
   # The side most masters choose, unless the other one is clearly smoother.
-  if os.environ.get('SHOW'):print('sides of',k,ref[k][1],'vote',sides[k],[(q[2],round(q[0],2)) for q in tried],flush=True)
-  _,at,side,own=tried[1] if tried[1][0]+.1<tried[0][0] else tried[0];sides[k]=side
-  plain={loc[j][:3]:z for j,z in at.items()}
-  cutat[k]={j:plain.get(loc[j][:3],own[j]) for j in v}
+  if os.environ.get('SHOW'):print('sides of',k,ref[k][1],'vote',sides[k],{z:round(q,2) for z,q in cost.items()},flush=True)
+  if cost[-sides[k]]+.1<cost[sides[k]]:sides[k]=-sides[k]
  rows=[]
  for j,(m,slot) in enumerate(zip(ms,slots)):
   body=[None]*n;joint=[None]*n;have=[i for i in range(n) if slot[i] is not None]
@@ -302,7 +273,7 @@ def contour(ms):
    side=sides[arc] if J is not None and arc in wide else 0;parts={}
    z=here.index(arc) if side else 0
    near_arc=[k for k in here[:z] if cut[k]][-1:] if side<0 else [k for k in here[z:] if cut[k]][:1] if side else []
-   if near_arc:one,two=share(J,cutat[arc][j]);host=('both',);parts={arc:one,'joint':two} if side>0 else {arc:two,'joint':one}
+   if near_arc:one,two=share(J);host=('both',);parts={arc:one,'joint':two} if side>0 else {arc:two,'joint':one}
    elif J is not None:host=('arc',arc) if arc is not None else ('cut',next(k for k in here if cut[k]))
    # A corner that is two corners elsewhere, with a short edge between them, is shared by both.
    cuts=[k for k in here if cut[k]];mid=None
