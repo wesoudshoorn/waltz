@@ -36,18 +36,29 @@ approval for the queue and does not want a plan for each step.
   where both handles are equally long. A bend back of less than 5 degrees does not count as an S.
 - The 24 crossbar masters of a letter without a crossbar are copies of its plain masters. Solved on their
   own they borrowed from other neighbours, and broke beam `Ø` and `Ǿ`.
-- Who owns a corner's rounding, an arc or the edge beside it, is decided once per contour, not per master.
+- What a corner does when the arc beside it vanishes is decided for the whole contour, not per master: which arc
+  hosts it (`hosts`), which side shares it, and where it is cut (`places`). The cut is chosen on the kink it leaves
+  at the masters **and between them**. One fixed place cured narrow `Ø` at weight 450 and broke it at 300.
+- A short slope that vanishes lies down on the straight beside it (`slopes`), only next to a master that draws it.
+- A fix for one setting is checked along the whole range before it is called a fix. Both nicks moved once.
+- A stretch under three units that hardly turns is one point. Rounded piece by piece it becomes a step.
 - Masters are matched by the **name** of each edge. An edge that is hidden at one master keeps its
   place with no length. A contour with no common order stops the build. No donor master, no quiet
   replacement by a polygon.
 - Fold limit is a fixed 15 units. Tied to stroke width, names flip between weights.
-- Notches where bowls meet round evenly. Approved, on condition of the render in the first section.
+- Notches where bowls meet round evenly. Approved from weight 200 up. Below it the rounding grows to a whole facet
+  at weight 100, as 0.89 has it in `8` and `3`; with half a facet their waist came to a point.
   Drawn curves that cross (`& ∞`, the marks) do not: they use the edge length the drawing has there.
 
 ## The eye decides, the numbers inform
 
 Wes, 25 December 2026, on the small ledges in 0.88, all 11 cases: clean shapes. The ledges are rubbish and
 the new `J` is much better. So `{ } £ ₹ ẞ Ø J` keep the curves' version. Restore nothing to match 0.88.
+
+**A nick is a defect at any size.** Wes, 25 December 2026: a nick or jag the rebuild introduces that 0.89 does not
+have is a defect, regardless of its unit count. Smoothness and magnitude are different things, and only one of
+them was being measured. `nicks.py` looks for the other one. Look at its list in pictures: many entries are in the
+drawing too, or in 0.89 at another spot.
 
 **Accepted, not defects.** These sit further from the direct drawing than 0.88, and stay as they are. A
 cleaner shape does not lose to a distance once the designer has looked at both and chosen. Do not reopen
@@ -58,13 +69,16 @@ them on the strength of a number; only a new look by the designer reopens them.
 | `£` | 17.5 | 0.88 breaks the foot into two steps between masters. Ours is one corner |
 | `₹` | 8.9 | 0.88 has a dent in the end of the arm. Ours has none |
 | `{ }` | 8.3 | 0.88 has a step in the point. Ours is even |
-| narrow `Ø` | 8.2 | Ours has a small nick in the tip of the counter (weight 450, width 80, roundness 0). 0.88 has none |
-| `®` | 8.1 | Outer corner of the R rounder, like its inside. Accepted with the list; not one of the 11 |
-| `§` | 7.3 | The curve runs smooth. Accepted with the list; not one of the 11 |
-| `Ą` | 5.6 | Ours has a small nick where the leg meets the tail (weight 1000, width 117). 0.88 has none |
+| `®` | 8.1 | Outer corner of the R rounder, like its inside. Not one of the 11 cases |
+| `§` | 7.3 | The long curve runs smooth. Not one of the 11 cases |
 
-In narrow `Ø` and `Ą` 0.88 is the cleaner one at that spot. They are accepted as well, as small nicks we live
-with, not as cleaner shapes.
+An accepted difference and a tolerated defect are not the same. `®` and `§` are on this list because the same shape
+is drawn in another way: rounder, or as one curve instead of short lines. Nothing is broken. A nick is never on this
+list. Narrow `Ø` and `Ą` once were, as "small nicks we live with". That was a tolerated defect under another name,
+and both are fixed.
+
+Open: at weight 150 the tip of a counter in `§` has a small double point. The drawing does not have it; 0.89 has two
+bumps near it. That one is a nick, not a difference in drawing, so the row above does not cover it.
 
 It works both ways. On `⑳` geometry once won over looking, and that was wrong.
 
@@ -98,7 +112,9 @@ at that setting. The published font is not the truth.
 - No inferred movements (IUP). They make the web font bigger, and must never come before sharing,
   slant or the K packer.
 - Plain arithmetic only in `outline.py`; library dot products round differently per machine.
-- `spacing.py` measures the final outlines, so kerning is compared again after any shape change.
+- Kerning is made new in every build: `build.py` calls `compile_pairs`, which measures the finished curves. It is
+  never carried over. The rules in `spacing.py` are those of 0.89, unchanged. So nobody has to run it by hand, but the
+  result has to be compared and looked at after any shape change.
 - `k-web.py` needs unmoved parts in Ķ, and the page code needs a contour to end on the outline.
 - `curves.cjs` patches `dist/geometry.js` and `dist/punctuation.js` by exact text and stops with
   "patch target moved" when they change.

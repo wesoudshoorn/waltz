@@ -181,6 +181,42 @@ def slopes(ref,ms,slots):
    if way>0:P=e[2][0]+f*d;m.append(('l',ref[k][1],np.array([e[2][0],P]),None));m[slot[z]]=(e[0],e[1],np.array([P,e[2][-1]]),e[3])
    else:P=e[2][-1]-f*d;m.append(('l',ref[k][1],np.array([P,e[2][-1]]),e[3]));m[slot[z]]=(e[0],e[1],np.array([e[2][0],P]),None)
    slot[k]=len(m)-1
+def trim(p,far):
+ """An arc without its last stretch, as many quadratics as before, and the point where it now ends."""
+ n=len(p)-2;on=[p[0],*[(p[i]+p[i+1])/2 for i in range(1,n)],p[-1]]
+ def at(u):
+  i=min(int(u),n-1);t=u-i;a,b=on[i]+t*(p[i+1]-on[i]),p[i+1]+t*(on[i+1]-p[i+1]);return a+t*(b-a),b-a
+ lo,hi=0.,float(n)
+ for _ in range(40):
+  u=(lo+hi)/2
+  if size2(at(u)[0]-p[-1])>far:lo=u
+  else:hi=u
+ q=[at(lo*i/n) for i in range(n+1)];out=[p[0]]
+ for (a,d),(b,e) in zip(q,q[1:]):
+  x=float(d[0])*float(e[1])-float(d[1])*float(e[0]);g=b-a;out.append(a+d*((float(g[0])*float(e[1])-float(g[1])*float(e[0]))/x) if abs(x)>1e-9 else (a+b)/2)
+ return np.array(out+[q[-1][0]])
+def flats(ref,ms,slots):
+ """A straight that runs on from an arc and vanishes lies down along the end of that arc. Shrunk to a point where the
+ arc slants, it left a level step where the slash crosses a thin, wide Ø."""
+ n=len(ref);seen=[[slot[k] is not None for k in range(n)] for slot in slots];beside=beyond()
+ for k in range(n):
+  if ref[k][0]!='l' or '?' in ref[k][1]:continue
+  for j,(m,slot) in enumerate(zip(ms,slots)):
+   at=[i for i in beside[j] if seen[i][k]] if slot[k] is None else []
+   if not at:continue
+   i=near(j,at);F=ms[i][slots[i][k]];run=F[2][-1]-F[2][0]
+   for z,way in (((k-1)%n,-1),((k+1)%n,1)):
+    if ref[z][0]!='a' or not seen[i][z] or not seen[j][z] or slot[z] is None:continue
+    A=ms[i][slots[i][z]];e=m[slot[z]]
+    if (A if way<0 else F)[3] is not None:continue
+    was,now=[(q[-1]-q[-2] if way<0 else q[1]-q[0]) for q in (A[2],e[2])]
+    # Only a straight that carries the arc on, and only where the arc has turned away from it.
+    if dot(was,run)<.99*size2(was)*size2(run) or dot(now,run)>.995*size2(now)*size2(run):continue
+    far=min(size2(run),.3*size2(e[2][-1]-e[2][0]))
+    if far<.5:continue
+    if way<0:c=trim(e[2],far);m[slot[z]]=(e[0],e[1],c,None);m.append(('l',ref[k][1],np.array([c[-1],e[2][-1]]),e[3]))
+    else:c=trim(e[2][::-1],far)[::-1];m[slot[z]]=(e[0],e[1],c,e[3]);m.append(('l',ref[k][1],np.array([e[2][0],c[0]]),None))
+    slot[k]=len(m)-1;break
 def contour(ms):
  """One contour at 96 masters on one schedule: every arc and every straight keeps its slot, even at no length."""
  seqs=[]
@@ -213,7 +249,7 @@ def contour(ms):
    e,f=m[q],m[(q+1)%len(m)];gap=f[2][0]-e[2][-1]
    if e[3] is None and 0<size2(gap)<.3:
     P=e[2][-1]+gap/2;x,y=e[2].copy(),f[2].copy();x[-1]=P;y[0]=P;m[q]=(e[0],e[1],x,None);m[(q+1)%len(m)]=(f[0],f[1],y,f[3])
- islands(ref,ms,slots);slopes(ref,ms,slots)
+ islands(ref,ms,slots);slopes(ref,ms,slots);flats(ref,ms,slots)
  if os.environ.get('SHOW'):
   rows={}
   for i,slot in enumerate(slots):rows.setdefault(' '.join('.' if j is None else ('=' if np.abs(ms[i][j][2][0]-ms[i][j][2][-1]).max()<1e-6 else 'x')+('J' if ms[i][j][3] is not None else '') for j in slot),[]).append(loc[i][:3])
