@@ -5,9 +5,9 @@
 ## The job
 
 A **glyph-by-glyph visual inspection of `refit` against 0.88**, ranked worst first, rendered,
-not tabulated, with the same three-category sorting. **Current version: `fd0098a`** (replaces
-`536477e`). The job is now short: confirm the builder's fixes, confirm nothing new broke,
-settle `Œ`.
+not tabulated, with the same three-category sorting. **Current version: `d5a8b27`** (0.90, staged). Now: the whole-font jag sweep, then inspect the
+builder's next push. Ruled defects going back to the builder: waist pinch on `8` and `3` at thin
+weights, beam `Ø` and `Ą` worse in `fd0098a` than `536477e`; `⑭` shrink to be undone (approved).
 
 The damage-case proof (`harness/selftest`) stays. If forced to choose, the inspection comes first.
 
@@ -70,16 +70,28 @@ A nick is not a "clean shape", so the ruling above does not cover it.
 Check: `./jags CANDIDATE.ttf --against 0.89.ttf --out FILE.json` (selftest case `jag`). It also
 flags deliberate cleanups whose corner moved, so look at every hit, old beside new, filled.
 
-## How to rank (distance buried what Wes saw at once)
+## The order of every report (adopted by the Conductor, 26 December 2026)
 
-1. **What people see first:** A-Z, 0-9, punctuation at the Playground default (750/100/50) and at
-   400. Corners of the design space and rare symbols after.
-2. **Smoothness:** new nicks, steps, points (`jags`).
-3. **Character:** joins and terminals sharper or softer than the release. `jags` only sees
-   sharper. Say whether it shows at 17px and 32px.
-4. **Distance last,** as a diagnostic. It is not the ranking.
+Distance buried what Wes saw at once, twice, and once raised a false alarm.
 
-Judge shapes filled and in the browser with the web fonts the site serves, not from outlines.
+1. **Exposure:** A-Z, 0-9 and punctuation at the settings people start on (Playground 750/100/50,
+   and 400), before other settings, rare symbols, alternates and mono forms.
+2. **Smoothness:** new nicks and steps.
+3. **Character:** joins and terminals sharper or softer than the release. Say whether it shows at
+   17px and 32px. `jags` only sees sharper.
+4. **Distance:** printed as a diagnostic. It never ranks.
+
+`jags` writes its report in this order (`referee/jagsreport.py`), with the caveat printed on it:
+**it also flags deliberate cleanups, so every hit needs an eye.**
+Judge shapes filled, and in the browser with the web fonts the site serves, not from outlines.
+
+## Where the builds are
+
+- 0.90 preview: https://font-090-waltz-work.w-oudshoorn.workers.dev (a Cloudflare preview version of
+  `refit` `d5a8b27`, files byte-identical to the repo's `dist/`). Production is 0.89.
+- Release to compare against: `../../rel089/WaltzWork-Display.ttf`. Latest CI font: `../../cid5/`.
+- Sweep: `./jags ../../cid5/release-files/WaltzWork-Display.ttf --against ../../rel089/WaltzWork-Display.ttf --out out/jags-all.json`
+  (about 35 minutes; report lands in `out/jags-all/`).
 
 ## Decisions from the Conductor (25 December 2026)
 

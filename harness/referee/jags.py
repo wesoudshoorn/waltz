@@ -157,9 +157,11 @@ def main(argv):
         places = [x for r in pool.imap_unordered(job, [(n, locations) for n in names], chunksize=1) for x in r]
     places.sort(key=lambda x: (-x['score'], x['glyph']))
     a.out.parent.mkdir(parents=True, exist_ok=True)
-    a.out.write_text(json.dumps(dict(candidate=str(a.candidate), against=str(a.against), glyphs=len(names),
+    from . import jagsreport
+    a.out.write_text(json.dumps(dict(caveat=jagsreport.CAVEAT, candidate=str(a.candidate), against=str(a.against), glyphs=len(names),
                                      positions=len(locations), places=places), indent=1) + '\n')
     print(f'[{time.time() - started:.0f}s] {len(places)} places in {len({x["glyph"] for x in places})} glyphs → {a.out}')
+    jagsreport.write(a.out, a.out.with_suffix(''))
     return 0
 
 
