@@ -55,6 +55,10 @@ in the wrong place passes if nothing else changes. Outside the region, 0.88 stil
 (the output of the curve builder's `measure.py --json`) sorts those glyphs into match, regression
 and correction.
 
+For every fault it also searches weight, width, roundness and XBAR for the setting where the
+fault is worst, draws it there, and says whether 0.88 does the same. That goes into `faults.csv`
+and `faults.json` next to `index.html`.
+
 ## The direct drawing is a diagnostic
 
 `harness/source/` is a frozen copy of the drawing programs. The report shows three distances
@@ -84,6 +88,9 @@ size or the shape itself changed, how much pixels change at 17px and 48px, and h
   defective half is reported as unverified, not failed, as long as it is a plain blend of the
   candidate's own masters and no farther from the drawing than 0.88. Judge those by eye.
 - K, Ķ, the number frames and `.notdef` have no drawing, so nothing there can be a correction.
+- The library that merges overlapping shapes can silently drop most of a letter when an outline
+  crosses itself by a hair. Every merge is now checked and retried on a 1/16 unit grid
+  (`visible()` in `referee/geometry.py`; retries are logged in `.cache/union-retries.log`).
 - The report's "likely cause" cannot tell point pairing from a radius clamp.
 - No true fix of 8 or Beam 8 exists yet, so their correction path is only tested for rejection.
 - Results are the same run to run on one machine. Not yet compared across machines.

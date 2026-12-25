@@ -184,6 +184,12 @@ def _crosses(rings):
 _seen = {}
 
 
+def _note(grid):
+    CACHE.mkdir(exist_ok=True)
+    with open(CACHE / 'union-retries.log', 'a') as f:
+        f.write(f'{grid}\n')
+
+
 def visible(rings):
     """What a reader sees: the nonzero-winding union, as (rings, outer areas, hole areas)."""
     if not rings:
@@ -198,7 +204,8 @@ def visible(rings):
     return out
 
 
-def _union(rings):
+def _merge(rings):
+    """One attempt at the union. None when the library gives up."""
     path = pathops.Path()
     path.fillType = pathops.FillType.WINDING
     for r in rings:
@@ -209,13 +216,49 @@ def _union(rings):
     try:
         path.simplify(fix_winding=True)
     except pathops.PathOpsError:
-        out = list(rings)
+        return None
+    out = []
+    for contour in path.contours:
+        pts = [p for _, points in contour.segments for p in points]
+        if len(pts) > 2:
+            out.append(np.array(pts, dtype=np.float64))
+    return out
+
+
+def filled_lengths(rings, ys):
+    """Inked length along each horizontal line in ys, nonzero winding."""
+    if not rings:
+        return np.zeros(len(ys))
+    s = segments(rings)
+    ax, ay, bx, by = s.T
+    li, si = np.nonzero((ay[None, :] <= ys[:, None]) != (by[None, :] <= ys[:, None]))
+    x = ax[si] + (ys[li] - ay[si]) * (bx[si] - ax[si]) / (by[si] - ay[si])
+    order = np.lexsort((x, li))
+    li, si, x = li[order], si[order], x[order]
+    # Closed contours cross every line a net zero times, so one running sum serves all lines.
+    wind = np.cumsum(np.where(by[si] > ay[si], 1, -1))
+    return np.bincount(li[:-1], weights=np.where(wind[:-1] != 0, np.diff(x), 0.0), minlength=len(ys))
+
+
+def same_ink(a, b, lines=211, units=2.0):
+    """Do two sets of rings ink the same places? Checked along horizontal lines."""
+    pts = np.concatenate(a)
+    lo, hi = float(pts[:, 1].min()), float(pts[:, 1].max())
+    ys = lo + (hi - lo) * (np.arange(lines) + 0.4871) / lines
+    return int(np.count_nonzero(np.abs(filled_lengths(a, ys) - filled_lengths(b, ys)) > units)) < 2
+
+
+def _union(rings):
+    # The library can silently drop large parts of a shape with a tiny self-crossing,
+    # so every result is checked against the input and retried on a coarser grid.
+    for grid in (0, 16, 64, 4, 1):
+        out = _merge([np.round(r * grid) / grid for r in rings] if grid else rings)
+        if out is not None and same_ink(rings, out):
+            break
     else:
-        out = []
-        for contour in path.contours:
-            pts = [p for _, points in contour.segments for p in points]
-            if len(pts) > 2:
-                out.append(np.array(pts, dtype=np.float64))
+        grid, out = None, list(rings)
+    if grid != 0:
+        _note(grid)
     out = [r for r in out if abs(area(r)) > SLIVER]
     outer, holes = [], []
     for i, r in enumerate(out):

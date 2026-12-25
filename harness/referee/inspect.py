@@ -10,7 +10,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-from . import env, geometry as G, reference, shapes
+from . import env, geometry as G, pinpoint, reference, shapes
 from .fonts import Font, pixel_difference
 from .locations import MASTER_LOCS, Masters, all_locations, candidate_peaks, label
 
@@ -85,7 +85,7 @@ HIDDEN = ('self-crossing', 'retrace')
 BUCKETS = (('ours', 'Our bug: the curve build is wrong', 'You can see these.'),
            ('look', 'Your call', 'Neither font is simply right.'),
            ('small', 'Our bug, too small to see in use', 'Real construction faults. None shows at reading size.'),
-           ('theirs', "I think 0.88 is wrong here", "The new font looks right. This is not established, so by the rules it still counts as a regression until you say otherwise."),
+           ('theirs', "0.88 is the one that is wrong: do not copy it", "The new font follows the direct drawing and 0.88 does not; each card gives both numbers. Counted as regression until you accept that as proof."),
            ('approved', 'Changes you already approved', 'Shown so you can check they are invisible.'),
            ('fine', 'Acceptable', 'A different way of storing the same shape.'))
 ORDER = {key: i for i, (key, _, _) in enumerate(BUCKETS)}
@@ -276,9 +276,9 @@ def specimen(ref_data, cand_data, lines, sizes, locs):
 
 
 CATEGORY = dict(ours=('regression', 'you can see it'), look=('regression', 'your call'), small=('regression', 'too small to see'),
-                theirs=('regression', "I think 0.88 is wrong here; not established, your call"), fine=('regression', 'not visible: same shape, stored differently'),
+                theirs=('regression', "0.88 is the wrong one (measured against the drawing); not yet accepted"), fine=('regression', 'not visible: same shape, stored differently'),
                 approved=('correction', 'a change you approved'))
-SEVERITY = ['you can see it', 'your call', "I think 0.88 is wrong here; not established, your call", 'too small to see', 'not visible: same shape, stored differently',
+SEVERITY = ['you can see it', 'your call', "0.88 is the wrong one (measured against the drawing); not yet accepted", 'too small to see', 'not visible: same shape, stored differently',
             'a mark piece: see the letters that use it', 'a change you approved', '']
 
 
@@ -320,6 +320,24 @@ def measure_pieces(ref, cand, names, locations):
     return out
 
 
+def curved_letters(data):
+    """Every letter whose outline in this font has a curve in it, mono forms and helpers aside."""
+    import io
+    from fontTools.ttLib import TTFont
+    from .fonts import HELPER
+    glyf = TTFont(io.BytesIO(data))['glyf']
+    memo = {}
+
+    def curved(n):
+        if n not in memo:
+            g = glyf[n]
+            memo[n] = any(curved(c.glyphName) for c in g.components) if g.isComposite() else (
+                g.numberOfContours > 0 and any(not f & 1 for f in g.flags))
+        return memo[n]
+
+    return {n: [0.0] for n in glyf.keys() if not n.endswith('.mono') and not HELPER.match(n) and curved(n)}
+
+
 def curved_section(rows):
     import html
     out = "<section id=curved><h2>The curved glyphs, sorted</h2><p><b>match</b>: never more than 2 units from 0.88. <b>correction</b>: differs where 0.88 is established as wrong, or by a change you approved. <b>regression</b>: any other difference; the second column says whether it matters. Click a name for its picture.</p>"
@@ -332,15 +350,122 @@ def curved_section(rows):
     return out + '</section>'
 
 
-def write_html(out, entries, extra, spec, n, curved=()):
+AXES = ('wght', 'wdth', 'RNDS', 'XBAR', 'HAND', 'slnt')
+
+
+WHAT = dict(fault='new also wrong:', gain='0.88 wrong elsewhere:', shape='also differs from 0.88:', retrace='doubled-back edge:', kink='sharp turn:')
+WORTH = dict(fault=4, gain=4, shape=6, retrace=0.2, kink=40)
+
+
+def old_verdict(pin):
+    if pin['kind'] in ('retrace', 'kink'):
+        return 'No. 0.88 has nothing like it at this spot.'
+    if 'old_drawing' not in pin:
+        return 'Unknown: this glyph has no direct drawing.'
+    old, new = pin['old_drawing'], pin['new_drawing']
+    said = f'From the direct drawing near this spot: 0.88 {old:.1f} units, new {new:.1f}.'
+    if pin['drawing_at']:
+        said += ' (Measured with hand and slant at 0, where a drawing exists.)'
+    if max(old, new) <= 4:
+        return 'Neither strays far from the drawing. ' + said
+    if old <= 0.5 * new:
+        return 'No. ' + said
+    if new <= 0.5 * old:
+        return '0.88 is worse here. ' + said
+    if old >= 0.8 * new:
+        return 'Yes, 0.88 is about as far off. ' + said
+    return 'Partly. ' + said
+
+
+def spans_text(spans):
+    return ', '.join(f"{a} {lo:g}" if lo == hi else f"{a} {lo:g}–{hi:g}" for a, (lo, hi) in spans.items()) or 'this position only'
+
+
+def write_faults(out, entries, cmap):
+    import csv
+    chars = {}
+    for code, name in cmap.items():
+        chars.setdefault(name, chr(code))
+    rows = []
+    for i, e in enumerate(entries, 1):
+        if e['bucket'] == 'fine':
+            continue
+        rows.append(dict(number=i, group=e['bucket'], glyph=e['name'], character=chars.get(e['name'], ''), same_fault_in=' '.join(e['members'][1:]),
+                         **{a: e['pin']['loc'][a] for a in AXES}, x=round(e['at'][0]), y=round(e['at'][1]),
+                         size=e['pin']['value'], size_is=e['pin']['unit'], units_from_088=round(e['d'], 1),
+                         shows_over=e['range'], new_from_drawing=e['pin'].get('new_drawing'), old_from_drawing=e['pin'].get('old_drawing'),
+                         does_088_have_it=e['old'], also=e['also'], what=e['note'], picture=str(out / e['picture'])))
+    (out / 'faults.json').write_text(json.dumps(rows, indent=1, ensure_ascii=False) + '\n')
+    with open(out / 'faults.csv', 'w', newline='') as f:
+        w = csv.DictWriter(f, fieldnames=list(rows[0]) if rows else ['number'])
+        w.writeheader()
+        w.writerows(rows)
+    return len(rows)
+
+
+def focus_section(out, ref, cand, names, locs):
+    """Shape changes for a person to decide, old beside new at 16, 24 and 120px (retina: shown at half size)."""
+    import html
+    body = "<section id=decide><h2>For Wes: J and the three forms of Ņ</h2><p>0.88 on the left, new on the right, at 16, 24 and 120px.</p>"
+    for title, loc in locs:
+        body += f"<h3>{html.escape(title)} <code>{html.escape(pinpoint.css(loc))}</code></h3>"
+        rows = []
+        for px in (16, 24, 120):
+            shots = [Shot(ref, cand, n, loc, round(px * 2 / 1.4)) for n in names]
+            h = max(s.size[0] for s in shots)
+            row = Image.new('RGB', (sum(s.size[1] * 2 + max(12, px // 3) * 3 for s in shots), h), PAPER)
+            x = 0
+            for s in shots:
+                gap = max(12, px // 3)
+                row.paste(ink(s.old), (x, 0))
+                row.paste(ink(s.new), (x + s.size[1] + gap, 0))
+                x += s.size[1] * 2 + gap * 3
+            rows.append(row)
+        sheet = Image.new('RGB', (max(r.width for r in rows), sum(r.height + 16 for r in rows)), PAPER)
+        y = 0
+        for r in rows:
+            sheet.paste(r, (0, y))
+            y += r.height + 16
+        file = f"glyphs/decide-{len(body)}.png"
+        sheet.save(out / file)
+        body += f"<p class=n>{' · '.join(names)}</p><img src='{file}' width={sheet.width // 2} alt='0.88 and new, {html.escape(' '.join(names))}'>"
+    return body + '</section>'
+
+
+def since_section(previous, glyphs, entries):
+    """What became of each fault reported last time."""
+    import html
+    old = json.loads(previous.read_text())
+    card = {m: i for i, e in enumerate(entries, 1) for m in e['members']}
+    body = ("<section id=since><h2>What became of last time's faults</h2><table><tr><td><b>Glyph</b></td><td><b>Was, units</b></td><td><b>Now, units</b></td>"
+            "<td><b>Now in group</b></td></tr>")
+    group = {k: t for k, t, _ in BUCKETS}
+    for e in old['entries']:
+        if e['bucket'] not in ('ours', 'look'):
+            continue
+        name = e['name']
+        g = glyphs.get(name)
+        now = max(g['master'][0], g['between'][0]) if g else 0.0
+        at = card.get(name)
+        where = group[entries[at - 1]['bucket']] if at else 'Gone: within 2 units of 0.88'
+        link = f"<a href='#g{at}'>{html.escape(where)}</a>" if at else html.escape(where)
+        body += f"<tr><td>{html.escape(name)}</td><td>{max(e['master'], e['between']):.1f}</td><td>{now:.1f}</td><td>{link}</td></tr>"
+    return body + '</table></section>'
+
+
+def write_html(out, entries, extra, spec, n, curved=(), focus='', since=''):
     import html
     e_ = html.escape
     def card(i, e):
         more = f" <small>and {len(e['members']) - 1} more: {e_(', '.join(e['members'][1:9]))}{' …' if len(e['members']) > 9 else ''}</small>" if len(e['members']) > 1 else ''
         drawing = '' if e['rd'] is None else f" · from the drawing: 0.88 {e['rd']:.1f}, new {e['cd']:.1f}"
         note = e['note'] or "Not looked at by a person: the group is the tool's guess."
-        return (f"<article id=g{i}><h3>{i}. {e_(e['name'])}{more}</h3><p>{e_(note)}</p>"
-                f"<p class=n>{e['d']:.1f} units here ({e['d'] / 1400 * 17:.2f}px at 17px) · worst at masters {e['master']:.1f}, between {e['between']:.1f}{drawing} · {e_(e['position'])}</p>"
+        drawing = ''
+        pin = (f"<p class=pin><b>Worst at</b> <code>{e_(e['setting'])}</code> ({e['pin']['value']:g} {e_(e['pin']['unit'])}, at x {e['at'][0]:.0f} y {e['at'][1]:.0f})<br>"
+               f"<b>Shows over</b> {e_(e['range'])}<br><b>0.88 has it too?</b> {e_(e['old'])}"
+               + (f"<br><b>Also</b> {e_(e['also'])}" if e['also'] else '') + '</p>')
+        return (f"<article id=g{i}><h3>{i}. {e_(e['name'])}{more}</h3><p>{e_(note)}</p>{pin}"
+                f"<p class=n>{e['d']:.1f} units from 0.88 here ({e['d'] / 1400 * 17:.2f}px at 17px, {e['d'] / 1400 * 120:.1f}px at 120px){drawing}</p>"
                 f"<a href='{e['picture']}'><img src='{e['picture']}' loading=lazy alt='{e_(e['name'])}: 0.88 and new'></a></article>")
     index = {e['name']: i for i, e in enumerate(entries, 1)}
     head = ''.join(f"<tr><td><a href='#{k}'>{e_(t)}</a></td><td>{sum(e['bucket'] == k for e in entries)}</td><td>"
@@ -348,9 +473,9 @@ def write_html(out, entries, extra, spec, n, curved=()):
     worst = [e for e in entries if e['bucket'] == 'ours' and not e['name'].endswith('.mono')][:4]
     counts = {k: sum(e['bucket'] == k for e in entries) for k, _, _ in BUCKETS}
     banner = (f"<header><b>{counts['ours']}</b> visible faults in the curve build<span>{counts['small']} too small to see · {counts['look']} your call · "
-              f"{counts['theirs']} where I think 0.88 is wrong · {counts['approved']} approved changes · {counts['fine']} fine</span></header><nav>"
+              f"{counts['theirs']} where 0.88 is the wrong one · {counts['approved']} approved changes · {counts['fine']} fine</span></header><nav>"
               + ''.join(f"<a href='#g{index[e['name']]}'><img src='{e['thumb']}' alt='{e_(e['name'])}'>{e_(e['name'])}</a>" for e in worst) + '</nav>')
-    body = curved_section(curved) if curved else ''
+    body = focus + since + (curved_section(curved) if curved else '')
     if curved:
         tally = {c: sum(r['category'] == c for r in curved) for c in ('match', 'regression', 'correction')}
         seen = sum(r['severity'] == 'you can see it' for r in curved)
@@ -361,13 +486,13 @@ def write_html(out, entries, extra, spec, n, curved=()):
             body += ''.join(f"<article><h3>{e_(x['name'])}: {e_(x['text'])}</h3><p class=n>from the drawing: 0.88 {x['shipped']} units, new {x['new']}</p>"
                             f"<a href='{x['picture']}'><img src='{x['picture']}' loading=lazy alt=''></a></article>" for x in extra)
         cards = ''.join(card(index[e['name']], e) for e in entries if e['bucket'] == key)
-        body += (f'<details><summary>Show all</summary>{cards}</details>' if key in ('fine', 'small') else cards) + '</section>'
+        body += (f'<details><summary>Show all</summary>{cards}</details>' if key == 'fine' else cards) + '</section>'
     text = ''.join(f"<h3>{e_(w)}</h3><div class=scroll><img src='{f}' width={wd} alt='running text, 0.88 above new'></div>" for w, f, wd in spec)
     style = ("body{font:15px/1.5 system-ui,sans-serif;margin:32px auto;max-width:1400px;padding:0 20px;color:#191919;background:#fff}"
              "table{border-collapse:collapse;width:100%}td{border-top:1px solid #ddd;padding:6px 10px;vertical-align:top}td a{margin-right:6px}"
              "article{margin:0 0 28px;border-top:1px solid #ddd}img{max-width:100%}h3 small{color:#666;font-weight:400}.n{color:#666;font-size:13px}"
              "  .scroll{overflow:auto}.scroll img{max-width:none}h2{margin-top:48px}summary{cursor:pointer;margin-bottom:16px}"
-             "header{font-size:44px;font-weight:700;line-height:1.15}header b{color:#d62828;font-size:64px;margin-right:12px}header small{display:block;font-size:26px}.list a,.list span{display:inline-block;margin:0 14px 4px 0;color:#191919}.list small{color:#888}header span{display:block;font-size:24px;font-weight:400;color:#555}"
+             "header{font-size:44px;font-weight:700;line-height:1.15}header b{color:#d62828;font-size:64px;margin-right:12px}header small{display:block;font-size:26px}.pin{font-size:14px;background:#f5f5f2;padding:8px 12px}code{font-size:13px}.list a,.list span{display:inline-block;margin:0 14px 4px 0;color:#191919}.list small{color:#888}header span{display:block;font-size:24px;font-weight:400;color:#555}"
              "nav{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:12px 0 32px}nav a{text-align:center;color:#191919;font-size:18px}nav img{width:100%;height:240px;object-fit:contain;display:block}")
     (out / 'index.html').write_text(
         f"<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width'><title>Curves against 0.88</title><style>{style}</style>"
@@ -375,7 +500,9 @@ def write_html(out, entries, extra, spec, n, curved=()):
         f"<p>{n['glyphs']} glyphs at {n['positions']} positions. {n['changed']} are stored differently; {n['over']} move more than 2 units or gain a fault. "
         f"Those are {len(entries)} distinct changes. Worst at a master {n['master'][0]:.1f} units ({e_(n['master'][1])}), between masters {n['between'][0]:.1f} ({e_(n['between'][1])}). "
         "Ranked worst first inside each group. Each picture: 0.88, new, overlay (red only 0.88, green only new), close-up (grey 0.88, red new, green direct drawing), real pixels at 17 and 32px.</p>"
-        "<p><b>Not covered by this candidate:</b> spacing.py has not run on the curves, so kerning is 0.88's, carried over. CI has not run; it has only been built on a Mac.</p>"
+        f"<p>{html.escape(n.get('caveat', ''))}</p>"
+        "<p><b>To reproduce a fault</b>, use its \"Worst at\" setting exactly. Each card gives that setting, the stretch of each axis where at least half of it shows, and whether 0.88 has it too. "
+        "The same table is in <code>faults.csv</code>.</p>"
         f"<p><a href='#text'>Running text, old above new</a></p><table><tr><td><b>Group</b></td><td><b>Changes</b></td><td><b>Glyphs, worst first</b></td></tr>{head}</table>{body}"
         f"<h2 id=text>Running text, 0.88 above new</h2>{text}")
 
@@ -398,7 +525,10 @@ def main(argv):
     p.add_argument('candidate', type=Path)
     p.add_argument('--out', type=Path)
     p.add_argument('--looked', type=Path, help='{glyph: {"bucket": ours|theirs|fine|look, "note": "..."}} from a person')
-    p.add_argument('--curved', type=Path, help="the builder's measure.py --json output: sort those glyphs into match, regression, correction")
+    p.add_argument('--curved', help="sort these into match, regression, correction: 'auto' for every curved letter, or a builder measure.py --json")
+    p.add_argument('--focus', default='', help='comma separated glyphs a person must decide on: shown first, at reading sizes')
+    p.add_argument('--previous', type=Path, help="an earlier run's inspection.json: say what became of its faults")
+    p.add_argument('--caveat', default='', help='one line saying what this run does not cover')
     p.add_argument('--embed', type=Path, help='also write the whole report as one self-contained file')
     p.add_argument('--jobs', type=int, default=os.cpu_count())
     a = p.parse_args(argv)
@@ -457,16 +587,49 @@ def main(argv):
                             issues={k: dict(text=v['text'], cells=v['cells'], position=label(locations[v['li']])) for k, v in g['issues'].items()}))
     entries.sort(key=lambda e: (ORDER[e['bucket']], -e['thick'], -max(e['harm'], 0), -max(e['master'], e['between']), e['name']))
 
+    say(f'exact settings for {len(entries)} changes')
+    tasks = []
+    for e in entries:
+        g = glyphs[e['name']]
+        lis = {li for d, li in (g['master'], g['between']) if d} | {i['li'] for i in g['issues'].values()}
+        tasks.append((e['name'], sorted(g['issues']), [locations[i] for i in sorted(lis)], max(g['master'][0], g['between'][0])))
+    pinned = out / f'pinned-{reference.sha(cand_data)[:12]}.json'
+    if pinned.exists():
+        pins = json.loads(pinned.read_text())
+    else:
+        with multiprocessing.get_context('spawn').Pool(a.jobs, initializer=shapes.init, initargs=(ref_data, cand_data, cfg)) as pool:
+            pins = dict(pool.map(pinpoint.job, tasks, chunksize=1))
+        pinned.write_text(json.dumps(pins))
+    for e in entries:
+        found = pins[e['name']]['found']
+        note = next((looked[m] for m in e['members'] if m in looked), {})
+        size = lambda k: found.get(k, {}).get('value', 0)
+        if not note:
+            e['bucket'] = ('ours' if size('fault') >= 4 or size('shape') >= 6 else 'theirs' if size('gain') >= 4 else
+                           'small' if size('retrace') or size('kink') > 40 else 'fine')
+        # The headline setting is the one that shows what the verdict is about.
+        order = dict(ours=('fault', 'shape', 'retrace', 'kink'), theirs=('gain', 'shape'), small=('retrace', 'kink', 'fault'),
+                     look=('fault', 'shape', 'gain'), approved=('gain', 'fault', 'shape'), fine=('fault', 'gain', 'shape'))[e['bucket']]
+        kind = note.get('at') or next((k for k in order if size(k)), None) or next(iter(found))
+        pin = found[kind]
+        loc = pin['loc']
+        here = shapes.close(pinpoint.rings(ref, e['name'], loc), pinpoint.rings(cand, e['name'], loc), SHOW_OVER)
+        others = ' · '.join(f"{WHAT[k]} {f['value']:g} at {pinpoint.css(f['loc'])}" for k, f in found.items() if k != kind and f['value'] >= WORTH[k])
+        e.update(pin=pin, found=found, kind=kind, at=pin['at'], d=round(float(here[0]), 2), setting=pinpoint.css(loc), position=label(loc),
+                 range=spans_text(pin['spans']), old=note.get('old') or old_verdict(pin), also=others,
+                 rd=pin.get('old_drawing'), cd=pin.get('new_drawing'),
+                 thick=thickness(ref.at(loc).bitmap(e['name'], loc, 1400), cand.at(loc).bitmap(e['name'], loc, 1400)))
+        e['between'] = max(e['between'], e['d'])
+    entries.sort(key=lambda e: (ORDER[e['bucket']], -e['pin']['value'] if e['kind'] != 'kink' else 0, -e['d'], e['name']))
+
     say(f'pictures of {len(entries)} changed shapes')
     for i, e in enumerate(entries):
-        loc = locations[e['li']]
+        loc = e['pin']['loc']
         worst = f"{e['d']:.1f} units here ({e['d'] / 1400 * 17:.2f}px at 17px, {e['d'] / 1400 * 420:.1f}px in these large views)"
-        line = f"{e['position']} · {worst} · masters up to {e['master']:.1f}, between up to {e['between']:.1f}"
-        if e['rd'] is not None:
-            line += f" · from the direct drawing: 0.88 {e['rd']:.1f}, new {e['cd']:.1f}"
+        line = f"{e['setting']} · {worst}"
         title = f"{i + 1}. {e['name']}" + (f"  (+{len(e['members']) - 1} more with the same change)" if len(e['members']) > 1 else '')
         e['picture'] = f"glyphs/{i + 1:03d}-{e['name'].replace('.', '_')}.png"
-        strip(ref, cand, worker.src, e['name'], loc, e['at'], e['d'], title, line).save(out / e['picture'])
+        strip(ref, cand, worker.src, e['name'], loc, e['at'], max(e['d'], e['pin']['value'] if e['kind'] != 'kink' else 10, 8), title, line).save(out / e['picture'])
         big = Shot(ref, cand, e['name'], loc, 300)
         e['thumb'] = e['picture'].replace('glyphs/', 'glyphs/thumb-')
         overlay(big.old, big.new).save(out / e['thumb'])
@@ -495,12 +658,22 @@ def main(argv):
                                                         all={n: dict(master=g['master'][0], between=g['between'][0], harm=g['harm'][0], gain=g['gain'][0]) for n, g in sorted(glyphs.items())}), indent=1) + '\n')
     curved = []
     if a.curved:
-        listed = json.loads(a.curved.read_text())
+        listed = curved_letters(cand_data) if a.curved == 'auto' else json.loads(Path(a.curved).read_text())
         pieces = measure_pieces(ref, cand, [n for n in listed if n not in names and n in ref.gid and n in cand.gid], locations)
         curved = sort_curved(listed, entries, glyphs, pieces)
     if curved:
         (out / 'curved.json').write_text(json.dumps(curved, indent=1) + '\n')
-    write_html(out, entries, extra, spec, curved=curved, n=dict(glyphs=len(names), changed=len(glyphs), over=len(glyphs) - len(small), positions=len(locations),
+    focus = ''
+    wanted = [n for n in a.focus.split(',') if n]
+    if wanted:
+        worst = {e['name']: e for e in entries}
+        spots = [('Where J differs most', worst.get('J')), ('Where Ņ differs most', worst.get('uni0145.v2'))]
+        focus = focus_section(out, ref, cand, wanted, [('Regular', {**locations[0], 'wght': 400, 'wdth': 100, 'RNDS': 50, 'XBAR': 0, 'HAND': 0, 'slnt': 0})]
+                              + [(t, e['pin']['loc']) for t, e in spots if e])
+    since = since_section(a.previous, glyphs, entries) if a.previous else ''
+    faults = write_faults(out, entries, cand.tt.getBestCmap())
+    say(f'{faults} faults in faults.csv')
+    write_html(out, entries, extra, spec, curved=curved, focus=focus, since=since, n=dict(caveat=a.caveat, glyphs=len(names), changed=len(glyphs), over=len(glyphs) - len(small), positions=len(locations),
                                              master=max((g['master'][0], n) for n, g in glyphs.items() if not n.startswith('shared')),
                                              between=max((g['between'][0], n) for n, g in glyphs.items() if not n.startswith('shared'))))
     if a.embed:

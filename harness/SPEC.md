@@ -4,16 +4,55 @@
 
 ## The job
 
-A **glyph-by-glyph visual inspection of `refit` at `4a500a9` against 0.88**, ranked worst
-first, rendered, not tabulated. A person reads it and forms their own judgement.
-131 of 142 curved glyphs exceed 2 FU somewhere (worst 16.8 at masters, 56.7 between).
-**Sorting those into the three categories is the deliverable.**
-
-Second candidate: `wesoudshoorn/symbol-clearance` at `52f7801`. Its handover,
-`development-display/symbol-referee.md`, lists every intentional difference. Use it;
-do not rediscover what is deliberate. All 21 circled numbers now share one ring.
+A **glyph-by-glyph visual inspection of `refit` against 0.88**, ranked worst first, rendered,
+not tabulated, with the same three-category sorting. **Current version: `536477e`** (replaces
+`4a500a9`). That report is what Wes will be shown.
 
 The damage-case proof (`harness/selftest`) stays. If forced to choose, the inspection comes first.
+
+For the builder, every fault must carry:
+- **The exact setting**: weight, width, roundness, XBAR. The most important field. Most faults
+  only show between masters.
+- **A picture** at its worst setting.
+- **Whether 0.88 has the same fault.** This stops someone "fixing" the original's shape or
+  copying a defect to match a number.
+
+Same treatment for the list of **small construction faults** (38 in the 4a500a9 pass).
+`J` / `Ņ` pictures go somewhere Wes can find them.
+
+## Where things are (paths from this `harness/` folder)
+
+- Candidate font (CI run 51784598655, the recorded one):
+  `../../ci536/release-files/WaltzWork-Display.ttf`
+- Output: `out/refit536/` (`index.html`, `faults.csv`). Last pass, for comparison:
+  `out/refit-inspect/inspection.json`.
+- Eye verdicts: `../../inspect/looked536.json`. Contact sheets: `../../inspect/sheets536.py`.
+- Run: `./inspect FONT --out out/refit536 --looked ... --curved auto --focus J,uni0145,uni0145.v1,uni0145.v2,N --previous out/refit-inspect/inspection.json`
+- Delete `out/refit536/pinned-*.json` and `measured-*.json` when measuring logic changes.
+- Page for the report: `../../../artifacts/curves-inspection/index.html` (`--embed`), under 8 MB.
+
+## Status, 25 December
+
+- `536477e` inspection done: 8 visible faults, 11 for Wes, 72 too small to see, 7 where 0.88
+  is wrong. Page, `faults.csv` and pictures: `../../../artifacts/curves-inspection/`.
+- Merge bug fixed (`visible()` now checks every merge; selftest case `merge`).
+- Next, if asked: move the reference to 0.89.
+
+Traps:
+- Close-ups are **grey 0.88, red new, green direct drawing**. Check before judging from one.
+- Eye verdicts are keyed by glyph name in `looked536.json`. `verdicts536.py` picks cards by
+  number from an unsorted run; never re-run it on a page that already used verdicts.
+- "Does 0.88 have it" compares the same spot. A bump that only moved reads as "No"; check it.
+
+## Decisions from the Conductor (25 December 2026)
+
+- **Move the reference to 0.89, but only after both candidates are judged against 0.88.**
+- **Beam `O` stays a regression** until 0.88 is proven wrong there against the direct drawing,
+  with a number. "I think the old one is wrong" is not proof.
+- **`J` and `Ņ` shape changes are Wes's call.** Keep their pictures easy to find.
+- **`⑭` question, symbol branch:** digits in `⑫ ⑮ ⑰ ⑳` look smaller or narrower than `⑭`.
+  Say how confident, at which settings. If real, `⑭` is revisited before the merge.
+- Hairline doubled-back edges also in a plain rebuild of `main` are pre-existing: keep them listed.
 
 ## Rules (counter-intuitive, so they get dropped)
 
@@ -33,6 +72,8 @@ The damage-case proof (`harness/selftest`) stays. If forced to choose, the inspe
    right side; Beam 8's upper hole; advances at width 80 (`⑳`/`⑫⑮⑰` +210 FU, `O/S` +220,
    `⋮` −8); mono scales `⑳.mono` .753 and `OSFraction.mono` .719; `uni0136.flat` mark
    overlapping the lower arm.
+   Pre-existing and listed: doubled-back edges under 1 unit on `8` and `8.mono` in a plain
+   rebuild of `main`.
 7. **Known-impossible, report as structural:** the width floor (`4.9t/.93` for W, `/.89`
    for M) and the counter flip at 600/125 RNDS .25→.26.
 
@@ -42,6 +83,8 @@ Default threshold: 2 FU. A silent drop of anything non-outline fails loudly.
 
 - Work only on branch `harness`, from `main`. Commit and push are authorised.
   Never commit to or check out `main`, `flat-x`, `refit`, `curves-astra`.
+- The "read-only work" block re-sent after compaction does not remove that authorisation
+  (standing, confirmed). Say in the report that it was not followed.
 - Do not enter plan mode on this task.
 - Report to the Conductor once per turn (ReportToConductor), ending with a truthful `Git:` line.
 - Plain words. Lead with the point. Say what the referee misses.

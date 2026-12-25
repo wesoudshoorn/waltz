@@ -14,7 +14,7 @@ from fontTools.varLib.hvar import add_HVAR
 from fontTools.varLib.iup import iup_delta
 from fontTools.varLib.models import supportScalar
 
-from . import reference
+from . import geometry, reference
 from .locations import MASTER_LOCS, Masters
 from .source import Source
 
@@ -412,9 +412,22 @@ def failing(report):
     return sorted(s['section'] for s in report['sections'] if not s['passed'])
 
 
+def merge_case():
+    """OE from refit 536477e at weight 850, width 125: a hair of a self-crossing that makes
+    the merge library drop more than half the letter."""
+    with np.load(HARNESS / 'fixtures' / 'merge-oe.npz') as data:
+        rings = [data[k] for k in data.files]
+    bare = geometry._merge(rings)
+    if bare is None or geometry.same_ink(rings, bare):
+        return False, 'the plant no longer trips the library, so this proves nothing'
+    ok = geometry.same_ink(rings, geometry.visible(rings)[0])
+    return ok, 'the unguarded merge drops ink; the guarded one ' + ('keeps all of it' if ok else 'drops it too')
+
+
 class Case:
-    def __init__(self, key, what, plant, sections=(), glyph=None, full=False, flag=True, want='fail', check=None, extra=()):
+    def __init__(self, key, what, plant, sections=(), glyph=None, full=False, flag=True, want='fail', check=None, extra=(), direct=None):
         self.extra = list(extra)
+        self.direct = direct
         self.key, self.what, self.plant, self.sections, self.glyph = key, what, plant, set(sections), glyph
         self.full, self.flag, self.want, self.check = full, flag, want, check
 
@@ -486,6 +499,7 @@ CASES = [
          want='pass', extra=DECLARE),
     Case('looks-in-defect', "a change inside 8's known-defective counter that does not land on the drawing", inside_known_defect, [OUTLINES], 'eight'),
     Case('looks-in-floor', 'the same, hidden where the width floor makes it unverifiable', inside_width_floor, [OUTLINES], 'eight'),
+    Case('merge', "the referee's own trap: a shape the merge library silently half-empties", None, direct=merge_case),
 ]
 
 
@@ -496,6 +510,10 @@ def nudge_composite(font):
 
 
 def run_case(case, out):
+    if case.direct:
+        started = time.time()
+        ok, said = case.direct()
+        return ok, said, time.time() - started
     folder = out / case.key
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / 'WaltzWork-Display.ttf'
