@@ -249,12 +249,20 @@ Seventeen pairs that had no rule, or too weak a one, are kerned: AV and VA (with
 AY and YA, which share their rule), BY, DY, BV, DV, BT, DT, PT, RT, FO, FC, FG,
 FS, KV, KY, LU and LQ. Each takes the rule `spacing.py` already used for the
 same shape, so the values follow the outlines at every weight and width. OY and
-YO join the rule of OV, so O matches D and B beside Y. Stylistic set 13 now
+YO join the rule of OV, so O matches D and B beside Y. AW and WA take one rule
+in place of two fixed values, and the three alternate W forms, whose outside
+legs open like a V, now close on A as V does (they had the plain W's value and
+stood about 90 units wider). Stylistic set 13 now
 flattens X as well as K (`X.flat`), and the Playground names the option *K and
 X*. The beam Ĺ, Ļ and Ľ have no returns and now kern as the plain L does; before,
 A closed on them to 53 units. The download ZIP carries `OFL.txt` beside the
 font. `python scripts/collision-scan.py` sets every kerned pair at all 96
 masters: nothing overlaps and the closest pair stands 77 units apart.
+
+Known and left alone: with hand setting at 100 and full slant, Q and the angled
+X come within 9 units at their worst (0.88 did the same). The tail kern of Q is
+measured with the letters at rest; `collision-scan.py` does not cover hand
+setting either. The new pairs keep 37 units or more there, as O and V do.
 
 ### Display 0.88
 

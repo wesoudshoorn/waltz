@@ -11,7 +11,7 @@
   if(k==='K'&&cut==='beam'&&!v)return 'k';
   if(k==='I'&&v)return 'i';
   if(k==='O'&&cut==='beam')return 'o';
-  return v&&'AVY'.includes(k)?k.toLowerCase():k;
+  return v&&'AVWY'.includes(k)?k.toLowerCase():k;
  }
  function mix(axis,x,stops=axes[axis]){
   const i=stops.findIndex(t=>t>=x);

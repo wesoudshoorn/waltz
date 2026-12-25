@@ -49,7 +49,7 @@ def group(c,cut='poster',v=0):
  if base=='T':return 'x' if v else 't' if cut=='beam' else 'T'
  if base=='I' and v:return 'i'
  if base=='O' and cut=='beam':return 'o'
- if base in 'AVY' and v:return base.lower()
+ if base in 'AVWY' and v:return base.lower()
  return base
 old=dict(AV=-72,VA=-72,AY=-75,YA=-70,AW=-34,WA=-40,AT=-74,TA=-74,LT=-75,LV=-70,LY=-67,LW=-22,TZ=-22,TO=-36,OT=-32,AL=-20,LO=-10,PA=-40,FA=-48,AO=-19,OA=-19,OV=-28,VO=-28,YO=-32,OY=-32,WO=-13,OR=-12,RK=-12,LA=-18,OK=-11,KO=-15,AA=-10,TT=-18,FT=-11,TU=-12,UT=-10)
 def optical(f,w,d,r):
@@ -62,7 +62,7 @@ def optical(f,w,d,r):
  # use the closest member of each class, including the narrower Beam R.
  @lru_cache(None)
  def diagonal_edge(k,right):
-  names={'v':['V.v1','V.v2'],'y':['Y.v1','Y.v2'],'R':['R','R.beam']}.get(k,[k])
+  names={'v':['V.v1','V.v2'],'y':['Y.v1','Y.v2'],'R':['R','R.beam'],'a':['A.v1','A.v2'],'w':['W.v1','W.v2','W.v3']}.get(k,[k])
   return np.minimum.reduce([edge(name)[right] for name in names])
  # Flat sides sit 114 units apart. A corner may approach more closely than
  # a long parallel edge. The optical fractions below come from word proofs.
@@ -109,6 +109,8 @@ def optical(f,w,d,r):
   elif pair=='FS':v=tighten(a,b,.30,60,86)
   # Parallel diagonals. At .32 they stood twice as far apart as two stems.
   elif pair in ['AV','VA','AY','YA']:v=tighten(a,b,.48,190*d/100,108)
+  # The plain W stands almost upright beside A: the two meet at the foot.
+  elif pair in ['AW','WA']:v=tighten(a,b,.48,190*d/100,84)
   elif pair in ['KV','KY']:
    # The arm of K meets V and Y at the tips; the room is under the leg.
    # The flat K ends further out and shares the class, so measure both.
@@ -147,6 +149,16 @@ def optical(f,w,d,r):
    # Reclaim the sidebearing where the next outline recedes at the foot.
    v=-max(0,min(tail(w),round(gap(a,b)-85)))
   if v:table[a+b]=v
+ # The alternate W forms open their outside legs, so beside A they are the
+ # parallel diagonals of AV, measured on the closest of the three. Every
+ # other pair keeps the value of the plain W.
+ for k,v in list(table.items()):
+  if 'W' in k:
+   for alt in {k.replace('W','w'),k.replace('W','w',1),k[0]+k[1:].replace('W','w')}-{k}:table[alt]=v
+ for a,b in product('Aa','w'):
+  for left,right in ((a,b),(b,a)):
+   space=float((diagonal_edge(left,1)+diagonal_edge(right,0)).min())
+   table[left+right]=-round(max(0,min(space-108,space*.48,190*d/100)))
  return table
 def measure(f):
  tables=[optical(f,*loc) for loc in locations]
