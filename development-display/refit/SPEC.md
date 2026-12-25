@@ -185,6 +185,10 @@ Turn the ten symbols into curves too. They are the last polygons. They hold abou
   at the masters it is right. It is as deep as in 0.89, within 2 units. A master for it is ruled out, so this waits for
   the designer to accept it (issue #5).
 - `6` at 1000/125/0 and `9` at 1000/100/0 have a wave of 1 to 2 units beside the rounded notch.
+- `Ą` at 200/125 has a nib of half a unit where the leg meets the tail: a corner of 3 units, rounded to whole units.
+  0.89 has two there.
+- In `Ø`, `Ǿ` and beam `Ø` the referee's detector still lists "new point" where the bowl meets the slash: a corner that
+  the drawing has too. 0.89 was flat there. "Step or nick" went from 50 to 61 of 312 settings to none.
 - The font stores movements in whole units. Halfway between, two points that share a place can end up one unit apart.
   0.89 has these too, at other settings (`Ø` 850/100/60 and `Ǿ` 925/100/60 now). Rounding halves up instead of to even
   removes most of them for about 1% more data, and moves every glyph by up to a unit. Not done.
