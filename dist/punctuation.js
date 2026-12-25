@@ -252,20 +252,18 @@ function punctuationGlyph(c,o,alt=0,f=1){
      // Condense both digits and their gap together inside the native ring.
      pair=adjust([1,1,.970,.910,.865,.800,.780]);
      dx=adjust([0,1.8,2.3,2.4,2.4,2,2],0);
-   }else if('⑫⑮⑰'.includes(c)){
-     pair=adjust(c==='⑰'?[1,1,1,1,1,.990,.965]:[1,1,1,1,1,.985,.930]);
-     dx=adjust([0,0,0,0,-2,-2,-2],0);
-   }else if(c==='⑭'){
-     // In the narrow ring the digits stop growing just before weight 950, as they
-     // did at 950 in 0.89. Heavier, the 4 runs into the ring.
+   }else if('⑫⑭⑮⑰'.includes(c)){
+     // In the narrow ring these digits stop growing just before weight 950.
+     // Heavier, they run into the ring. Smaller, they stand below ⑬ and ⑯.
      heft=adjust([1,1,1,1,1,20.7/21,20.7/23]);
+     if(c!=='⑭')dx=adjust([0,0,0,0,-2,-2,-2],0);
    }
    let letters=Array.from(text).map(ch=>glyph(ch,{...o,wear:0,width:100,weight:o.weight*.9*heft},0,f));
    let len=letters.reduce((s,g)=>s+g.w*size,0)+(letters.length-1)*3,xx=h-len/2;
    for(let j=0;j<text.length;j++){
      const x=h+(xx-h)*pair+dx;
      if(c==='⑳')baseChar(text[j],x,50-50*size,size,.9,100,0,()=>[pair,1,x,0]);
-     else baseChar(text[j],x,50-50*size*pair,size*pair,.9*heft,100,0);
+     else baseChar(text[j],x,50-50*size,size,.9*heft,100,0);
      xx+=letters[j].w*size+3;
    }
    break

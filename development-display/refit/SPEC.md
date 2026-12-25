@@ -147,9 +147,10 @@ narrowed on purpose, but the pair is 536 units wide and 0.89 had 544: `test-symb
 corners are rounded, and stopping at exactly 950 leaves 2. A pair narrowed by 15% was on the branch for a day; nobody had
 asked for it, and it is out.
 
-Open, for the designer: `⑫ ⑮` (428 tall at 1000/80) and `⑰` (444) are still made smaller. With only the shrink out they
-run into the ring too, from about 975 and 990. Stopping their digits as in `⑭` makes them 460 tall with 14 units of room
-or more, at the cost of slightly thinner strokes at 1000. Tried, not built in.
+`⑫ ⑮ ⑰` get the same treatment, chosen on 26 December 2026 from a picture of the whole set. They stood at 428, 428 and 444
+units beside neighbours of 460. With only the shrink out they run into the ring too, from about weight 975 (`⑰` from 990).
+Now all of `⑩` to `⑳` stand 460 tall at 1000/80, with strokes 3% (`⑫ ⑮`) and 7% (`⑰`) thinner than before. In the source,
+**not in a built font yet**: it waits for the next rebuild, together with what the referee finds in `7c3cd5f`.
 
 ## The release: staged as 0.90, not published
 
@@ -184,6 +185,10 @@ Turn the ten symbols into curves too. They are the last polygons. They hold abou
 
 ## Known leftovers
 
+- The README's 0.89 notes, as released, say that the closest kerned pair stands 77 units apart. That was the next pair
+  down: `collision-scan.py` gives 73.2 for the released 0.89 font, and the same for 0.90. So 73.2 is not a change.
+- On 25 December 2026 the CI job "Build the release files" ran past its 25 minutes once, in the font build step. The run
+  before took 5 minutes and the second attempt passed. Cause unknown. If it happens again, find out why; do not switch the job off.
 - Between masters both fonts stray from the direct drawing, by up to about 75 units in the worst tips
   (`?`, `Ø`, beam `Ø`). A slash that slides from an arc to a straight does not move in a straight line,
   and there is no master at that moment. More masters would fix it and would make the file bigger.
