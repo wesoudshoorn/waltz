@@ -45,16 +45,32 @@ function index(){
  for(const t of samples){const k=cellKey(Math.floor(t.x*10),Math.floor(t.y*10));if(!cells.has(k))cells.set(k,[]);cells.get(k).push(t)}
 }
 const normal=(p,q)=>{const x=q[0]-p[0],y=q[1]-p[1],l=Math.hypot(x,y)||1;return [-y/l,x/l]};
-ctx.__reg=(points,th,closed)=>{
+ctx.__reg=(points,th,closed,limit)=>{
  let pts=points.filter((p,i)=>!i||Math.hypot(p[0]-points[i-1][0],p[1]-points[i-1][1])>.0101);
  if(closed&&pts.length>2&&Math.hypot(pts[0][0]-pts.at(-1)[0],pts[0][1]-pts.at(-1)[1])<=.0101)pts=pts.slice(0,-1);
  const n=pts.length,u=th/2,id=strokes++;
+ const unit=(p,q)=>{const x=q[0]-p[0],y=q[1]-p[1],l=Math.hypot(x,y)||1;return [x/l,y/l]};
+ const facet=(p,q)=>!!(p.tags&&q.tags&&p.tags.some(a=>q.tags.some(b=>a.a===b.a&&Math.abs(a.i-b.i)===1)));
+ // Past the miter limit Clipper squares a corner off. Name that edge after its corner. A heavy
+ // stroke can also pass the end of a short straight, which then folds back over the arc beside
+ // it: the arc's own direction carries on, and the square stands where the straight's far end
+ // was. Name both by the part they play, so they match the masters that do not fold.
+ const folded=new Set();
+ if(th)for(let i=closed?0:1;i<(closed?n:n-1);i++){
+  const P=pts[(i+n-1)%n],V=pts[i],N=pts[(i+1)%n],d=unit(P,V),e=unit(V,N),long=u*4+Math.hypot(V[0]-P[0],V[1]-P[1])+Math.hypot(V[0]-N[0],V[1]-N[1]),c=d[0]*e[0]+d[1]*e[1];if(1+c>=(limit?2/limit**2:2/9))continue;
+  const s=-Math.sign(d[0]*e[1]-d[1]*e[0])||1,x=u*Math.tan(Math.acos(Math.max(-1,c))/4),m=normal(P,V),k=normal(V,N),side=s>0?'+':'-';
+  const A=[V[0]+s*u*m[0],V[1]+s*u*m[1]],B=[V[0]+s*u*k[0],V[1]+s*u*k[1]],A1=[A[0]+d[0]*x,A[1]+d[1]*x],B1=[B[0]-e[0]*x,B[1]-e[1]*x];
+  const before=facet(P,V),after=facet(V,N);let name=(V.raw??i)+'^';
+  if(before&&!after){folded.add(i);name=!closed&&i===n-2?'e':(N.raw??i+1)+'^';lines.push({name:id+':'+(V.raw??i)+side,a:A,b:A1,reach:long})}
+  if(after&&!before){folded.add((i+n-1)%n);name=!closed&&i===1?'s':(P.raw??i-1)+'^';lines.push({name:id+':'+(P.raw??i-1)+side,a:B,b:B1,reach:long})}
+  lines.push({name:id+':'+name,a:A1,b:B1,reach:.3});
+ }
  // Straight edges get names too: stroke, place in the stroke's own point list, side.
  if(th)for(let i=0;i<(closed?n:n-1);i++){
-  const p=pts[i],q=pts[(i+1)%n];if(p.tags&&q.tags&&p.tags.some(a=>q.tags.some(b=>a.a===b.a&&Math.abs(a.i-b.i)===1)))continue;
-  const m=normal(p,q);for(const s of [1,-1])lines.push({name:id+':'+(p.raw??i)+(s>0?'+':'-'),a:[p[0]+s*u*m[0],p[1]+s*u*m[1]],b:[q[0]+s*u*m[0],q[1]+s*u*m[1]],reach:u*4+1});
+  const p=pts[i],q=pts[(i+1)%n],flip=folded.has(i)?-1:1;if(facet(p,q))continue;
+  const m=normal(p,q);for(const s of [1,-1])lines.push({name:id+':'+(p.raw??i)+(s*flip>0?'+':'-'),a:[p[0]+s*u*m[0],p[1]+s*u*m[1]],b:[q[0]+s*u*m[0],q[1]+s*u*m[1]],reach:u*4+1});
  }
- if(th&&!closed)for(const [e,p,q] of [['s',pts[0],pts[1]],['e',pts[n-1],pts[n-2]]]){const m=normal(p,q);lines.push({name:id+':'+e,a:[p[0]+u*m[0],p[1]+u*m[1]],b:[p[0]-u*m[0],p[1]-u*m[1]],reach:.5})}
+ if(th&&!closed)for(const [e,p,q,k] of [['s',pts[0],pts[1],0],['e',pts[n-1],pts[n-2],n-2]]){if(folded.has(k))continue;const m=normal(p,q);lines.push({name:id+':'+e,a:[p[0]+u*m[0],p[1]+u*m[1]],b:[p[0]-u*m[0],p[1]-u*m[1]],reach:.5})}
  pts.forEach((p,i)=>{
   if(!p.tags)return;
   if(!th){for(const t of p.tags)remember(p[0],p[1],{...t,s:0,u:0});return}
@@ -72,6 +88,8 @@ const moved=(k,dx,dy)=>({sample:t=>({...t,x:t.x*k+dx,y:t.y*k+dy,u:t.u*k,a:{...t.
 ctx.__shift=(dx,dy)=>{if(!dx&&!dy)return;const m=moved(1,dx,dy);samples.push(...samples.map(m.sample));lines.push(...lines.map(m.line))};
 // An alternate is drawn after its standard form. Forget the first drawing.
 ctx.__restart=()=>{nextId=0;strokes=0;lines=[];samples=[];indexed=-1};
+// Letters trimmed to the cap height get their flat ends from the trim, not from a stroke.
+ctx.__clip=w=>{for(const y of [0,100])lines.push({name:strokes+':'+(y?'foot':'head'),a:[-100,y],b:[w+100,y],reach:0,trim:true})};
 ctx.__mark=()=>[samples.length,lines.length];
 ctx.__move=([a,b],k,dx,dy)=>{const m=moved(k,dx,dy);samples=samples.slice(0,a).concat(samples.slice(a).map(m.sample));lines=lines.slice(0,b).concat(lines.slice(b).map(m.line));indexed=-1};
 // Clipper rounds to 0.01 and re-intersects inner edges, which slides a shallow corner by up to about 0.1.
@@ -89,6 +107,7 @@ const patches={
   ["{return Array.from({length:11},(_,i)=>{let q=(start+(end-start)*i/10)*Math.PI/180;return [x+r*Math.cos(q),y+ry*Math.sin(q)]})}","{return __arc(x,y,r,start,end,ry,10)}"],
   [" if(th<.15)return;\n"," if(th<.15)return;__merge(points,closed);\n"],
   [" let co=new C.ClipperOffset(3,.1),result=[];"," __reg(points,th,closed);let co=new C.ClipperOffset(3,.1),result=[];"],
+  [" if(trim)result=boolean("," if(trim)__clip(w);if(trim)result=boolean("],
   ["let pts=arc(x,y,d/2,0,360);","let pts=arc(x,y,d/2,0,360);__merge(pts,true);__reg(pts,0,true);"],
   ["add(c==='6'?pts:pts.map(([x,y])=>[w-x,100-y]))","add(c==='6'?pts:__map(pts,([x,y])=>[w-x,100-y]))"]],
  'accents.js':[
@@ -101,7 +120,7 @@ const patches={
   ["return Array.from({length:n+1},(_,i)=>{let q=(start+(end-start)*i/n)*Math.PI/180;return [x+rx*Math.cos(q),y+ry*Math.sin(q)]})","return __arc(x,y,rx,start,end,ry,n)"],
   ["return Array.from({length:n+1},(_,i)=>{let j=i/n,k=1-j; return [k*k*k*p0[0]+3*k*k*j*p1[0]+3*k*j*j*p2[0]+j*j*j*p3[0],k*k*k*p0[1]+3*k*k*j*p1[1]+3*k*j*j*p2[1]+j*j*j*p3[1]]})","return __curve(p0,p1,p2,p3,n)"],
   ["   points=points.filter((p,i)=>!i||","   __merge(points,closed);points=points.filter((p,i)=>!i||"],
-  ["   let co=new C.ClipperOffset(2.7,.09),out=[];","   __reg(points,th,closed);let co=new C.ClipperOffset(2.7,.09),out=[];"],
+  ["   let co=new C.ClipperOffset(2.7,.09),out=[];","   __reg(points,th,closed,2.7);let co=new C.ClipperOffset(2.7,.09),out=[];"],
   ["{paths.push(coords(arc(x,y,d/2,0,360,d/2,24).slice(0,-1)));","{const ring=arc(x,y,d/2,0,360,d/2,24);__merge(ring,true);__reg(ring,0,true);paths.push(coords(ring.slice(0,-1)));"]]
 };
 for(const f of ['geometry.js','accents.js','punctuation.js','specimen/proportions.js','specimen/display-forms.js']){
@@ -123,10 +142,17 @@ function linePrimitive(names,a,b){const l=Math.hypot(b[0]-a[0],b[1]-a[1]),d=[(b[
 function arcPrimitive(e,first,last){
  const f=e.dir>0?t=>t:t=>1-t,at=t=>{const q=offsetAt(e.tag,f(t));return e.dir>0?q:{p:q.p,d:[-q.d[0],-q.d[1]]}};
  // Which way the offset curve really runs: past its centre an inside offset turns back.
+ // Where the stroke is wider than the bend, the inside edge turns back on itself. Only the longest
+ // stretch that runs forward and that the mask showed is part of the letter.
+ let lo=-9,hi=9,loops=false;{
+  const N=48,ahead=[],q=Array.from({length:N+1},(_,i)=>at(i/N));for(let i=0;i<N;i++){const v=[q[i+1].p[0]-q[i].p[0],q[i+1].p[1]-q[i].p[1]];ahead.push(dot(v,q[i].d)>-1e-4?Math.hypot(...v):-1)}
+  if(ahead.includes(-1)&&first!==last){loops=true;const x=Math.min(f(first/e.tag.a.n),f(last/e.tag.a.n)),y=Math.max(f(first/e.tag.a.n),f(last/e.tag.a.n));let best=-1;
+   for(let i=0;i<N;){if(ahead[i]<0){i++;continue}let k=i,sum=0;while(k<N&&ahead[k]>=0){if((k+1)/N>x&&k/N<y)sum+=ahead[k];k++}
+    if(sum>best){best=sum;lo=i?i/N:-9;hi=k<N?k/N:9}i=k}}}
  let len=0;for(let i=0;i<24;i++)len+=Math.sqrt(dist2(at(i/24).p,at((i+1)/24).p));
- return {arc:e.tag.a,names:[e.label],first:f(first/e.tag.a.n),last:f(last/e.tag.a.n),facet:len/e.tag.a.n,len,at,near:p=>{
-  let t=0,g=1e9;for(let i=-3;i<=43;i++){const q=dist2(at(i/40).p,p);if(q<g){g=q;t=i/40}}
-  let step=1/40;for(let k=0;k<26;k++){for(const c of [t-step,t+step]){const q=dist2(at(c).p,p);if(q<g){g=q;t=c}}step/=1.6}return t}};
+ return {arc:e.tag.a,lo,hi,names:[e.label],first:f(first/e.tag.a.n),last:f(last/e.tag.a.n),facet:len/e.tag.a.n,len,at,near:p=>{
+  let t=0,g=1e9;for(let i=-3;i<=43;i++){if(i/40<lo||i/40>hi)continue;const q=dist2(at(i/40).p,p);if(q<g){g=q;t=i/40}}
+  let step=1/40;for(let k=0;k<26;k++){for(const c of [t-step,t+step]){if(c<lo||c>hi)continue;const q=dist2(at(c).p,p);if(q<g){g=q;t=c}}step/=1.6}return t}};
 }
 function meet(X,Y,guess){
  let s=X.near(guess),t=Y.near(guess),p,q;
@@ -139,7 +165,18 @@ function meet(X,Y,guess){
  p=X.at(s);q=Y.at(t);return dist2(p.p,q.p)<1e-3&&dist2(p.p,guess)<4?{s,t,p:p.p}:null;
 }
 // Large full rings get 30-degree pieces: at their radius 45 degrees would be 1.5 units off.
-const pieces=a=>a.n===40?12:Math.max(1,Math.ceil(a.sweep/(90/perQuarter)-.01));
+// A stroke can start inside a dot (comma). Where its flat end is hidden, the dot's edge is cut at
+// the point straight above it, so the masters where the end pokes out have somewhere to go.
+const headOf=a=>{if(a.sweep!==360)return null;if(a.head!==undefined)return a.head;
+ const p=a.F(0),q=a.F(.5),c=[(p[0]+q[0])/2,(p[1]+q[1])/2],r=Math.sqrt(dist2(p,q))/2;a.head=null;
+ for(const l of lines){
+  if(!/:s$/.test(l.name))continue;const id=l.name.split(':')[0],e=lines.find(o=>o.name===id+':e');if(!e||lines.some(o=>o.name===id+':1+'))continue;
+  const f=[(l.a[0]+l.b[0])/2,(l.a[1]+l.b[1])/2],g=[(e.a[0]+e.b[0])/2,(e.a[1]+e.b[1])/2],k=Math.sqrt(dist2(f,g)),x=(f[0]-g[0])/k,y=(f[1]-g[1])/k,v=[c[0]-f[0],c[1]-f[1]];
+  // the dot sits on the first part of the stroke
+  if(-dot(v,[x,y])<-r||-dot(v,[x,y])>k*.6||Math.abs(cross(v,[x,y]))>r*1.2+1.5)continue;
+  a.head=[[c[0]+r*x,c[1]+r*y]];a.stroke=id}
+ return a.head};
+const pieces=a=>headOf(a)?6:a.n===40?12:Math.max(1,Math.ceil(a.sweep/(90/perQuarter)-.01));
 function arcPoints(X,t0,t1){
  // Cut into pieces that turn equally. On a circle that is equal lengths.
  const k=pieces(X.arc),N=96,run=[0];let last=null;
@@ -154,13 +191,16 @@ function control({p,d},{p:q,d:e}){
  const s=cross([q[0]-p[0],q[1]-p[1]],e)/det,x=[p[0]+s*d[0],p[1]+s*d[1]];return dist2(x,mid)<4*dist2(p,q)+1e-9?x:mid;
 }
 function edgeNames(p,q){
- const out=[],len=Math.hypot(p[0]-q[0],p[1]-q[1]);if(len<.02)return out;
+ const out=[],lap=new Map(),len=Math.hypot(p[0]-q[0],p[1]-q[1]);if(len<.02)return out;
  for(const l of lines){
   const x=l.b[0]-l.a[0],y=l.b[1]-l.a[1],n=Math.hypot(x,y);if(n<.02)continue;
   const off=v=>Math.abs((v[0]-l.a[0])*y-(v[1]-l.a[1])*x)/n,at=v=>((v[0]-l.a[0])*x+(v[1]-l.a[1])*y)/n;
-  if(off(p)<.06&&off(q)<.06&&Math.min(at(p),at(q))>-l.reach&&Math.max(at(p),at(q))<n+l.reach&&(len>.4||bend([x,y],[q[0]-p[0],q[1]-p[1]])%180<12))out.push(l);
+  const over=(Math.min(n,Math.max(at(p),at(q)))-Math.max(0,Math.min(at(p),at(q))))/len;
+  if(off(p)<.06&&off(q)<.06&&(over>.1&&len>.4||Math.min(at(p),at(q))>-l.reach&&Math.max(at(p),at(q))<n+l.reach)&&(len>.4||bend([x,y],[q[0]-p[0],q[1]-p[1]])%180<12)){out.push(l);lap.set(l,over)}
  }
- return out;
+ if(out.some(l=>!l.trim))for(let i=out.length-1;i>=0;i--)if(out[i].trim)out.splice(i,1);
+ // Two strokes can lie on one line. The edge belongs to the one that is really there.
+ return out.some(l=>lap.get(l)>.5)?out.filter(l=>lap.get(l)>.1):out;
 }
 // The merged polygon is only a mask: which source edges are exposed, in what order.
 function structure(poly,t,opt,tips){
@@ -211,6 +251,16 @@ function structure(poly,t,opt,tips){
  for(let i=run.length-1;i>=0&&run.length>3;i--){const n=run.length,e=run[i],p=run[(i+n-1)%n],q=run[(i+1)%n];
   if(!e.arc||dist2(e.a,e.b)>.04||p.arc&&q.arc&&p.arc.label===q.arc.label)continue;
   const z=[(e.a[0]+e.b[0])/2,(e.a[1]+e.b[1])/2];p.b=z;q.a=z;run.splice(i,1)}
+ // Clipper's rounding can tilt part of a flat end by a degree or two. It is still that flat end.
+ for(let i=run.length-1;i>=0&&run.length>3;i--){const n=run.length,e=run[i];if(e.arc||e.on.length)continue;
+  const v=o=>[o.b[0]-o.a[0],o.b[1]-o.a[1]],p=run[(i+n-1)%n],q=run[(i+1)%n],same=o=>!o.arc&&o.on.length&&bend(v(o),v(e))<6;
+  if(same(q)){q.a=e.a;run.splice(i,1)}else if(same(p)){p.b=e.b;run.splice(i,1)}}
+ // A short nameless edge whose neighbours meet beside it is a leftover of the offset.
+ for(let i=run.length-1;i>=0&&run.length>3;i--){const n=run.length,e=run[i],p=run[(i+n-1)%n],q=run[(i+1)%n],len=Math.sqrt(dist2(e.a,e.b));
+  if(e.arc||e.on.length||len>1.6)continue;
+  const prim=o=>o.arc?arcPrimitive(o.arc,0,0):Math.sqrt(dist2(o.a,o.b))>.02?linePrimitive([],o.a,o.b):null,X=prim(p),Y=prim(q),z=[(e.a[0]+e.b[0])/2,(e.a[1]+e.b[1])/2],m=X&&Y&&meet(X,Y,z);
+  if(!m||dist2(m.p,z)>Math.max(.04,len*len))continue;
+  p.b=m.p;q.a=m.p;p.loose.push(e.a,e.b);run.splice(i,1)}
  // The list was cut open somewhere: its two ends may be one edge too.
  if(run.length>2){const f=run[0],l=run.at(-1);if(f.arc?l.arc?.label===f.arc.label&&l.arc.dir===f.arc.dir:!l.arc&&l.on.some(o=>f.on.includes(o))&&dot([l.b[0]-l.a[0],l.b[1]-l.a[1]],[f.b[0]-f.a[0],f.b[1]-f.a[1]])>0){f.a=l.a;f.from=l.from;f.cut0=l.cut0;run.pop()}}
  const m=run.length;
@@ -227,7 +277,7 @@ function structure(poly,t,opt,tips){
  run.forEach((e,i)=>{
   const f=run[(i+1)%m],X=e.X,Y=f.X,guess=[(e.b[0]+f.a[0])/2,(e.b[1]+f.a[1])/2];
   const endX=X.arc?X.at(1):null,startY=Y.arc?Y.at(0):null,reach=1.6/10;
-  const closeX=X.arc&&X.arc.sweep<360&&!e.cut1&&X.last>1-reach,closeY=Y.arc&&Y.arc.sweep<360&&!f.cut0&&Y.first<reach;
+  const closeX=X.arc&&X.arc.sweep<360&&!e.cut1&&X.hi>1&&X.last>1-reach,closeY=Y.arc&&Y.arc.sweep<360&&!f.cut0&&Y.lo<0&&Y.first<reach;
   if(closeX&&closeY&&dist2(endX.p,startY.p)<.12&&bend(endX.d,startY.d)<7){e.end=1;f.start=0;e.joint=null;return}
   if(closeX&&!Y.arc){const k=Y.near(endX.p),q=Y.at(k);if(dist2(q.p,endX.p)<.03&&bend(endX.d,q.d)<7){e.end=1;f.start=k;e.joint=null;return}}
   if(closeY&&!X.arc){const k=X.near(startY.p),q=X.at(k);if(dist2(q.p,startY.p)<.03&&bend(startY.d,q.d)<7){f.start=0;e.end=k;e.joint=null;return}}
@@ -251,15 +301,21 @@ function structure(poly,t,opt,tips){
  });
  return run.map((e,i)=>{
   const g=run[(i+m-1)%m],ring=e.X.arc?.sweep===360,t0=g.joint?.k??e.start;let t1=e.joint?.s??e.end;if(ring){t1-=Math.floor(t1-t0);if(t1-t0<1e-6)t1+=1}
-  return [e.X.arc?'a':'l',e.X.names,e.X.arc?arcPoints(e.X,t0,t1):[e.X.at(t0).p,e.X.at(t1).p],e.joint?.pts??null];
- });
+  const head=e.X.arc&&headOf(e.X.arc);
+  if(head&&!run.some(o=>o.X.names.includes(e.X.arc.stroke+':s'))){
+   for(const h of head){let t=e.X.near(h);while(t<t0)t+=1;if(t>t0+.02&&t<t1-.02&&dist2(e.X.at(t).p,h)<.05)
+    return [['a',[e.X.names[0]+'<'],arcPoints(e.X,t0,t),null],['a',e.X.names,arcPoints(e.X,t,t1),e.joint?.pts??null]]}
+  }
+  return [[e.X.arc?'a':'l',e.X.names,e.X.arc?arcPoints(e.X,t0,t1):[e.X.at(t0).p,e.X.at(t1).p],e.joint?.pts??null]];
+ }).flat();
 }
 const plain=ctx.rounded;
 ctx.rounded=(poly,t,opt,tips=[])=>{const str=plain(poly,t,opt,tips);store.set(str.replace(/\s*Z\s*$/,'').trim(),structure(poly,t,opt,tips));return str};
 
 const near=q=>q.map(z=>Math.round(z*1000)/1000);
 const out={};
-const glyphs=vm.runInNewContext("[...new Set([...chars,...accentChars,...punctuationInventory,'[',']','O/S'])]",ctx);
+const wanted=process.env.GLYPHS;
+const glyphs=wanted?wanted.split(' '):vm.runInNewContext("[...new Set([...chars,...accentChars,...punctuationInventory,'[',']','O/S'])]",ctx);
 const opts={bowlBlend:(Number(R)-50)/50,barLift:+LIFT};
 for(const c of glyphs){
  const k=ctx.WWProportions.root(c);if(+LIFT&&!'AEFH'.includes(k))continue;

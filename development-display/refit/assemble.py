@@ -81,6 +81,40 @@ def split(p,k):
  a,c,z=p
  return np.array([a]+[(1-j/k)*((1-(j+1)/k)*a+(j+1)/k*c)+j/k*((1-(j+1)/k)*c+(j+1)/k*z) for j in range(k)]+[z])
 stats=collections.Counter()
+def kin(a,b):return a[0]==b[0]=='l' and bool((a[1]&b[1])-{'?'})
+def host_arc(ref,a,b,gone):
+ """The vanished arc a corner stands in for: the one that joins these same two edges elsewhere."""
+ n=len(ref);best=[]
+ for k in gone:
+  if ref[k][0]!='a':continue
+  p,q=(k-1)%n,(k+1)%n;best.append(-((p==a or kin(ref[p],ref[a]) or p in gone and ref[p][0]=='a')+(q==b or kin(ref[q],ref[b]) or q in gone and ref[q][0]=='a')))
+ arcs=[k for k in gone if ref[k][0]=='a']
+ if not arcs or min(best)==0:return None
+ good=[k for k,s in zip(arcs,best) if s==min(best)];return good[len(good)//2]
+def islands(ref,ms,slots):
+ """One straight edge at some masters is two at others, where something pokes through it or cuts it.
+ Cut it there at every master, so what vanishes does so in place and not at a corner."""
+ n=len(ref)
+ for k in range(n):
+  for way in (1,-1):
+   for j,(m,slot) in enumerate(zip(ms,slots)):
+    if slot[k] is not None:continue
+    p=(k-way)%n
+    while p!=k and slot[p] is None:p=(p-way)%n
+    if p==k or (k-p)*way%n<2 or not kin(ref[p],ref[k]):continue
+    x,y=(p,k) if way==1 else (k,p)
+    seen=[i for i in range(len(ms)) if slots[i][x] is not None and slots[i][y] is not None]
+    if not seen:continue
+    i=min(seen,key=lambda i:((loc[i][0]-loc[j][0])/6)**2+(loc[i][1]-loc[j][1])**2+(loc[i][2]-loc[j][2])**2/4+(1e4 if loc[i][3]!=loc[j][3] else 0))
+    A,B=ms[i][slots[i][x]][2],ms[i][slots[i][y]][2];s,e=A[0],B[-1];d=e-s;gap=[ref[z%n][0] for z in range(x+1,x+1+(y-x-1)%n)]
+    # A curve that ends against a straight shrinks towards that straight. Anything else closes in its middle.
+    at=B[0] if gap[0]=='a' and gap[-1]=='l' else A[-1] if gap[0]=='l' and gap[-1]=='a' else (A[-1]+B[0])/2
+    f=float(np.clip((at-s)@d/(d@d or 1),.02,.98))
+    q=m[slot[p]];run=q[2][-1]-q[2][0]
+    # Same weight and width: the spot itself. Otherwise the same share of the edge.
+    if loc[i][:2]==loc[j][:2]:f=float(np.clip((at-q[2][0])@run/(run@run or 1),.02,.98))
+    P=q[2][0]+f*run;first=(q[0],q[1],np.array([q[2][0],P]),None);second=(q[0],q[1],np.array([P,q[2][-1]]),q[3])
+    m[slot[p]]=first if way==1 else second;m.append(second if way==1 else first);slot[k]=len(m)-1
 def contour(ms):
  """One contour at 96 masters on one schedule: every arc and every straight keeps its slot, even at no length."""
  seqs=[]
@@ -101,6 +135,11 @@ def contour(ms):
   slot=[j for _,j in pairs];slots.append(slot);same&=None not in slot
   for i,j in enumerate(slot):
    if j is not None and ref[i][0]=='a':size[i]=max(size[i],len(m[j][2]))
+ ms=[list(m) for m in ms];islands(ref,ms,slots)
+ if os.environ.get('SHOW'):
+  rows={}
+  for i,slot in enumerate(slots):rows.setdefault(' '.join('.' if j is None else ('=' if np.abs(ms[i][j][2][0]-ms[i][j][2][-1]).max()<1e-6 else 'x')+('J' if ms[i][j][3] is not None else '') for j in slot),[]).append(loc[i][:3])
+  print('\n'.join('   %-60s %2d %s'%(k,len(v),v[:5]) for k,v in rows.items()),flush=True)
  # A corner between neighbours needs its own slot. One that swallowed an arc lives in that arc's slot.
  cut=[False]*n;late=[]
  for m,slot in zip(ms,slots):
@@ -109,7 +148,7 @@ def contour(ms):
    if m[slot[a]][3] is None:continue
    gone=[k%n for k in range(a+1,b)]
    if not gone:cut[a]=True
-   elif not any(ref[k][0]=='a' for k in gone):late.append([k%n for k in range(a,b)])
+   elif host_arc(ref,a,b%n,gone) is None:late.append([k%n for k in range(a,b)])
  for ks in late:
   if not any(cut[k] for k in ks):cut[ks[len(ks)//2]]=True
  rows=[]
@@ -117,15 +156,20 @@ def contour(ms):
   body=[None]*n;joint=[None]*n;have=[i for i in range(n) if slot[i] is not None]
   for a,b in zip(have,have[1:]+[have[0]+n]):
    e=m[slot[a]];f=m[slot[b%n]];body[a]=e[2];J=e[3];gone=[k%n for k in range(a+1,b)];here=[k%n for k in range(a,b)]
-   pre,post=(J[0],J[2]) if J is not None else (e[2][-1],f[2][0]);arcs=[k for k in gone if ref[k][0]=='a'];host=None
-   if J is not None:host=('arc',arcs[len(arcs)//2]) if arcs else ('cut',next(k for k in here if cut[k]))
+   pre,post=(J[0],J[2]) if J is not None else (e[2][-1],f[2][0]);host=None;arc=host_arc(ref,a,b%n,gone)
+   if J is not None:host=('arc',arc) if arc is not None else ('cut',next(k for k in here if cut[k]))
+   # A corner that is two corners elsewhere, with a short edge between them, is shared by both.
+   cuts=[k for k in here if cut[k]];mid=None
+   if host and host[0]=='cut' and gone and len(cuts)>1:h=split(J,2);mid=(h[1]+h[2])/2
    at=pre
    for k in here:
     if k!=a%n:
      if host==('arc',k):body[k]=split(J,size[k]-2);at=post
      else:body[k]=np.repeat(at[None],size[k],0)
     if cut[k]:
-     if host==('cut',k):joint[k]=J;at=post
+     if mid is not None and k==cuts[0]:joint[k]=np.array([J[0],h[1],mid]);at=mid
+     elif mid is not None and k==cuts[-1]:joint[k]=np.array([mid,h[2],J[2]]);at=post
+     elif mid is None and host==('cut',k):joint[k]=J;at=post
      else:joint[k]=np.repeat(at[None],3,0)
   rows.append(np.concatenate([z for k in range(n) for z in ([body[k]]+([joint[k]] if cut[k] else []))]))
  flags=np.concatenate([[1]+[0]*(size[k]-2)+[1]+([1,0,1] if cut[k] else []) for k in range(n)])
@@ -160,8 +204,6 @@ def attempt(ms):
  try:return contour(ms)
  except Misfit as e:return str(e)
  except Exception as e:return 'failed: '+repr(e)[:90]
-# Not converted yet, by name. Nothing falls back silently: any other failure stops the build.
-LATER={'uni20B9','florin','section','approxequal','asciitilde','braceleft','braceright','uni20B4','Oslash','Oslash.beam','Oslashacute'}
 # Contours appear and disappear between masters. Owned by a separate piece of work; left as they were.
 SPECIAL={'uni2473','OSFraction','uni246B','uni246E','uni2470','uni22EE','dollar','percent','uni246D','twothirds'}
 # ONLY=B,eight swaps those glyphs and leaves the rest of the font as it was.
@@ -171,7 +213,6 @@ def stamp(ms):return hash(tuple(tuple((q[0],q[2].tobytes()) for q in m) for m in
 for name,key,skip in jobs:
  entry=[d[key]['c'] for d in data];before=len(glyf[name].coordinates)
  if name in SPECIAL:report[name]=(before,before,'special');continue
- if name in LATER or name.startswith('part') and 'tilde' in unicodedata.name(key[0],'').lower():report[name]=(before,before,'later');continue
  if any(e is None for e in entry):report[name]=(before,before,'untracked');continue
  rings=[[[(q[0],frozenset(q[1]),np.array(q[2],float),None if q[3] is None else np.array(q[3],float)) for q in r] for r in e][skip:] for e in entry]
  if not any(q[0]=='a' for m in rings for r in m for q in r):report[name]=(before,before,'straight');continue
