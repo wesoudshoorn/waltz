@@ -68,8 +68,9 @@ ctx.__reg=(points,th,closed,limit)=>{
   const P=pts[(i+n-1)%n],V=pts[i],N=pts[(i+1)%n],d=unit(P,V),e=unit(V,N),long=u*4+Math.hypot(V[0]-P[0],V[1]-P[1])+Math.hypot(V[0]-N[0],V[1]-N[1]),c=d[0]*e[0]+d[1]*e[1];if(1+c>=(limit?2/limit**2:2/9))continue;
   const s=-Math.sign(d[0]*e[1]-d[1]*e[0])||1,x=u*Math.tan(Math.acos(Math.max(-1,c))/4),m=normal(P,V),k=normal(V,N),side=s>0?'+':'-';
   const A=[V[0]+s*u*m[0],V[1]+s*u*m[1]],B=[V[0]+s*u*k[0],V[1]+s*u*k[1]],A1=[A[0]+d[0]*x,A[1]+d[1]*x],B1=[B[0]-e[0]*x,B[1]-e[1]*x];
-  // Only a straight shorter than the stroke is wide can fold; a longer one is a real corner.
-  const short=(p,q)=>Math.hypot(q[0]-p[0],q[1]-p[1])<th,before=facet(P,V)&&short(V,N),after=facet(V,N)&&short(P,V);let name=(V.raw??i)+'^';
+  // Only a short straight can fold; a long one makes a real corner. One fixed length, so that
+  // the answer is the same at every weight.
+  const short=(p,q)=>Math.hypot(q[0]-p[0],q[1]-p[1])<15,before=facet(P,V)&&short(V,N),after=facet(V,N)&&short(P,V);let name=(V.raw??i)+'^';
   if(before&&!after){folded.add(i);name=!closed&&i===n-2?'e':(N.raw??i+1)+'^';lines.push({name:id+':'+(V.raw??i)+side,a:A,b:A1,reach:long})}
   if(after&&!before){folded.add((i+n-1)%n);name=!closed&&i===1?'s':(P.raw??i-1)+'^';lines.push({name:id+':'+(P.raw??i-1)+side,a:B,b:B1,reach:long})}
   if(facet(P,V)&&!before)lines.push({name:id+':'+(V.raw??i)+'~',a:A,b:A1,reach:.3});
@@ -336,8 +337,8 @@ function structure(poly,t,opt,tips){
   if(closeX&&!Y.arc){const k=Y.near(endX.p),q=Y.at(k);if(dist2(q.p,endX.p)<.03&&bend(endX.d,q.d)<7){e.end=1;f.start=k;e.joint=null;return}}
   if(closeY&&!X.arc){const k=X.near(startY.p),q=X.at(k);if(dist2(q.p,startY.p)<.03&&bend(startY.d,q.d)<7){f.start=0;e.end=k;e.joint=null;return}}
   // A curve that ends at a sharp corner runs on straight to it. The corner is where the mask has it.
-  const past=(Z,end)=>{if(!Z.arc||Z.arc.sweep===360||!(end?Z.hi>1:Z.lo<0))return false;const o=Z.at(end),v=[guess[0]-o.p[0],guess[1]-o.p[1]];return Math.hypot(...v)>.3&&dot(v,o.d)*(end?1:-1)>.8*Math.hypot(...v)};
-  const beyond=[past(X,1),past(Y,0)];if(beyond[0])X.tip[1]=guess;if(beyond[1])Y.tip[0]=guess;
+  const past=(Z,end,g)=>{if(!Z.arc||dist2(g.a,g.b)<4||Z.arc.sweep===360||!(end?Z.hi>1:Z.lo<0))return false;const o=Z.at(end),v=[guess[0]-o.p[0],guess[1]-o.p[1]];return Math.hypot(...v)>.3&&dot(v,o.d)*(end?1:-1)>.8*Math.hypot(...v)};
+  const beyond=[past(X,1,e),past(Y,0,f)];if(beyond[0])X.tip[1]=guess;if(beyond[1])Y.tip[0]=guess;
   const z=beyond[0]&&beyond[1]?{s:X.near(guess),t:Y.near(guess),p:guess}:meet(X,Y,guess);
   if(z){e.end=z.s;f.start=z.t;e.joint={p:z.p}}else{e.end=X.near(guess);f.start=Y.near(guess);e.joint={p:guess}}
  });
