@@ -44,10 +44,14 @@ directory. **Do not add a build command.** There is nothing to build.
 | Production branch | `main` |
 | Root directory | repository root — leave blank |
 | Build command | *leave empty* |
-| Deploy command | `npx wrangler deploy` |
+| Deploy command | `npx wrangler@4.107.1 deploy` |
 | Static asset directory | `./dist` — comes from `wrangler.jsonc`, don't retype it |
 | Environment variables | none |
 | Secrets | none |
+
+The Wrangler version is pinned to the one every deploy so far was made with. Deploying
+from a terminal or by an agent, rather than from Cloudflare's own build, needs access to
+the Cloudflare account: see "Running this from a fresh clone" in [CONTEXT.md](CONTEXT.md).
 
 ### As Cloudflare Pages
 

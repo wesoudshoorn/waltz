@@ -26,7 +26,7 @@ Written 26 December 2026. The open work is tracked as
 | `harness` | The referee: an independent check that a rebuild did not make anything worse | [`harness/SPEC.md`](https://github.com/wesoudshoorn/waltz/blob/harness/harness/SPEC.md) |
 | `wesoudshoorn/symbol-clearance` | Ten symbols redrawn. Already merged into `refit` | the `refit` SPEC, "The merge with the symbol branch" |
 | `download-builder` | The Download page and the Playground export | its README, "The fonts" |
-| `project-record` | This file and the `record/` folder | this file |
+| `project-record` | This file and the `record/` folder. Merged into `main` on 26 December 2026; the branch can go | this file |
 | `repro-check`, `wesoudshoorn/bezier-outlines` | Earlier experiments, kept for reference | — |
 
 The two SPEC files are the working rules of the rebuild. They are written as handovers and
@@ -64,6 +64,9 @@ are kept up to date on their own branches. Read them before touching an outline.
   after 25 December a new nick counts as a fault however small it is.
 - Both lists compare with 0.88. No list exists yet for `d5a8b27`, the staged 0.90.
 - The `picture` column in the `fd0098a` list names files that are not checked in. See "Left out".
+- **A fault can be in neither list.** The nick in the counter tip of narrow `Ø` at 450/80/0 has no
+  row in either. The designer found it by eye. That is why distance never ranks; see
+  [#1](https://github.com/wesoudshoorn/waltz/issues/1).
 
 ## Rulings that hold
 
@@ -123,9 +126,28 @@ node scripts/check-fonts.mjs
 `development-display/requirements.txt`, and HarfBuzz 8.3.0, which Ubuntu 24.04 installs.
 Two things are loose: `numpy` and `scipy` have no pinned version there.
 
-**Deploying needs an account.** `wrangler deploy` publishes `dist/`. Wrangler is not pinned
-in the repository (4.177.0 was used), and it needs access to the Cloudflare account that owns
-the Worker. No credentials are in the repository and none may be added.
+**Deploying needs access to one Cloudflare account, and nothing in a clone gives it.** This
+is the first thing a cloud agent will hit.
+
+- The command is `npx wrangler@4.107.1 deploy`, from the repository root. It publishes `dist/`
+  to the Worker `waltz-work`, which is production. 4.107.1 is the version every deploy so far
+  was made with; use it, so a new Wrangler cannot change the result unnoticed.
+- Until now Wrangler was logged in by hand on one machine. A clone has no login. Without a
+  browser, Wrangler reads two environment variables instead: `CLOUDFLARE_API_TOKEN` and
+  `CLOUDFLARE_ACCOUNT_ID`.
+- The token must belong to the account that owns the Worker `waltz-work`, and may edit
+  Workers scripts there (Cloudflare's token template "Edit Cloudflare Workers" does that).
+  The owner of the account makes it and hands it over as a secret of the environment.
+  **Never write the token or the account id into a file here.** The repository is public.
+- To check access without changing anything: `npx wrangler@4.107.1 whoami`, then
+  `npx wrangler@4.107.1 deployments status`.
+- To show a build without publishing it:
+  `npx wrangler@4.107.1 versions upload --preview-alias <name>`. That is how the 0.90 preview
+  was made. It gets its own address and leaves production alone.
+- A custom domain or a DNS change is not part of a deploy and needs the designer.
+- After a deploy, read the result from the live site. Do not trust the command's output.
+
+**Pushing needs access too:** write access to `wesoudshoorn/waltz` on GitHub.
 
 **Screenshots** were made with a headless Chrome on one machine. No tool for them is in the
 repository; any browser that can save a 2x screenshot will do.
