@@ -9,7 +9,7 @@ export const naming={family:'Waltz Work',file:'WaltzWork',release:'Waltz Work'};
 // What every font file made here carries, by name record: copyright, licence, licence URL.
 // build.py writes the same three into the release. A cut keeps the release's own records.
 // A font written from nothing (custom-export.js) takes them from here.
-// scripts/check-cut.mjs fails when these and the release differ.
+// scripts/check-fonts.mjs fails when these and the release differ.
 export const notice={
  0:'Copyright (c) 2026 Wes Oudshoorn (https://github.com/wesoudshoorn), with Reserved Font Name "Waltz Work".',
  13:'This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org',

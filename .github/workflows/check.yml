@@ -22,5 +22,7 @@ jobs:
       - run: node scripts/check-beam.cjs
       # Pins kerning values and the pair workbench. It went stale unseen while CI skipped it.
       - run: node development-display/check-pairs.cjs
+      # Every font file, and every font the site makes, carries its licence.
+      - run: node scripts/check-fonts.mjs
       # The Download page's font cutter: licence records, variations and outlines survive.
       - run: node scripts/check-cut.mjs

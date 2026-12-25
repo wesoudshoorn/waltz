@@ -165,10 +165,11 @@ for the Download page and the Playground's "This style" and keeps its records,
 and `dist/custom-export.js`, the Studio's "Export static TTF", writes a new font
 and takes the notices from `dist/font-name.js`. A path that drops them still makes
 a file that loads and looks right, so nobody sees it: that has happened in this
-repository three times. `scripts/check-cut.mjs` opens every font
-file under `dist/`, makes a file through each browser path, and fails if one of
-the four is missing. A new way of making a font goes in this list and in that
-check before it ships.
+repository three times. `scripts/check-fonts.mjs` opens every
+font file under `dist/` and builds a font the way the Studio does, and
+`scripts/check-cut.mjs` cuts the release the way the Download page does. Both fail
+if one of the four is missing. A new way of making a font goes in this list and in
+those checks before it ships.
 
 **Neither licence covers the third-party material.** The historical archive
 photographs — the comparison scans on the origins pages and the ones in
@@ -240,6 +241,7 @@ python3 development-display/shell.py --check
 node development-display/check-site.cjs
 node scripts/check-beam.cjs
 node development-display/check-pairs.cjs
+node scripts/check-fonts.mjs
 node scripts/check-cut.mjs
 node development-display/film/wide/check.cjs   # also needs ffprobe
 ```
@@ -248,11 +250,11 @@ node development-display/film/wide/check.cjs   # also needs ffprobe
 headers and the contents of the download ZIP, refuses anything
 credential-shaped, and enforces Cloudflare's 20,000-file and 25 MB-per-file
 limits. `check-pairs.cjs` pins kerning values, so a kerning change must
-update it. `check-cut.mjs` opens every font file the site ships, cuts the release font
-the way the Download page does and builds a font the way the Studio does, and checks that
-each carries its copyright, licence and embedding records, and that a cut keeps its
-variations and outlines. CI runs the
-first six on every push
+update it. `check-fonts.mjs` opens every font file the site ships and builds one the
+way the Studio does, and checks that each carries its copyright, licence and embedding
+records. `check-cut.mjs` cuts the release font the way the Download page does and checks
+the same, and that a cut keeps its variations and outlines. CI runs the first seven on
+every push
 ([`.github/workflows/check.yml`](.github/workflows/check.yml)).
 
 > `scripts/publish-github.sh` is the author's original one-time import script.
