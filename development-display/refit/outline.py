@@ -60,6 +60,29 @@ def host_arc(ref,a,b,gone):
  arcs=[k for k in gone if ref[k][0]=='a']
  if not arcs or min(best)==0:return None
  good=[k for k,s in zip(arcs,best) if s==min(best)];return good[len(good)//2]
+def heading(p):
+ """Cosine of the angle a piece of outline turns through."""
+ d,e=p[1]-p[0],p[-1]-p[-2];return dot(d,e)/(size2(d)*size2(e) or 1)
+def share(J,e):
+ """Cut a corner's quadratic where it runs in direction e. Two quadratics, the same line."""
+ u,v=J[1]-J[0],J[2]-J[1];x,y=float(u[0])*float(e[1])-float(u[1])*float(e[0]),float(v[0])*float(e[1])-float(v[1])*float(e[0])
+ t=min(max(x/(x-y),0.),1.) if x!=y else .5
+ a,b=J[0]+t*u,J[1]+t*v;m=a+t*(b-a);return np.array([J[0],a,m]),np.array([m,b,J[2]])
+def near(j,seen):
+ """The master most like j among those listed."""
+ return min(seen,key=lambda i:((loc[i][0]-loc[j][0])/6)**2+(loc[i][1]-loc[j][1])**2+(loc[i][2]-loc[j][2])**2/4+(1e4 if loc[i][3]!=loc[j][3] else 0))
+def beside(ms,slots,j,k):
+ """Where the vanished arc k was last seen, did a corner beside it turn more than the arc did? Then
+ the rounding belongs to that corner, before (-1) or after (1) the arc, and not to the arc alone.
+ Also gives the direction the outline had between the two."""
+ n=len(slots[j]);i=near(j,[i for i in range(len(ms)) if slots[i][k] is not None])
+ p=(k-1)%n
+ while slots[i][p] is None:p=(p-1)%n
+ best=heading(ms[i][slots[i][k]][2]);side=0
+ for q,way in ((p,-1),(k,1)):
+  J=ms[i][slots[i][q]][3]
+  if J is not None and heading(J)<best-1e-6:best=heading(J);side=way
+ arc=ms[i][slots[i][k]][2];return side,arc[-1]-arc[-2] if side>0 else arc[1]-arc[0]
 def islands(ref,ms,slots):
  """One straight edge at some masters is two at others, where something pokes through it or cuts it.
  Cut it there at every master, so what vanishes does so in place and not at a corner."""
@@ -74,7 +97,7 @@ def islands(ref,ms,slots):
     x,y=(p,k) if way==1 else (k,p)
     seen=[i for i in range(len(ms)) if slots[i][x] is not None and slots[i][y] is not None]
     if not seen:continue
-    i=min(seen,key=lambda i:((loc[i][0]-loc[j][0])/6)**2+(loc[i][1]-loc[j][1])**2+(loc[i][2]-loc[j][2])**2/4+(1e4 if loc[i][3]!=loc[j][3] else 0))
+    i=near(j,seen)
     A,B=ms[i][slots[i][x]][2],ms[i][slots[i][y]][2];s,e=A[0],B[-1];d=e-s;gap=[ref[z%n][0] for z in range(x+1,x+1+(y-x-1)%n)]
     # A curve that ends against a straight shrinks towards that straight. Anything else closes in its middle.
     at=B[0] if gap[0]=='a' and gap[-1]=='l' else A[-1] if gap[0]=='l' and gap[-1]=='a' else (A[-1]+B[0])/2
@@ -121,22 +144,28 @@ def contour(ms):
  for ks in late:
   if not any(cut[k] for k in ks):cut[ks[len(ks)//2]]=True
  rows=[]
- for m,slot in zip(ms,slots):
+ for j,(m,slot) in enumerate(zip(ms,slots)):
   body=[None]*n;joint=[None]*n;have=[i for i in range(n) if slot[i] is not None]
   for a,b in zip(have,have[1:]+[have[0]+n]):
    e=m[slot[a]];f=m[slot[b%n]];body[a]=e[2];J=e[3];gone=[k%n for k in range(a+1,b)];here=[k%n for k in range(a,b)]
    pre,post=(J[0],J[2]) if J is not None else (e[2][-1],f[2][0]);host=None;arc=host_arc(ref,a,b%n,gone)
-   if J is not None:host=('arc',arc) if arc is not None else ('cut',next(k for k in here if cut[k]))
+   side,way=beside(ms,slots,j,arc) if J is not None and arc is not None else (0,None);parts={}
+   z=here.index(arc) if side else 0
+   near_arc=[k for k in here[:z] if cut[k]][-1:] if side<0 else [k for k in here[z:] if cut[k]][:1] if side else []
+   if near_arc:one,two=share(J,way);host=('both',);parts={arc:one,'joint':two} if side>0 else {arc:two,'joint':one}
+   elif J is not None:host=('arc',arc) if arc is not None else ('cut',next(k for k in here if cut[k]))
    # A corner that is two corners elsewhere, with a short edge between them, is shared by both.
    cuts=[k for k in here if cut[k]];mid=None
    if host and host[0]=='cut' and gone and len(cuts)>1:h=split(J,2);mid=(h[1]+h[2])/2
    at=pre
    for k in here:
     if k!=a%n:
-     if host==('arc',k):body[k]=split(J,size[k]-2);at=post
+     if k==arc and k in parts and host==('both',):body[k]=split(parts[k],size[k]-2);at=parts[k][-1]
+     elif host==('arc',k):body[k]=split(J,size[k]-2);at=post
      else:body[k]=np.repeat(at[None],size[k],0)
     if cut[k]:
-     if mid is not None and k==cuts[0]:joint[k]=np.array([J[0],h[1],mid]);at=mid
+     if host==('both',) and near_arc[0]==k:joint[k]=parts['joint'];at=joint[k][-1]
+     elif mid is not None and k==cuts[0]:joint[k]=np.array([J[0],h[1],mid]);at=mid
      elif mid is not None and k==cuts[-1]:joint[k]=np.array([mid,h[2],J[2]]);at=post
      elif mid is None and host==('cut',k):joint[k]=J;at=post
      else:joint[k]=np.repeat(at[None],3,0)

@@ -254,7 +254,7 @@ function structure(poly,t,opt,tips){
     e.arc={tag:t,label:t.a.id+'/'+t.s,dir:(t.i?-1:1)*way,from:t.i,to:t.i};e.tail=true;e.drop=false;return}}
   if(!e.on.length||e.len<.2)return;const d=[e.b[0]-e.a[0],e.b[1]-e.a[1]],lean=v=>{const x=bend(v,d);return Math.min(x,180-x)},off=Math.min(...e.on.map(l=>lean([l.b[0]-l.a[0],l.b[1]-l.a[1]])));if(off<2.5)return;
   for(const [at,far,way] of [[j,e.b,1],[(j+1)%n,e.a,-1]])for(const t of tags[at]){
-   if(t.off>.03||t.i&&t.i!==t.a.n)continue;const step=t.i?-1:1,o=chord(t,step);if(!o)continue;
+   if(t.off>.06||t.i&&t.i!==t.a.n)continue;const step=t.i?-1:1,o=chord(t,step);if(!o)continue;
    const v=[o.x-t.x,o.y-t.y],w=[far[0]-t.x,far[1]-t.y];if(dot(v,w)<=0||lean(v)>off/3)continue;
    e.arc={tag:t,label:t.a.id+'/'+t.s,dir:step*way,from:t.i,to:t.i};e.tail=true;return}
  });
