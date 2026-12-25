@@ -15,7 +15,8 @@ wts=[100,200,400,600,800,900,950,1000]
 rng=random.Random(7)
 RAW='--raw' in sys.argv   # fonts before sharing and slant: compare drawn glyphs only, once each
 places=[('master',dict(wght=w,wdth=d,RNDS=r)) for w in wts for d in (80,100,125) for r in (0,50,60)]
-places+=[('master',dict(wght=w,wdth=d,XBAR=100)) for w in (100,400,1000) for d in (80,125)]
+# Every letter, not only those with a crossbar: beam Ø once moved with it and nothing here looked.
+places+=[('master',dict(wght=w,wdth=d,RNDS=r,XBAR=x)) for w in wts for d in (80,100,125) for r,x in ((50,100),(50,-100),(60,100),(0,-100))]
 places+=[('between',dict(wght=rng.uniform(100,1000),wdth=rng.uniform(80,125),RNDS=rng.uniform(0,60),XBAR=rng.uniform(-100,100),slnt=rng.uniform(-6,6),HAND=rng.uniform(0,100)) if not RAW else dict(wght=rng.uniform(100,1000),wdth=rng.uniform(80,125),RNDS=rng.uniform(0,60))) for _ in range(extra)]
 def norm(p):
  w,d,r=p.get('wght',400),p.get('wdth',100),p.get('RNDS',50)
@@ -71,7 +72,6 @@ def oneway(P,Q):
 def one(job):
  kind,place=job;a,b=FA.at(norm(place)),FB.at(norm(place));out=[]
  for n in names:
-  if place.get('XBAR')==100 and kind=='master' and n.split('.')[0][:1] not in 'AEFH':continue
   P=[trace(*r) for r in FA.rings(n,a)];Q=[trace(*r) for r in FB.rings(n,b)]
   if not P or not Q:
    if bool(P)!=bool(Q):out.append((n,999.,[0,0]))

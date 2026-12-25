@@ -34,6 +34,9 @@ approval for the queue and does not want a plan for each step.
   at RNDS 50. Same contours, same points, same order in all of them.
 - Two pieces meet halfway between their handles, so a drawn curve with a long and a short piece is cut
   where both handles are equally long. A bend back of less than 5 degrees does not count as an S.
+- The 24 crossbar masters of a letter without a crossbar are copies of its plain masters. Solved on their
+  own they borrowed from other neighbours, and broke beam `Ø` and `Ǿ`.
+- Who owns a corner's rounding, an arc or the edge beside it, is decided once per contour, not per master.
 - Masters are matched by the **name** of each edge. An edge that is hidden at one master keeps its
   place with no length. A contour with no common order stops the build. No donor master, no quiet
   replacement by a polygon.
@@ -55,6 +58,12 @@ at that setting. The published font is not the truth.
 - `truth.py` takes the worst of a whole glyph, so an old fault hides a new one. `local.py` compares spot by
   spot. Measure finished builds, not trial fonts: `№` was listed as 10 units off for a day, and only the
   trial font had that.
+- Look along **every** axis. `measure.py` once skipped the crossbar for all letters but `A E F H`, so it missed
+  37 units in beam `Ø`. The letter was in its list, with 19 units, and that read as the fix that was meant.
+  A letter you are fixing is checked against the drawing, not only against the font before.
+- Between two widths a whole half of a letter can sit beside the drawing. Then judge a detail by its place in
+  the letter: the notch of `Œ` stays 546 units from the right edge in the drawing, 540 to 546 in the
+  curves, and slides to 781 in 0.88.
 - The harness worker's findings are a second opinion. If one flags a deliberate correction, say so.
 
 ## Build traps
@@ -90,7 +99,8 @@ between `main` and `wesoudshoorn/symbol-clearance` without this branch.
 
 Then, in this order: the two `check-pairs.cjs` numbers below, then the release.
 
-MERGED
+The last trial merge came to 590,196 bytes, 40.2% below 0.89, against 586,512 for this branch alone.
+The better clearances in the ten symbols cost those 3.7 KB.
 Quote the merged number at the release, measured again on the real build.
 
 ## At the release
@@ -115,9 +125,8 @@ referee still lists visible faults: a median hides a single bad spot.
 
 ## Next step after the merge
 
-Turn the ten symbols into curves too. They are the last polygons. After the merge they hold 3,373 of the
-26,524 points, which is the largest saving left. It should bring the web font back under 590,000 bytes;
-that takes 2.7 KB. The saving itself is not measured yet.
+Turn the ten symbols into curves too. They are the last polygons. After the merge they hold about 3,400 of the
+26,530 points, which is the largest saving left. The saving itself is not measured yet.
 
 ## Known leftovers
 
@@ -125,7 +134,9 @@ that takes 2.7 KB. The saving itself is not measured yet.
   (`?`, `Ø`, beam `Ø`). A slash that slides from an arc to a straight does not move in a straight line,
   and there is no master at that moment. More masters would fix it and would make the file bigger.
 - Spots where the finished font is more than 5 units further from the drawing than 0.88, at 433 settings:
-  `£` 17.5, `₹` 8.9, `{ }` 8.3, `®` 8.1, `§` 7.3, `Ą` 5.4, `Œ` 5.1. `ẞ` is at 5.0.
+  `£` 17.5, `₹` 8.9, `{ }` 8.3, `®` 8.1, `§` 7.3, `Ą` 5.6, `Œ` 5.1. `ẞ` is at 5.0.
+- At 2,812 settings `Ø` has 8.2 at weight 450, narrow, square. `Œ` has 16.0 at weight 875, width 90,
+  roundness 25: that is the half letter above, and a notch that shrinks faster in the drawing.
 - `Ç Ģ Ş` have a small stub inside the bowl at the thinnest weight. The drawing has it, and so has 0.88: the
   mark starts higher than the thin bar is thick. Removing it changes the drawing, so it is a choice.
 - `2` and `₿` stray between masters in both fonts, by up to 43 and 34 units.

@@ -75,7 +75,7 @@ def near(j,seen):
 def beside(ms,slots,j,k):
  """Where the vanished arc k was last seen, did a corner beside it turn more than the arc did? Then
  the rounding belongs to that corner, before (-1) or after (1) the arc, and not to the arc alone.
- Also gives the direction the outline had between the two."""
+ Also gives the direction the outline had between the two, for either answer."""
  n=len(slots[j]);i=near(j,[i for i in range(len(ms)) if slots[i][k] is not None])
  p=(k-1)%n
  while slots[i][p] is None:p=(p-1)%n
@@ -83,7 +83,7 @@ def beside(ms,slots,j,k):
  for q,way in ((p,-1),(k,1)):
   J=ms[i][slots[i][q]][3]
   if J is not None and heading(J)<best-1e-6:best=heading(J);side=way
- arc=ms[i][slots[i][k]][2];return side,arc[-1]-arc[-2] if side>0 else arc[1]-arc[0]
+ arc=ms[i][slots[i][k]][2];return side,{1:arc[-1]-arc[-2],-1:arc[1]-arc[0],0:arc[1]-arc[0]}
 def islands(ref,ms,slots):
  """One straight edge at some masters is two at others, where something pokes through it or cuts it.
  Cut it there at every master, so what vanishes does so in place and not at a corner."""
@@ -96,12 +96,21 @@ def islands(ref,ms,slots):
     while p!=k and slot[p] is None:p=(p-way)%n
     if p==k or (k-p)*way%n<2 or not kin(ref[p],ref[k]):continue
     x,y=(p,k) if way==1 else (k,p)
-    seen=[i for i in range(len(ms)) if slots[i][x] is not None and slots[i][y] is not None]
+    gap=[ref[z%n][0] for z in range(x+1,x+1+(y-x-1)%n)];before,after=gap[0]=='l' and gap[-1]=='a',gap[0]=='a' and gap[-1]=='l'
+    # Only the edge that the spot is read from has to be there, beside something of the gap. Asking for both
+    # sent the notch of a square Œ to the place it has at another width.
+    seen=[i for i in range(len(ms)) if (after or slots[i][x] is not None) and (before or slots[i][y] is not None) and (not (before or after) or any(slots[i][z%n] is not None for z in range(x+1,x+1+(y-x-1)%n)))]
     if not seen:continue
     i=near(j,seen)
-    A,B=ms[i][slots[i][x]][2],ms[i][slots[i][y]][2];s,e=A[0],B[-1];d=e-s;gap=[ref[z%n][0] for z in range(x+1,x+1+(y-x-1)%n)]
+    A,B=[ms[i][slots[i][z]][2] if slots[i][z] is not None else None for z in (x,y)]
+    if A is None or B is None: # the whole edge, from the one side that is there
+     if loc[i][:2]!=loc[j][:2]:
+      both=[z for z in seen if slots[z][x] is not None and slots[z][y] is not None]
+      if not both:continue
+      i=near(j,both);A,B=ms[i][slots[i][x]][2],ms[i][slots[i][y]][2]
+    s,e=(A if A is not None else B)[0],(B if B is not None else A)[-1];d=e-s
     # A curve that ends against a straight shrinks towards that straight. Anything else closes in its middle.
-    at=B[0] if gap[0]=='a' and gap[-1]=='l' else A[-1] if gap[0]=='l' and gap[-1]=='a' else (A[-1]+B[0])/2
+    at=B[0] if after else A[-1] if before else (A[-1]+B[0])/2
     f=min(max(dot(at-s,d)/(dot(d,d) or 1),.02),.98)
     q=m[slot[p]];run=q[2][-1]-q[2][0]
     # Same weight and width: the spot itself. Otherwise the same share of the edge.
@@ -115,6 +124,10 @@ def contour(ms):
   P=np.concatenate([q[2] for q in m]);lo,hi=P.min(0),P.max(0);s=np.maximum(hi-lo,1);S=[]
   for k,n,p,_ in m:d=p[-1]-p[0];S.append((k,n,(p.mean(0)-lo)/s,d/(size2(d) or 1)))
   seqs.append(S)
+ # Most letters do not change with the crossbar. Their crossbar masters must then be the very same points as
+ # the plain ones: solved on their own they once borrowed from other neighbours, and broke beam Ø and Ǿ.
+ def alike(a,b):return len(a)==len(b) and all(p[0]==q[0] and p[1]==q[1] and np.array_equal(p[2],q[2]) and (p[3] is None)==(q[3] is None) and (p[3] is None or np.array_equal(p[3],q[3])) for p,q in zip(a,b))
+ plain={a[:3]:i for i,a in enumerate(loc) if not a[3]};twin=[plain[a[:3]] if a[3] and alike(ms[i],ms[plain[a[:3]]]) else i for i,a in enumerate(loc)]
  first=max(range(len(ms)),key=lambda i:(len(seqs[i]),-i));ref=list(seqs[first])
  for q in seqs:
   new=[]
@@ -152,13 +165,22 @@ def contour(ms):
   for a,b in zip(have,have[1:]+[have[0]+n]):
    J=m[slot[a]][3];k=host_arc(ref,a,b%n,[k%n for k in range(a+1,b)]) if J is not None else None
    if k is not None and size2(J[2]-J[0])>=WIDE:wide.add(k)
+ # Whose rounding it is has one answer for the whole contour, the most common one. Answered master by
+ # master, the same corner sat in the arc at one width and beside it at the next, and beam Ø dented between.
+ votes={}
+ for j,(m,slot) in enumerate(zip(ms,slots)):
+  have=[i for i in range(n) if slot[i] is not None]
+  for a,b in zip(have,have[1:]+[have[0]+n]):
+   k=host_arc(ref,a,b%n,[k%n for k in range(a+1,b)]) if m[slot[a]][3] is not None else None
+   if k in wide:votes.setdefault(k,collections.Counter())[beside(ms,slots,j,k)[0]]+=1
+ sides={k:max(v,key=lambda z:(v[z],z)) for k,v in votes.items()}
  rows=[]
  for j,(m,slot) in enumerate(zip(ms,slots)):
   body=[None]*n;joint=[None]*n;have=[i for i in range(n) if slot[i] is not None]
   for a,b in zip(have,have[1:]+[have[0]+n]):
    e=m[slot[a]];f=m[slot[b%n]];body[a]=e[2];J=e[3];gone=[k%n for k in range(a+1,b)];here=[k%n for k in range(a,b)]
    pre,post=(J[0],J[2]) if J is not None else (e[2][-1],f[2][0]);host=None;arc=host_arc(ref,a,b%n,gone)
-   side,way=beside(ms,slots,j,arc) if J is not None and arc in wide else (0,None);parts={}
+   side=sides[arc] if J is not None and arc in wide else 0;way=beside(ms,slots,j,arc)[1][side] if side else None;parts={}
    z=here.index(arc) if side else 0
    near_arc=[k for k in here[:z] if cut[k]][-1:] if side<0 else [k for k in here[z:] if cut[k]][:1] if side else []
    if near_arc:one,two=share(J,way);host=('both',);parts={arc:one,'joint':two} if side>0 else {arc:two,'joint':one}
@@ -180,7 +202,7 @@ def contour(ms):
      else:joint[k]=np.repeat(at[None],3,0)
   rows.append(np.concatenate([z for k in range(n) for z in ([body[k]]+([joint[k]] if cut[k] else []))]))
  flags=np.concatenate([[1]+[0]*(size[k]-2)+[1]+([1,0,1] if cut[k] else []) for k in range(n)])
- X=np.array(rows);X=np.stack([X[:,:,0]*10+57,1000-X[:,:,1]*10],2);X=np.rint(X).astype(int)
+ X=np.array(rows)[twin];X=np.stack([X[:,:,0]*10+57,1000-X[:,:,1]*10],2);X=np.rint(X).astype(int)
  # Two on-curve points that share a place at every master are one point. So is a corner never rounded.
  changed=True
  while changed:

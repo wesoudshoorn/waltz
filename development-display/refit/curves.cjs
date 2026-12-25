@@ -322,8 +322,9 @@ function structure(poly,t,opt,tips){
   const z=[(e.a[0]+e.b[0])/2,(e.a[1]+e.b[1])/2];p.b=z;q.a=z;run.splice(i,1)}
  // Clipper's rounding can tilt part of a flat end by a degree or two. It is still that flat end,
  // unless it leaves the line by 5 units: then the slope is drawn (the foot of the barred I with ogonek).
+ // The side of a stroke has less room, 2 units: there it is where Į and Ą meet their tail.
  for(let i=run.length-1;i>=0&&run.length>3;i--){const n=run.length,e=run[i];if(e.arc||e.on.length)continue;
-  const v=o=>[o.b[0]-o.a[0],o.b[1]-o.a[1]],p=run[(i+n-1)%n],q=run[(i+1)%n],same=o=>!o.arc&&o.on.length&&bend(v(o),v(e))<6&&Math.abs(cross(v(o),v(e)))<.5*Math.hypot(...v(o));
+  const v=o=>[o.b[0]-o.a[0],o.b[1]-o.a[1]],p=run[(i+n-1)%n],q=run[(i+1)%n],same=o=>!o.arc&&o.on.length&&bend(v(o),v(e))<6&&Math.abs(cross(v(o),v(e)))<(o.on.some(l=>/:[es]$/.test(l.name))?.5:.2)*Math.hypot(...v(o));
   if(same(q)){q.a=e.a;run.splice(i,1)}else if(same(p)){p.b=e.b;run.splice(i,1)}}
  // A short nameless edge whose neighbours meet beside it is a leftover of the offset.
  for(let i=run.length-1;i>=0&&run.length>3;i--){const n=run.length,e=run[i],p=run[(i+n-1)%n],q=run[(i+1)%n],len=Math.sqrt(dist2(e.a,e.b));
@@ -331,6 +332,8 @@ function structure(poly,t,opt,tips){
   if(e.arc||e.on.length||len>1.6||run.every(o=>!o.arc&&!o.on.length))continue;
   const prim=o=>o.arc?arcPrimitive(o.arc,0,0):Math.sqrt(dist2(o.a,o.b))>.02?linePrimitive([],o.a,o.b):null,X=prim(p),Y=prim(q),z=[(e.a[0]+e.b[0])/2,(e.a[1]+e.b[1])/2],m=X&&Y&&meet(X,Y,z);
   if(!m||dist2(m.p,z)>Math.max(.04,len*len))continue;
+  // Unless the corner it would make stands clear of it: then the slope is drawn (where a thin Į meets its tail).
+  if(len>.5&&Math.abs(cross([e.b[0]-e.a[0],e.b[1]-e.a[1]],[m.p[0]-e.a[0],m.p[1]-e.a[1]]))/len>.3)continue;
   p.b=m.p;q.a=m.p;p.loose.push(e.a,e.b);run.splice(i,1)}
  // The list was cut open somewhere: its two ends may be one edge too.
  if(run.length>2){const f=run[0],l=run.at(-1);if(f.arc?l.arc?.label===f.arc.label&&l.arc.dir===f.arc.dir:!l.arc&&l.on.some(o=>f.on.includes(o))&&dot([l.b[0]-l.a[0],l.b[1]-l.a[1]],[f.b[0]-f.a[0],f.b[1]-f.a[1]])>0){f.a=l.a;f.from=l.from;f.cut0=l.cut0;run.pop()}}
@@ -364,9 +367,8 @@ function structure(poly,t,opt,tips){
  // jumped from master to master. Half a nominal facet is its average, and continuous.
  // Where a curve runs on to a sharp corner nothing cuts the last facet, so 0.88 always had all of it.
  // That average is for bowls. A drawn curve crossing another (& ∞) keeps the length the mask left it.
- const left=(e,end)=>{const V=(end?e:run[(run.indexOf(e)+m-1)%m]).joint.p,i=v.reduce((a,p,j)=>dist2(p,V)<dist2(v[a],V)?j:a,0);
-  // The corner's own edge on this side, stepping over crumbs shorter than the clipper's rounding.
-  for(let k=1;k<4;k++){const q=v[(i+(end?-k:k)+3*n)%n],l=Math.sqrt(dist2(q,v[i]));if(l>.03)return l}return .01};
+ // Even a crumb: next to one the drawing leaves the corner sharp.
+ const left=(e,end)=>{const V=(end?e:run[(run.indexOf(e)+m-1)%m]).joint.p,i=v.reduce((a,p,j)=>dist2(p,V)<dist2(v[a],V)?j:a,0);return Math.sqrt(dist2(v[(i+(end?-1:1)+n)%n],v[i]))};
  const room=(e,end)=>{const X=e.X;if(X.arc?.drawn&&!X.tip[end])return Math.max(.01,Math.min(left(e,end),Math.abs(e.end-e.start)*X.len));if(X.arc&&X.tip[end]){const v=X.tip[end],q=X.at(end?1-1/X.arc.n:1/X.arc.n).p;return Math.sqrt(dist2(v,q))}if(X.arc)return Math.max(.01,Math.min(X.facet*NOTCH,Math.abs(e.end-e.start)*X.len));return Math.max(.01,e.end-e.start)};
  run.forEach((e,i)=>{
   if(!e.joint)return;const f=run[(i+1)%m],V=e.joint.p,x=e.X.at(e.end).d,y=f.X.at(f.start).d,l=room(e,1),q=room(f,0);
