@@ -6,8 +6,8 @@
  },
  "dist/WaltzWork-Display.woff": {
   "by": "development-display/build.py",
-  "font": "1ba3772b78e1df91b81c60e3e69facbd0497b443b1d1e0bb5bdfc76024c9c68b",
-  "sha256": "ea999150c242da77825f9d95045165c5fb19b06f75058986e48856678ac0c2b2"
+  "font": "7075b63cdba6d1f035f36a7d93e0de7382a80c94a3c02467edc79cd8f7fc1463",
+  "sha256": "df3446f6b9942d5eaac43abd38499b395b9fcefd8a98cd00e37e5ae7573e9e2b"
  },
  "dist/WaltzWork-Display.woff2": {
   "by": "development-display/web-release.py",
