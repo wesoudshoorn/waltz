@@ -47,17 +47,31 @@ function punctuationGlyph(c,o,alt=0,f=1){
  function ellipse(x,y,rx,ry,th=sh){if(rx>0&&ry>0)add(arc(x,y,rx,0,360,ry,40).slice(0,-1),th,true)}
  function rect(l,top,r,bot,radius,th=sh){let k=Math.min((r-l)/2,(bot-top)/2,radius);if(k<0||r<=l||bot<=top)return;add([...arc(r-k,top+k,k,-90,0),...arc(r-k,bot-k,k,0,90),...arc(l+k,bot-k,k,90,180),...arc(l+k,top+k,k,180,270)],th,true)}
  function dot(x,y,d=Math.max(2,sh*.94)){paths.push(coords(arc(x,y,d/2,0,360,d/2,24).slice(0,-1)));skeleton.push({points:[[x,y]],thickness:d,closed:false})}
- function baseChar(ch,x=0,y=0,scale=1,st=1,ww=100,at=0){
+ // Interpolate the narrow master corrections in stroke space. Display
+ // weights 200, 400, 600, 800, 900, 950 and 1000 have these strokes.
+ const narrow=clamp((100-o.width)/20);
+ function adjust(values,identity=1){
+   const stops=[5,10,12.5,15,19,21,23];
+   let i=1;
+   while(i<stops.length-1 && t>stops[i])i++;
+   const u=clamp((t-stops[i-1])/(stops[i]-stops[i-1]));
+   return identity+narrow*(values[i-1]*(1-u)+values[i]*u-identity);
+ }
+ function baseChar(ch,x=0,y=0,scale=1,st=1,ww=100,at=0,fit=null){
    // Reuse actual core contours. The reduced-height trademark/fraction letters
    // receive optical stroke compensation through their instance weight.
    const g=glyph(ch,{...o,weight:o.weight*st,width:ww,wear:0},at,f);
    if(!g.contours)return;
+   // Fit the entire ink (including counters) before union. Keep the
+   // skeleton in register for the browser drawing tools.
+   const [sx,sy,ax,ay]=fit?fit(x+scale*g.bounds.xMax):[1,1,0,0];
+   const place=([xx,yy])=>[ax+(xx*scale+x-ax)*sx,ay+(yy*scale+y-ay)*sy];
    for(const p of g.contours){
      const a=p.map(q=>Array.isArray(q)?q:[q.X/100,q.Y/100]);
-     paths.push(coords(a.map(([xx,yy])=>[xx*scale+x,yy*scale+y])));
+     paths.push(coords(a.map(place)));
    }
    if(g.skeleton) for(const sk of g.skeleton)
-     skeleton.push({...sk,thickness:sk.thickness*scale,points:sk.points.map(([xx,yy])=>[xx*scale+x,yy*scale+y])});
+     skeleton.push({...sk,thickness:sk.thickness*scale*sy,points:sk.points.map(place)});
  }
  function chev(cx,cy,s=1,d=1,th=sh){add([[cx+d*10*s,cy-15*s],[cx-d*8*s,cy],[cx+d*10*s,cy+15*s]],th)}
  function quote(x,top,dir=1,th=sh){let len=Math.max(14,th*1.42);line(x,top,x+dir*3,top+len,Math.max(th*.92,1.2))}
@@ -179,9 +193,15 @@ function punctuationGlyph(c,o,alt=0,f=1){
   }
   case '$':case '₿':{
    const ch=c==='₿'?'B':'S';
-   baseChar(ch,2,5,.90,1,Math.max(75,100*widthScale),0);
-   let st=Math.min(sh*.64,13); 
-   if(c==='$')line(h,-8,h,108,st);
+   const st=Math.min(sh*.64,13);
+   let barX=h;
+   baseChar(ch,2,5,.90,1,Math.max(75,100*widthScale),0,xmax=>{
+     const mix=c==='$'?narrow*clamp((t-19)/2):0;
+     const sx=1+mix*((w+3.9)/(xmax-2)-1);
+     barX+=mix*Math.max(0,2+.9*t*sx+1.5+st/2-h);
+     return [sx,1,2,0];
+   });
+   if(c==='$')line(barX,-8,barX,108,st);
    else if(c==='₿'){let bar=Math.min(st*.7,7);for(let x of [w*.23,w*.47]){line(x,-7,x,15,bar);line(x,85,x,107,bar)}}
    break
   }
@@ -217,11 +237,26 @@ function punctuationGlyph(c,o,alt=0,f=1){
   }
   case '©':case '®':case 'Ⓚ':case '⓪':case '①':case '②':case '③':case '④':case '⑤':case '⑥':case '⑦':case '⑧':case '⑨':case '⑩':case '⑪':case '⑫':case '⑬':case '⑭':case '⑮':case '⑯':case '⑰':case '⑱':case '⑲':case '⑳':{
    let text=c==='©'?'C':c==='®'?'R':c==='Ⓚ'?'K':c==='⓪'?'0':String(c.codePointAt(0)-9311);
-   let ring=Math.min(sh*.7,11);ellipse(h,50,(w-ring)*.5-1,50-ring/2-1,ring);
+   let ring=Math.min(sh*.7,11);
+   // The cap kicks in near 847. Match the font between masters so
+   // the live preview never pinches the digits at that breakpoint.
+   if('⑳⑫⑮⑰⑭'.includes(c)&&t>15&&t<19){
+     const start=15*.93*.7;
+     ring+=narrow*(start+(11-start)*(t-15)/4-ring);
+   }
+   ellipse(h,50,(w-ring)*.5-1,50-ring/2-1,ring);
    let size=text.length>1?.46:.52;
+   let pair=1,dx=0;
+   if(c==='⑳'){
+     pair=adjust([1,1,.960,.915,.880,.875,.850]);
+     dx=adjust([0,1.8,1.8,1.8,1.8,1.8,1.8],0);
+   }else if('⑫⑮⑰'.includes(c)){
+     pair=adjust(c==='⑰'?[1,1,1,1,1,.990,.965]:[1,1,1,1,1,.985,.930]);
+     dx=adjust([0,0,0,0,-2,-2,-2],0);
+   }else if(c==='⑭')pair=adjust([1,1,1,1,1,.985,.905]);
    let letters=Array.from(text).map(ch=>glyph(ch,{...o,wear:0,width:100,weight:o.weight*.9},0,f));
    let len=letters.reduce((s,g)=>s+g.w*size,0)+(letters.length-1)*3,xx=h-len/2;
-   for(let j=0;j<text.length;j++){baseChar(text[j],xx,50-50*size,size,.9,100,0);xx+=letters[j].w*size+3}
+   for(let j=0;j<text.length;j++){baseChar(text[j],h+(xx-h)*pair+dx,50-50*size*pair,size*pair,.9,100,0);xx+=letters[j].w*size+3}
    break
   }
   case '℅':{baseChar('C',0,0,.60,.9,100,0);baseChar('O',w-40*widthScale,40,.60,.9,100,0);line(w*.32,100,w*.68,0,Math.min(sh*.55,12));break}
@@ -235,12 +270,18 @@ function punctuationGlyph(c,o,alt=0,f=1){
   }
   case '¼':case '½':case '¾':case '⅓':case '⅔':{
    let [num,den]=({'¼':'14','½':'12','¾':'34','⅓':'13','⅔':'23'})[c];
-   baseChar(num,0,0,.44,.98,100,0);baseChar(den,w-29*widthScale,56,.44,.98,100,0);line(w*.21,100,w*.79,0,Math.min(sh*.67,12));break
+   const numerator=c==='⅔'?adjust([1,1,1,1,1,1,.95]):1;
+   baseChar(num,0,0,.44*numerator,.98,100,0);baseChar(den,w-29*widthScale,56,.44,.98,100,0);line(w*.21,100,w*.79,0,Math.min(sh*.67,12));break
   }
   case '¹':case '²':case '³':{let n={'¹':'1','²':'2','³':'3'}[c];baseChar(n,0,0,.57,.93,100,0);break}
   case 'O/S':{
    w=110*widthScale;
-   baseChar('O',1,0,.63,.9,100,0);baseChar('S',w-40,37,.63,.9,100,0);
+   // Keep the outside edges anchored. Allow for the stroke on
+   // either side of the slash, including the tight gap at 600.
+   const left=adjust([1,.975,.960,.950,.930,.930,.930]);
+   const right=adjust([1,1,.985,.970,.950,.950,.955]);
+   baseChar('O',1,0,.63*left,.9,100,0);
+   baseChar('S',w-40,37,.63,.9,100,0,xmax=>[right,right,xmax,100]);
    line(w*.40,96,w*.61,5,Math.min(sh*.63,11));break
   }
   case '←':arrow(-1,0);break;case '↑':arrow(0,-1);break;case '↓':arrow(0,1);break;case '↔':arrow(1,0,true);break;
