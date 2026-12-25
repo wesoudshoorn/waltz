@@ -18,16 +18,18 @@ points at all 96 masters. Nothing here is fitted. `build.py` uses it for every c
 
 - `edges.py`, `sort.py`, `sheet.py`, `render.py`: edge names, which drawing is at fault, pictures
 - `pairs.py`: kerning tables before and after
+- `grid.sh`, `local.py`: a glyph drawn directly at 2,812 settings, and where the new font is worse than the
+  old one at the same spot
 
 Status, 25 December 2026, full build, same font otherwise:
 
 | | 0.89 | curves |
 |---|---|---|
-| Points | 48,354 | 26,966 |
-| WOFF2 | 986,416 | 589,896 |
-| Latin WOFF2 | 436,676 | 236,116 |
-| Interface WOFF2 | 60,136 | 33,060 |
-| TTF | 4,762,472 | 2,775,592 |
+| Points | 48,354 | 26,960 |
+| WOFF2 | 986,416 | 588,128 |
+| Latin WOFF2 | 436,676 | 235,016 |
+| Interface WOFF2 | 60,136 | 33,120 |
+| TTF | 4,762,472 | 2,771,772 |
 
 Ten symbols are still polygons (`SPECIAL` in `outline.py`, separate work) and hold 3,815 of the
 points. Inferred movements (IUP) make the WOFF2 larger, so they stay off.

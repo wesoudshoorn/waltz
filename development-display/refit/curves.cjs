@@ -23,10 +23,14 @@ const arcF=(x,y,rx,ry,s,e)=>t=>{const q=(s+(e-s)*t)*Math.PI/180;return [x+rx*Mat
 ctx.__arc=(x,y,rx,s,e,ry,n)=>tagged(arcF(x,y,rx,ry,s,e),n,Math.abs(e-s));
 // A drawn curve is cut where it bends hardest: inside a heavy stroke that is where the edge folds. A
 // quadratic has one such place, a cubic up to two; the search windows keep the count and order fixed.
+// That place is found once, at the regular weight and width, and used at every master. Found again at
+// each, it jumped along the tail of the @ from one width to the next and left a dent between them.
+let regular=null,finding=false,turnOf=0;
 function bent(F,n,sweep,windows){
  const h=1e-3,k=t=>{const a=F(t-h),b=F(t),c=F(t+h),x=[(c[0]-a[0])/2/h,(c[1]-a[1])/2/h],y=[(c[0]-2*b[0]+a[0])/h/h,(c[1]-2*b[1]+a[1])/h/h];return Math.abs(x[0]*y[1]-x[1]*y[0])/(Math.hypot(...x)**3||1)};
  const at=[0];for(const [u,v] of windows){let m=0,g=-1;for(let i=Math.ceil(n*u-.01);i<=Math.floor(n*v+.01);i++){const c=k(i/n);if(c>g*1.0001){g=c;m=i}}at.push(m)}at.push(n);
- const id=nextId++,parts=at.slice(1).map((b,j)=>{const a=at[j];return {a,b,arc:{id:id+'abc'[j],F:t=>F((a+t*(b-a))/n),n:b-a,sweep:sweep/(windows.length+1)}}});
+ if(finding)regular.push(at);else if(regular){const o=regular[turnOf++];if(!o||o.length!==at.length||o.at(-1)!==n)throw Error('this curve is not in the regular drawing');at.splice(0,at.length,...o)}
+ const id=nextId++,parts=at.slice(1).map((b,j)=>{const a=at[j];return {a,b,arc:{id:id+'abc'[j],drawn:true,F:t=>F((a+t*(b-a))/n),n:b-a,sweep:sweep/(windows.length+1)}}});
  return Array.from({length:n+1},(_,i)=>{const p=F(i/n);p.tags=parts.filter(o=>i>=o.a&&i<=o.b).map(o=>({a:o.arc,i:i-o.a}));return p});
 }
 ctx.__curve=(p0,p1,p2,p3,n)=>bent(j=>{const k=1-j;return [0,1].map(z=>k*k*k*p0[z]+3*k*k*j*p1[z]+3*k*j*j*p2[z]+j*j*j*p3[z])},n,180,[[.15,.45],[.55,.85]]);
@@ -359,7 +363,11 @@ function structure(poly,t,opt,tips){
  // whatever part of a facet the merge left, anything from none to a whole one, so the rounding
  // jumped from master to master. Half a nominal facet is its average, and continuous.
  // Where a curve runs on to a sharp corner nothing cuts the last facet, so 0.88 always had all of it.
- const room=(e,end)=>{const X=e.X;if(X.arc&&X.tip[end]){const v=X.tip[end],q=X.at(end?1-1/X.arc.n:1/X.arc.n).p;return Math.sqrt(dist2(v,q))}if(X.arc)return Math.max(.01,Math.min(X.facet*NOTCH,Math.abs(e.end-e.start)*X.len));return Math.max(.01,e.end-e.start)};
+ // That average is for bowls. A drawn curve crossing another (& ∞) keeps the length the mask left it.
+ const left=(e,end)=>{const V=(end?e:run[(run.indexOf(e)+m-1)%m]).joint.p,i=v.reduce((a,p,j)=>dist2(p,V)<dist2(v[a],V)?j:a,0);
+  // The corner's own edge on this side, stepping over crumbs shorter than the clipper's rounding.
+  for(let k=1;k<4;k++){const q=v[(i+(end?-k:k)+3*n)%n],l=Math.sqrt(dist2(q,v[i]));if(l>.03)return l}return .01};
+ const room=(e,end)=>{const X=e.X;if(X.arc?.drawn&&!X.tip[end])return Math.max(.01,Math.min(left(e,end),Math.abs(e.end-e.start)*X.len));if(X.arc&&X.tip[end]){const v=X.tip[end],q=X.at(end?1-1/X.arc.n:1/X.arc.n).p;return Math.sqrt(dist2(v,q))}if(X.arc)return Math.max(.01,Math.min(X.facet*NOTCH,Math.abs(e.end-e.start)*X.len));return Math.max(.01,e.end-e.start)};
  run.forEach((e,i)=>{
   if(!e.joint)return;const f=run[(i+1)%m],V=e.joint.p,x=e.X.at(e.end).d,y=f.X.at(f.start).d,l=room(e,1),q=room(f,0);
   const c=info([[V[0]-x[0]*l,V[1]-x[1]*l],V,[V[0]+y[0]*q,V[1]+y[1]*q]],1,t,opt,tips);
@@ -395,8 +403,9 @@ for(const c of glyphs){
  const k=ctx.WWProportions.root(c);if(+LIFT&&!'AEFH'.includes(k))continue;
  const count=c==='Ł'?0:Disp.forms[k]||0;
  for(const cut of 'HUTAKROLNP28'.includes(k)&&c!=='O/S'?['poster','beam']:['poster'])for(let v=0;v<=count;v++){
-  reset();vm.runInNewContext('cache.clear()',ctx);
-  const g=Disp.glyph(c,+W,+D,cut,v,opts),rings=g.path.trim().split(/\s*Z\s*/).filter(Boolean).map(s=>store.get(s.trim()));
+  const draw=(...a)=>{reset();vm.runInNewContext('cache.clear()',ctx);turnOf=0;return Disp.glyph(c,...a)};
+  regular=[];finding=true;draw(400,100,cut,v,{bowlBlend:0,barLift:0});finding=false;
+  const g=draw(+W,+D,cut,v,opts),rings=g.path.trim().split(/\s*Z\s*/).filter(Boolean).map(s=>store.get(s.trim()));
   out[[c,cut,v].join('|')]={w:g.w,path:g.path,c:rings.some(r=>!r)?null:rings.map(r=>r.map(([k,n,p,c])=>[k,n,p.map(near),c&&c.map(near)]))};
  }
 }

@@ -77,14 +77,22 @@ for name,key,skip in jobs:
   known=[[frozenset().union(*(q[1] for q in r))-{'?'} for r in rings[k]] for k in (0,i)]
   _,o=linear_sum_assignment(np.linalg.norm(infos[0][:,None]-infos[i][None],axis=2)+np.array([[2*(not a&b) for b in known[1]] for a in known[0]]));rings[i]=[rings[i][j] for j in o]
  marks=[]
- for ms in zip(*rings):h=stamp(ms);todo.setdefault(h,list(ms));marks.append(h)
+ for k,ms in enumerate(zip(*rings)):
+  # As in build.py: a contour without arcs stays as WORK has it.
+  if not any(q[0]=='a' for m in ms for q in m):marks.append(-k-1);continue
+  h=stamp(ms);todo.setdefault(h,list(ms));marks.append(h)
  ready.append((name,before,marks))
 # Accented letters repeat their base letter's contours: solve each distinct one once, on all cores.
 import multiprocessing
 with multiprocessing.get_context('fork').Pool(8) as pool:solved=dict(zip(todo,pool.map(attempt,todo.values(),chunksize=2)))
 stats['distinct contours']=len(solved);stats['every edge present at all 96']=sum(not isinstance(v,str) and v[2] for v in solved.values())
+from fontTools.varLib.models import supportScalar
+def kept(name,k):
+ g=glyf[name];a=g.endPtsOfContours[k-1]+1 if k else 0;b=g.endPtsOfContours[k]+1;base=np.array(g.coordinates,float)[a:b]
+ at=[base+sum((supportScalar(norm(*m),t.axes)*np.array(t.coordinates[a:b],float) for t in gvar[name]),np.zeros_like(base)) for m in loc]
+ return np.rint(at).astype(int),np.array([z&1 for z in g.flags[a:b]],np.uint8),True
 for name,before,marks in ready:
- done=[solved[h] for h in marks]
+ done=[solved[h] if h in solved else kept(name,-h-1) for h in marks]
  if any(isinstance(d,str) for d in done):report[name]=(before,before,next(d for d in done if isinstance(d,str)));continue
  X=np.concatenate([d[0] for d in done],1);fl=np.concatenate([d[1] for d in done]);ends=np.cumsum([len(d[1]) for d in done])-1
  out=deltas(X);phantom={region(t.axes):t.coordinates[-4:] for t in gvar[name]}

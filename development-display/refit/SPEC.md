@@ -28,7 +28,8 @@ approval for the queue and does not want a plan for each step.
 - Curves come from the generator's own lines and arcs. Nothing is fitted to the old polygons.
   The clipped polygon is a mask: it only says which edges are visible.
 - Three quadratics per quarter turn, on one schedule shared by all masters. Drawn curves are cut at
-  fixed places, so the pieces mean the same thing at every weight.
+  the place found at the regular weight and width, so the pieces mean the same thing at every master.
+  Finding it again at each master let it jump along the tail of `@`, which dented between two widths.
 - 96 masters: weight 400 100 200 600 800 900 950 1000, width 100 80 125, RNDS 50 0 60, and XBAR 100
   at RNDS 50. Same contours, same points, same order in all of them.
 - Two pieces meet halfway between their handles, so a drawn curve with a long and a short piece is cut
@@ -38,6 +39,7 @@ approval for the queue and does not want a plan for each step.
   replacement by a polygon.
 - Fold limit is a fixed 15 units. Tied to stroke width, names flip between weights.
 - Notches where bowls meet round evenly. Approved, on condition of the render in the first section.
+  Drawn curves that cross (`& ∞`, the marks) do not: they use the edge length the drawing has there.
 
 ## Three references
 
@@ -50,6 +52,9 @@ at that setting. The published font is not the truth.
 - `sort.py` looks only where two fonts disagree. `truth.py` measures each font against the drawing, so it
   also finds places where both are wrong. Look at a picture before calling a miss correct: barred `Į`
   was once excused from its numbers alone, and its foot was really ours to fix.
+- `truth.py` takes the worst of a whole glyph, so an old fault hides a new one. `local.py` compares spot by
+  spot. Measure finished builds, not trial fonts: `№` was listed as 10 units off for a day, and only the
+  trial font had that.
 - The harness worker's findings are a second opinion. If one flags a deliberate correction, say so.
 
 ## Build traps
@@ -85,7 +90,7 @@ between `main` and `wesoudshoorn/symbol-clearance` without this branch.
 
 Then, in this order: the two `check-pairs.cjs` numbers below, then the release.
 
-That merged font is 592,704 bytes as WOFF2, 39.9% under 0.89. This branch alone is 589,896 (40.2%).
+MERGED
 Quote the merged number at the release, measured again on the real build.
 
 ## At the release
@@ -105,9 +110,8 @@ weight changes.
 
 ## What may be claimed
 
-Same fidelity at about 40% less size, with several faults fixed. Not "more accurate". In a sample of every
-fifth place, the median miss between masters is 2.19 units, against 2.20 for 0.88. At the masters the
-curves are slightly looser: 21 glyphs are more than 5 units off somewhere, against 11.
+About 40% smaller, with several faults fixed. Not "more accurate". Not "same fidelity" either while the
+referee still lists visible faults: a median hides a single bad spot.
 
 ## Next step after the merge
 
@@ -120,5 +124,8 @@ that takes 2.7 KB. The saving itself is not measured yet.
 - Between masters both fonts stray from the direct drawing, by up to about 75 units in the worst tips
   (`?`, `Ø`, beam `Ø`). A slash that slides from an arc to a straight does not move in a straight line,
   and there is no master at that moment. More masters would fix it and would make the file bigger.
-- The largest misses at the masters are `№` (10.5 units) and `₹` (10.4), then `₴` 9.2, `®` 8.2, `&` and
-  `§` 6.9, `∞` 6.3, `₺` 6.0. All are corners rounded a little differently. Known, not forgotten.
+- Spots where the finished font is more than 5 units further from the drawing than 0.88, at 433 settings:
+  `£` 17.5, `₹` 8.9, `{ }` 8.3, `®` 8.1, `§` 7.3, `Ą` 5.4, `Œ` 5.1. `ẞ` is at 5.0.
+- `Ç Ģ Ş` have a small stub inside the bowl at the thinnest weight. The drawing has it, and so has 0.88: the
+  mark starts higher than the thin bar is thick. Removing it changes the drawing, so it is a choice.
+- `2` and `₿` stray between masters in both fonts, by up to 43 and 34 units.
