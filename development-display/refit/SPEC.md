@@ -148,7 +148,7 @@ Nothing is narrowed. A narrower pair (15%) was on the branch for a day; nobody h
 ## The release: staged as 0.90, not published
 
 The font, webfonts, ZIP, kerning tables, page shell and README are 0.90. It is the checked merge: only the
-version in the `head` and `name` tables differs. The web font is 589,476 bytes, 40.2% below 0.89.
+version in the `head` and `name` tables differs. The web font is 589,848 bytes, 40.2% below 0.89.
 `check-pairs.cjs` now pins FO at 111 and OV at 142; the curves moved both by one unit.
 
 Any change to an outline after this means: `build.py` in a new `WW_WORK` folder, `ui-font.py`, `web-release.py`,
