@@ -11,6 +11,7 @@
 .choices section+section{margin-top:var(--space);padding-top:var(--space);border-top:1px solid var(--rule)}
 .download h2{font-size:var(--text-lg);font-weight:650;line-height:1.2;letter-spacing:0}
 .choices h2+*{margin-top:var(--gap-m)}
+.choices p+.kinds{margin-top:var(--gap-m)}
 .plain{display:grid;gap:.2em}
 .plain p{margin-top:var(--gap-m);color:var(--grey)}
 .kinds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}

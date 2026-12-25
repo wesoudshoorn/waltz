@@ -1,5 +1,5 @@
 """Assemble static pages and reject drift before publishing. Run with --check for CI."""
-import re,sys,json,html,struct
+import re,sys,json,html,struct,zlib
 from pathlib import Path
 from html.parser import HTMLParser
 from urllib.parse import urlparse
@@ -56,7 +56,13 @@ def download(s):
     latin=set()
     for part in declared.split(','):
         ends=[int(x,16) for x in part.strip()[2:].split('-')];latin.update(range(ends[0],ends[-1]+1))
-    facts={'version':version,'characters':str(len(drawn)),'axes':str(struct.unpack('>H',table(font,b'fvar')[8:10])[0]),'zip':measured((root/(archive+'.zip')).stat().st_size)}
+    # What the first cut costs a visitor: all that font-worker.js fetches. Scripts and the
+    # subsetter are counted as gzip packs them, the largest a browser is sent, so "up to".
+    worker=(root/'font-worker.js').read_text()
+    fetched=['font-worker.js','font-cut.js']+re.findall(r"'\./(vendor/[^']+)'",worker)
+    require(len(fetched)==4 and 'WaltzWork-Display.woff2' in worker,'font-worker.js no longer names its two tools and the release webfont.')
+    first=sum(len(zlib.compress((root/p).read_bytes(),9)) for p in fetched)+(root/'WaltzWork-Display.woff2').stat().st_size
+    facts={'tools':measured(first),'version':version,'characters':str(len(drawn)),'axes':str(struct.unpack('>H',table(font,b'fvar')[8:10])[0]),'zip':measured((root/(archive+'.zip')).stat().st_size)}
     def value(m):
         key=m.group(1)
         return f'<data value="{key}">{facts[key] if key in facts else measured((root/key).stat().st_size)}</data>'
