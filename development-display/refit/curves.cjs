@@ -148,7 +148,7 @@ for(const f of ['geometry.js','accents.js','punctuation.js','specimen/proportion
  vm.runInNewContext(src,ctx);
 }
 ctx.vm_cache_clear=()=>vm.runInNewContext('cache.clear()',ctx);
-const NOTCH=+(process.env.NOTCH||.5);
+const NOTCH=+(process.env.NOTCH||Math.max(.5,1.5-W/200));
 const Disp=ctx.WWDisplay,info=ctx.cornerInfo;
 
 const span=a=>{if(a.span)return a.span;let l=0;for(let i=0;i<24;i++){const p=a.F(i/24),q=a.F((i+1)/24);l+=Math.hypot(p[0]-q[0],p[1]-q[1])}return a.span=l};
@@ -365,6 +365,8 @@ function structure(poly,t,opt,tips){
  // Cutter radius at each true corner. The free length is the exposed edge. On an arc 0.88 used
  // whatever part of a facet the merge left, anything from none to a whole one, so the rounding
  // jumped from master to master. Half a nominal facet is its average, and continuous.
+ // At the thinnest weight 0.88 did have whole ones in the 8 and 3. Half pinched their waist to a point, so there
+ // every joint gets a whole facet. From weight 200 up it is half.
  // Where a curve runs on to a sharp corner nothing cuts the last facet, so 0.88 always had all of it.
  // That average is for bowls. A drawn curve crossing another (& ∞) keeps the length the mask left it.
  // Even a crumb: next to one the drawing leaves the corner sharp.

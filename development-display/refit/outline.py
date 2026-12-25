@@ -64,10 +64,13 @@ def host_arc(ref,a,b,gone):
 def heading(p):
  """Cosine of the angle a piece of outline turns through."""
  d,e=p[1]-p[0],p[-1]-p[-2];return dot(d,e)/(size2(d)*size2(e) or 1)
-def share(J,e):
- """Cut a corner's quadratic where it runs in direction e. Two quadratics, the same line."""
+def runs(J,e):
+ """Where along a corner's quadratic it runs in direction e, from 0 to 1."""
  u,v=J[1]-J[0],J[2]-J[1];x,y=float(u[0])*float(e[1])-float(u[1])*float(e[0]),float(v[0])*float(e[1])-float(v[1])*float(e[0])
- t=min(max(x/(x-y),0.),1.) if x!=y else .5
+ return min(max(x/(x-y),0.),1.) if x!=y else .5
+def share(J,t):
+ """Cut a corner's quadratic at t. Two quadratics, the same line."""
+ u,v=J[1]-J[0],J[2]-J[1]
  a,b=J[0]+t*u,J[1]+t*v;m=a+t*(b-a);return np.array([J[0],a,m]),np.array([m,b,J[2]])
 def near(j,seen):
  """The master most like j among those listed."""
@@ -117,6 +120,30 @@ def islands(ref,ms,slots):
     if loc[i][:2]==loc[j][:2]:f=min(max(dot(at-q[2][0],run)/(dot(run,run) or 1),.02),.98)
     P=q[2][0]+f*run;first=(q[0],q[1],np.array([q[2][0],P]),None);second=(q[0],q[1],np.array([P,q[2][-1]]),q[3])
     m[slot[p]]=first if way==1 else second;m.append(second if way==1 else first);slot[k]=len(m)-1
+def slopes(ref,ms,slots):
+ """A short slope beside a straight side vanishes by lying down on that side, not by shrinking to a point.
+ Nothing moves at the master itself. Shrunk to a point, the leg of Ą got a nick where it meets the tail."""
+ n=len(ref);seen=[[slot[k] is not None for k in range(n)] for slot in slots]
+ for k in range(n):
+  if ref[k][0]!='l' or '?' not in ref[k][1]:continue
+  for j,(m,slot) in enumerate(zip(ms,slots)):
+   if slot[k] is not None:continue
+   at=[i for i in range(len(ms)) if seen[i][k]]
+   if not at:break
+   p,q=(k-1)%n,(k+1)%n
+   while slot[p] is None:p=(p-1)%n
+   while slot[q] is None:q=(q+1)%n
+   # Only against a straight that is drawn at the nearest master too, and has the slope as its neighbour there.
+   i=near(j,at);S=ms[i][slots[i][k]][2];run=S[-1]-S[0];best=None
+   for z,way in ((p,-1),(q,1)):
+    if ref[z][0]!='l' or '?' in ref[z][1] or not seen[i][z] or not seen[j][z]:continue
+    e=m[slot[z]][2];d=e[-1]-e[0];c=dot(d,run)/(size2(d)*size2(run) or 1)
+    if c>.8 and size2(d)>2*size2(run) and (best is None or c>best[0]):best=(c,z,way)
+   if best is None:continue
+   _,z,way=best;e=m[slot[z]];d=e[2][-1]-e[2][0];f=size2(run)/size2(d)
+   if way>0:P=e[2][0]+f*d;m.append(('l',ref[k][1],np.array([e[2][0],P]),None));m[slot[z]]=(e[0],e[1],np.array([P,e[2][-1]]),e[3])
+   else:P=e[2][-1]-f*d;m.append(('l',ref[k][1],np.array([P,e[2][-1]]),e[3]));m[slot[z]]=(e[0],e[1],np.array([e[2][0],P]),None)
+   slot[k]=len(m)-1
 def contour(ms):
  """One contour at 96 masters on one schedule: every arc and every straight keeps its slot, even at no length."""
  seqs=[]
@@ -141,7 +168,7 @@ def contour(ms):
   slot=[j for _,j in pairs];slots.append(slot);same&=None not in slot
   for i,j in enumerate(slot):
    if j is not None and ref[i][0]=='a':size[i]=max(size[i],len(m[j][2]))
- ms=[list(m) for m in ms];islands(ref,ms,slots)
+ ms=[list(m) for m in ms];islands(ref,ms,slots);slopes(ref,ms,slots)
  if os.environ.get('SHOW'):
   rows={}
   for i,slot in enumerate(slots):rows.setdefault(' '.join('.' if j is None else ('=' if np.abs(ms[i][j][2][0]-ms[i][j][2][-1]).max()<1e-6 else 'x')+('J' if ms[i][j][3] is not None else '') for j in slot),[]).append(loc[i][:3])
@@ -167,23 +194,28 @@ def contour(ms):
    if k is not None and size2(J[2]-J[0])>=WIDE:wide.add(k)
  # Whose rounding it is has one answer for the whole contour, the most common one. Answered master by
  # master, the same corner sat in the arc at one width and beside it at the next, and beam Ø dented between.
- votes={}
+ votes={};cutat={}
  for j,(m,slot) in enumerate(zip(ms,slots)):
   have=[i for i in range(n) if slot[i] is not None]
   for a,b in zip(have,have[1:]+[have[0]+n]):
    k=host_arc(ref,a,b%n,[k%n for k in range(a+1,b)]) if m[slot[a]][3] is not None else None
-   if k in wide:votes.setdefault(k,collections.Counter())[beside(ms,slots,j,k)[0]]+=1
+   if k in wide:
+    side,ways=beside(ms,slots,j,k);votes.setdefault(k,collections.Counter())[side]+=1
+    cutat.setdefault(k,[]).append({z:runs(m[slot[a]][3],w) for z,w in ways.items()})
  sides={k:max(v,key=lambda z:(v[z],z)) for k,v in votes.items()}
+ # So has the place where that corner is cut between the two. Cut at 49% at one weight and at 4% at the
+ # next, the two pieces did not meet smoothly in between: the nick in the counter of a narrow Ø.
+ cutat={k:sorted(z[sides[k]] for z in v)[len(v)//2] for k,v in cutat.items()}
  rows=[]
  for j,(m,slot) in enumerate(zip(ms,slots)):
   body=[None]*n;joint=[None]*n;have=[i for i in range(n) if slot[i] is not None]
   for a,b in zip(have,have[1:]+[have[0]+n]):
    e=m[slot[a]];f=m[slot[b%n]];body[a]=e[2];J=e[3];gone=[k%n for k in range(a+1,b)];here=[k%n for k in range(a,b)]
    pre,post=(J[0],J[2]) if J is not None else (e[2][-1],f[2][0]);host=None;arc=host_arc(ref,a,b%n,gone)
-   side=sides[arc] if J is not None and arc in wide else 0;way=beside(ms,slots,j,arc)[1][side] if side else None;parts={}
+   side=sides[arc] if J is not None and arc in wide else 0;parts={}
    z=here.index(arc) if side else 0
    near_arc=[k for k in here[:z] if cut[k]][-1:] if side<0 else [k for k in here[z:] if cut[k]][:1] if side else []
-   if near_arc:one,two=share(J,way);host=('both',);parts={arc:one,'joint':two} if side>0 else {arc:two,'joint':one}
+   if near_arc:one,two=share(J,cutat[arc]);host=('both',);parts={arc:one,'joint':two} if side>0 else {arc:two,'joint':one}
    elif J is not None:host=('arc',arc) if arc is not None else ('cut',next(k for k in here if cut[k]))
    # A corner that is two corners elsewhere, with a short edge between them, is shared by both.
    cuts=[k for k in here if cut[k]];mid=None

@@ -255,12 +255,16 @@ function punctuationGlyph(c,o,alt=0,f=1){
    }else if('⑫⑮⑰'.includes(c)){
      pair=adjust(c==='⑰'?[1,1,1,1,1,.990,.965]:[1,1,1,1,1,.985,.930]);
      dx=adjust([0,0,0,0,-2,-2,-2],0);
-   }else if(c==='⑭')pair=adjust([1,1,1,1,1,.985,.905]);
+   }else if(c==='⑭'){
+     // As ⑳: full digit height, narrower as a pair. Made smaller instead, it
+     // stood 10% below its neighbours and still had no room inside the ring.
+     pair=adjust([1,1,1,1,1,.95,.85]);
+   }
    let letters=Array.from(text).map(ch=>glyph(ch,{...o,wear:0,width:100,weight:o.weight*.9},0,f));
    let len=letters.reduce((s,g)=>s+g.w*size,0)+(letters.length-1)*3,xx=h-len/2;
    for(let j=0;j<text.length;j++){
      const x=h+(xx-h)*pair+dx;
-     if(c==='⑳')baseChar(text[j],x,50-50*size,size,.9,100,0,()=>[pair,1,x,0]);
+     if(c==='⑳'||c==='⑭')baseChar(text[j],x,50-50*size,size,.9,100,0,()=>[pair,1,x,0]);
      else baseChar(text[j],x,50-50*size*pair,size*pair,.9,100,0);
      xx+=letters[j].w*size+3;
    }

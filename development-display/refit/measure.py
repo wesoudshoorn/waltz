@@ -66,7 +66,8 @@ def oneway(P,Q):
  real=L>1e-6;seg0,seg1,d,L=seg0[real],seg1[real],d[real],L[real]
  m=np.maximum(1,np.ceil(L/6)).astype(int);idx=np.repeat(np.arange(len(L)),m);off=np.concatenate([np.arange(x)/x for x in m])
  pts=seg0[idx]+d[idx]*off[:,None];p=np.concatenate([np.concatenate([(r+(np.roll(r,-1,0)-r)*u) for u in (0,.5)]) for r in P])
- near=idx[cKDTree(pts).query(p,k=min(6,len(pts)))[1]].reshape(len(p),-1)
+ # With 6 neighbours a crowd of tiny edges hid the right one, and a font differed from itself by 2.6 units.
+ near=idx[cKDTree(pts).query(p,k=min(32,len(pts)))[1]].reshape(len(p),-1)
  a=seg0[near];e=d[near];l=np.maximum((e*e).sum(2),1e-12);t=np.clip(((p[:,None]-a)*e).sum(2)/l,0,1)
  q=np.hypot(*((a+t[...,None]*e)-p[:,None]).transpose(2,0,1)).min(1);i=int(q.argmax());return float(q[i]),p[i].round(1).tolist()
 def one(job):
