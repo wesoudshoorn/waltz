@@ -85,6 +85,9 @@ between `main` and `wesoudshoorn/symbol-clearance` without this branch.
 
 Then, in this order: the two `check-pairs.cjs` numbers below, then the release.
 
+That merged font is 592,704 bytes as WOFF2, 39.9% under 0.89. This branch alone is 589,896 (40.2%).
+Quote the merged number at the release, measured again on the real build.
+
 ## At the release
 
 - Run every step of the "Build the release files" job, then `shell.py`.
@@ -100,10 +103,22 @@ lines before it draws. The curves had to be rebuilt before that step, with the s
 order at 96 masters. The hard part is letters where strokes meet, because edges appear and vanish as the
 weight changes.
 
+## What may be claimed
+
+Same fidelity at about 40% less size, with several faults fixed. Not "more accurate". In a sample of every
+fifth place, the median miss between masters is 2.19 units, against 2.20 for 0.88. At the masters the
+curves are slightly looser: 21 glyphs are more than 5 units off somewhere, against 11.
+
+## Next step after the merge
+
+Turn the ten symbols into curves too. They are the last polygons. After the merge they hold 3,373 of the
+26,524 points, which is the largest saving left. It should bring the web font back under 590,000 bytes;
+that takes 2.7 KB. The saving itself is not measured yet.
+
 ## Known leftovers
 
 - Between masters both fonts stray from the direct drawing, by up to about 75 units in the worst tips
   (`?`, `Ø`, beam `Ø`). A slash that slides from an arc to a straight does not move in a straight line,
   and there is no master at that moment. More masters would fix it and would make the file bigger.
-- At the masters a few symbols still round a corner 6 to 10 units differently from the drawing
-  (`№ ₹ ₴ ®`, less in `& § ∞ ₺`).
+- The largest misses at the masters are `№` (10.5 units) and `₹` (10.4), then `₴` 9.2, `®` 8.2, `&` and
+  `§` 6.9, `∞` 6.3, `₺` 6.0. All are corners rounded a little differently. Known, not forgotten.

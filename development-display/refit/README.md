@@ -29,7 +29,7 @@ Status, 25 December 2026, full build, same font otherwise:
 | Interface WOFF2 | 60,136 | 33,060 |
 | TTF | 4,762,472 | 2,775,592 |
 
-Ten symbols are still polygons (`SPECIAL` in `outline.py`, separate work) and hold about 4,300 of the
+Ten symbols are still polygons (`SPECIAL` in `outline.py`, separate work) and hold 3,815 of the
 points. Inferred movements (IUP) make the WOFF2 larger, so they stay off.
 
 Kerning: 15,487 of 16,065 values unchanged, 560 move by 1 and 18 by 2 (1400 units per em).
