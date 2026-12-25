@@ -58,18 +58,21 @@ with tempfile.TemporaryDirectory() as td:
  assert named==set(b.getBestCmap()),'system.css names a different set of characters than the cut holds'
  target.write_bytes(out.read_bytes())
  print(target.name,len(out.read_bytes()),len(kept),'glyphs matched to the release,',len(b.getBestCmap()),'characters')
-# Store the installable font alone in a deterministic archive for mobile browsers.
+# Store the installable font and its licence in a deterministic archive for mobile browsers.
 from zipfile import ZipFile,ZipInfo,ZIP_DEFLATED
 src=d/'WaltzWork-Display.ttf'
 import release,time
 file=release.archive()
 z=d/(file+'.zip')
+# The licence travels with the font: OFL 1.1 asks that copies carry it.
+licence=d.parent/'OFL.txt'
+stamp=time.gmtime(TTFont(src)['head'].modified-2082844800)[:6]  # the font's own build date
 with ZipFile(z,'w') as package:
- member=ZipInfo(file+'.ttf',time.gmtime(TTFont(src)['head'].modified-2082844800)[:6])  # the font's own build date;member.external_attr=0o100644 << 16
- package.writestr(member,src.read_bytes(),compress_type=ZIP_DEFLATED,compresslevel=9)
+ for name,data in [(file+'.ttf',src.read_bytes()),('OFL.txt',licence.read_bytes())]:
+  package.writestr(ZipInfo(name,stamp),data,compress_type=ZIP_DEFLATED,compresslevel=9)
 with ZipFile(z) as package:
- assert package.namelist()==[file+'.ttf'] and package.testzip() is None
- assert package.read(file+'.ttf')==src.read_bytes()
+ assert package.namelist()==[file+'.ttf','OFL.txt'] and package.testzip() is None
+ assert package.read(file+'.ttf')==src.read_bytes() and package.read('OFL.txt')==licence.read_bytes()
 print('Verified',z.name,z.stat().st_size)
 # The ZIP is left out: its packing differs between machines, and published.sha256 holds the font inside it.
 release.record(*(d/n for n in ['WaltzWork-Display.woff2','WaltzWork-Display-Latin.woff2','WaltzWork-UI.woff2']))

@@ -187,7 +187,7 @@ def run():
                 require(u.fragment in inventory[dest].ids,path.name+' bad fragment '+link)
     from zipfile import ZipFile
     with ZipFile(root/(archive+'.zip')) as z:
-        require(z.namelist()==[archive+'.ttf'] and z.read(z.namelist()[0])==(root/'WaltzWork-Display.ttf').read_bytes(),'Download out of sync with the release')
+        require(z.namelist()==[archive+'.ttf','OFL.txt'] and z.read(z.namelist()[0])==(root/'WaltzWork-Display.ttf').read_bytes() and z.read('OFL.txt')==(root.parent/'OFL.txt').read_bytes(),'Download out of sync with the release')
     if errors:sys.exit('\n'.join(errors))
     print('Verified',len(pages),'shared page shells,',len(styles),'stylesheets and',sum(len(p.links) for p in inventory.values()),'references.')
 if __name__=='__main__':run()
