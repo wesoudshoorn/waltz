@@ -195,13 +195,15 @@ python3 scripts/check.py
 python3 development-display/shell.py --check
 node development-display/check-site.cjs
 node scripts/check-beam.cjs
+node development-display/check-pairs.cjs
 node development-display/film/wide/check.cjs   # also needs ffprobe
 ```
 
 `scripts/check.py` is the useful one for a deploy: it validates links, font
 headers and the contents of the download ZIP, refuses anything
 credential-shaped, and enforces Cloudflare's 20,000-file and 25 MB-per-file
-limits. CI runs the first four on every push
+limits. `check-pairs.cjs` pins kerning values, so a kerning change must
+update it. CI runs the first five on every push
 ([`.github/workflows/check.yml`](.github/workflows/check.yml)).
 
 > `scripts/publish-github.sh` is the author's original one-time import script.

@@ -20,3 +20,5 @@ jobs:
       - run: python3 development-display/shell.py --check
       - run: node development-display/check-site.cjs
       - run: node scripts/check-beam.cjs
+      # Pins kerning values and the pair workbench. It went stale unseen while CI skipped it.
+      - run: node development-display/check-pairs.cjs
