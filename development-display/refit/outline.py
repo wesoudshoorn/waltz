@@ -10,6 +10,7 @@ import numpy as np
 from scipy.optimize import linear_sum_assignment
 here=Path(__file__).resolve().parent
 QUADS=3 # quadratics per quarter turn
+WIDE=float(os.environ.get('WIDE',2)) # in the drawing's units, ten font units each
 # Contours appear and disappear between masters. Owned by a separate piece of work.
 SPECIAL={'uni2473','OSFraction','uni246B','uni246E','uni2470','uni22EE','dollar','percent','uni246D','twothirds'}
 loc=[]
@@ -143,13 +144,21 @@ def contour(ms):
    elif host_arc(ref,a,b%n,gone) is None:late.append([k%n for k in range(a,b)])
  for ks in late:
   if not any(cut[k] for k in ks):cut[ks[len(ks)//2]]=True
+ # Sharing a corner between an arc and its neighbour costs bytes. Do it where the rounding is wide
+ # enough to see: 20 units or more at some master.
+ wide=set()
+ for m,slot in zip(ms,slots):
+  have=[i for i in range(n) if slot[i] is not None]
+  for a,b in zip(have,have[1:]+[have[0]+n]):
+   J=m[slot[a]][3];k=host_arc(ref,a,b%n,[k%n for k in range(a+1,b)]) if J is not None else None
+   if k is not None and size2(J[2]-J[0])>=WIDE:wide.add(k)
  rows=[]
  for j,(m,slot) in enumerate(zip(ms,slots)):
   body=[None]*n;joint=[None]*n;have=[i for i in range(n) if slot[i] is not None]
   for a,b in zip(have,have[1:]+[have[0]+n]):
    e=m[slot[a]];f=m[slot[b%n]];body[a]=e[2];J=e[3];gone=[k%n for k in range(a+1,b)];here=[k%n for k in range(a,b)]
    pre,post=(J[0],J[2]) if J is not None else (e[2][-1],f[2][0]);host=None;arc=host_arc(ref,a,b%n,gone)
-   side,way=beside(ms,slots,j,arc) if J is not None and arc is not None else (0,None);parts={}
+   side,way=beside(ms,slots,j,arc) if J is not None and arc in wide else (0,None);parts={}
    z=here.index(arc) if side else 0
    near_arc=[k for k in here[:z] if cut[k]][-1:] if side<0 else [k for k in here[z:] if cut[k]][:1] if side else []
    if near_arc:one,two=share(J,way);host=('both',);parts={arc:one,'joint':two} if side>0 else {arc:two,'joint':one}

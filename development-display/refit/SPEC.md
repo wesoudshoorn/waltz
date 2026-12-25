@@ -40,6 +40,9 @@ at that setting. The published font is not the truth.
 - Curves further from the direct drawing: our fault. Fix it.
 - Published font further: its fault. The curve may correct it, and the report says so.
 - Look at interpolated settings too, not only masters. That is what people see.
+- `sort.py` looks only where two fonts disagree. `truth.py` measures each font against the drawing, so it
+  also finds places where both are wrong. Look at a picture before calling a miss correct: barred `Į`
+  was once excused from its numbers alone, and its foot was really ours to fix.
 - The harness worker's findings are a second opinion. If one flags a deliberate correction, say so.
 
 ## Build traps
@@ -61,6 +64,20 @@ at that setting. The published font is not the truth.
 Identical topology at 96 masters. Same bytes on Linux and macOS, Intel and ARM (`build.sha256`).
 Kerning, features, alternates, frames, ligatures, mono, widths, names, licence text, `fsType` 0.
 
+## The merge with the symbol branch
+
+Not before Wes has said yes to the notches. `build.py` and `build.sha256` conflict, and they already do
+between `main` and `wesoudshoorn/symbol-clearance` without this branch.
+
+1. In `build.py` keep both sides: the flat X lines from `main`, and the symbol branch's changed
+   `print('Compatible outlines ready'...)` line. The curve step after the loop stays as it is.
+2. Build everything **fresh**, in a new `WW_WORK` folder. No finished symbol files are carried over.
+3. Record the hash of that new font in `build.sha256`. Neither branch's old hash is right.
+4. Check at all 96 masters: the ten symbols match a fresh build of the symbol branch, all other glyphs
+   match this branch. A trial on 25 December 2026 gave 20 and 953 glyphs, no differences.
+
+Then, in this order: the two `check-pairs.cjs` numbers below, then the release.
+
 ## At the release
 
 - Run every step of the "Build the release files" job, then `shell.py`.
@@ -68,3 +85,17 @@ Kerning, features, alternates, frames, ligatures, mono, widths, names, licence t
   Change them together with `dist/spacing-data.js`, not before.
 - Until then "Same glyphs as the release" and "The committed files are the ones this build makes" fail
   on this branch. That is correct; do not loosen them.
+
+## Why the 238-point O was not an afternoon's job
+
+The O alone is easy, and it is now 40 points. But the generator turns every arc into short straight
+lines before it draws. The curves had to be rebuilt before that step, with the same points in the same
+order at 96 masters. The hard part is letters where strokes meet, because edges appear and vanish as the
+weight changes.
+
+## Known leftovers
+
+- Between masters both fonts stray from the direct drawing, by up to about 75 units in the worst tips
+  (`?`, `Ø`, beam `Ø`). A slash that slides from an arc to a straight does not move in a straight line,
+  and there is no master at that moment. More masters would fix it and would make the file bigger.
+- `₹` has a slit without width where two bars touch, at the heaviest wide masters. It does not show.

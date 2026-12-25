@@ -1,8 +1,9 @@
 """python truth.py CURVES DIRECT OUT.json FONT.ttf...: every font against the letter drawn directly.
 
 sort.py looks only where two fonts disagree. This one also finds places where both are wrong. For each
-glyph and place it takes the furthest distance, both ways, between the font and the drawing."""
-import sys,json,importlib.util
+glyph and place it takes the furthest distance, both ways, between the font and the drawing.
+ONLY=Oslash,question limits it to those glyphs; the whole font takes minutes."""
+import sys,os,json,importlib.util
 from pathlib import Path
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
@@ -22,6 +23,7 @@ def job(i):
  faces=[M.Face(f) for f in fonts];at=[F.at(l) for F in faces]
  for key,g in D.items():
   n=keyname(*key.rsplit('|',2))
+  if os.environ.get('ONLY') and n not in os.environ['ONLY'].split(','):continue
   if not any(q[0]=='a' for c in g['c'] or [] if c for q in c) or any(n not in F.f.getGlyphOrder() for F in faces):continue
   t=[M.trace(np.stack([q[:,0]+57,1000-q[:,1]],1),f) for q,f in C.drawn(g['path'])];e=[]
   for F,a in zip(faces,at):

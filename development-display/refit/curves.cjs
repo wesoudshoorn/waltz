@@ -305,9 +305,10 @@ function structure(poly,t,opt,tips){
   if(e.arc&&p!==q&&p.arc&&q.arc&&p.arc.label===q.arc.label&&dist2(e.a,e.b)<.04){const big=dist2(p.a,p.b)>=dist2(q.a,q.b)?p:q,same=p.arc.dir===q.arc.dir;Object.assign(p,same?{b:q.b,to:q.to,cut1:q.cut1}:{arc:big.arc,from:big.from,to:big.to,cut0:big.cut0,cut1:big.cut1,b:q.b});p.loose.push(e.a,...q.loose);run.splice(run.indexOf(q),1);run.splice(run.indexOf(e),1);continue}
   if(!e.arc||dist2(e.a,e.b)>.04||p.arc&&q.arc&&p.arc.label===q.arc.label||[[p,0],[q,1]].some(([o,end])=>flows(e,o,end)))continue;
   const z=[(e.a[0]+e.b[0])/2,(e.a[1]+e.b[1])/2];p.b=z;q.a=z;run.splice(i,1)}
- // Clipper's rounding can tilt part of a flat end by a degree or two. It is still that flat end.
+ // Clipper's rounding can tilt part of a flat end by a degree or two. It is still that flat end,
+ // unless it leaves the line by 5 units: then the slope is drawn (the foot of the barred I with ogonek).
  for(let i=run.length-1;i>=0&&run.length>3;i--){const n=run.length,e=run[i];if(e.arc||e.on.length)continue;
-  const v=o=>[o.b[0]-o.a[0],o.b[1]-o.a[1]],p=run[(i+n-1)%n],q=run[(i+1)%n],same=o=>!o.arc&&o.on.length&&bend(v(o),v(e))<6;
+  const v=o=>[o.b[0]-o.a[0],o.b[1]-o.a[1]],p=run[(i+n-1)%n],q=run[(i+1)%n],same=o=>!o.arc&&o.on.length&&bend(v(o),v(e))<6&&Math.abs(cross(v(o),v(e)))<.5*Math.hypot(...v(o));
   if(same(q)){q.a=e.a;run.splice(i,1)}else if(same(p)){p.b=e.b;run.splice(i,1)}}
  // A short nameless edge whose neighbours meet beside it is a leftover of the offset.
  for(let i=run.length-1;i>=0&&run.length>3;i--){const n=run.length,e=run[i],p=run[(i+n-1)%n],q=run[(i+1)%n],len=Math.sqrt(dist2(e.a,e.b));
@@ -350,7 +351,10 @@ function structure(poly,t,opt,tips){
  const room=(e,end)=>{const X=e.X;if(X.arc&&X.tip[end]){const v=X.tip[end],q=X.at(end?1-1/X.arc.n:1/X.arc.n).p;return Math.sqrt(dist2(v,q))}if(X.arc)return Math.max(.01,Math.min(X.facet*NOTCH,Math.abs(e.end-e.start)*X.len));return Math.max(.01,e.end-e.start)};
  run.forEach((e,i)=>{
   if(!e.joint)return;const f=run[(i+1)%m],V=e.joint.p,x=e.X.at(e.end).d,y=f.X.at(f.start).d,l=room(e,1),q=room(f,0);
-  const c=info([[V[0]-x[0]*l,V[1]-x[1]*l],V,[V[0]+y[0]*q,V[1]+y[1]*q]],1,t,opt,tips);e.joint.c=c;e.joint.back=c.setback;
+  const c=info([[V[0]-x[0]*l,V[1]-x[1]*l],V,[V[0]+y[0]*q,V[1]+y[1]*q]],1,t,opt,tips);
+  // Two bars that all but touch leave a slot with no height. Its end is a fold, not a corner to round.
+  if(!e.X.arc&&!f.X.arc&&dot(x,y)<-.996)c.setback=0;
+  e.joint.c=c;e.joint.back=c.setback;
  });
  run.forEach((e,i)=>{
   if(!e.joint)return;const f=run[(i+1)%m],{p:V,c}=e.joint;

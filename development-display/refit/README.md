@@ -10,6 +10,7 @@ points at all 96 masters. Nothing here is fitted. `build.py` uses it for every c
 - `curves.cjs`: one master as named edges and curves
 - `outline.py`: matches the 96 drawings and hands `build.py` one outline per glyph
 - `assemble.py`: the same for a loose test font; `run.sh` does the whole route and prints sizes
+- `truth.py`: every font against the letter drawn directly
 - `measure.py`: distance from the shipped font, at masters and between them
 - `check_master.py`, `three.py`, `sweep.py`, `sig.py`: diagnostics
 
@@ -22,10 +23,10 @@ Status, 25 December 2026, full build, same font otherwise:
 
 | | 0.89 | curves |
 |---|---|---|
-| Points | 48,354 | 26,964 |
-| WOFF2 | 986,416 | 586,568 |
+| Points | 48,354 | 26,966 |
+| WOFF2 | 986,416 | 586,940 |
 | Latin WOFF2 | 436,676 | 235,200 |
-| Interface WOFF2 | 60,136 | 33,192 |
+| Interface WOFF2 | 60,136 | 33,188 |
 | TTF | 4,762,472 | 2,756,040 |
 
 Ten symbols are still polygons (`SPECIAL` in `outline.py`, separate work) and hold about 4,300 of the
