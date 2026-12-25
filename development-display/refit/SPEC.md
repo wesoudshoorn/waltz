@@ -140,10 +140,16 @@ Both sides of `build.py` were kept and everything was built fresh. At all 96 mas
 symbols match the symbol branch and the other 953 glyphs match this one. If the symbol branch changes again
 since (`⑭` did, on this branch: see below), merge its source and repeat every step below. Never carry its built files over.
 
-`⑭` has changed here since. At 1000/80 its digits had been made 10% smaller. They are 460 units tall again, as in 0.89, and
-as wide. Only taking the shrink out is not enough: the digits then keep growing and run into the ring from weight 960. 0.89
-never showed that, because its build reused the 950 drawing there. So the digits now stop growing just before 950.
-Nothing is narrowed. A narrower pair (15%) was on the branch for a day; nobody had asked for it, and it is out.
+`⑭` has changed here since. At 1000/80 its digits had been made 10% smaller. They are 460 units tall again, as in 0.89.
+Only taking the shrink out is not enough: the digits then keep growing and run into the ring from weight 960. 0.89 never
+showed that, because its build reused the 950 drawing there. So the digits now stop growing just before 950. Nothing is
+narrowed on purpose, but the pair is 536 units wide and 0.89 had 544: `test-symbols.cjs` wants 5 units of room before the
+corners are rounded, and stopping at exactly 950 leaves 2. A pair narrowed by 15% was on the branch for a day; nobody had
+asked for it, and it is out.
+
+Open, for the designer: `⑫ ⑮` (428 tall at 1000/80) and `⑰` (444) are still made smaller. With only the shrink out they
+run into the ring too, from about 975 and 990. Stopping their digits as in `⑭` makes them 460 tall with 14 units of room
+or more, at the cost of slightly thinner strokes at 1000. Tried, not built in.
 
 ## The release: staged as 0.90, not published
 
