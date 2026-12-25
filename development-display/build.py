@@ -12,7 +12,6 @@ from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 from spacing import compile_pairs, tail
-from refit.outline import export as export_curves, redraw
 from scipy.optimize import linear_sum_assignment
 from fontTools.ttLib import TTFont
 from fontTools.fontBuilder import FontBuilder
@@ -166,13 +165,14 @@ def keyname(c,cut,v):
  return (oldmap[ord(c)] if len(c)==1 else 'OSFraction')+('.beam' if cut=='beam' else '')+('.v'+v if v!='0' else '')
 oldmap=source.getBestCmap()
 glyphs={}; specs={}; substitutions=defaultdict(list)
-keys={keyname(*key.rsplit('|',2)):key for key in data[0]}
-# Letters with arcs come from the drawing's own curves. The rest have no arcs to keep.
-curved=redraw(keys,export_curves(work,loc,os.cpu_count()),loc,build_paths)
-for gname,key in keys.items():
+for key in data[0]:
  c,cut,v=key.rsplit('|',2)
- specs[gname]=(c,cut,int(v))
- glyphs[gname]=curved.get(gname) or build_paths(key)
+ gname=keyname(c,cut,v); specs[gname]=(c,cut,int(v))
+ glyphs[gname]=build_paths(key)
+# Every contour with an arc now comes from the drawing's own curves. Straight ones stay.
+from refit.outline import export as export_curves, redraw
+curved=redraw({name:'|'.join(map(str,spec)) for name,spec in specs.items()},export_curves(work,loc,os.cpu_count()),loc,glyphs)
+glyphs.update(curved)
 print('Curved letters',len(curved),flush=True)
 from kinsert import paths
 glyphs['K']=paths('B',loc)

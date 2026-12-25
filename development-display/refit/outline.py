@@ -174,9 +174,9 @@ def export(work,at,workers):
  n=at.index(next(a for a in at if a[3]));first=[at.index((w,d,50,0)) for w,d,_,l in at[n:]]
  for j,k in enumerate(first):data[n+j]={**data[k],**data[n+j]}
  return data
-def redraw(names,data,at,build_paths):
+def redraw(names,data,at,polygons):
  """{glyph: key} to {glyph: (points at every master, flags, contour ends, widths)}, for the letters with arcs.
- Only the contours with arcs are redrawn. A straight one, such as the A in Å, stays as build_paths() has it,
+ Only the contours with arcs are redrawn. A straight one, such as the A in Å, stays as the polygon build has it,
  so it is still the same shape as in the plain letter and can be shared with it."""
  loc[:]=at;ready=[];todo={};out={}
  for name,key in names.items():
@@ -201,7 +201,7 @@ def redraw(names,data,at,build_paths):
  with multiprocessing.get_context('fork').Pool() as pool:solved=dict(zip(todo,pool.map(attempt,todo.values(),chunksize=2)))
  for name,key,marks,default in ready:
   if None in marks:
-   pos,fl,ends,_=build_paths(key);starts=[0,*(e+1 for e in ends)]
+   pos,fl,ends,_=polygons[name];starts=[0,*(e+1 for e in ends)]
    if len(ends)!=len(marks):raise ValueError(f'{key}: {len(ends)} contours as polygons, {len(marks)} as curves')
    for k,h in enumerate(marks): # both list the contours in the order of the default drawing
     if h is None:
