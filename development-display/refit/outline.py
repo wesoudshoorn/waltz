@@ -155,7 +155,7 @@ def beyond():
  """For every master, the masters it shares a stretch of the axes with."""
  rank=[{v:i for i,v in enumerate(sorted({a[z] for a in loc}))} for z in range(3)]
  return [[i for i,b in enumerate(loc) if all(abs(rank[z][a[z]]-rank[z][b[z]])<2 for z in range(3))] for a in loc]
-def slopes(ref,ms,slots):
+def slopes(ref,ms,slots,reach):
  """A short slope beside a straight side vanishes by lying down on that side, not by shrinking to a point.
  Nothing moves at the master itself. Shrunk to a point, the leg of Ą got a nick where it meets the tail."""
  n=len(ref);seen=[[slot[k] is not None for k in range(n)] for slot in slots];beside=beyond()
@@ -163,8 +163,8 @@ def slopes(ref,ms,slots):
   if ref[k][0]!='l' or '?' not in ref[k][1]:continue
   for j,(m,slot) in enumerate(zip(ms,slots)):
    if slot[k] is not None:continue
-   # Only next to a master that draws it, and never across an arc drawn within two masters: the one between keeps its
-   # corner in the place of that arc, and the two pull apart. That put a dent in thin Ą.
+   # Only next to a master that draws it, and never across an arc drawn this many masters away: the one between keeps
+   # its corner in the place of that arc, and the two pull apart. That put a dent in the wide second Ą.
    at=[i for i in beside[j] if seen[i][k] and size2(ms[i][slots[i][k]][2][-1]-ms[i][slots[i][k]][2][0])>=WIDE]
    if not at:continue
    p,q=(k-1)%n,(k+1)%n
@@ -174,7 +174,7 @@ def slopes(ref,ms,slots):
    i=near(j,at);S=ms[i][slots[i][k]][2];run=S[-1]-S[0];best=None
    for z,way in ((p,-1),(q,1)):
     if ref[z][0]!='l' or '?' in ref[z][1] or not seen[i][z] or not seen[j][z]:continue
-    if any(ref[(k+way*x)%n][0]=='a' and any(seen[c][(k+way*x)%n] for b in beside[j] for c in beside[b]) for x in range(1,(z-k)*way%n)):continue
+    if any(ref[(k+way*x)%n][0]=='a' and any(seen[c][(k+way*x)%n] for b in beside[j] for c in (beside[b] if reach>1 else [b])) for x in range(1,(z-k)*way%n)):continue
     e=m[slot[z]][2];d=e[-1]-e[0];c=dot(d,run)/(size2(d)*size2(run) or 1)
     if c>.8 and size2(d)>2*size2(run) and (best is None or c>best[0]):best=(c,z,way)
    if best is None:continue
@@ -252,7 +252,26 @@ def rests(ref,ms,slots):
     break
   if len(lay)<sum(not q[k] for q in seen):continue
   for j,y,flat,arc in lay:ms[j][slots[j][y]]=flat;ms[j].append(arc);slots[j][k]=len(ms[j])-1
+def turning(X,flags):
+ """How much one contour turns in all, in degrees, over the places in and between the plain masters. A nick adds to it."""
+ I,W=between();P=np.zeros((len(I),X.shape[1],2));out=[]
+ for c in range(8):P=P+W[:,c,None,None]*X[I[:,c]]
+ for p in P.tolist():
+  q=[p[0]]
+  for x in p[1:]:
+   if abs(x[0]-q[-1][0])+abs(x[1]-q[-1][1])>.7:q.append(x)
+  v=[(b[0]-a[0],b[1]-a[1]) for a,b in zip(q,q[1:]+q[:1])];out+=[abs(math.atan2(a[0]*b[1]-a[1]*b[0],a[0]*b[0]+a[1]*b[1])) for a,b in zip(v,v[1:]+v[:1])]
+ return math.degrees(math.fsum(out))/len(I)
 def contour(ms):
+ """The short slopes can lie down under two rules. The plain Ą needs one and its wide second form the other, so the
+ whole contour takes the one that turns least between the masters."""
+ best=schedule(ms,2)
+ if any(q[0]=='l' and '?' in q[1] for m in ms for q in m):
+  other=schedule(ms,1);a,b=turning(*best[:2]),turning(*other[:2])
+  if os.environ.get('SHOW'):print('turning',round(a,2),round(b,2),flush=True)
+  if b<a-.05:best=other
+ return best
+def schedule(ms,reach):
  """One contour at 96 masters on one schedule: every arc and every straight keeps its slot, even at no length."""
  seqs=[]
  for m in ms:
@@ -284,7 +303,7 @@ def contour(ms):
    e,f=m[q],m[(q+1)%len(m)];gap=f[2][0]-e[2][-1]
    if e[3] is None and 0<size2(gap)<.3:
     P=e[2][-1]+gap/2;x,y=e[2].copy(),f[2].copy();x[-1]=P;y[0]=P;m[q]=(e[0],e[1],x,None);m[(q+1)%len(m)]=(f[0],f[1],y,f[3])
- islands(ref,ms,slots);rests(ref,ms,slots);slopes(ref,ms,slots);flats(ref,ms,slots)
+ islands(ref,ms,slots);rests(ref,ms,slots);slopes(ref,ms,slots,reach);flats(ref,ms,slots)
  if os.environ.get('SHOW'):
   rows={}
   for i,slot in enumerate(slots):rows.setdefault(' '.join('.' if j is None else ('=' if np.abs(ms[i][j][2][0]-ms[i][j][2][-1]).max()<1e-6 else 'x')+('J' if ms[i][j][3] is not None else '') for j in slot),[]).append(loc[i][:3])
