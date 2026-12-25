@@ -21,8 +21,10 @@ for w in wts:
 for a,b in zip(wts,wts[1:]):mids+=[((a+b)/2,d,r) for d in (80,100,125) for r in (0,50)]
 for w in wts:mids+=[(w,d,r) for d in (90,112.5) for r in (0,50)]
 random.Random(3).shuffle(mids);mids=mids[:count]
+LET=sys.argv[sys.argv.index('--letters')+1].split(',') if '--letters' in sys.argv else None
 def export(p):
  f=Path(scratch)/('direct-%g-%g-%g.json'%p);Path(scratch).mkdir(exist_ok=True)
+ if f.exists():return f
  f.write_bytes(subprocess.run(['node',str(here/'curves.cjs'),*map(str,p),'0','2'],check=True,capture_output=True).stdout);return f
 def start():
  global FA,FB;FA,FB=M.Face(A),M.Face(B)
@@ -30,7 +32,8 @@ def one(p):
  f=Path(scratch)/('direct-%g-%g-%g.json'%p);D=json.loads(f.read_text());loc=M.norm(dict(wght=p[0],wdth=p[1],RNDS=p[2]));a,b=FA.at(loc),FB.at(loc);out=[]
  for k,g in D.items():
   c,cut,v=k.rsplit('|',2);n=keyname(c,cut,v)
-  if len(c)!=1 or not (c in 'ABCDEGIJLMNOPQRSTUVWXYZ0123456789ØÇĄĘÅŒ' and c not in 'AEFHIKLMNTVWXYZ147'):continue
+  if LET and n not in LET:continue
+  if not LET and (len(c)!=1 or not (c in 'ABCDEGIJLMNOPQRSTUVWXYZ0123456789ØÇĄĘÅŒ' and c not in 'AEFHIKLMNTVWXYZ147')):continue
   T=[M.trace(np.stack([q[:,0]+57,1000-q[:,1]],1),fl) for q,fl in C.drawn(g['path'])]
   P=[M.trace(*r) for r in FA.rings(n,a)];Q=[M.trace(*r) for r in FB.rings(n,b)]
   d=lambda x,y:max(M.oneway(x,y)[0],M.oneway(y,x)[0]);out.append((n,p,d(P,Q),d(P,T),d(Q,T)))
@@ -43,6 +46,11 @@ if __name__=='__main__':
  for i,t in enumerate(['curves vs 0.88','0.88 vs direct drawing','curves vs direct drawing']):print(f'  {t:26} median {np.median(E[:,i]):6.2f}  95% {np.percentile(E[:,i],95):6.2f}  worst {E[:,i].max():6.2f}  over 2: {(E[:,i]>2).sum()}')
  far=E[:,0]>2;print('  where curves and 0.88 differ by over 2:',far.sum(),' curves closer to the drawing in',int((E[far,2]<E[far,1]).sum()))
  bad=(E[:,2]>2)&(E[:,1]<=2);print('  only curves miss the drawing by over 2:',int(bad.sum()),'  only 0.88 does:',int(((E[:,1]>2)&(E[:,2]<=2)).sum()))
+ if LET:
+  for n in LET:
+   v=np.array([r[2:] for r in rows if r[0]==n]);print(f'  {n:11} median/99%/worst  curves-0.88',np.round([np.median(v[:,0]),np.percentile(v[:,0],99),v[:,0].max()],2),' 0.88-direct',np.round([np.median(v[:,1]),np.percentile(v[:,1],99),v[:,1].max()],2),' curves-direct',np.round([np.median(v[:,2]),np.percentile(v[:,2],99),v[:,2].max()],2),' over 2:',(v>2).sum(0))
+   for x in sorted([r for r in rows if r[0]==n],key=lambda r:-r[2])[:4]:print('      ',x[1],np.round(x[2:],1))
+  sys.exit()
  by=collections.defaultdict(list)
  for r in rows:by[r[0]].append(r)
  print('  worst for the curves, relative to 0.88:')

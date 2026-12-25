@@ -207,6 +207,10 @@ function structure(poly,t,opt,tips){
  for(let i=run.length-1;i>=0&&run.length>3;i--){const n=run.length,e=run[i],p=run[(i+n-1)%n],q=run[(i+1)%n];
   if(e.arc||e.on.length||!p.arc||!q.arc)continue;
   const X=arcPrimitive(p.arc,0,0).at(1),Y=arcPrimitive(q.arc,0,0).at(0);if(dist2(X.p,Y.p)<.25&&bend(X.d,Y.d)<12){p.b=X.p;q.a=Y.p;p.cut1=q.cut0=false;p.to=p.arc.dir>0?p.arc.tag.a.n:0;q.from=q.arc.dir>0?0:q.arc.tag.a.n;run.splice(i,1)}}
+ // Two flat ends that nearly touch can leave a speck of another stroke's arc between them.
+ for(let i=run.length-1;i>=0&&run.length>3;i--){const n=run.length,e=run[i],p=run[(i+n-1)%n],q=run[(i+1)%n];
+  if(!e.arc||dist2(e.a,e.b)>.04||p.arc&&q.arc&&p.arc.label===q.arc.label)continue;
+  const z=[(e.a[0]+e.b[0])/2,(e.a[1]+e.b[1])/2];p.b=z;q.a=z;run.splice(i,1)}
  // The list was cut open somewhere: its two ends may be one edge too.
  if(run.length>2){const f=run[0],l=run.at(-1);if(f.arc?l.arc?.label===f.arc.label&&l.arc.dir===f.arc.dir:!l.arc&&l.on.some(o=>f.on.includes(o))&&dot([l.b[0]-l.a[0],l.b[1]-l.a[1]],[f.b[0]-f.a[0],f.b[1]-f.a[1]])>0){f.a=l.a;f.from=l.from;f.cut0=l.cut0;run.pop()}}
  const m=run.length;

@@ -93,6 +93,7 @@ def contour(ms):
   new=[]
   for i,j in align(ref,q):new.append(q[j] if i is None else ref[i] if j is None else (ref[i][0],ref[i][1]|q[j][1] if '?' not in ref[i][1]|q[j][1] else ref[i][1],*ref[i][2:]))
   ref=new
+ if os.environ.get('SHOW'):print('order',[('/'.join(sorted(r[1])) if r[0]=='a' else ','.join(sorted(r[1]))) for r in ref],'from master',loc[first],flush=True)
  n=len(ref);size=[2]*n;slots=[];same=True
  for m,q in zip(ms,seqs):
   pairs=align(ref,q)
@@ -155,26 +156,29 @@ def region(a):return tuple(sorted((k,tuple(round(z,3) for z in v)) for k,v in a.
 stored={region(t.axes):t.axes for tvs in gvar.values() for t in tvs}
 axes=[stored.get(region(s),{k:tuple(fixed(z,14) for z in v) for k,v in s.items()}) for s in model.supports]
 def deltas(X):return model.getDeltas([x.astype(float) for x in X],round=np.rint)
-def closest(bad):return min(good,key=lambda i:((loc[i][0]-loc[bad][0])/6)**2+(loc[bad][1]-loc[i][1])**2+(loc[bad][2]-loc[i][2])**2)
 def attempt(ms):
  try:return contour(ms)
  except Misfit as e:return str(e)
  except Exception as e:return 'failed: '+repr(e)[:90]
 # Not converted yet, by name. Nothing falls back silently: any other failure stops the build.
-LATER={'uni20B9','florin','section','approxequal','asciitilde','braceleft','braceright','uni20B4','Oslash','Oslash.beam','Oslashacute','uni2473'}
+LATER={'uni20B9','florin','section','approxequal','asciitilde','braceleft','braceright','uni20B4','Oslash','Oslash.beam','Oslashacute'}
+# Contours appear and disappear between masters. Owned by a separate piece of work; left as they were.
+SPECIAL={'uni2473','OSFraction','uni246B','uni246E','uni2470','uni22EE','dollar','percent','uni246D','twothirds'}
+# ONLY=B,eight swaps those glyphs and leaves the rest of the font as it was.
+if os.environ.get('ONLY'):jobs=[j for j in jobs if j[0] in os.environ['ONLY'].split(',')]
 report={};ready=[];todo={}
 def stamp(ms):return hash(tuple(tuple((q[0],q[2].tobytes()) for q in m) for m in ms))
 for name,key,skip in jobs:
  entry=[d[key]['c'] for d in data];before=len(glyf[name].coordinates)
+ if name in SPECIAL:report[name]=(before,before,'special');continue
  if name in LATER or name.startswith('part') and 'tilde' in unicodedata.name(key[0],'').lower():report[name]=(before,before,'later');continue
  if any(e is None for e in entry):report[name]=(before,before,'untracked');continue
  rings=[[[(q[0],frozenset(q[1]),np.array(q[2],float),None if q[3] is None else np.array(q[3],float)) for q in r] for r in e][skip:] for e in entry]
  if not any(q[0]=='a' for m in rings for r in m for q in r):report[name]=(before,before,'straight');continue
  pts=[[np.concatenate([q[2] for q in r]) for r in m] for m in rings]
  infos=[np.array([ring_info(p) for p in m]) for m in pts]
- topo=[tuple(sorted(i[:,0])) for i in infos];good=[i for i in range(96) if topo[i]==topo[0]]
- for i in range(96):
-  if topo[i]!=topo[0]:j=closest(i);rings[i]=rings[j];infos[i]=infos[j]
+ topo=[tuple(sorted(i[:,0])) for i in infos]
+ if len(set(topo))>1:report[name]=(before,before,'contours differ at '+str(sum(t!=topo[0] for t in topo))+' masters');continue
  for i in range(1,96):
   known=[[frozenset().union(*(q[1] for q in r))-{'?'} for r in rings[k]] for k in (0,i)]
   _,o=linear_sum_assignment(np.linalg.norm(infos[0][:,None]-infos[i][None],axis=2)+np.array([[2*(not a&b) for b in known[1]] for a in known[0]]));rings[i]=[rings[i][j] for j in o]
@@ -201,7 +205,7 @@ for name,before,marks in ready:
  left=[k for k,v in phantom.items() if any(x or y for x,y in v) and dict(k).get('XBAR')!=(-1,-1,0) ]
  assert not left,(name,left[:2])
  glyf[name]=g;gvar[name]=tv;report[name]=(before,len(fl),'curved' if all(d[2] for d in done) else 'curved, some edges vanish')
-broken=[(n,r[2]) for n,r in report.items() if r[2] not in ('straight','later') and not r[2].startswith('curved')]
+broken=[(n,r[2]) for n,r in report.items() if r[2] not in ('straight','later','special') and not r[2].startswith('curved')]
 if broken:sys.exit('cannot put on one schedule: '+repr(broken))
 f.save(target)
 c=collections.Counter(r[2] for r in report.values());print('kept as polygons:',[(n,r[2]) for n,r in report.items() if r[2] not in ('straight',) and not r[2].startswith('curved')]);print('glyphs',dict(c));print('contours',dict(stats))
@@ -209,4 +213,5 @@ print('points in refitted glyphs',sum(r[0] for r in report.values() if r[2].star
 print('points in all drawn glyphs',sum(len(glyf[n].coordinates) for n in glyf.glyphs if glyf[n].numberOfContours>0))
 for n in ['O','B','S','A','W','V','Q','two','eight','D','C','G','Eogonek']:
  if n in report:print(n,report[n])
-(cur/f'report-{Q}.json').write_text(json.dumps(report))
+print('points still polygonal:',sum(r[0] for r in report.values() if r[2] in ('later','special')))
+if not os.environ.get('ONLY'):(cur/f'report-{Q}.json').write_text(json.dumps(report))
