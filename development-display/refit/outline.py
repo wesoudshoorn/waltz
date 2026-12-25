@@ -3,7 +3,7 @@
 curves.cjs names every edge of every letter at one master. redraw() puts the 96 masters of each
 contour on one schedule by those names, and returns the same tables build_paths() does in build.py.
 Straight letters, and the few symbols listed in SPECIAL, stay with build_paths()."""
-import os,json,subprocess,collections,multiprocessing
+import os,json,math,subprocess,collections,multiprocessing
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
@@ -87,6 +87,49 @@ def beside(ms,slots,j,k):
   J=ms[i][slots[i][q]][3]
   if J is not None and heading(J)<best-1e-6:best=heading(J);side=way
  arc=ms[i][slots[i][k]][2];return side,{1:arc[-1]-arc[-2],-1:arc[1]-arc[0],0:arc[1]-arc[0]}
+def between():
+ """Places in and between the plain masters: for each, eight masters and their weights."""
+ at={a[:3]:i for i,a in enumerate(loc) if not a[3]};axes=[sorted({a[z] for a in at}) for z in range(3)];out={}
+ for lo in [(x,y,z) for x in range(len(axes[0])-1) for y in range(len(axes[1])-1) for z in range(len(axes[2])-1)]:
+  for f in [(x,y,z) for x in (0,.25,.5,.75,1) for y in (0,.5,1) for z in (0,.5,1)]:
+   here=tuple(axes[z][lo[z]]*(1-f[z])+axes[z][lo[z]+1]*f[z] for z in range(3));c=[(x,y,z) for x in (0,1) for y in (0,1) for z in (0,1)]
+   out.setdefault(here,([at[tuple(axes[z][lo[z]+q[z]] for z in range(3))] for q in c],[math.prod(f[z] if q[z] else 1-f[z] for z in range(3)) for q in c]))
+ return np.array([v[0] for v in out.values()]),np.array([v[1] for v in out.values()],float)
+STEPS=32
+def places(ends,corners,pieces,side,start):
+ """Where each master cuts the corner it shares between a vanished arc and that arc's neighbour, so that the two
+ pieces meet smoothly at the masters and between them. ends: {master: the handles either side, where the arc is
+ drawn}. corners: {master: the corner, where it is not}. One place for all did for two masters without the arc, but
+ left a step towards a master with it; a place per master did the reverse. So they are chosen together."""
+ I,W=between();count=len(loc);H=np.zeros((count,2,2))
+ for j,(a,b) in ends.items():H[j]=a,b
+ def handles(J,t):
+  one,two=share(J,t);k=(pieces,1) if side>0 else (1,pieces);return (one[2]-one[1])/k[0],(two[1]-two[0])/k[1]
+ todo=[j for j in corners if not loc[j][3]];table={j:np.array([handles(corners[j],q/STEPS) for q in range(STEPS+1)]) for j in todo}
+ touch={j:np.nonzero((I==j).any(1))[0] for j in todo}
+ def cost(H,rows):
+  # Written out: sums inside a library may round differently from machine to machine.
+  i,w=I[rows],W[rows];m=np.zeros((len(rows),2,2))
+  for c in range(8):m=m+w[:,c,None,None]*H[i[:,c]]
+  a,b=m[:,0],m[:,1];x=np.abs(a[:,0]*b[:,1]-a[:,1]*b[:,0]);big=np.maximum(np.sqrt(a[:,0]*a[:,0]+a[:,1]*a[:,1]),np.sqrt(b[:,0]*b[:,0]+b[:,1]*b[:,1]))
+  z=x/np.maximum(big,1e-9);return math.fsum((z*z).tolist())
+ best=None;every=np.arange(len(I))
+ for first in start:
+  at={j:min(max(round(first[j]*STEPS),0),STEPS) for j in todo}
+  for j in todo:H[j]=table[j][at[j]]
+  for _ in range(12):
+   moved=False
+   for j in todo:
+    rows=touch[j];was=at[j];low=None
+    for q in [was]+[q for q in range(STEPS+1) if q!=was]:
+     H[j]=table[j][q];z=cost(H,rows)
+     if low is None or z<low[0]-1e-9:low=(z,q)
+    at[j]=low[1];H[j]=table[j][at[j]];moved|=at[j]!=was
+   if not moved:break
+  z=cost(H,every)
+  if best is None or z<best[0]-1e-9:best=(z,dict(at))
+ if os.environ.get('SHOW'):print('cut places',round(best[0],3),{loc[j][:3]:q for j,q in best[1].items()},flush=True)
+ return {j:q/STEPS for j,q in best[1].items()}
 def islands(ref,ms,slots):
  """One straight edge at some masters is two at others, where something pokes through it or cuts it.
  Cut it there at every master, so what vanishes does so in place and not at a corner."""
@@ -201,11 +244,24 @@ def contour(ms):
    k=host_arc(ref,a,b%n,[k%n for k in range(a+1,b)]) if m[slot[a]][3] is not None else None
    if k in wide:
     side,ways=beside(ms,slots,j,k);votes.setdefault(k,collections.Counter())[side]+=1
-    cutat.setdefault(k,[]).append({z:runs(m[slot[a]][3],w) for z,w in ways.items()})
+    cutat.setdefault(k,{})[j]=m[slot[a]][3],{z:runs(m[slot[a]][3],w) for z,w in ways.items()}
  sides={k:max(v,key=lambda z:(v[z],z)) for k,v in votes.items()}
- # So has the place where that corner is cut between the two. Cut at 49% at one weight and at 4% at the
- # next, the two pieces did not meet smoothly in between: the nick in the counter of a narrow Ø.
- cutat={k:sorted(z[sides[k]] for z in v)[len(v)//2] for k,v in cutat.items()}
+ for k,v in cutat.items():
+  side=sides[k]
+  if not side:continue
+  ends={}
+  for j,(m,slot) in enumerate(zip(ms,slots)):
+   if slot[k] is None or loc[j][3]:continue
+   p=k
+   if side<0:
+    p=(k-1)%n
+    while slot[p] is None:p=(p-1)%n
+   arc=m[slot[k]][2];J=m[slot[p]][3];none=np.zeros(2)
+   ends[j]=(arc[-1]-arc[-2],J[1]-J[0] if J is not None else none) if side>0 else (J[2]-J[1] if J is not None else none,arc[1]-arc[0])
+  own={j:w[side] for j,(_,w) in v.items()};mid=sorted(own.values())[len(own)//2]
+  at=places(ends,{j:J for j,(J,_) in v.items()},size[k]-2,side,[own,dict.fromkeys(own,mid)])
+  plain={loc[j][:3]:z for j,z in at.items()}
+  cutat[k]={j:plain.get(loc[j][:3],own[j]) for j in v}
  rows=[]
  for j,(m,slot) in enumerate(zip(ms,slots)):
   body=[None]*n;joint=[None]*n;have=[i for i in range(n) if slot[i] is not None]
@@ -215,7 +271,7 @@ def contour(ms):
    side=sides[arc] if J is not None and arc in wide else 0;parts={}
    z=here.index(arc) if side else 0
    near_arc=[k for k in here[:z] if cut[k]][-1:] if side<0 else [k for k in here[z:] if cut[k]][:1] if side else []
-   if near_arc:one,two=share(J,cutat[arc]);host=('both',);parts={arc:one,'joint':two} if side>0 else {arc:two,'joint':one}
+   if near_arc:one,two=share(J,cutat[arc][j]);host=('both',);parts={arc:one,'joint':two} if side>0 else {arc:two,'joint':one}
    elif J is not None:host=('arc',arc) if arc is not None else ('cut',next(k for k in here if cut[k]))
    # A corner that is two corners elsewhere, with a short edge between them, is shared by both.
    cuts=[k for k in here if cut[k]];mid=None
