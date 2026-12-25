@@ -1,0 +1,52 @@
+name: Retry jobs that never got a machine
+
+# GitHub is short of Apple Silicon runners. Its own notice on those jobs reads
+# "Due to capacity constraints, jobs targeting macOS arm64 runners may
+# experience longer queue times". A job that waits about 15 minutes without a
+# machine is cancelled by GitHub with "The job was not acquired by Runner of
+# type hosted even after multiple attempts". Nothing ran and nothing was
+# tested, yet the whole "Rebuild the font" run then reads as failed. On
+# 24 December 2026 that happened to the macos-latest job on 3 of 7 tries; the
+# other 4 got a machine within seconds and passed.
+#
+# This asks for such a job again, up to three more times. It only ever acts on
+# a job that never started and carries that exact message. A job that ran and
+# failed is left failed, and so is a run somebody cancelled by hand. If no
+# machine turns up in four tries the run stays red, which is the truth: the
+# check has not been made.
+on:
+  workflow_run:
+    workflows: [Rebuild the font]
+    types: [completed]
+
+permissions:
+  actions: write
+  checks: read
+
+jobs:
+  retry:
+    if: github.event.workflow_run.conclusion != 'success' && github.event.workflow_run.run_attempt < 4
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ask again for jobs GitHub could not place
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN: ${{ github.event.workflow_run.id }}
+          ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+        run: |
+          gh api "repos/$REPO/actions/runs/$RUN/jobs?per_page=100" > jobs.json
+          jq -r '.jobs[] | "\(.conclusion) steps=\(.steps|length) \(.name)"' jobs.json
+          # Anything that ran and did not pass is a real result: leave the run alone.
+          ran=$(jq '[.jobs[] | select((.conclusion!="success" and .conclusion!="skipped") and (.steps|length)>0)] | length' jobs.json)
+          unplaced=0
+          for id in $(jq -r '.jobs[] | select(.conclusion=="cancelled" and (.steps|length)==0) | .id' jobs.json); do
+            if gh api "repos/$REPO/check-runs/$id/annotations" -q '.[].message' | grep -q 'not acquired by Runner'; then unplaced=$((unplaced+1)); fi
+          done
+          echo "attempt $ATTEMPT: $ran job(s) ran and did not pass, $unplaced never got a machine"
+          if [ "$ran" -eq 0 ] && [ "$unplaced" -gt 0 ]; then
+            gh run rerun "$RUN" --failed --repo "$REPO"
+          else
+            echo "Nothing to retry."
+          fi

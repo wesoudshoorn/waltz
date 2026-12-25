@@ -76,6 +76,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        # macos-latest is Apple Silicon, the machine on which this build first
+        # went wrong (its compiler fuses a multiply and an add; see align.c), so
+        # it is the leg most worth keeping. GitHub is short of those runners
+        # and sometimes cancels the job unstarted, which made the run read as
+        # failed. The label and the plan are fine: the job passes whenever it
+        # gets a machine. retry-unplaced.yml asks again when that happens. The
+        # same build was also checked by hand on an Apple Silicon Mac and
+        # gives the checksum in build.sha256.
         os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, macos-15-intel]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
