@@ -15,7 +15,7 @@ Written 26 December 2026. The open work is tracked as
 | **Live** | Display **0.89**, from `main`, at https://waltz-work.w-oudshoorn.workers.dev (Cloudflare Worker `waltz-work`) |
 | **Staged, not published** | Display **0.90** on the branch `refit`. The whole font redrawn with smooth curves. Web font 589,264 bytes at `2bfce23`, 40.3% below 0.89. It still has open faults; see the issues |
 | **Fixed, unverified** | `refit` stands at `2bfce23` since 26 December 2026 (font sha256 `213737e9…`). The referee inspected the build before it, `7c3cd5f`: it confirmed seven fixes and found seven new faults, among them a crack through the tail of `Ą`. `2bfce23` answers those. The builder marks each fix "fixed, unverified" until the referee has inspected that exact commit, and that inspection was still running when this was written |
-| **Preview of 0.90** | https://64a12d50-waltz-work.w-oudshoorn.workers.dev, built from `refit` at `2bfce23` (the font files it serves are byte-identical to that commit). A Cloudflare preview version: it can be removed at any time and is not production. Each upload gets its own address like this one. The fixed alias https://font-090-waltz-work.w-oudshoorn.workers.dev follows the newest upload, but a browser keeps a font from it for a day, and every 0.90 build calls itself "Version 0.900". So after a new upload, use the per-version address and tell builds apart by hash |
+| **Preview of 0.90** | https://64a12d50-waltz-work.w-oudshoorn.workers.dev, built from `refit` at `2bfce23` (the font files it serves are byte-identical to that commit). A Cloudflare preview version: it can be removed at any time and is not production. **Every build has its own address; see "Previews: one address per build" below** |
 | **Parked** | The branch `download-builder`: a Download page that cuts a smaller font file in the browser, and "This style" in the Playground. Built and checked. It waits for the designer's approval and must not be merged or deployed before that |
 
 ## Branches
@@ -105,14 +105,18 @@ On `2bfce23` nothing is recorded yet.
 
 Read these before you trust a report or accept a fix. Both cost days.
 
-**1. A clean report means "clean within what was examined".** Twice the problem was a check's
-blind spot, not the font.
+**1. A clean report means "clean within what was examined".** Three times the problem was a
+blind spot in the checking, not the font.
 
 - The referee's lists keep one fault per glyph. A nick in narrow `Ø` sat in no list through
   three builds; the designer saw it by eye in seconds.
 - The builder's scans after each fix all stood at Crossbar 0. So they reported `7c3cd5f` clean
   while a white crack ran through the tail of `Ą` at Crossbar -100. The referee found it with a
   grid from -100 to 100. The builder's scans now cover -100 to 100 as well.
+
+- For a day nobody could know which build was on a viewer's screen: one preview address
+  served three builds, and browsers keep a font for 24 hours. See "Previews: one address per
+  build".
 
 So every report must say what it examined: which axes, which values, one fault per glyph or
 all. "Clean" without that cannot tell "nothing there" from "never looked". See
@@ -203,11 +207,38 @@ is the first thing a cloud agent will hit.
   **Never write the token or the account id into a file here.** The repository is public.
 - To check access without changing anything: `npx wrangler@4.107.1 whoami`, then
   `npx wrangler@4.107.1 deployments status`.
-- To show a build without publishing it:
-  `npx wrangler@4.107.1 versions upload --preview-alias <name>`. That is how the 0.90 preview
-  was made. It gets its own address and leaves production alone.
+- To show a build without publishing it: `npx wrangler@4.107.1 versions upload --tag <branch>-<commit>`.
+  It leaves production alone. See the rule below for which address to hand out.
 - A custom domain or a DNS change is not part of a deploy and needs the designer.
 - After a deploy, read the result from the live site. Do not trust the command's output.
+
+### Previews: one address per build
+
+**Rule: hand out the per-version address of a preview, and never a reusable alias.**
+
+- Every upload prints a "Version Preview URL" like `https://64a12d50-waltz-work.w-oudshoorn.workers.dev`.
+  The first part is the start of the version id. That address shows one build for ever.
+- Do **not** pass `--preview-alias`. The alias `font-090` was used for three builds on
+  25 December 2026 and must not be reused or handed out again.
+- Why: the site tells browsers to keep a font for a day (`max-age=86400` in `dist/_headers`),
+  the pages ask for it at the same address each time (`?v=090`), and every 0.90 build calls
+  itself "Version 0.900". So a browser that saw the alias once may show the old font for 24
+  hours, with nothing on screen to say so. Seen once at Cloudflare's own cache: straight after
+  the third upload the alias served the second build's web font. The browser part follows
+  from the header and was not watched happening.
+- Before you report a preview, download the font from the address you will hand out and
+  compare its sha256 with the commit. The version string proves nothing.
+- A judgement of a shape names the address it was made from. Then the build is known.
+
+The builds uploaded so far, each still at its own address (checked 26 December 2026):
+
+| Build of `refit` | Uploaded (UTC) | Address | Font sha256 |
+|---|---|---|---|
+| `d5a8b27` | 25 Dec 2026, 17:02 | https://c76f571b-waltz-work.w-oudshoorn.workers.dev | `5221a830…` |
+| `7c3cd5f` | 25 Dec 2026, 19:19 | https://5c14fc9a-waltz-work.w-oudshoorn.workers.dev | `bac738a9…` |
+| `2bfce23` | 25 Dec 2026, 20:59 | https://64a12d50-waltz-work.w-oudshoorn.workers.dev | `213737e9…` |
+
+So two builds can be compared side by side in two tabs.
 
 **Pushing needs access too:** write access to `wesoudshoorn/waltz` on GitHub.
 
