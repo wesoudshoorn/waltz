@@ -163,7 +163,8 @@ def slopes(ref,ms,slots):
   if ref[k][0]!='l' or '?' not in ref[k][1]:continue
   for j,(m,slot) in enumerate(zip(ms,slots)):
    if slot[k] is not None:continue
-   # Only next to a master that draws it. Further off, and across an arc drawn next door, it put a dent in thin Ą.
+   # Only next to a master that draws it, and never across an arc drawn within two masters: the one between keeps its
+   # corner in the place of that arc, and the two pull apart. That put a dent in thin Ą.
    at=[i for i in beside[j] if seen[i][k] and size2(ms[i][slots[i][k]][2][-1]-ms[i][slots[i][k]][2][0])>=WIDE]
    if not at:continue
    p,q=(k-1)%n,(k+1)%n
@@ -173,7 +174,7 @@ def slopes(ref,ms,slots):
    i=near(j,at);S=ms[i][slots[i][k]][2];run=S[-1]-S[0];best=None
    for z,way in ((p,-1),(q,1)):
     if ref[z][0]!='l' or '?' in ref[z][1] or not seen[i][z] or not seen[j][z]:continue
-    if any(ref[(k+way*x)%n][0]=='a' and any(seen[b][(k+way*x)%n] for b in beside[j]) for x in range(1,(z-k)*way%n)):continue
+    if any(ref[(k+way*x)%n][0]=='a' and any(seen[c][(k+way*x)%n] for b in beside[j] for c in beside[b]) for x in range(1,(z-k)*way%n)):continue
     e=m[slot[z]][2];d=e[-1]-e[0];c=dot(d,run)/(size2(d)*size2(run) or 1)
     if c>.8 and size2(d)>2*size2(run) and (best is None or c>best[0]):best=(c,z,way)
    if best is None:continue
