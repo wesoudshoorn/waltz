@@ -26,13 +26,13 @@
  },
  "dist/beam/headline.js": {
   "by": "scripts/beam-headline.py",
-  "font": "a5c1994b74c46892ea260c7e273250acc1b3ce40193b03f891f3edafff37cec3",
-  "sha256": "bfdcd088d646e5478ed341a3bf0b926b9a501b23177497be5f8f194719ffef60"
+  "font": "5221a8303137bc362d1873a7b833005ab093795a0bdee94ce1e0c399c38075ff",
+  "sha256": "79f4644da27d8a7416bc7e96d64d8aa7101e8aef43eaefe8d7ec23950e50c126"
  },
  "dist/beam/profile.js": {
   "by": "scripts/beam-profile.py",
-  "font": "a5c1994b74c46892ea260c7e273250acc1b3ce40193b03f891f3edafff37cec3",
-  "sha256": "d88c095d64cfe42d9ddbe657e72ad4bd335fdf370203abe4470bd7d6249dd8e3"
+  "font": "5221a8303137bc362d1873a7b833005ab093795a0bdee94ce1e0c399c38075ff",
+  "sha256": "a3213157e1223432c378046d022a207f1982526db728755e810f29152516a41c"
  },
  "dist/pair-profiles.js": {
   "by": "development-display/pair_profiles.py",
@@ -51,47 +51,47 @@
  },
  "dist/specimen/posters/balls.svg": {
   "by": "development-display/poster_press.py",
-  "font": "a5c1994b74c46892ea260c7e273250acc1b3ce40193b03f891f3edafff37cec3",
-  "sha256": "cea0c3050a69a317be4522881e9267186ea583d60bf80d1bcb6cb56b3096f397"
+  "font": "5221a8303137bc362d1873a7b833005ab093795a0bdee94ce1e0c399c38075ff",
+  "sha256": "0c0d5ff57c1775d217d6528f2a9b5c65b2225335cad28474c65b4e12322a526c"
  },
  "dist/specimen/posters/runs.js": {
   "by": "development-display/poster_press.py",
-  "font": "a5c1994b74c46892ea260c7e273250acc1b3ce40193b03f891f3edafff37cec3",
+  "font": "5221a8303137bc362d1873a7b833005ab093795a0bdee94ce1e0c399c38075ff",
   "sha256": "e6e2bc22f6699bb57a345d85c04d98ef68518a6b97473d83ea7611d0467301c7"
  },
  "dist/specimen/posters/shift.svg": {
   "by": "development-display/poster_press.py",
-  "font": "a5c1994b74c46892ea260c7e273250acc1b3ce40193b03f891f3edafff37cec3",
-  "sha256": "455b26f3d123b68b65a34bdd103345ac8f18a8638e7eec2a6f9f53b4253980d0"
+  "font": "5221a8303137bc362d1873a7b833005ab093795a0bdee94ce1e0c399c38075ff",
+  "sha256": "8b7d268fbe245e020335d910dbf5332d436ea92542ce0121985c7a88c6fc30a3"
  },
  "dist/specimen/posters/temper.svg": {
   "by": "development-display/poster_press.py",
-  "font": "a5c1994b74c46892ea260c7e273250acc1b3ce40193b03f891f3edafff37cec3",
-  "sha256": "491245d9ff092790021ceb9328f7809b9d8b7b91e359f0a18086bcdee444a8ef"
+  "font": "5221a8303137bc362d1873a7b833005ab093795a0bdee94ce1e0c399c38075ff",
+  "sha256": "90577d70f76a6042ca01b8282a187fe15a0653ebd231e93053d07bc90421ca41"
  },
  "dist/specimen/posters/weld.svg": {
   "by": "development-display/poster_press.py",
-  "font": "a5c1994b74c46892ea260c7e273250acc1b3ce40193b03f891f3edafff37cec3",
-  "sha256": "e95a1e82480c751df18bb773239a8d3b42b54586761bafbde55eb3d66fea96f1"
+  "font": "5221a8303137bc362d1873a7b833005ab093795a0bdee94ce1e0c399c38075ff",
+  "sha256": "01f76fc241f4bbfa5313c046d30e7d638be1d2a72e195db2e387e4d3323e42a6"
  },
  "dist/specimen/thumbs/balls.webp": {
   "by": "development-display/poster_press.py",
-  "font": "a5c1994b74c46892ea260c7e273250acc1b3ce40193b03f891f3edafff37cec3",
-  "sha256": "6a52e7efd854e2722c3e29bdd2bf8778bbdaf154b91e874a702f2f4e25db2096"
+  "font": "5221a8303137bc362d1873a7b833005ab093795a0bdee94ce1e0c399c38075ff",
+  "sha256": "369fb0fb540b6c4a2cb5e57e409c9b51ff29a30dd96e9e728371641dda8e1099"
  },
  "dist/specimen/thumbs/shift.webp": {
   "by": "development-display/poster_press.py",
-  "font": "a5c1994b74c46892ea260c7e273250acc1b3ce40193b03f891f3edafff37cec3",
-  "sha256": "80663f76211761c0ec1d14bedeb26ace8bb94301e04b248ecfbe0e1d3b355300"
+  "font": "5221a8303137bc362d1873a7b833005ab093795a0bdee94ce1e0c399c38075ff",
+  "sha256": "571e36947038b8e4e9e2b06ee55253dd25e80feca4a8db4636fe7625c3edc873"
  },
  "dist/specimen/thumbs/temper.webp": {
   "by": "development-display/poster_press.py",
-  "font": "a5c1994b74c46892ea260c7e273250acc1b3ce40193b03f891f3edafff37cec3",
-  "sha256": "8039ddd73c643be765155cd37cb447bf0258824477f67a1b4a66e47129432b0f"
+  "font": "5221a8303137bc362d1873a7b833005ab093795a0bdee94ce1e0c399c38075ff",
+  "sha256": "70e66ca961722bb070a019fffc0f308eaed2c44e342f4dbe31468eabcedd7937"
  },
  "dist/specimen/thumbs/weld.webp": {
   "by": "development-display/poster_press.py",
-  "font": "a5c1994b74c46892ea260c7e273250acc1b3ce40193b03f891f3edafff37cec3",
-  "sha256": "4f26f209c60689b8b468f8e0b5cbe5edae5600156cc0f631b7338d3c4e515f59"
+  "font": "5221a8303137bc362d1873a7b833005ab093795a0bdee94ce1e0c399c38075ff",
+  "sha256": "cf9ca380b16735b1e4ac2ccb48c41c2aa3a85be666e965a129014fc7dce00e96"
  }
 }

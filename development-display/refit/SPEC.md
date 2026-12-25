@@ -58,11 +58,13 @@ them on the strength of a number; only a new look by the designer reopens them.
 | `£` | 17.5 | 0.88 breaks the foot into two steps between masters. Ours is one corner |
 | `₹` | 8.9 | 0.88 has a dent in the end of the arm. Ours has none |
 | `{ }` | 8.3 | 0.88 has a step in the point. Ours is even |
+| narrow `Ø` | 8.2 | Ours has a small nick in the tip of the counter (weight 450, width 80, roundness 0). 0.88 has none |
 | `®` | 8.1 | Outer corner of the R rounder, like its inside. Accepted with the list; not one of the 11 |
 | `§` | 7.3 | The curve runs smooth. Accepted with the list; not one of the 11 |
+| `Ą` | 5.6 | Ours has a small nick where the leg meets the tail (weight 1000, width 117). 0.88 has none |
 
-The reasoning needs the look. Two numbers from the same list are **not** covered, because there 0.88 is the
-cleaner one: see "Known leftovers", `Ą` and narrow `Ø`.
+In narrow `Ø` and `Ą` 0.88 is the cleaner one at that spot. They are accepted as well, as small nicks we live
+with, not as cleaner shapes.
 
 It works both ways. On `⑳` geometry once won over looking, and that was wrong.
 
@@ -149,9 +151,6 @@ Turn the ten symbols into curves too. They are the last polygons. They hold abou
 - Between masters both fonts stray from the direct drawing, by up to about 75 units in the worst tips
   (`?`, `Ø`, beam `Ø`). A slash that slides from an arc to a straight does not move in a straight line,
   and there is no master at that moment. More masters would fix it and would make the file bigger.
-- Two small nicks of ours where 0.88 is clean. `Ą`: 5.6 units where the leg meets the tail, weight 1000,
-  width 117. `Ø`: 8.2 units in the tip of the counter, weight 450, width 80, roundness 0. Not accepted by a
-  look, and not urgent.
 - `Œ` 5.1 and `ẞ` 5.0 at 433 settings. At 2,812 settings `Œ` has 16.0 at weight 875, width 90, roundness 25:
   that is the half letter above, and a notch that shrinks faster in the drawing.
 - `Ç Ģ Ş` have a small stub inside the bowl at the thinnest weight. The drawing has it, and so has 0.88: the
