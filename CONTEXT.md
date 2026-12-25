@@ -26,7 +26,6 @@ Written 26 December 2026. The open work is tracked as
 | `harness` | The referee: an independent check that a rebuild did not make anything worse | [`harness/SPEC.md`](https://github.com/wesoudshoorn/waltz/blob/harness/harness/SPEC.md) |
 | `wesoudshoorn/symbol-clearance` | Ten symbols redrawn. Already merged into `refit` | the `refit` SPEC, "The merge with the symbol branch" |
 | `download-builder` | The Download page and the Playground export | its README, "The fonts" |
-| `project-record` | This file and the `record/` folder. Merged into `main` on 26 December 2026; the branch can go | this file |
 | `repro-check`, `wesoudshoorn/bezier-outlines` | Earlier experiments, kept for reference | — |
 
 The two SPEC files are the working rules of the rebuild. They are written as handovers and
@@ -64,8 +63,10 @@ are kept up to date on their own branches. Read them before touching an outline.
   after 25 December a new nick counts as a fault however small it is.
 - Both lists compare with 0.88. No list exists yet for `d5a8b27`, the staged 0.90.
 - The `picture` column in the `fd0098a` list names files that are not checked in. See "Left out".
-- **A fault can be in neither list.** The nick in the counter tip of narrow `Ø` at 450/80/0 has no
-  row in either. The designer found it by eye. That is why distance never ranks; see
+- **Each list keeps one row per glyph**, at the place where that glyph differs most. A second
+  fault in the same glyph is not low in the list; it is not in the list. The nick in the
+  counter tip of narrow `Ø` at 450/80/0 has no row in either list, and the designer found it
+  by eye. So a list is where to start looking, never proof that the rest is clean. See
   [#1](https://github.com/wesoudshoorn/waltz/issues/1).
 
 ## Rulings that hold
@@ -82,7 +83,8 @@ These were made by Wes Oudshoorn, the designer. Do not reopen them on the streng
 5. **`⑭` goes back to its full height** (26 December 2026).
 6. **Order of judgement:** what people see first, then smoothness, then character. Distance
    from a reference is printed and never ranks. Judge shapes filled, in a browser, with the
-   web fonts the site serves.
+   web fonts the site serves. A fault list does not replace looking: it holds one fault per
+   glyph.
 7. **What may be claimed for 0.90:** about 40% smaller, with several faults fixed. Not "more
    accurate".
 8. **Every path that makes a font file** writes the copyright, the licence, the licence URL
@@ -189,4 +191,4 @@ close before 0.90 is published are in the milestone
 
 | | |
 |---|---|
-| [#1](https://github.com/wesoudshoorn/waltz/issues/1) | Rank findings by what people see, never by how far points moved |
+| [#1](https://github.com/wesoudshoorn/waltz/issues/1) | Method: a fault list shows one fault per glyph, and distance must never rank |
