@@ -21,8 +21,16 @@ function tagged(F,n,sweep){
 }
 const arcF=(x,y,rx,ry,s,e)=>t=>{const q=(s+(e-s)*t)*Math.PI/180;return [x+rx*Math.cos(q),y+ry*Math.sin(q)]};
 ctx.__arc=(x,y,rx,s,e,ry,n)=>tagged(arcF(x,y,rx,ry,s,e),n,Math.abs(e-s));
-ctx.__curve=(p0,p1,p2,p3,n)=>tagged(j=>{const k=1-j;return [0,1].map(z=>k*k*k*p0[z]+3*k*k*j*p1[z]+3*k*j*j*p2[z]+j*j*j*p3[z])},n,180);
-ctx.__quad=(a,b,c,n)=>tagged(t=>{const u=1-t;return [0,1].map(z=>u*u*a[z]+2*u*t*b[z]+t*t*c[z])},n,150);
+// A drawn curve is cut where it bends hardest: inside a heavy stroke that is where the edge folds. A
+// quadratic has one such place, a cubic up to two; the search windows keep the count and order fixed.
+function bent(F,n,sweep,windows){
+ const h=1e-3,k=t=>{const a=F(t-h),b=F(t),c=F(t+h),x=[(c[0]-a[0])/2/h,(c[1]-a[1])/2/h],y=[(c[0]-2*b[0]+a[0])/h/h,(c[1]-2*b[1]+a[1])/h/h];return Math.abs(x[0]*y[1]-x[1]*y[0])/(Math.hypot(...x)**3||1)};
+ const at=[0];for(const [u,v] of windows){let m=0,g=-1;for(let i=Math.ceil(n*u-.01);i<=Math.floor(n*v+.01);i++){const c=k(i/n);if(c>g*1.0001){g=c;m=i}}at.push(m)}at.push(n);
+ const id=nextId++,parts=at.slice(1).map((b,j)=>{const a=at[j];return {a,b,arc:{id:id+'abc'[j],F:t=>F((a+t*(b-a))/n),n:b-a,sweep:sweep/(windows.length+1)}}});
+ return Array.from({length:n+1},(_,i)=>{const p=F(i/n);p.tags=parts.filter(o=>i>=o.a&&i<=o.b).map(o=>({a:o.arc,i:i-o.a}));return p});
+}
+ctx.__curve=(p0,p1,p2,p3,n)=>bent(j=>{const k=1-j;return [0,1].map(z=>k*k*k*p0[z]+3*k*k*j*p1[z]+3*k*j*j*p2[z]+j*j*j*p3[z])},n,180,[[.15,.45],[.55,.85]]);
+ctx.__quad=(a,b,c,n)=>bent(t=>{const u=1-t;return [0,1].map(z=>u*u*a[z]+2*u*t*b[z]+t*t*c[z])},n,180,[[.15,.85]]);
 ctx.__map=(pts,fn)=>{const seen=new Map();return pts.map(p=>{const q=fn(p);if(p.tags)q.tags=p.tags.map(({a,i})=>{if(!seen.has(a))seen.set(a,{...a,F:t=>fn(a.F(t))});return {a:seen.get(a),i}});return q})};
 // Two arcs that meet share a sample. Give the surviving point both tags.
 ctx.__merge=(points,closed)=>{
@@ -60,9 +68,12 @@ ctx.__reg=(points,th,closed,limit)=>{
   const P=pts[(i+n-1)%n],V=pts[i],N=pts[(i+1)%n],d=unit(P,V),e=unit(V,N),long=u*4+Math.hypot(V[0]-P[0],V[1]-P[1])+Math.hypot(V[0]-N[0],V[1]-N[1]),c=d[0]*e[0]+d[1]*e[1];if(1+c>=(limit?2/limit**2:2/9))continue;
   const s=-Math.sign(d[0]*e[1]-d[1]*e[0])||1,x=u*Math.tan(Math.acos(Math.max(-1,c))/4),m=normal(P,V),k=normal(V,N),side=s>0?'+':'-';
   const A=[V[0]+s*u*m[0],V[1]+s*u*m[1]],B=[V[0]+s*u*k[0],V[1]+s*u*k[1]],A1=[A[0]+d[0]*x,A[1]+d[1]*x],B1=[B[0]-e[0]*x,B[1]-e[1]*x];
-  const before=facet(P,V),after=facet(V,N);let name=(V.raw??i)+'^';
+  // Only a straight shorter than the stroke is wide can fold; a longer one is a real corner.
+  const short=(p,q)=>Math.hypot(q[0]-p[0],q[1]-p[1])<th,before=facet(P,V)&&short(V,N),after=facet(V,N)&&short(P,V);let name=(V.raw??i)+'^';
   if(before&&!after){folded.add(i);name=!closed&&i===n-2?'e':(N.raw??i+1)+'^';lines.push({name:id+':'+(V.raw??i)+side,a:A,b:A1,reach:long})}
   if(after&&!before){folded.add((i+n-1)%n);name=!closed&&i===1?'s':(P.raw??i-1)+'^';lines.push({name:id+':'+(P.raw??i-1)+side,a:B,b:B1,reach:long})}
+  if(facet(P,V)&&!before)lines.push({name:id+':'+(V.raw??i)+'~',a:A,b:A1,reach:.3});
+  if(facet(V,N)&&!after)lines.push({name:id+':'+(V.raw??i)+'~',a:B,b:B1,reach:.3});
   lines.push({name:id+':'+name,a:A1,b:B1,reach:.3});
  }
  // Straight edges get names too: stroke, place in the stroke's own point list, side.
@@ -73,7 +84,7 @@ ctx.__reg=(points,th,closed,limit)=>{
  if(th&&!closed)for(const [e,p,q,k] of [['s',pts[0],pts[1],0],['e',pts[n-1],pts[n-2],n-2]]){if(folded.has(k))continue;const m=normal(p,q);lines.push({name:id+':'+e,a:[p[0]+u*m[0],p[1]+u*m[1]],b:[p[0]-u*m[0],p[1]-u*m[1]],reach:.5})}
  pts.forEach((p,i)=>{
   if(!p.tags)return;
-  if(!th){for(const t of p.tags)remember(p[0],p[1],{...t,s:0,u:0});return}
+  if(!th){for(const t of p.tags)t.a.dot=true;for(const t of p.tags)remember(p[0],p[1],{...t,s:0,u:0});return}
   const before=closed||i?normal(pts[(i+n-1)%n],p):null,after=closed||i<n-1?normal(p,pts[(i+1)%n]):null;
   const a=before||after,b=after||before,k=1+a[0]*b[0]+a[1]*b[1];if(k<.05)return;
   // A stroke may run along an arc backwards (C, G). The side is measured along the arc itself.
@@ -87,11 +98,12 @@ const moved=(k,dx,dy)=>({sample:t=>({...t,x:t.x*k+dx,y:t.y*k+dy,u:t.u*k,a:{...t.
  line:l=>({...l,a:[l.a[0]*k+dx,l.a[1]*k+dy],b:[l.b[0]*k+dx,l.b[1]*k+dy],reach:l.reach*k})});
 ctx.__shift=(dx,dy)=>{if(!dx&&!dy)return;const m=moved(1,dx,dy);samples.push(...samples.map(m.sample));lines.push(...lines.map(m.line))};
 // An alternate is drawn after its standard form. Forget the first drawing.
-ctx.__restart=()=>{nextId=0;strokes=0;lines=[];samples=[];indexed=-1};
+let nested=0;
+ctx.__restart=()=>{if(nested)return;nextId=0;strokes=0;lines=[];samples=[];indexed=-1};
 // Letters trimmed to the cap height get their flat ends from the trim, not from a stroke.
 ctx.__clip=w=>{for(const y of [0,100])lines.push({name:strokes+':'+(y?'foot':'head'),a:[-100,y],b:[w+100,y],reach:0,trim:true})};
-ctx.__mark=()=>[samples.length,lines.length];
-ctx.__move=([a,b],k,dx,dy)=>{const m=moved(k,dx,dy);samples=samples.slice(0,a).concat(samples.slice(a).map(m.sample));lines=lines.slice(0,b).concat(lines.slice(b).map(m.line));indexed=-1};
+ctx.__mark=()=>{nested++;return [samples.length,lines.length]};
+ctx.__move=([a,b],k,dx,dy)=>{nested--;const m=moved(k,dx,dy);samples=samples.slice(0,a).concat(samples.slice(a).map(m.sample));lines=lines.slice(0,b).concat(lines.slice(b).map(m.line));indexed=-1};
 // Clipper rounds to 0.01 and re-intersects inner edges, which slides a shallow corner by up to about 0.1.
 function lookup(x,y,tol=.15){
  index();
@@ -100,6 +112,7 @@ function lookup(x,y,tol=.15){
   const off=Math.hypot(t.x-x,t.y-y);if(off<tol)out.push({...t,off})}
  return out;
 }
+const chord=(t,step)=>samples.find(o=>o.a.id===t.a.id&&o.s===t.s&&o.i===t.i+step);
 function patch(src,pairs){for(const [a,b] of pairs){if(!src.includes(a))throw Error('patch target moved: '+a.slice(0,60));src=src.split(a).join(b)}return src}
 const patches={
  'specimen/display-forms.js':[["    return G.get(c,s,alt);\n","    __restart();vm_cache_clear();return G.get(c,s,alt);\n"]],
@@ -131,7 +144,10 @@ ctx.vm_cache_clear=()=>vm.runInNewContext('cache.clear()',ctx);
 const NOTCH=+(process.env.NOTCH||.5);
 const Disp=ctx.WWDisplay,info=ctx.cornerInfo;
 
+const span=a=>{if(a.span)return a.span;let l=0;for(let i=0;i<24;i++){const p=a.F(i/24),q=a.F((i+1)/24);l+=Math.hypot(p[0]-q[0],p[1]-q[1])}return a.span=l};
 function offsetAt(tag,t){
+ // Past its own end a curve carries on straight, as the outside of a sharp corner does.
+ if(tag.a.sweep<360&&(t<0||t>1)){const e=t<0?0:1,q=offsetAt(tag,e),l=span(tag.a)*(t-e);return {p:[q.p[0]+q.d[0]*l,q.p[1]+q.d[1]*l],d:q.d}}
  const F=tag.a.F,h=1e-4,n=normal(F(t-h),F(t+h)),p=F(t);
  return {p:[p[0]+tag.s*tag.u*n[0],p[1]+tag.s*tag.u*n[1]],d:[n[1],-n[0]]};
 }
@@ -140,7 +156,9 @@ const bend=(a,b)=>Math.abs(Math.atan2(cross(a,b),dot(a,b)))*180/Math.PI;
 // A primitive runs in the direction of the outline. A line's parameter is distance; an arc's is 0..1.
 function linePrimitive(names,a,b){const l=Math.hypot(b[0]-a[0],b[1]-a[1]),d=[(b[0]-a[0])/l,(b[1]-a[1])/l];return {line:true,names,at:t=>({p:[a[0]+d[0]*t,a[1]+d[1]*t],d}),near:p=>(p[0]-a[0])*d[0]+(p[1]-a[1])*d[1]}}
 function arcPrimitive(e,first,last){
- const f=e.dir>0?t=>t:t=>1-t,at=t=>{const q=offsetAt(e.tag,f(t));return e.dir>0?q:{p:q.p,d:[-q.d[0],-q.d[1]]}};
+ const tip=[null,null],f=e.dir>0?t=>t:t=>1-t,at=t=>{
+  if(t>1&&tip[1]||t<0&&tip[0]){const k=t>1?1:0,o=at(k),v=tip[k],x=k?v[0]-o.p[0]:o.p[0]-v[0],y=k?v[1]-o.p[1]:o.p[1]-v[1],l=Math.hypot(x,y),d=[x/l,y/l],g=(t-k)*span(e.tag.a);return {p:[o.p[0]+d[0]*g,o.p[1]+d[1]*g],d}}
+  const q=offsetAt(e.tag,f(t));return e.dir>0?q:{p:q.p,d:[-q.d[0],-q.d[1]]}};
  // Which way the offset curve really runs: past its centre an inside offset turns back.
  // Where the stroke is wider than the bend, the inside edge turns back on itself. Only the longest
  // stretch that runs forward and that the mask showed is part of the letter.
@@ -150,9 +168,11 @@ function arcPrimitive(e,first,last){
    for(let i=0;i<N;){if(ahead[i]<0){i++;continue}let k=i,sum=0;while(k<N&&ahead[k]>=0){if((k+1)/N>x&&k/N<y)sum+=ahead[k];k++}
     if(sum>best){best=sum;lo=i?i/N:-9;hi=k<N?k/N:9}i=k}}}
  let len=0;for(let i=0;i<24;i++)len+=Math.sqrt(dist2(at(i/24).p,at((i+1)/24).p));
- return {arc:e.tag.a,lo,hi,names:[e.label],first:f(first/e.tag.a.n),last:f(last/e.tag.a.n),facet:len/e.tag.a.n,len,at,near:p=>{
+ return {arc:e.tag.a,tip,lo,hi,names:[e.label],first:f(first/e.tag.a.n),last:f(last/e.tag.a.n),facet:len/e.tag.a.n,len,at,near:p=>{
   let t=0,g=1e9;for(let i=-3;i<=43;i++){if(i/40<lo||i/40>hi)continue;const q=dist2(at(i/40).p,p);if(q<g){g=q;t=i/40}}
-  let step=1/40;for(let k=0;k<26;k++){for(const c of [t-step,t+step]){if(c<lo||c>hi)continue;const q=dist2(at(c).p,p);if(q<g){g=q;t=c}}step/=1.6}return t}};
+  let step=1/40;for(let k=0;k<26;k++){for(const c of [t-step,t+step]){if(c<lo||c>hi)continue;const q=dist2(at(c).p,p);if(q<g){g=q;t=c}}step/=1.6}
+  if(e.tag.a.sweep<360)for(const [end,on] of [[0,lo<0],[1,hi>1]]){if(!on)continue;const q={p:at(end).p,d:at(end?1+1e-9:-1e-9).d},k=dot([p[0]-q.p[0],p[1]-q.p[1]],q.d)/span(e.tag.a),c=end+Math.max(-1.5,Math.min(1.5,k));if((end?k>0:k<0)&&dist2(at(c).p,p)<g){g=dist2(at(c).p,p);t=c}}
+  return t}};
 }
 function meet(X,Y,guess){
  let s=X.near(guess),t=Y.near(guess),p,q;
@@ -167,7 +187,7 @@ function meet(X,Y,guess){
 // Large full rings get 30-degree pieces: at their radius 45 degrees would be 1.5 units off.
 // A stroke can start inside a dot (comma). Where its flat end is hidden, the dot's edge is cut at
 // the point straight above it, so the masters where the end pokes out have somewhere to go.
-const headOf=a=>{if(a.sweep!==360)return null;if(a.head!==undefined)return a.head;
+const headOf=a=>{if(a.sweep!==360||!a.dot)return null;if(a.head!==undefined)return a.head;
  const p=a.F(0),q=a.F(.5),c=[(p[0]+q[0])/2,(p[1]+q[1])/2],r=Math.sqrt(dist2(p,q))/2;a.head=null;
  for(const l of lines){
   if(!/:s$/.test(l.name))continue;const id=l.name.split(':')[0],e=lines.find(o=>o.name===id+':e');if(!e||lines.some(o=>o.name===id+':1+'))continue;
@@ -181,8 +201,9 @@ function arcPoints(X,t0,t1){
  // Cut into pieces that turn equally. On a circle that is equal lengths.
  const k=pieces(X.arc),N=96,run=[0];let last=null;
  for(let i=0;i<=N;i++){const d=X.at(t0+(t1-t0)*i/N).d;if(last)run.push(run.at(-1)+Math.min(bend(last,d)*Math.PI/180,.5)+.002);last=d}
+ let turn=0;{let sign=0;for(let i=1;i<=N;i++){const c=cross(X.at(t0+(t1-t0)*(i-1)/N).d,X.at(t0+(t1-t0)*i/N).d);if(Math.abs(c)<1e-5)continue;if(sign&&Math.sign(c)!==sign&&i>N*.08&&i<N*.92){turn=i/N;break}sign=Math.sign(c)}}
  const cut=q=>{const g=q*run[N];let i=1;while(i<N&&run[i]<g)i++;return t0+(t1-t0)*(i-1+(g-run[i-1])/(run[i]-run[i-1]))/N};
- const at=Array.from({length:k+1},(_,j)=>X.at(j===0?t0:j===k?t1:cut(j/k))),out=[at[0].p];
+ const at=Array.from({length:k+1},(_,j)=>X.at(j===0?t0:j===k?t1:turn&&j===Math.floor(k/2)?t0+(t1-t0)*turn:cut(j/k))),out=[at[0].p];
  for(let j=0;j<k;j++)out.push(control(at[j],at[j+1]));
  out.push(at[k].p);return out;
 }
@@ -202,6 +223,9 @@ function edgeNames(p,q){
  // Two strokes can lie on one line. The edge belongs to the one that is really there.
  return out.some(l=>lap.get(l)>.5)?out.filter(l=>lap.get(l)>.1):out;
 }
+// Does this arc carry on smoothly from the straight before it (end 0) or into the one after it (end 1)?
+function flows(e,o,end){if(o.arc||!o.on.length)return false;const l=Math.sqrt(dist2(o.a,o.b)),q=arcPrimitive(e.arc,0,0).at(end),z=end?o.a:o.b;
+ return l>.5&&dist2(q.p,z)<.02&&bend(q.d,[(o.b[0]-o.a[0])/l,(o.b[1]-o.a[1])/l])<5}
 // The merged polygon is only a mask: which source edges are exposed, in what order.
 function structure(poly,t,opt,tips){
  const v=poly.map(q=>[q.X/100,q.Y/100]),n=v.length,tags=v.map(p=>lookup(p[0],p[1]));
@@ -214,13 +238,31 @@ function structure(poly,t,opt,tips){
   }
   return {a,b,arc:best,len:Math.sqrt(dist2(a,b))};
  });
- for(const e of list)if(!e.arc){e.on=edgeNames(e.a,e.b);if(!e.on.length&&e.len<.45)e.drop=true}
+ for(const e of list)if(!e.arc){e.on=edgeNames(e.a,e.b);if(!e.on.length&&e.len<.45)e.drop=true;if(e.len<.015)e.drop=true}
+ // The first bit of an arc is nearly in line with the straight before it. Its angle says which it is.
+ list.forEach((e,j)=>{
+  if(e.arc||!e.on.length||e.len<.2)return;const d=[e.b[0]-e.a[0],e.b[1]-e.a[1]],lean=v=>{const x=bend(v,d);return Math.min(x,180-x)},off=Math.min(...e.on.map(l=>lean([l.b[0]-l.a[0],l.b[1]-l.a[1]])));if(off<2.5)return;
+  for(const [at,far,way] of [[j,e.b,1],[(j+1)%n,e.a,-1]])for(const t of tags[at]){
+   if(t.off>.03||t.i&&t.i!==t.a.n)continue;const step=t.i?-1:1,o=chord(t,step);if(!o)continue;
+   const v=[o.x-t.x,o.y-t.y],w=[far[0]-t.x,far[1]-t.y];if(dot(v,w)<=0||lean(v)>off/3)continue;
+   e.arc={tag:t,label:t.a.id+'/'+t.s,dir:step*way,from:t.i,to:t.i};e.tail=true;return}
+ });
  // A stretch from an arc's sample to a cut lies on that arc even when no whole facet survives.
  list.forEach((e,j)=>{
   if(e.arc||e.on.length)return;
   for(const [at,far,way] of [[j,e.b,1],[(j+1)%n,e.a,-1]])for(const t of tags[at]){
    const X=arcPrimitive({tag:t,dir:1,label:''},0,0),here=t.i/t.a.n,g=X.near(far);if(Math.abs(g-here)*t.a.n>1.3||Math.abs(g-here)<1e-3||dist2(X.at(g).p,far)>.02)continue;
    e.arc={tag:t,label:t.a.id+'/'+t.s,dir:Math.sign(g-here)*way,from:t.i,to:t.i};e.tail=true;e.drop=false;return;
+  }
+ });
+ // Clipper cuts the chord, which on a tight bend is well inside the curve itself.
+ list.forEach((e,j)=>{
+  if(e.arc||e.on.length)return;
+  for(const [at,far,way] of [[j,e.b,1],[(j+1)%n,e.a,-1]])for(const t of tags[at]){
+   if(t.off>.1)continue;
+   for(const step of [1,-1]){const o=chord(t,step);if(!o)continue;const x=o.x-t.x,y=o.y-t.y,l=Math.hypot(x,y),k=((far[0]-t.x)*x+(far[1]-t.y)*y)/l;
+    if(l<.02||k<=0||k>l+.05||Math.abs((far[0]-t.x)*y-(far[1]-t.y)*x)/l>.06)continue;
+    e.arc={tag:t,label:t.a.id+'/'+t.s,dir:step*way,from:t.i,to:t.i};e.tail=true;e.drop=false;return}
   }
  });
  // The last stretch of a trimmed arc runs from a sample to the cut: it lies on the arc, not on a line.
@@ -249,7 +291,8 @@ function structure(poly,t,opt,tips){
   const X=arcPrimitive(p.arc,0,0).at(1),Y=arcPrimitive(q.arc,0,0).at(0);if(dist2(X.p,Y.p)<.25&&bend(X.d,Y.d)<12){p.b=X.p;q.a=Y.p;p.cut1=q.cut0=false;p.to=p.arc.dir>0?p.arc.tag.a.n:0;q.from=q.arc.dir>0?0:q.arc.tag.a.n;run.splice(i,1)}}
  // Two flat ends that nearly touch can leave a speck of another stroke's arc between them.
  for(let i=run.length-1;i>=0&&run.length>3;i--){const n=run.length,e=run[i],p=run[(i+n-1)%n],q=run[(i+1)%n];
-  if(!e.arc||dist2(e.a,e.b)>.04||p.arc&&q.arc&&p.arc.label===q.arc.label)continue;
+  if(e.arc&&p!==q&&p.arc&&q.arc&&p.arc.label===q.arc.label&&dist2(e.a,e.b)<.04){const big=dist2(p.a,p.b)>=dist2(q.a,q.b)?p:q,same=p.arc.dir===q.arc.dir;Object.assign(p,same?{b:q.b,to:q.to,cut1:q.cut1}:{arc:big.arc,from:big.from,to:big.to,cut0:big.cut0,cut1:big.cut1,b:q.b});p.loose.push(e.a,...q.loose);run.splice(run.indexOf(q),1);run.splice(run.indexOf(e),1);continue}
+  if(!e.arc||dist2(e.a,e.b)>.04||p.arc&&q.arc&&p.arc.label===q.arc.label||[[p,0],[q,1]].some(([o,end])=>flows(e,o,end)))continue;
   const z=[(e.a[0]+e.b[0])/2,(e.a[1]+e.b[1])/2];p.b=z;q.a=z;run.splice(i,1)}
  // Clipper's rounding can tilt part of a flat end by a degree or two. It is still that flat end.
  for(let i=run.length-1;i>=0&&run.length>3;i--){const n=run.length,e=run[i];if(e.arc||e.on.length)continue;
@@ -257,7 +300,8 @@ function structure(poly,t,opt,tips){
   if(same(q)){q.a=e.a;run.splice(i,1)}else if(same(p)){p.b=e.b;run.splice(i,1)}}
  // A short nameless edge whose neighbours meet beside it is a leftover of the offset.
  for(let i=run.length-1;i>=0&&run.length>3;i--){const n=run.length,e=run[i],p=run[(i+n-1)%n],q=run[(i+1)%n],len=Math.sqrt(dist2(e.a,e.b));
-  if(e.arc||e.on.length||len>1.6)continue;
+  // Outlines drawn point by point (the 1) carry no names and have no leftovers.
+  if(e.arc||e.on.length||len>1.6||run.every(o=>!o.arc&&!o.on.length))continue;
   const prim=o=>o.arc?arcPrimitive(o.arc,0,0):Math.sqrt(dist2(o.a,o.b))>.02?linePrimitive([],o.a,o.b):null,X=prim(p),Y=prim(q),z=[(e.a[0]+e.b[0])/2,(e.a[1]+e.b[1])/2],m=X&&Y&&meet(X,Y,z);
   if(!m||dist2(m.p,z)>Math.max(.04,len*len))continue;
   p.b=m.p;q.a=m.p;p.loose.push(e.a,e.b);run.splice(i,1)}
@@ -281,20 +325,25 @@ function structure(poly,t,opt,tips){
   if(closeX&&closeY&&dist2(endX.p,startY.p)<.12&&bend(endX.d,startY.d)<7){e.end=1;f.start=0;e.joint=null;return}
   if(closeX&&!Y.arc){const k=Y.near(endX.p),q=Y.at(k);if(dist2(q.p,endX.p)<.03&&bend(endX.d,q.d)<7){e.end=1;f.start=k;e.joint=null;return}}
   if(closeY&&!X.arc){const k=X.near(startY.p),q=X.at(k);if(dist2(q.p,startY.p)<.03&&bend(startY.d,q.d)<7){f.start=0;e.end=k;e.joint=null;return}}
-  const z=meet(X,Y,guess);
+  // A curve that ends at a sharp corner runs on straight to it. The corner is where the mask has it.
+  const past=(Z,end)=>{if(!Z.arc||Z.arc.sweep===360||!(end?Z.hi>1&&Z.last===1:Z.lo<0&&Z.first===0))return false;const o=Z.at(end),v=[guess[0]-o.p[0],guess[1]-o.p[1]];return Math.hypot(...v)>.3&&dot(v,o.d)*(end?1:-1)>.95*Math.hypot(...v)};
+  const beyond=[past(X,1),past(Y,0)];if(beyond[0])X.tip[1]=guess;if(beyond[1])Y.tip[0]=guess;
+  const z=beyond[0]&&beyond[1]?{s:X.near(guess),t:Y.near(guess),p:guess}:meet(X,Y,guess);
   if(z){e.end=z.s;f.start=z.t;e.joint={p:z.p}}else{e.end=X.near(guess);f.start=Y.near(guess);e.joint={p:guess}}
  });
  for(const e of run)if(e.X.arc?.sweep===360)while(e.end<=e.start)e.end+=1;
  // Cutter radius at each true corner. The free length is the exposed edge. On an arc 0.88 used
  // whatever part of a facet the merge left, anything from none to a whole one, so the rounding
  // jumped from master to master. Half a nominal facet is its average, and continuous.
- const room=e=>{const X=e.X;if(X.arc)return Math.max(.01,Math.min(X.facet*NOTCH,Math.abs(e.end-e.start)*X.len));return Math.max(.01,e.end-e.start)};
+ // Where a curve runs on to a sharp corner nothing cuts the last facet, so 0.88 always had all of it.
+ const room=(e,end)=>{const X=e.X;if(X.arc&&X.tip[end]){const v=X.tip[end],q=X.at(end?1-1/X.arc.n:1/X.arc.n).p;return Math.sqrt(dist2(v,q))}if(X.arc)return Math.max(.01,Math.min(X.facet*NOTCH,Math.abs(e.end-e.start)*X.len));return Math.max(.01,e.end-e.start)};
  run.forEach((e,i)=>{
-  if(!e.joint)return;const f=run[(i+1)%m],V=e.joint.p,x=e.X.at(e.end).d,y=f.X.at(f.start).d,l=room(e),q=room(f);
+  if(!e.joint)return;const f=run[(i+1)%m],V=e.joint.p,x=e.X.at(e.end).d,y=f.X.at(f.start).d,l=room(e,1),q=room(f,0);
   const c=info([[V[0]-x[0]*l,V[1]-x[1]*l],V,[V[0]+y[0]*q,V[1]+y[1]*q]],1,t,opt,tips);e.joint.c=c;e.joint.back=c.setback;
  });
  run.forEach((e,i)=>{
   if(!e.joint)return;const f=run[(i+1)%m],{p:V,c}=e.joint;
+  if(process.env.DBG)console.error(e.X.names+'',f.X.names+'','V',V+'','post',c.post+'','k',f.X.near(c.post),'lo',f.X.lo,f.X.hi,'first',f.X.first,f.X.last,'st',f.start,'tip',f.X.tip+'');
   if(c.setback<=.02){e.joint.pts=[V,V,V];return}
   const s=e.X.near(c.pre),k=f.X.near(c.post);e.joint.s=s;e.joint.k=k;
   const A=e.X.at(s),B=f.X.at(k);const q=control(A,B);e.joint.pts=[A.p,dist2(q,V)<.25*c.setback**2?q:V,B.p];
