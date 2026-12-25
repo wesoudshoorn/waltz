@@ -8,7 +8,6 @@ Run python development-display/build.py. Intermediates stay in a temporary direc
 """
 import sys, copy, json, os, subprocess, tempfile, ctypes, itertools, unicodedata
 from pathlib import Path
-from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 from spacing import compile_pairs, tail
@@ -130,15 +129,10 @@ def build_paths(key,drawings=data):
  def shape(e):return [np.ascontiguousarray(p,dtype='f8') for p in e['p'] if len(p)>=3]
  paths=list(map(shape,entries))
  perms=[np.array([ringinfo(r) for r in p]) for p in paths]
- def topology(m):return tuple(sorted(perms[m][:,0]))
- # Prevent colliding internal details in extreme currency/circled punctuation.
- # Use the closest compatible source master when topology would change.
- available=[i for i in range(len(loc)) if topology(i)==topology(0)]
- for m,(w,d,r,lift) in enumerate(loc):
-  if topology(m)==topology(0):continue
-  j=min(available,key=lambda i:((loc[i][0]-w)/6)**2+(d-loc[i][1])**2+(r-loc[i][2])**2)
-  paths[m]=paths[j];perms[m]=perms[j];entries[m]=entries[j]
-  substitutions[key].append([loc[m],loc[j]])
+ def topology(m):return tuple(sorted(int(np.sign(ring[0])) for ring in perms[m]))
+ for i,location in enumerate(loc):
+  if topology(i)!=topology(0):
+   raise ValueError(f'{key} at {location}: expected winding {topology(0)}, got {topology(i)}')
  if len(paths[0])>1:
   for i in range(1,len(paths)):
    _,indices=linear_sum_assignment(np.linalg.norm(perms[0][:,None,:]-perms[i][None,:,:],axis=2))
@@ -164,7 +158,7 @@ def root(c):return unicodedata.normalize('NFD',c)[0]
 def keyname(c,cut,v):
  return (oldmap[ord(c)] if len(c)==1 else 'OSFraction')+('.beam' if cut=='beam' else '')+('.v'+v if v!='0' else '')
 oldmap=source.getBestCmap()
-glyphs={}; specs={}; substitutions=defaultdict(list)
+glyphs={}; specs={}
 for key in data[0]:
  c,cut,v=key.rsplit('|',2)
  gname=keyname(c,cut,v); specs[gname]=(c,cut,int(v))
@@ -190,7 +184,7 @@ for suffix in ['', '.flat']:
 specs['uni0136.flat']=('Ķ','poster',1)
 # The engine draws the flat X. It joins the flat K under one suffix and feature.
 glyphs['X.flat']=glyphs.pop('X.v1');specs['X.flat']=specs.pop('X.v1')
-print('Compatible outlines ready',len(glyphs),'exceptions',dict(substitutions),flush=True)
+print('Compatible outlines ready',len(glyphs),flush=True)
 order=['.notdef','space',*glyphs]
 boxes=[g for g in source.getGlyphOrder() if g.endswith('.box') or g.startswith('box')]
 order.extend(boxes)
