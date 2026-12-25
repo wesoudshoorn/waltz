@@ -64,6 +64,8 @@ body:not(.web-ready) .machine .display,body:not(.web-ready) .display.measure{fon
 /* Three buttons, and the third grows when it shows a file size. */
 .rack>.actions{gap:.5em}
 .rack>.actions .action{padding-inline:.5em}
+.rack>.actions{flex-wrap:wrap}
+.rack .style-cost{flex-basis:100%;font-size:var(--text-xs);line-height:1.45;color:var(--grey)}
 .rack-heading{border-bottom:1px solid var(--rule)}
 .rack>.actions{border-top:1px solid var(--rule)}
 .settings{padding:0 var(--tray);flex:1 1 auto;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--grey) var(--box);scroll-padding-block:var(--gap-s)}

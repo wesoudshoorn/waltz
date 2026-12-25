@@ -14,6 +14,8 @@ if(field&&tools&&links.length){
  // site.js writes the CSS for this file and asks here what it is called.
  window.WaltzStyle={family:naming.family,fixed,file:()=>title({axes:fixed()})+'.woff2'};
  if(note)note.innerHTML='This CSS is for one small file that holds exactly this style. Get it below, place it beside your stylesheet, paste the CSS and add the class <code>waltz-work</code> to your text.';
+ // The first press costs a download of its own. The pages say so beside each button.
+ for(const cost of document.querySelectorAll('.style-cost'))cost.hidden=false;
  let made=null,busy=false;
  // The size is shown only for the file that was really made. Change a slider and it goes.
  function label(){

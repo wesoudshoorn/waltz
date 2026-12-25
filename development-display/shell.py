@@ -48,6 +48,13 @@ def characters(data):
 def measured(n):
     """986 KB, 1.62 MB. font-export.js writes sizes the same way."""
     return f'{max(1,round(n/1000))} KB' if n<999500 else f'{n/1e6:.2f} MB'
+def first_cut():
+    """What the first cut costs a visitor: all that font-worker.js fetches. Scripts and the
+    subsetter are counted as gzip packs them, the largest a browser is sent, so "up to"."""
+    worker=(root/'font-worker.js').read_text()
+    fetched=['font-worker.js','font-cut.js']+re.findall(r"'\./(vendor/[^']+)'",worker)
+    require(len(fetched)==4 and 'WaltzWork-Display.woff2' in worker,'font-worker.js no longer names its two tools and the release webfont.')
+    return sum(len(zlib.compress((root/p).read_bytes(),9)) for p in fetched)+(root/'WaltzWork-Display.woff2').stat().st_size
 def download(s):
     """Fill the Download page from the files: nothing on it is typed in."""
     font=(root/'WaltzWork-Display.ttf').read_bytes();drawn=characters(font)
@@ -56,13 +63,7 @@ def download(s):
     latin=set()
     for part in declared.split(','):
         ends=[int(x,16) for x in part.strip()[2:].split('-')];latin.update(range(ends[0],ends[-1]+1))
-    # What the first cut costs a visitor: all that font-worker.js fetches. Scripts and the
-    # subsetter are counted as gzip packs them, the largest a browser is sent, so "up to".
-    worker=(root/'font-worker.js').read_text()
-    fetched=['font-worker.js','font-cut.js']+re.findall(r"'\./(vendor/[^']+)'",worker)
-    require(len(fetched)==4 and 'WaltzWork-Display.woff2' in worker,'font-worker.js no longer names its two tools and the release webfont.')
-    first=sum(len(zlib.compress((root/p).read_bytes(),9)) for p in fetched)+(root/'WaltzWork-Display.woff2').stat().st_size
-    facts={'tools':measured(first),'version':version,'characters':str(len(drawn)),'axes':str(struct.unpack('>H',table(font,b'fvar')[8:10])[0]),'zip':measured((root/(archive+'.zip')).stat().st_size)}
+    facts={'tools':measured(first_cut()),'version':version,'characters':str(len(drawn)),'axes':str(struct.unpack('>H',table(font,b'fvar')[8:10])[0]),'zip':measured((root/(archive+'.zip')).stat().st_size)}
     def value(m):
         key=m.group(1)
         return f'<data value="{key}">{facts[key] if key in facts else measured((root/key).stat().st_size)}</data>'
@@ -148,7 +149,7 @@ def shared(file):
  <h2>Go deeper</h2>
  <nav class="directory" aria-label="Explore Waltz Work">{rows}</nav>
  <a class="sign" href="#top"><img src="{base}signature.svg" alt="Waltz Work · Back to top" width="750" height="102" loading="lazy"></a>
- <div class="foot"><span>Waltz Work Display · v{version}</span><a class="text-link" href="{base}WaltzWork-Display.woff2?v={stamp}" download>Webfont · {web_kb} KB</a><a class="text-link" href="{base}WaltzWork-Display.ttf?v={stamp}" download="{archive}.ttf">Variable TTF · {ttf_mb:.2f} MB</a>{'' if file=='download.html' else f'<a class="text-link" href="{base}download.html">Smaller files</a>'}</div>
+ <div class="foot"><span>Waltz Work Display · v{version}</span><a class="text-link" href="{base}WaltzWork-Display.woff2?v={stamp}" download>Webfont · {web_kb} KB</a><a class="text-link" href="{base}WaltzWork-Display.ttf?v={stamp}" download="{archive}.ttf">Variable TTF · {ttf_mb:.2f} MB</a>{'' if file=='download.html' else f'<a class="text-link" href="{base}download.html">Custom download</a>'}</div>
 </footer>'''
     for tag,template in [('header',shell),('footer',foot)]:
         if file=='studio.html' and tag=='footer':continue
@@ -183,6 +184,8 @@ def shared(file):
             label=f'<a href="{link}">{t}</a>' if home_gallery else f'<span>{t}</span>'
             pictures.append(f'''<figure id="{key}"><div class="strip-window" role="region" aria-label="{t}"><a class="strip-photo" href="{link}" title="{t}" style="{attr}"><img loading="lazy" decoding="async" src="{m['src']}" style="{pos}" alt="{t}"><img class="overlay" style="{line}" src="{m['overlay']}" loading="lazy" alt=""></a></div><figcaption>{label}{note}</figcaption></figure>''')
         s=re.sub(r'<div class="photo-grid" id="photos">.*?<!-- photos --></div>',lambda _: '<div class="photo-grid" id="photos">\n'+'\n'.join(pictures)+'\n  <!-- photos --></div>',s,flags=re.S)
+    # The Download page and the Playground both say what the first cut costs.
+    s=re.sub(r'<data value="tools">[^<]*</data>',lambda _:f'<data value="tools">{measured(first_cut())}</data>',s)
     if file=='download.html':s=download(s)
     s=re.sub(r'<main(?: data-layout="[^"]+")?(?=[ >])',f'<main data-layout="{pages[file]}"',s,count=1)
     s=addressed(s,file)

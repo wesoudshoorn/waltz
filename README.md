@@ -442,8 +442,10 @@ as one static file. Both make the file in the visitor's browser; there is no ser
   a worker (`font-worker.js`), which fetches the cutter (221 KB over the wire), the packer
   (362 KB) and the release webfont it cuts from (986 KB). The sample line draws in the
   page's small UI face until then, which is the same design at its default style.
-  The page says what that first choice costs. `shell.py` adds the figure up from the files
-  the worker fetches, with scripts counted as gzip packs them, so it reads "up to".
+  The page says what that first choice costs, and so does the Playground beside "This
+  style". `shell.py` adds the figure up from the files the worker fetches, with scripts
+  counted as gzip packs them, so it reads "up to". Every other page's footer links here as
+  "Custom download".
 - **The whole font is never rebuilt in the browser.** Untouched, the button is the release
   file. So is Basic Latin with every axis, which the release already has. The worker
   refuses to make either.
