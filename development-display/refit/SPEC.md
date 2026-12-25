@@ -9,6 +9,11 @@ Wes: *"make the typeface smaller simpler cleaner without changing the core of th
 Smaller and cleaner have to be earned. Changing the core is forbidden. If they conflict, the core wins.
 Anything a reader would notice is shown (16, 24 and about 120 px, old beside new) before it lands.
 
+## Plan mode
+
+Plan mode can switch itself on in the middle of this task. Expect it. The coordinator has given standing
+approval for the queue and does not want a plan for each step.
+
 ## What is ours
 
 - Branch `refit` only. Never commit to `main`, never touch other branches. Rebase if `main` moves.
@@ -26,6 +31,8 @@ Anything a reader would notice is shown (16, 24 and about 120 px, old beside new
   fixed places, so the pieces mean the same thing at every weight.
 - 96 masters: weight 400 100 200 600 800 900 950 1000, width 100 80 125, RNDS 50 0 60, and XBAR 100
   at RNDS 50. Same contours, same points, same order in all of them.
+- Two pieces meet halfway between their handles, so a drawn curve with a long and a short piece is cut
+  where both handles are equally long. A bend back of less than 5 degrees does not count as an S.
 - Masters are matched by the **name** of each edge. An edge that is hidden at one master keeps its
   place with no length. A contour with no common order stops the build. No donor master, no quiet
   replacement by a polygon.
@@ -98,4 +105,5 @@ weight changes.
 - Between masters both fonts stray from the direct drawing, by up to about 75 units in the worst tips
   (`?`, `Ø`, beam `Ø`). A slash that slides from an arc to a straight does not move in a straight line,
   and there is no master at that moment. More masters would fix it and would make the file bigger.
-- `₹` has a slit without width where two bars touch, at the heaviest wide masters. It does not show.
+- At the masters a few symbols still round a corner 6 to 10 units differently from the drawing
+  (`№ ₹ ₴ ®`, less in `& § ∞ ₺`).

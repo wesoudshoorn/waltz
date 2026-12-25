@@ -24,12 +24,12 @@ Status, 25 December 2026, full build, same font otherwise:
 | | 0.89 | curves |
 |---|---|---|
 | Points | 48,354 | 26,966 |
-| WOFF2 | 986,416 | 586,940 |
-| Latin WOFF2 | 436,676 | 235,200 |
-| Interface WOFF2 | 60,136 | 33,188 |
-| TTF | 4,762,472 | 2,756,040 |
+| WOFF2 | 986,416 | 589,896 |
+| Latin WOFF2 | 436,676 | 236,116 |
+| Interface WOFF2 | 60,136 | 33,060 |
+| TTF | 4,762,472 | 2,775,592 |
 
 Ten symbols are still polygons (`SPECIAL` in `outline.py`, separate work) and hold about 4,300 of the
 points. Inferred movements (IUP) make the WOFF2 larger, so they stay off.
 
-Kerning: 15,483 of 16,065 values unchanged, 564 move by 1 and 18 by 2 (1400 units per em).
+Kerning: 15,487 of 16,065 values unchanged, 560 move by 1 and 18 by 2 (1400 units per em).
