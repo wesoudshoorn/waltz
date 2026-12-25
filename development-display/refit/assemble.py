@@ -38,6 +38,7 @@ names={keyname(*k.rsplit('|',2)):k for k in data[0]}
 jobs=[(n,k,0) for n,k in names.items() if n in glyf.glyphs and glyf[n].numberOfContours>0 and not n.startswith(('K','uni0136')) or n.startswith('K.beam') and glyf[n].numberOfContours>0]
 seen=set()
 for n,k in names.items():
+ if n not in glyf.glyphs:print("not in this font",n);continue
  g=glyf[n]
  if not g.isComposite() or len(g.components)!=2 or not g.components[1].glyphName.startswith('part'):continue
  part=g.components[1].glyphName
@@ -46,8 +47,8 @@ for n,k in names.items():
  seen.add(part);b=g.components[0].glyphName;count=glyf[b].numberOfContours
  if count<0:count=sum(glyf[c.glyphName].numberOfContours for c in glyf[b].components)
  jobs.append((part,k,count))
-from outline import *
 import outline;outline.loc[:]=loc
+from outline import *
 stats=collections.Counter()
 def norm(w,d,r,l):
  out={'wght':(w-400)/(300 if w<400 else 600),'wdth':(d-100)/(20 if d<100 else 25),'RNDS':(r-50)/(50 if r<50 else 10),'XBAR':l/100}
