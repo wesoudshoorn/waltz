@@ -107,31 +107,25 @@ at that setting. The published font is not the truth.
 Identical topology at 96 masters. Same bytes on Linux and macOS, Intel and ARM (`build.sha256`).
 Kerning, features, alternates, frames, ligatures, mono, widths, names, licence text, `fsType` 0.
 
-## The merge with the symbol branch
+## The merge with the symbol branch: done, 25 December 2026
 
-Wes said yes to the clean shapes on 25 December 2026. `build.py` and `build.sha256` conflict, and they already do
-between `main` and `wesoudshoorn/symbol-clearance` without this branch.
+Both sides of `build.py` were kept and everything was built fresh. At all 96 masters the 20 forms of the ten
+symbols match the symbol branch and the other 953 glyphs match this one. If the symbol branch changes again
+(`⑭` is being looked at), merge its source and repeat every step below. Never carry its built files over.
 
-1. In `build.py` keep both sides: the flat X lines from `main`, and the symbol branch's changed
-   `print('Compatible outlines ready'...)` line. The curve step after the loop stays as it is.
-2. Build everything **fresh**, in a new `WW_WORK` folder. No finished symbol files are carried over.
-3. Record the hash of that new font in `build.sha256`. Neither branch's old hash is right.
-4. Check at all 96 masters: the ten symbols match a fresh build of the symbol branch, all other glyphs
-   match this branch. A trial on 25 December 2026 gave 20 and 953 glyphs, no differences.
+## The release: staged as 0.90, not published
 
-Then, in this order: the two `check-pairs.cjs` numbers below, then the release.
+The font, webfonts, ZIP, kerning tables, page shell and README are 0.90. It is the checked merge: only the
+version in the `head` and `name` tables differs. The web font is 589,476 bytes, 40.2% below 0.89.
+`check-pairs.cjs` now pins FO at 111 and OV at 142; the curves moved both by one unit.
 
-The last trial merge came to 590,196 bytes, 40.2% below 0.89, against 586,512 for this branch alone.
-The better clearances in the ten symbols cost those 3.7 KB.
-Quote the merged number at the release, measured again on the real build.
+Any change to an outline after this means: `build.py` in a new `WW_WORK` folder, `ui-font.py`, `web-release.py`,
+`catalogue_data.py`, `pair_profiles.py`, `k-web.py`, `shell.py`, the new hash in `build.sha256`, a push, and the
+posters and beam files from the CI artifact. The version stays 0.90 until it is published.
 
-## At the release
-
-- Run every step of the "Build the release files" job, then `shell.py`.
-- `check-pairs.cjs` pins two numbers that the curves move by one unit: FO 112 to 111, OV 143 to 142.
-  Change them together with `dist/spacing-data.js`, not before.
-- Until then "Same glyphs as the release" and "The committed files are the ones this build makes" fail
-  on this branch. That is correct; do not loosen them.
+Publishing is `release.py publish`, a merge into `main` and a deploy. It waits for the referee and for the
+ARM Mac in CI. Until `published.sha256` lists 0.90, `scripts/check.py` and "Same glyphs as the release" may
+fail on this branch. That is correct; do not loosen them.
 
 ## Why the 238-point O was not an afternoon's job
 
@@ -145,9 +139,9 @@ weight changes.
 About 40% smaller, with several faults fixed. Not "more accurate". Not "same fidelity" either while the
 referee still lists visible faults: a median hides a single bad spot.
 
-## Next step after the merge
+## Next step after the release
 
-Turn the ten symbols into curves too. They are the last polygons. After the merge they hold about 3,400 of the
+Turn the ten symbols into curves too. They are the last polygons. They hold about 3,400 of the
 26,530 points, which is the largest saving left. The saving itself is not measured yet.
 
 ## Known leftovers

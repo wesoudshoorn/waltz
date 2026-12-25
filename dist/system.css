@@ -1,5 +1,5 @@
 /* Waltz Work. The only UI faces, palette, type scale, spacing and shared controls. */
-@font-face{font-family:Work;src:url(WaltzWork-UI.woff2?v=089) format("woff2");font-weight:100 1000;font-display:swap}
+@font-face{font-family:Work;src:url(WaltzWork-UI.woff2?v=090) format("woff2");font-weight:100 1000;font-display:swap}
 /* The display face arrives in two files under one name. Pages set it in basic Latin, so
    they fetch a cut with those characters only: all six axes and every feature, at less
    than half the size. Any other character comes from the full webfont, which a browser
@@ -9,11 +9,11 @@
    control characters: the font draws none, and Safari and Firefox fetch a file for a
    line break if a range claims it. web-release.py builds the cut and checks the first
    range against it. */
-@font-face{font-family:"Waltz Work";src:url(WaltzWork-Display-Latin.woff2?v=089) format("woff2");font-weight:100 1000;font-stretch:80% 125%;font-display:swap;unicode-range:U+20-7E,U+A0,U+B7,U+D7,U+2013-2014,U+2018-2019,U+201C-201D,U+2026}
-@font-face{font-family:"Waltz Work";src:url(WaltzWork-Display.woff2?v=089) format("woff2");font-weight:100 1000;font-stretch:80% 125%;font-display:swap;unicode-range:U+A1-B6,U+B8-D6,U+D8-2012,U+2015-2017,U+201A-201B,U+201E-2025,U+2027-10FFFF}
+@font-face{font-family:"Waltz Work";src:url(WaltzWork-Display-Latin.woff2?v=090) format("woff2");font-weight:100 1000;font-stretch:80% 125%;font-display:swap;unicode-range:U+20-7E,U+A0,U+B7,U+D7,U+2013-2014,U+2018-2019,U+201C-201D,U+2026}
+@font-face{font-family:"Waltz Work";src:url(WaltzWork-Display.woff2?v=090) format("woff2");font-weight:100 1000;font-stretch:80% 125%;font-display:swap;unicode-range:U+A1-B6,U+B8-D6,U+D8-2012,U+2015-2017,U+201A-201B,U+201E-2025,U+2027-10FFFF}
 /* The whole font in one piece. Kerning stops where two files meet, so pages and text
    that go beyond basic Latin are set from this one instead. */
-@font-face{font-family:"Waltz Work Complete";src:url(WaltzWork-Display.woff2?v=089) format("woff2");font-weight:100 1000;font-stretch:80% 125%;font-display:swap}
+@font-face{font-family:"Waltz Work Complete";src:url(WaltzWork-Display.woff2?v=090) format("woff2");font-weight:100 1000;font-stretch:80% 125%;font-display:swap}
 :root{
  --ink:#141513;--paper:#f6f5ef;--stock:#eae8df;--hot:#ff602a;--grey:#bdbfb7;--box:#272825;
  --face:Work,sans-serif;--display-face:"Waltz Work",Work,sans-serif;--code-face:ui-monospace,monospace;

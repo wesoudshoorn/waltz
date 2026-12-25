@@ -2,7 +2,7 @@
 
 A display typeface of capitals, drawn from the lettering that steel mills pressed
 into their beams and rails — letters cut in reverse, by hand, into a hardened
-finishing roll. It ships as **Display 0.89** with six variable axes: weight,
+finishing roll. It ships as **Display 0.90** with six variable axes: weight,
 width, roundness, hand setting, crossbar height and slant.
 
 This repository holds the finished typeface, the website that presents it, the
@@ -70,8 +70,8 @@ site versions its own assets:
 - **A font under its plain name is kept for a day.** `WaltzWork-Display.woff2`
   always holds the newest release, so a longer cache would leave another site
   that links it on the old file. The site's own pages add a version query
-  (`?v=089`) so a release reaches them at once.
-- **Release archives and the fonts under `/release/0.89/` (and every earlier
+  (`?v=090`) so a release reaches them at once.
+- **Release archives and the fonts under `/release/0.90/` (and every earlier
   release folder) are immutable for a year.** The version is in the address and the file never changes.
 - **Fonts also send `Access-Control-Allow-Origin: *`**, so the webfonts can be
   used from a subdomain or an external demo page. A cross-origin font request
@@ -91,12 +91,12 @@ All font binaries live in `dist/`, so the site can serve them directly.
 
 | File | What it is |
 | --- | --- |
-| `WaltzWork-Display.woff2` · `.woff` | The shipped 0.89 webfont, six axes |
+| `WaltzWork-Display.woff2` · `.woff` | The shipped 0.90 webfont, six axes |
 | `WaltzWork-Display-Latin.woff2` | The same font cut to basic Latin (105 characters, all six axes, every feature). The site loads this first; the full webfont arrives only for other characters |
 | `WaltzWork-Display.ttf` | The same face, installable |
-| `WaltzWork-Display-0.89.zip` | What the download button hands out — the TTF above and `OFL.txt` |
-| `release/0.89/WaltzWork-Display.woff2` · `release/0.89/WaltzWork-Display-Latin.woff2` | The two webfonts again, at an address that names the release. Never changed, never removed. `release/0.88/` holds the same two files for 0.88 |
-| `WaltzWork-Display-0.81 … 0.88.zip` | Earlier releases, deliberately kept reachable |
+| `WaltzWork-Display-0.90.zip` | What the download button hands out — the TTF above and `OFL.txt` |
+| `release/0.90/WaltzWork-Display.woff2` · `release/0.90/WaltzWork-Display-Latin.woff2` | The two webfonts again, at an address that names the release. Never changed, never removed. `release/0.88/` and `release/0.89/` hold the same two files for those releases |
+| `WaltzWork-Display-0.81 … 0.89.zip` | Earlier releases, deliberately kept reachable |
 | `WaltzWork-UI.woff2` · `.woff` | The site's own interface face |
 | `WaltzWork-VF.ttf` · `WaltzWork-0.6-VF.ttf` | The 0.6 release (identical files) |
 | `WaltzWork-0.7-VF.ttf` · `WaltzWork-0.71-VF.ttf` | Four-axis development prototypes |
@@ -111,7 +111,7 @@ Each webfont has two addresses. Pick one on purpose.
 
 | Address | What you get | Cached |
 | --- | --- | --- |
-| `/release/0.89/WaltzWork-Display.woff2` | Exactly release 0.89, forever | One year, immutable |
+| `/release/0.90/WaltzWork-Display.woff2` | Exactly release 0.90, forever | One year, immutable |
 | `/WaltzWork-Display.woff2` | Whatever the newest release is | One day |
 
 - **The versioned address never breaks and never changes under you.** It also
@@ -249,7 +249,7 @@ Two things are deliberately left out, both regenerable:
   change lands at 38.40 seconds. The master includes chapters; the English
   captions are `dist/motion/film/film.vtt`.
 - `/playground.html` lets a visitor copy the selected CSS. Everyone downloads the
-  same 0.89 ZIP. Earlier proofs and versioned releases stay directly accessible.
+  same 0.90 ZIP. Earlier proofs and versioned releases stay directly accessible.
 - The scroll illustration uses projected SVG geometry. In `dist/beam/`,
   `profile.js` holds the section and inscription, `sequence.js` composes the
   frames and `scroll.js` ties them to the page. To refresh the outlines after a
@@ -260,6 +260,23 @@ Two things are deliberately left out, both regenerable:
 - The public address is one value: `site` at the top of `development-display/shell.py`.
   Every canonical link, `og:url` and link-preview image address is written from it. To
   move the site to another domain, change that line and run `shell.py`.
+
+### Display 0.90
+
+The font is about 40% smaller, with several faults fixed. The full webfont went
+from 986 KB to 589 KB and the Latin cut from 437 KB to 239 KB. Every letter with a
+bend is now drawn with true curves. Before, each arc was a row of short straight
+lines; the O had 238 points and now has 40. Only the ten symbols named below are
+still drawn the old way. How it works is in
+[`development-display/refit/`](development-display/refit/README.md).
+
+Some shapes are cleaner by choice. The small ledges in `{ } £ ₹ ẞ Ø` are gone and
+the J is redrawn. The ten symbols `⑳ O/S ⑫ ⑮ ⑰ ⋮ $ % ⑭ ⅔` have more room inside
+at the heaviest and narrowest settings. At width 80, O/S, ⑳, ⑫, ⑮ and ⑰ are up to
+220 units narrower at some weights, so a line that uses them can set shorter there.
+
+No kerning rule changed. The values are measured from the outlines, so 560 of the 16,065
+values moved by one unit and 18 by two.
 
 ### Display 0.89
 
@@ -365,11 +382,9 @@ it when updating the download.
 - **Merging a branch that changes outlines means a fresh build.** Do not carry
   a branch's built fonts, `build.sha256` or generated files across a merge.
   Merge the source, then run the release steps below on the merged tree, so
-  every guard in `build.py` runs on the combined result. This matters first
-  for `wesoudshoorn/symbol-clearance` (the ten special symbols and the 21
-  circled numbers): its winding guard only takes effect when the font is
-  built, so artefacts made before the merge would skip it. The same holds
-  when `refit` lands.
+  every guard in `build.py` runs on the combined result. The
+  winding guard only takes effect when the font is built, so artefacts made
+  before the merge would skip it.
 - **A release, in order.** Set `revision` and the date in `build.py`. Run
   `build.py`, `ui-font.py`, `web-release.py`, `catalogue_data.py`,
   `pair_profiles.py` and `k-web.py`, then `shell.py`. Put the new checksum in

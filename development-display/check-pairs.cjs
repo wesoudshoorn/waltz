@@ -10,8 +10,8 @@ for(const [k,n] of Object.entries(expected))assert.equal(data.pairs[k].kern,n,k)
 assert.equal(data.pairs.LT.old,-75);
 assert.equal(data.pairs.ST.old,0);
 assert.equal(data.pairs.HH.air,114);
-assert.equal(data.pairs.FO.min,112);
-assert.equal(data.pairs.OV.min,143);
+assert.equal(data.pairs.FO.min,111);
+assert.equal(data.pairs.OV.min,142);
 assert.equal(spacing.lookup('L','T',100),-293);
 assert.equal(spacing.lookup('K','I',900,80),-45);
 assert.equal(spacing.lookup('L','N'),-30);

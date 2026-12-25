@@ -40,7 +40,7 @@ assert align.exact(),'align.c: doubles are not rounded the IEEE 754 way here, so
 warp=align.warp
 # The version is written here and nowhere else. The site, the download name and the
 # ?v= tag on every font address read it back from the built font (release.py).
-revision='0.890'
+revision='0.900'
 # The build date, fixed so the same source gives the same file byte for byte on any
 # machine, with no setting to remember. Move it along with the version.
 import calendar
