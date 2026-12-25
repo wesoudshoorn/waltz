@@ -93,6 +93,12 @@ JSON, from `harness/`:
 - Decide each hit by eye: **real** (the new side has a break the old side lacks), or
   **cleanup** (the old side had the ledge and the new corner is clean).
 
+**What it over-reports.** It looks for the release's flaw only within 22 units. A flaw that
+**moved** reads as new. 0.89's thin `Ç Ş Ģ Ļ` have a bump above the cedilla that slides right as
+weight rises; 0.90 keeps it over the stem. It came out as the worst new fault in the font and is
+not new at all. Before reporting a hit, **zoom out to three times the area** and look for the same
+break nearby in the release.
+
 **What it misses.**
 - Anything within 1 unit of the release outline, or under 14 degrees sharper. So it cannot
   prove "no nick of any size"; very fine ones need a large view.
@@ -209,8 +215,15 @@ wherever the candidate is nearer the drawing.
   `dist/`). Production is 0.89.
 - With the builder: waist pinch on `8`/`3`; `⑭`; beam `Ø` (955/115/20) and `Ą`/beam `Ą` (1000/118)
   worse in `fd0098a` than in `536477e`.
-- Next: whole-font `jags` on `d5a8b27` judged by eye, then inspect the builder's next push and
-  confirm those three, with nothing else moved.
+- Whole-font `jags` on `d5a8b27` is done: 478 places, 224 judged by eye
+  (`harness/verdicts/jags-d5a8b27.json`, numbered as in `jags.csv`). 237 "new point" hits on
+  redrawn symbols and 17 mono repeats were not looked at.
+- New in 0.90, clean in 0.89: bumps in the `Ø` counter tips (500/80, 300/90), a flat step where
+  the slash crosses in thin wide `Ø Ǿ`, a dip in the beam `Ø` crossbar, a nib on the tail of
+  heavy `Ą`, and a few tiny ones (`& 6 9 $`).
+- Rough in both but differently (`§ £` comma `% ₴`): recommended to the builder, not decided.
+- In the live font, not a rebuild defect: the cedilla bump above, weight 100-175.
+- Next: inspect the builder's next push; confirm the items above and that nothing else moved.
 - Not eye-reviewed: the `inspect` run on `fd0098a`, and no `inspect` run exists for `d5a8b27`.
 
 ## Ground rules
