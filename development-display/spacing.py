@@ -103,7 +103,7 @@ def optical(f,w,d,r):
    frac,limit,minimum=(.36,80*d/100,113) if pair=='RY' else (.24,30,82)
    v=-round(max(0,min(space-minimum,space*frac,limit)))
   # B and D close on V and Y as O does; the bowl is the same curve.
-  elif pair in ['OV','VO','BV','DV','BY','DY']:v=tighten(a,b,.32,74,84)
+  elif pair in ['OV','VO','BV','DV','BY','DY','OY','YO']:v=tighten(a,b,.32,74,84)
   # A bowl under the arm of T, or a round letter under the arms of F.
   elif pair in ['OT','TO','BT','DT','PT','RT','FO','FC','FG']:v=tighten(a,b,.33,75,83)
   elif pair=='FS':v=tighten(a,b,.30,60,86)
