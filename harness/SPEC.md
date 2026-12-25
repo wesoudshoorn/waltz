@@ -234,22 +234,31 @@ wherever the candidate is nearer the drawing.
 
 ## State on 26 December 2026
 
-- 0.90 is staged, not released. Preview: https://font-090-waltz-work.w-oudshoorn.workers.dev
-  (a Cloudflare preview version of `refit` `d5a8b27`; four font files checked byte-identical to
-  `dist/`). Production is 0.89.
-- With the builder: waist pinch on `8`/`3`; `⑭`; the nib on the tail of `Ą`/beam `Ą`, created in
-  `fd0098a` (measured on both builds: none at `536477e`; 6.4 units at 1000/117 after).
-- **Withdrawn:** beam `Ø` (955/115/20) as "worse". It is cleaner. Nothing to fix there.
-- Whole-font `jags` on `d5a8b27` is done: 478 places, 224 judged by eye
-  (`harness/verdicts/jags-d5a8b27.json`, numbered as in `jags.csv`). 237 "new point" hits on
-  redrawn symbols and 17 mono repeats were not looked at.
-- New in 0.90, clean in 0.89: bumps in the `Ø` counter tips (500/80, 300/90), a flat step where
-  the slash crosses in thin wide `Ø Ǿ`, a dip in the beam `Ø` crossbar, a nib on the tail of
-  heavy `Ą`, and a few tiny ones (`& 6 9 $`).
-- Rough in both but differently (`§ £` comma `% ₴`): recommended to the builder, not decided.
-- In the live font, not a rebuild defect: the cedilla bump above, weight 100-175.
-- Next: inspect the builder's next push; confirm the items above and that nothing else moved.
-- Not eye-reviewed: the `inspect` run on `fd0098a`, and no `inspect` run exists for `d5a8b27`.
+- 0.90 is staged, not released. Production is 0.89. Staged preview: `refit` `d5a8b27`.
+- `refit` `7c3cd5f` inspected (font sha256 `bac738a9...`). Confirmed: `Ø` / beam `Ø` nicks 699 / 486
+  settings -> 0; `Ǿ` 639 -> 3; `8` `3` waist; `&` at 975/125/0; heavy `Ą` nib; `Ǿ` flat step;
+  `⑭` 460 tall.
+- **New in `7c3cd5f`, sent to the builder** (weight/width/roundness, XBAR):
+  a crack through the tail of `Ą.v2` and beam `Ą.v1` (100-140/80-85, XBAR -100..-50);
+  a tail nib on `Ą` (450-475/80); hard corners in `Ø` family at roundness 10-25;
+  a bigger `&` nib (800/125); tiny `Ǿ` nick (325/80/40); blunter thin crotches in
+  `B 6 9 Œ @ R Q`; the flat above the `Ç Ģ` cedilla slopes (900/80).
+- **The builder's "new points are real corners 0.89 flattened" is not so**: at the `Ø` crossings the
+  drawing and 0.89 are round; both rebuilds are about 25 degrees tighter, also at 750/100/50.
+- Unchanged, going to Wes: the `6` `9` wave.
+- `⑫ ⑭ ⑮ ⑰`: `013218b` (source only, not built) stops their digits growing before 950. Redrawn
+  here: 460 tall, 14.7-16.2 units from the ring. Full size with growth does not fit at 1000/80.
+  Expect them in the next build; the declared file already covers the region.
+- Older: whole-font `jags` eye verdicts for `d5a8b27` are in `harness/verdicts/jags-d5a8b27.json`.
+  Not eye-reviewed: the `inspect` run on `fd0098a`; no `inspect` run since.
+- In the live font, not a rebuild defect: the cedilla bump at weight 100-175.
+
+### Comparing two builds: what `jags` alone misses
+
+- A new fault within 40 units of an older one hides, because each place is listed once. Compare
+  setting by setting.
+- Joins that got blunter never show. Measure how far each changed glyph moved, and look.
+- Its samples are thin at the extremes of XBAR. The `Ą` crack needed a grid with XBAR -100..100.
 
 ## Ground rules
 
