@@ -61,6 +61,19 @@ function check(c,w,d,r=50,lift=0){
     }
     assert.ok(Number.isFinite(gap)&&gap>0,label+' touching ring');
   }else assert.ok(Number.isFinite(gap)&&gap>=.50,label+' gap '+gap);
+  // The previous narrow drawings were disjoint in geometry but read as
+  // touching. Check the two high-weight ring gaps and both slash gaps.
+  if(d===80 && c==='⑳' && w>=950){
+    const [,ring,two,zero]=ctx.inputs;
+    assert.ok(Math.min(distance(two,ring),distance(ring,two))>1,label+' foot of 2');
+    assert.ok(Math.min(distance(zero,ring),distance(ring,zero))>2,label+' right edge of 0');
+  }
+  if(d===80 && c==='O/S'){
+    const [o,,s,slash]=ctx.inputs;
+    for(const letter of [o,s]){
+      assert.ok(Math.min(distance(letter,slash),distance(slash,letter))>4,label+' slash');
+    }
+  }
   minima[c]=Math.min(minima[c]??Infinity,gap);
 }
 for(const [r,lift] of [[50,0],[0,0],[60,0],[50,100]]){
@@ -74,3 +87,19 @@ for(const w of [300,500,700,825,847,850,875,925,975]){
   for(const c of Object.keys(expected))check(c,w,80);
 }
 console.log('Narrow preview checks passed');
+
+// Both edges of the ellipse extend beyond the digits' vertical band.
+// Check the drawn contours, including the live preview at the ring cap.
+for(const w of [100,200,400,600,800,825,847,850,875,900,950,1000]){
+  for(const d of [80,100,125]){
+    let reference;
+    for(const c of '⓪①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳'){
+      const {contours}=ctx.WWDisplay.glyph(c,w,d);
+      const ring=contours.filter(p=>p.some(([,y])=>y<20));
+      assert.equal(ring.length,2,[c,w,d].join(' '));
+      reference??=ring;
+      assert.deepEqual(ring,reference,[c,w,d].join(' '));
+    }
+  }
+}
+console.log('Shared numeral rings passed');

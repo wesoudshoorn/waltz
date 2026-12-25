@@ -240,7 +240,7 @@ function punctuationGlyph(c,o,alt=0,f=1){
    let ring=Math.min(sh*.7,11);
    // The cap kicks in near 847. Match the font between masters so
    // the live preview never pinches the digits at that breakpoint.
-   if('⑳⑫⑮⑰⑭'.includes(c)&&t>15&&t<19){
+   if(/^\d+$/.test(text)&&t>15&&t<19){
      const start=15*.93*.7;
      ring+=narrow*(start+(11-start)*(t-15)/4-ring);
    }
@@ -250,8 +250,8 @@ function punctuationGlyph(c,o,alt=0,f=1){
    if(c==='⑳'){
      // Keep the full digit height and horizontal strokes of the family.
      // Condense both digits and their gap together inside the native ring.
-     pair=adjust([1,1,.970,.910,.865,.860,.820]);
-     dx=adjust([0,1.8,2.3,2.4,2.4,2.4,2.4],0);
+     pair=adjust([1,1,.970,.910,.865,.800,.780]);
+     dx=adjust([0,1.8,2.3,2.4,2.4,2,2],0);
    }else if('⑫⑮⑰'.includes(c)){
      pair=adjust(c==='⑰'?[1,1,1,1,1,.990,.965]:[1,1,1,1,1,.985,.930]);
      dx=adjust([0,0,0,0,-2,-2,-2],0);
@@ -283,10 +283,11 @@ function punctuationGlyph(c,o,alt=0,f=1){
   case '¹':case '²':case '³':{let n={'¹':'1','²':'2','³':'3'}[c];baseChar(n,0,0,.57,.93,100,0);break}
   case 'O/S':{
    w=110*widthScale;
-   // Keep the outside edges anchored. Allow for the stroke on
-   // either side of the slash, including the tight gap at 600.
-   const left=adjust([1,.975,.960,.950,.930,.930,.930]);
-   const right=adjust([1,1,.985,.970,.950,.950,.955]);
+   // Keep both outside edges anchored. Leave visible white space on
+   // both sides of the slash, even at the narrowest width.
+   const room=1-.08*narrow;
+   const left=room*adjust([1,.975,.960,.950,.930,.930,.930]);
+   const right=room*adjust([1,1,.985,.970,.950,.950,.955]);
    baseChar('O',1,0,.63*left,.9,100,0);
    baseChar('S',w-40,37,.63,.9,100,0,xmax=>[right,right,xmax,100]);
    line(w*.40,96,w*.61,5,Math.min(sh*.63,11));break

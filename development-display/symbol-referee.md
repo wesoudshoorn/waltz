@@ -26,12 +26,16 @@ Compare the following regions, including their mono forms and interpolated
 positions. Do not ignore entire glyphs or unrelated pixel changes.
 
 - ⑳ moves the pair right from 400 and narrows it from 600, preserving digit
-  height. At 1000 the horizontal scale is .820 and dx is +2.4. ⑫ ⑮ ⑰ move
+  height. At 950 and 1000 the horizontal scales are .800 and .780 with
+  dx +2.0. The 600–900 master drawings are unchanged from `9d5050d`. ⑫ ⑮ ⑰ move
   left from 900 and shrink from 950. ⑭ stays centred at .985/.905 at 950/1000.
   The outer rings retain their native dimensions.
-- O/S shrinks O from 400 and S from 600, anchored at the outer edges.
+- O/S scales both letters around their outside edges at all narrow weights.
+  Each is 92% of its size in `9d5050d` so the slash stays visually separate.
   ⅔ shrinks only the numerator to .95 at 1000. Both slashes stay fixed.
 - At 950/1000, % caps the slash at 19.2 and $ adjusts S width and bar position.
+- The nearly closed upper counter of $ at 1000/80 predates these changes
+  in 0.88. Its drawing is unchanged from `9d5050d`.
 - At **all widths**, ⋮ caps dot diameter at 16.5 from 950, keeping centres.
 
 Compare decomposed contours independent of component numbering and contour
