@@ -1,23 +1,35 @@
 {
- "source": "development-display/symbol-referee.md at 52f7801 (the owner's written list of intentional differences); uni246D narrowed at 7c3cd5f, which gave its digits their full height back (f271ddf)",
+ "source": "development-display/symbol-referee.md at 52f7801 (the owner's written list of intentional differences); uni246B, uni246D, uni246E and uni2470 narrowed to where 7c3cd5f differs from 0.88; 013218b changes their digits inside the same region",
  "glyphs": {
   "uni246B": {
-   "wdth_below": 100
+   "all": true,
+   "wdth_below": 100,
+   "wght_above": 800
   },
   "uni246B.mono": {
-   "wdth_below": 100
+   "all": true,
+   "wdth_below": 100,
+   "wght_above": 800
   },
   "uni246E": {
-   "wdth_below": 100
+   "all": true,
+   "wdth_below": 100,
+   "wght_above": 800
   },
   "uni246E.mono": {
-   "wdth_below": 100
+   "all": true,
+   "wdth_below": 100,
+   "wght_above": 800
   },
   "uni2470": {
-   "wdth_below": 100
+   "all": true,
+   "wdth_below": 100,
+   "wght_above": 800
   },
   "uni2470.mono": {
-   "wdth_below": 100
+   "all": true,
+   "wdth_below": 100,
+   "wght_above": 800
   },
   "uni246D": {
    "all": true,
