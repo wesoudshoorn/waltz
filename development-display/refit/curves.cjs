@@ -99,6 +99,8 @@ ctx.__reg=(points,th,closed,limit)=>{
   for(const s of [1,-1])for(const t of p.tags)remember(p[0]+s*u*(a[0]+b[0])/k,p[1]+s*u*(a[1]+b[1])/k,{...t,s:s*along(t),u});
  });
 };
+// The sides of a wedge are not a stroke's. They are named by their place in it.
+ctx.__wedge=points=>{const id=strokes++;points.forEach((a,i)=>lines.push({name:id+':w'+i,a,b:points[(i+1)%points.length],reach:.5}))};
 // Letters reused inside other glyphs are shifted or scaled after drawing. Their sources go with them.
 const moved=(k,dx,dy)=>({sample:t=>({...t,x:t.x*k+dx,y:t.y*k+dy,u:t.u*k,a:{...t.a,F:v=>{const p=t.a.F(v);return [p[0]*k+dx,p[1]*k+dy]}}}),
  line:l=>({...l,a:[l.a[0]*k+dx,l.a[1]*k+dy],b:[l.b[0]*k+dx,l.b[1]*k+dy],reach:l.reach*k})});
@@ -142,7 +144,8 @@ const patches={
   ["return Array.from({length:n+1},(_,i)=>{let j=i/n,k=1-j; return [k*k*k*p0[0]+3*k*k*j*p1[0]+3*k*j*j*p2[0]+j*j*j*p3[0],k*k*k*p0[1]+3*k*k*j*p1[1]+3*k*j*j*p2[1]+j*j*j*p3[1]]})","return __curve(p0,p1,p2,p3,n)"],
   ["   points=points.filter((p,i)=>!i||","   __merge(points,closed);points=points.filter((p,i)=>!i||"],
   ["   let co=new C.ClipperOffset(2.7,.09),out=[];","   __reg(points,th,closed,2.7);let co=new C.ClipperOffset(2.7,.09),out=[];"],
-  ["{paths.push(coords(arc(x,y,d/2,0,360,d/2,24).slice(0,-1)));","{const ring=arc(x,y,d/2,0,360,d/2,24);__merge(ring,true);__reg(ring,0,true);paths.push(coords(ring.slice(0,-1)));"]]
+  ["{paths.push(coords(arc(x,y,d/2,0,360,d/2,24).slice(0,-1)));","{const ring=arc(x,y,d/2,0,360,d/2,24);__merge(ring,true);__reg(ring,0,true);paths.push(coords(ring.slice(0,-1)));"],
+  ["   paths.push(coords([[x-nx*a,y-ny*a],[z-nx*b,k-ny*b],[z+nx*b,k+ny*b],[x+nx*a,y+ny*a]]));","   const side=[[x-nx*a,y-ny*a],[z-nx*b,k-ny*b],[z+nx*b,k+ny*b],[x+nx*a,y+ny*a]];__wedge(side);paths.push(coords(side));"]]
 };
 for(const f of ['geometry.js','accents.js','punctuation.js','specimen/proportions.js','specimen/display-forms.js']){
  let src=fs.readFileSync(path.join(dist,f),'utf8');if(patches[f])src=patch(src,patches[f]);

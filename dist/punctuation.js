@@ -74,6 +74,18 @@ function punctuationGlyph(c,o,alt=0,f=1){
      skeleton.push({...sk,thickness:sk.thickness*scale*sy,points:sk.points.map(place)});
  }
  function chev(cx,cy,s=1,d=1,th=sh){add([[cx+d*10*s,cy-15*s],[cx-d*8*s,cy],[cx+d*10*s,cy+15*s]],th)}
+ // A straight-sided piece that runs from width a at one end to width b at the other.
+ function wedge(x,y,a,z,k,b){
+   const l=Math.hypot(z-x,k-y),nx=-(k-y)/l/2,ny=(z-x)/l/2;
+   paths.push(coords([[x-nx*a,y-ny*a],[z-nx*b,k-ny*b],[z+nx*b,k+ny*b],[x+nx*a,y+ny*a]]));
+   skeleton.push({points:[[x,y],[z,k]],thickness:(a+b)/2,closed:false});tips.push([x,y],[z,k])
+ }
+ // A dot whose tail leaves it along its own edge, so there is no step. Comma and semicolon.
+ function drop(x,y,d,z,k){
+   const e=Math.max(Math.min(d,2.2),d*.45),l=Math.hypot(z-x,k-y),q=Math.asin((d-e)/2/l),s=d/2*Math.sin(q);
+   // Both sides touch the dot: start the wedge where they do.
+   dot(x,y,d);wedge(x+(z-x)/l*s,y+(k-y)/l*s,d*Math.cos(q),z,k,e)
+ }
  function quote(x,top,dir=1,th=sh){let len=Math.max(14,th*1.42);line(x,top,x+dir*3,top+len,Math.max(th*.92,1.2))}
  function question(){
    const st=Math.min(sh,18,w*.29),v=st/2,l=v,r=w-v,k=Math.min(22,(r-l)/2);
@@ -114,8 +126,8 @@ function punctuationGlyph(c,o,alt=0,f=1){
      skeleton.push({points:[[h,100-d/2]],thickness:d,closed:false});
      break
     }
-    dot(h,100-d/2,d);if(c===':'||c===';')dot(h,34,d);
-    if(c===','||c===';')line(h,94,h-Math.min(6,w*.24),113,d*.78);break
+    if(c==='.'||c===':')dot(h,100-d/2,d);if(c===':'||c===';')dot(h,34,d);
+    if(c===','||c===';')drop(h,100-d/2,d,h-4-d*.1,114);break
   }
   case '…':for(let x of [w*.17,w*.5,w*.83])dot(x,100-sh*.43,Math.min(sh,w*.23));break;
   case '·':dot(h,50,Math.min(sh,w*.78));break;
@@ -227,13 +239,21 @@ function punctuationGlyph(c,o,alt=0,f=1){
    add([[st/2,0],[h,50],[w-st/2,0]],st);line(h,50,h,100,st);line(w*.15,62,w*.85,62,st*.76);line(w*.15,82,w*.85,82,st*.76);break
   }
   case 'ƒ':{
-   let st=Math.min(sh,w*.24);add([...curve([w-st*.5,0],[w*.2,-4],[w*.38,16],[w*.38,31]),[w*.38,84],...curve([w*.38,84],[w*.38,103],[st*.5,105],[st*.5,97]).slice(1)],st);line(0,54,w,54,st*.75);break
+   // A straight stem with the same quarter turn at the head and, the other way round, at the foot.
+   const st=Math.min(sh,w*.27),v=st/2,k=w*.36;
+   add([[w,v],...arc(h+k,v+k,k,-90,-180),...arc(h-k,100-v-k,k,0,90),[0,100-v]],st);line(w*.08,43,w*.92,43,st*.75);break
   }
   case '₽':case '₹':case '₺':{
    let st=Math.min(sh,w*.23),l=st*.6,r=w-st*.5;
    if(c==='₽'){line(l,0,l,100,st);add([[l,st*.5],[w*.56,st*.5],...curve([w*.56,st*.5],[r,st*.5],[r,49],[w*.56,49]).slice(1),[l,49]],st);line(0,74,w*.80,74,st*.75)}
    if(c==='₹'){line(0,st/2,w,st/2,st);line(0,28,w,28,st*.78);add([...curve([w*.60,st/2],[r,17],[r,56],[l,56]),[r,100]],st)}
-   if(c==='₺'){line(l,0,l,100-st*.5,st);add([...curve([l,100-st*.5],[r,100],[r,64],[r,56])],st);line(0,41,w*.7,17,st*.68);line(0,62,w*.7,38,st*.68)}break
+   if(c==='₺'){
+     // Stem and bowl are one stroke. Both bars cross the stem and stand out on the left by the same length.
+     const s=w*.13+st/2,z=100-st/2,rx=(r-s)*.78,ry=(z-54)*.86,bar=Math.min(st*.62,9.5);
+     add([[s,0],[s,z],...arc(r-rx,z-ry,rx,90,0,ry),[r,54]],st);
+     for(const y of [46,66])line(0,y,w*.74,y-25,bar)
+   }
+   break
   }
   case '₩':{
    // The bars stand close to the middle and stay light: the six holes around them keep their light.
