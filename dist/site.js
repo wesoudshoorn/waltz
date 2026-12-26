@@ -255,7 +255,7 @@ for(const c of keys){
  order.forEach(n=>{
   const label=forms[c][2][n];
   if(c==='L'&&n===0)return;
-  const b=document.createElement('button');b.dataset.option=n;
+  const b=document.createElement('button');b.type='button';b.dataset.option=n;
   b.title=(forms[c][4]||c)+' · '+label;b.setAttribute('aria-label',label+' '+(forms[c][4]||c));
   b.innerHTML='<span class="display" aria-hidden="true">'+c+'</span>';
   group.append(b);
@@ -399,9 +399,12 @@ for(const b of document.querySelectorAll('[data-align]'))b.onclick=()=>{state.al
 $('unframe').onclick=()=>{
  state.calt=false;render();$('tracking').focus({preventScroll:true});
 };
-$('clear').onclick=()=>{state.letters={};state.custom=true;render();highlight(null)};
+// Both buttons leave the page once they have done their work. Hand the keyboard to the settings
+// instead of dropping it at the top of the page.
+const keep=button=>{if(document.activeElement===button)settings.focus({preventScroll:true})};
+$('clear').onclick=()=>{keep($('clear'));state.letters={};state.custom=true;render();highlight(null)};
 $('reset').onclick=()=>{
- state=defaults();
+ keep($('reset'));state=defaults();
  highlight(null);render();settings.scrollTop=0;txt.scrollTop=txt.scrollLeft=0;
 };
 function cssText(text=sampleValue()){

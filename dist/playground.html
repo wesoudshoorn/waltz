@@ -67,14 +67,14 @@
        <option value="BUILT|TO LAST">Built to last</option>
       </optgroup>
      </select></label>
-     <button id="expand" class="text-link" aria-pressed="false" title="Full screen">
+     <button id="expand" type="button" class="key" aria-pressed="false" title="Full screen">
       <span>Full screen</span>
       <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
        <path d="M2 8V2H8 M12 2H18V8 M18 12V18H12 M8 18H2V12"/>
        <path d="M2 8H8V2 M12 2V8H18 M18 12H12V18 M8 18V12H2"/>
       </svg>
      </button>
-     <button class="flip" aria-pressed="false" id="invert" title="Invert"><i></i><span>Invert</span></button>
+     <button class="flip key" type="button" aria-pressed="false" id="invert" title="Invert"><i></i><span>Invert</span></button>
     </div>
     <div class="writing"><textarea aria-label="Edit the sample" id="editable" class="display" spellcheck="false" autocomplete="off" autocorrect="off" maxlength="240" wrap="off" rows="4">THE QUICK
 BROWN FOX
@@ -82,12 +82,12 @@ JUMPS OVER
 THE LAZY DOG.</textarea><div id="sentence" class="display" aria-hidden="true" hidden></div></div>
    </div>
    <div class="rack">
-    <div class="between rack-heading"><h1>Playground</h1><button id="reset" type="button" title="Reset all settings and keep the text" disabled>Reset style</button></div>
+    <div class="between rack-heading"><h1>Playground</h1><button id="reset" type="button" class="key small" title="Reset all settings and keep the text" disabled>Reset style</button></div>
     <div class="settings" id="settings" role="region" aria-label="Type settings" tabindex="0">
      <div id="style-options" class="panel">
     <div id="styles" role="group" aria-label="Base style" class="cut-options">
-     <button data-base="poster" aria-pressed="true"><b>Poster</b><span>Balanced for headlines and posters</span></button>
-     <button data-base="beam" aria-pressed="false"><b>Beam</b><span>Closer to the original painted beam</span></button>
+     <button type="button" data-base="poster" aria-pressed="true"><b>Poster</b><span>Balanced for headlines and posters</span></button>
+     <button type="button" data-base="beam" aria-pressed="false"><b>Beam</b><span>Closer to the original painted beam</span></button>
     </div>
     <div class="slider"><label for="wght">Weight</label><output for="wght">750</output><input type="range" min="100" max="1000" value="750" step="10" id="wght"></div>
     <div class="slider"><label for="wdth">Width</label><output for="wdth">100%</output><input type="range" min="80" max="125" value="100" step="1" id="wdth"></div>
@@ -99,28 +99,28 @@ THE LAZY DOG.</textarea><div id="sentence" class="display" aria-hidden="true" hi
      <div id="letters" class="panel">
       <div class="between"><h3>Letters<small id="form-count"></small></h3></div>
       <div id="forms" aria-label="Character alternatives"></div>
-      <div class="between" id="letter-actions" hidden><button class="toggle" aria-pressed="true" id="apply-forms">Custom letters</button><button id="clear" class="text-link">Clear letters</button></div>
+      <div class="between" id="letter-actions" hidden><button type="button" class="toggle" aria-pressed="true" id="apply-forms">Custom letters</button><button id="clear" type="button" class="key small">Clear letters</button></div>
       <p id="detail" aria-live="polite">Choose a form to change that letter throughout your text.</p>
      </div>
      <div class="panel">
-      <div class="between"><h3>Typesetting</h3><button class="toggle" id="fit" title="Adjust the font size to fit the preview. Drag Size to set it manually." aria-pressed="true">Auto size</button></div>
+      <div class="between"><h3>Typesetting</h3><button type="button" class="toggle" id="fit" title="Adjust the font size to fit the preview. Drag Size to set it manually." aria-pressed="true">Auto size</button></div>
       <div class="slider"><label for="size">Size</label><output for="size"></output><input id="size" type="range" min="14" max="420" step="1" value="120"></div>
       <div class="slider"><label for="tracking">Tracking</label><output for="tracking">0%</output><input id="tracking" type="range" min="-5" max="25" step="1" value="0" aria-describedby="tracking-note">
-       <p id="tracking-note" hidden>Number frames need 0% tracking. <button id="unframe">Turn off frames</button></p>
+       <p id="tracking-note" hidden>Number frames need 0% tracking. <button id="unframe" type="button" class="key small">Turn off frames</button></p>
       </div>
       <div class="slider"><label for="leading">Line height</label><output for="leading">100%</output><input id="leading" type="range" min="85" max="180" step="1" value="100"></div>
-      <div class="segments" id="alignment" role="group" aria-label="Text alignment"><button data-align="left">Left</button><button data-align="center" aria-pressed="true">Center</button><button data-align="right">Right</button></div>
+      <div class="segments" id="alignment" role="group" aria-label="Text alignment"><button type="button" data-align="left">Left</button><button type="button" data-align="center" aria-pressed="true">Center</button><button type="button" data-align="right">Right</button></div>
      </div>
      <div class="panel" id="features">
       <div class="between"><h3>OpenType</h3></div>
-      <button class="toggle mono" aria-pressed="false">Monospaced</button>
-      <button class="toggle" data-tag="kern" title="Apply the font’s spacing adjustments for individual pairs" aria-pressed="true">Pair kerning</button>
-      <button class="toggle" data-tag="calt" aria-pressed="true">Number frames <span>[20-37]</span></button>
-      <button class="toggle" data-tag="dlig" aria-pressed="false">O/S ligature</button>
+      <button type="button" class="toggle mono" aria-pressed="false">Monospaced</button>
+      <button type="button" class="toggle" data-tag="kern" title="Apply the font’s spacing adjustments for individual pairs" aria-pressed="true">Pair kerning</button>
+      <button type="button" class="toggle" data-tag="calt" aria-pressed="true">Number frames <span>[20-37]</span></button>
+      <button type="button" class="toggle" data-tag="dlig" aria-pressed="false">O/S ligature</button>
       <p id="feature-note" aria-live="polite">Type [20] or [20-37] for a framed number.</p>
      </div>
     </div>
-    <div class="actions"><button class="action hot export-css">Get CSS</button><button class="action outline" id="copy-svg" type="button">Copy SVG</button><a class="action outline" href="WaltzWork-Display.woff2?v=090" download>Webfont</a><p class="sr" id="svg-status" role="status"></p></div>
+    <div class="actions"><button type="button" class="action hot export-css">Get CSS</button><button class="action outline" id="copy-svg" type="button">Copy SVG</button><a class="action outline" href="WaltzWork-Display.woff2?v=090" download>Webfont</a><p class="sr" id="svg-status" role="status"></p></div>
    </div>
   </div>
  </section>
