@@ -43,7 +43,7 @@ approval for the queue and does not want a plan for each step.
   come and go four times. The referee confirmed this one on `7c3cd5f`.
 - At roundness 0 the bowl of `Ø` runs flat into the slash and its last arc is gone. That arc lies on the flat (`rests`).
   It used to fold into the corner, and between roundness 0 and 50 that bent the bowl into a hard corner beside the slash.
-  The rule holds at every master where the arc is gone, or at none (`Ø`, `Ǿ`, beam `Ø`: fixed, unverified).
+  The rule holds at every master where the arc is gone, or at none (`Ø`, `Ǿ`, beam `Ø`: confirmed by the referee on `2bfce23`, no setting left with a hard corner).
 - A shared corner is cut halfway. Two cleverer places were tried: each cured narrow `Ø` at one weight and broke it at
   another.
 - What vanishes lies down along its neighbour instead of shrinking to a point. A short slope lies on the straight beside
@@ -68,6 +68,9 @@ approval for the queue and does not want a plan for each step.
   at weight 100 in `8` and `3`, as 0.89 has it; with half a facet their waist came to a point. `Ø`, `Ǿ` and the bars of
   `₿` get it too, or a corner shows at the crossing. No other letter: for a day every letter had it, and the thin crotches
   of `B 6 9 Œ @ R Q` were up to 9 units blunter than in 0.89.
+  Two exceptions, both read off 0.89. The `8` at roundness 60, from width 100 up, has half a facet: 0.89 has a sharp waist
+  there, and the wide one stood 9 units away. The tail of a thin `Q` gets three quarters: half left a corner of 1.6 units,
+  a whole one was 3 units too round (both fixed, unverified).
   Drawn curves that cross (`& ∞`, the marks) do not: they use the edge length the drawing has there.
 
 ## The eye decides, the numbers inform
@@ -96,7 +99,8 @@ An accepted difference and a tolerated defect are not the same. `®` and `§` ar
 is drawn in another way: rounder, or as one curve instead of short lines. Nothing is broken. A nick is never on this
 list. Narrow `Ø` and `Ą` once were, as "small nicks we live with". That was a tolerated defect under another name.
 The referee confirmed on `7c3cd5f` that the steps in `Ø` are gone, and the nib of `Ą` at 1000/117. It found two others there:
-the crack and a nib at 450 and 475/80 in `Ą`, and a hard corner in `Ø`. **Those: fixed, unverified.**
+the crack and a nib at 450 and 475/80 in `Ą`, and a hard corner in `Ø`. It confirmed on `2bfce23` that those are gone, and
+so are the nib of `&`, the nick of `Ǿ`, the slope above the cedilla and the blunt crotches.
 
 The same goes for every fault the builder closes: it reads "fixed, unverified" here until the referee has inspected that
 exact commit. Only the referee's result changes the wording.
@@ -166,12 +170,16 @@ asked for it, and it is out.
 units beside neighbours of 460. With only the shrink out they run into the ring too, from about weight 975 (`⑰` from 990).
 Now all of `⑩` to `⑳` stand 460 tall at 1000/80, with strokes 3% (`⑫ ⑮`) and 7% (`⑰`) thinner than before. Measured
 in the built font: `⑫ ⑮` are 491 wide with 16.1 units of room to the ring, `⑰` 490 with 15.1 (0.89: 540, 540 and 512).
-The mono forms are 424 to 426 tall (fixed, unverified). `⑳` has only 6.4 units of room at 900/80, as it had before.
+The mono forms are 424 to 426 tall.
+
+`⑳` was the tightest of the set: 5.0 units of room at 600/80, mono 4.7, and below 96 px its `0` read as touching the ring.
+Its digits are 2% narrower from weight 600 to 900 at width 80, with their full height. It now has 10.6 units there and mono 9.8,
+as much as `⑬` and `⑰` (fixed, unverified).
 
 ## The release: staged as 0.90, not published
 
 The font, webfonts, ZIP, kerning tables, page shell and README are 0.90. It is the checked merge: only the
-version in the `head` and `name` tables differs. The web font is 589,264 bytes, 40.3% below 0.89.
+version in the `head` and `name` tables differs. The web font is 589,680 bytes, 40.3% below 0.89.
 `check-pairs.cjs` now pins FO at 111 and OV at 142; the curves moved both by one unit.
 
 Any change to an outline after this means: `build.py` in a new `WW_WORK` folder, `ui-font.py`, `web-release.py`,
@@ -188,6 +196,12 @@ The O alone is easy, and it is now 40 points. But the generator turns every arc 
 lines before it draws. The curves had to be rebuilt before that step, with the same points in the same
 order at 96 masters. The hard part is letters where strokes meet, because edges appear and vanish as the
 weight changes.
+
+## Heavy weights are drawn differently, on purpose
+
+Between 400 and 800 a stroke grows 1.25 units per 100 of weight. Above 800 it grows 4 units per 100. Symbols are drawn to
+fixed points, so above 800 their gaps close and their angles shift. The designer noticed this in nine glyphs on
+26 December 2026. All nine are 0.89's shapes, the same or within 2 to 4 units. It is how the typeface works, not a defect.
 
 ## What may be claimed
 
@@ -212,6 +226,12 @@ Turn the ten symbols into curves too. They are the last polygons. They hold abou
   at the masters it is right. It is as deep as in 0.89, within 2 units. A master for it is ruled out, so this waits for
   the designer to accept it (issue #5).
 - `6` at 1000/125/0 and `9` at 1000/100/0 have a wave of 1 to 2 units beside the rounded notch.
+- `₿`: its counters wobbled by 0.8 unit at 850/100, because the font stores movements in whole units and exact halves went
+  different ways. In its counters a half now follows its nearest neighbour (`settle`; fixed, unverified). Tried on `Ø` as
+  well, and rounding all halves up too: both added as many small spots as they removed, so `Ø` keeps the plain rounding.
+- `Ø` family: 14 small spots of 1.0 to 1.3 units were new in `2bfce23`. Nine are the tight crossing corner, within 3 degrees
+  of what `7c3cd5f` had. Five are at weight 800, width 100 to 112, roundness 0 and 10, where two points that share a place
+  end up half a unit apart. That is as fine as the format goes. The crossing corner itself is the designer's call.
 - `Ą` at 200/125 has a nib of half a unit where the leg meets the tail: a corner of 3 units, rounded to whole units.
   0.89 has two there.
 - In `Ø`, `Ǿ` and beam `Ø` the crossing of slash and bowl is 2 to 3 units tighter than in 0.89, in both rebuilds. That is the

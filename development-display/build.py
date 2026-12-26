@@ -164,7 +164,7 @@ for key in data[0]:
  gname=keyname(c,cut,v); specs[gname]=(c,cut,int(v))
  glyphs[gname]=build_paths(key)
 # Every contour with an arc now comes from the drawing's own curves. Straight ones stay.
-from refit.outline import export as export_curves, redraw
+from refit.outline import export as export_curves, redraw, settle
 curved=redraw({name:'|'.join(map(str,spec)) for name,spec in specs.items()},export_curves(work,loc,os.cpu_count()),loc,glyphs)
 glyphs.update(curved)
 print('Curved letters',len(curved),flush=True)
@@ -332,7 +332,8 @@ for w,style in styles.items():
  s=InstanceDescriptor();s.familyName=family;s.styleName=style;s.name=family+' '+style;s.location=location(w)
  doc.addInstance(s)
 print('Building variable outlines',flush=True)
-vf,_,_=build(doc,optimize=False)
+vf,model,_=build(doc,optimize=False)
+settle(vf,model,[s.font for s in doc.sources],'uni20BF')
 print('Built axes',flush=True)
 # The horizontal bars travel on straight stems and diagonal rails.
 # Mirror the rise to get the same travel below the native position.

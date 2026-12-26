@@ -386,8 +386,9 @@ function structure(poly,t,opt,tips){
  // That average is for bowls. A drawn curve crossing another (& ∞) keeps the length the mask left it.
  // Even a crumb: next to one the drawing leaves the corner sharp.
  const left=(e,end)=>{const V=(end?e:run[(run.indexOf(e)+m-1)%m]).joint.p,i=v.reduce((a,p,j)=>dist2(p,V)<dist2(v[a],V)?j:a,0);return Math.sqrt(dist2(v[(i+(end?-1:1)+n)%n],v[i]))};
- const whole=(X,next)=>/[38ØǾ]$/.test(X.arc.letter)||X.arc.letter[0]==='₿'&&!next.arc;
- const room=(e,end,next)=>{const X=e.X;if(X.arc?.drawn&&!X.tip[end])return Math.max(.01,Math.min(left(e,end),Math.abs(e.end-e.start)*X.len));if(X.arc&&X.tip[end]){const v=X.tip[end],q=X.at(end?1-1/X.arc.n:1/X.arc.n).p;return Math.sqrt(dist2(v,q))}if(X.arc)return Math.max(.01,Math.min(X.facet*(whole(X,next)?NOTCH:.5),Math.abs(e.end-e.start)*X.len));return Math.max(.01,e.end-e.start)};
+ // The 8 at roundness 60 is half from width 100 up: there 0.89 has a sharp waist too. Where the tail leaves a thin Q it is halfway.
+ const share=(X,next)=>/8$/.test(X.arc.letter)&&+R>50&&+D>=100?.5:/[38ØǾ]$/.test(X.arc.letter)||X.arc.letter[0]==='₿'&&!next.arc?NOTCH:/Q$/.test(X.arc.letter)&&!next.arc?(NOTCH+.5)/2:.5;
+ const room=(e,end,next)=>{const X=e.X;if(X.arc?.drawn&&!X.tip[end])return Math.max(.01,Math.min(left(e,end),Math.abs(e.end-e.start)*X.len));if(X.arc&&X.tip[end]){const v=X.tip[end],q=X.at(end?1-1/X.arc.n:1/X.arc.n).p;return Math.sqrt(dist2(v,q))}if(X.arc)return Math.max(.01,Math.min(X.facet*share(X,next),Math.abs(e.end-e.start)*X.len));return Math.max(.01,e.end-e.start)};
  run.forEach((e,i)=>{
   if(!e.joint)return;const f=run[(i+1)%m],V=e.joint.p,x=e.X.at(e.end).d,y=f.X.at(f.start).d,l=room(e,1,f.X),q=room(f,0,e.X);
   const c=info([[V[0]-x[0]*l,V[1]-x[1]*l],V,[V[0]+y[0]*q,V[1]+y[1]*q]],1,t,opt,tips);

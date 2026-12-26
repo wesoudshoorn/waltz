@@ -250,7 +250,7 @@ function punctuationGlyph(c,o,alt=0,f=1){
    if(c==='⑳'){
      // Keep the full digit height and horizontal strokes of the family.
      // Condense both digits and their gap together inside the native ring.
-     pair=adjust([1,1,.970,.910,.865,.800,.780]);
+     pair=adjust([1,1,.950,.890,.845,.800,.780]);
      dx=adjust([0,1.8,2.3,2.4,2.4,2,2],0);
    }else if('⑫⑭⑮⑰'.includes(c)){
      // In the narrow ring these digits stop growing just before weight 950.

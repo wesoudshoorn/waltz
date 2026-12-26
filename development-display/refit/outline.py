@@ -474,3 +474,38 @@ def redraw(names,data,at,polygons):
   ends=[int(e) for e in np.cumsum([len(d[1]) for d in done])-1]
   out[name]=(np.concatenate([d[0] for d in done],1),bytes(flags),ends,[round(d[key]['w']*10+114) for d in data])
  return out
+def settle(vf,model,masters,name):
+ """Movements are stored in whole units, and an exact half goes to the even number. Points on one line in the counters of ₿
+ then went different ways, a wobble of 0.8 unit. Here a half goes the way its nearest neighbour went. The outside, and other
+ letters, keep what they have: tried on Ø, this moved the small spots and removed none on balance."""
+ from fontTools.ttLib.tables.TupleVariation import TupleVariation
+ key=lambda box:tuple(sorted(box.items()))
+ P=[[(float(x),float(y)) for x,y in m['glyf'][name].coordinates] for m in masters];ends=masters[0]['glyf'][name].endPtsOfContours
+ old={key(t.axes):list(t.coordinates) for t in vf['gvar'].variations[name]};N=len(P[0]);out=[];new=[]
+ for i,weights in enumerate(model.deltaWeights):
+  at=P[model.reverseMapping[i]];box=model.supports[i];had=old.get(key(box),[(0,0)]*(N+4))
+  exact=[[v[z]-math.fsum(out[j][k][z]*w for j,w in weights.items()) for z in (0,1)] for k,v in enumerate(at)]
+  D=[list(p) for p in (had[:N] if i else at)];a=0
+  for e in ends:
+   ring=range(a,e+1);n=len(ring);q=[at[k] for k in ring];a=e+1
+   if not i or sum(u[0]*v[1]-u[1]*v[0] for u,v in zip(q,q[1:]+q[:1]))<0:continue # the outside runs clockwise
+   gap=[size2((v[0]-u[0],v[1]-u[1])) for u,v in zip(q,q[1:]+q[:1])]
+   for z in (0,1):
+    d=[exact[k][z] for k in ring];half=[abs(v-math.floor(v)-.5)<1e-6 for v in d];off=[math.floor(v+.5)-v for v in d]
+    for k in range(n):
+     if not half[k]:D[ring[k]][z]=math.floor(d[k]+.5);continue
+     best=None
+     for way in (1,-1):
+      far=0.;j=k
+      for _ in range(n-1):
+       far+=gap[j] if way>0 else gap[j-1];j=(j+way)%n
+       if not half[j] and abs(off[j])>1e-6:
+        if best is None or far<best[0]:best=far,off[j]
+        break
+     up=best is None or best[1]>0
+     # Along roundness and crossbar it does not move. A half there is only what the weights left over.
+     if 'RNDS' in box or 'XBAR' in box:up=d[k]<0
+     D[ring[k]][z]=math.floor(d[k])+(1 if up else 0)
+  out.append(D);move=[tuple(int(v) for v in p) for p in D]+list(had[N:])
+  if i and any(x or y for x,y in move):new.append(TupleVariation(dict(box),move))
+ vf['gvar'].variations[name]=new
