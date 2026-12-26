@@ -19,7 +19,7 @@ function punctuationGlyph(c,o,alt=0,f=1){
  let t=typeof effectiveStroke==='function'?effectiveStroke(o,f):Math.min(o.weight*Math.max(.1,f)*(1+.085*(o.wear||0)/100),25,o.width*.255);
  if(!Number.isFinite(t)||t<.3)t=.3;
  const widthScale=(o.width||100)/100;
- let w=({ '!':24,'"':36,'#':74,'$':65,'&':75,"'":20,'(':31,')':31,'*':48,'+':62,',':24,'-':40,'.':24,'/':49,':':24,';':24,'<':56,'=':61,'>':56,'?':60,'@':95,'[':31,'\\':49,']':31,'^':57,'_':58,'`':26,'{':39,'|':23,'}':39,'~':66,'¡':24,'¿':60,'«':57,'»':57,'‹':31,'›':31,'‘':20,'’':20,'“':40,'”':40,'‚':20,'„':40,'‛':20,'′':23,'″':41,'…':68,'‐':40,'‑':40,'–':65,'—':99,'−':66,'×':62,'÷':63,'±':64,'≠':65,'≤':63,'≥':63,'≈':65,'∞':100,'·':24,'•':33,'°':36,'§':64,'¶':64,'©':103,'®':103,'™':106,'€':71,'£':65,'¥':67,'¢':56,'ƒ':48,'₽':70,'₴':68,'₩':102,'₺':69,'₹':70,'₿':68,'†':48,'‡':48,'№':120,'℅':112,'¼':86,'½':86,'¾':86,'⅓':86,'⅔':86,'¹':36,'²':41,'³':41,'←':83,'↑':64,'↓':64,'↔':100,'↗':79,'↘':79,'↙':79,'↖':79})[c]||105;
+ let w=({ '!':24,'"':36,'#':74,'$':65,'&':75,"'":20,'(':31,')':31,'*':48,'+':62,',':24,'-':40,'.':24,'/':49,':':24,';':24,'<':56,'=':61,'>':56,'?':60,'@':95,'[':31,'\\':49,']':31,'^':57,'_':58,'`':26,'{':39,'|':23,'}':39,'~':66,'¡':24,'¿':60,'«':57,'»':57,'‹':31,'›':31,'‘':20,'’':20,'“':40,'”':40,'‚':20,'„':40,'‛':20,'′':23,'″':41,'…':68,'‐':40,'‑':40,'–':65,'—':99,'−':66,'×':62,'÷':63,'±':64,'≠':65,'≤':63,'≥':63,'≈':65,'∞':100,'·':24,'•':33,'°':36,'§':64,'¶':64,'©':103,'®':103,'™':106,'€':71,'£':65,'¥':67,'¢':56,'ƒ':48,'₽':70,'₴':68,'₩':112,'₺':69,'₹':70,'₿':68,'†':48,'‡':48,'№':120,'℅':112,'¼':86,'½':86,'¾':86,'⅓':86,'⅔':86,'¹':36,'²':41,'³':41,'←':83,'↑':64,'↓':64,'↔':100,'↗':79,'↘':79,'↙':79,'↖':79})[c]||105;
  w*=widthScale;
  // Prevent counter closure in the heaviest designs without shrinking to an
  // inappropriate hairline. The small punctuation uses size-specific optics.
@@ -74,6 +74,18 @@ function punctuationGlyph(c,o,alt=0,f=1){
      skeleton.push({...sk,thickness:sk.thickness*scale*sy,points:sk.points.map(place)});
  }
  function chev(cx,cy,s=1,d=1,th=sh){add([[cx+d*10*s,cy-15*s],[cx-d*8*s,cy],[cx+d*10*s,cy+15*s]],th)}
+ // A straight-sided piece that runs from width a at one end to width b at the other.
+ function wedge(x,y,a,z,k,b){
+   const l=Math.hypot(z-x,k-y),nx=-(k-y)/l/2,ny=(z-x)/l/2;
+   paths.push(coords([[x-nx*a,y-ny*a],[z-nx*b,k-ny*b],[z+nx*b,k+ny*b],[x+nx*a,y+ny*a]]));
+   skeleton.push({points:[[x,y],[z,k]],thickness:(a+b)/2,closed:false});tips.push([x,y],[z,k])
+ }
+ // A dot whose tail leaves it along its own edge, so there is no step. Comma and semicolon.
+ function drop(x,y,d,z,k){
+   const e=Math.max(Math.min(d,2.2),d*.45),l=Math.hypot(z-x,k-y),q=Math.asin((d-e)/2/l),s=d/2*Math.sin(q);
+   // Both sides touch the dot: start the wedge where they do.
+   dot(x,y,d);wedge(x+(z-x)/l*s,y+(k-y)/l*s,d*Math.cos(q),z,k,e)
+ }
  function quote(x,top,dir=1,th=sh){let len=Math.max(14,th*1.42);line(x,top,x+dir*3,top+len,Math.max(th*.92,1.2))}
  function question(){
    const st=Math.min(sh,18,w*.29),v=st/2,l=v,r=w-v,k=Math.min(22,(r-l)/2);
@@ -114,8 +126,8 @@ function punctuationGlyph(c,o,alt=0,f=1){
      skeleton.push({points:[[h,100-d/2]],thickness:d,closed:false});
      break
     }
-    dot(h,100-d/2,d);if(c===':'||c===';')dot(h,34,d);
-    if(c===','||c===';')line(h,94,h-Math.min(6,w*.24),113,d*.78);break
+    if(c==='.'||c===':')dot(h,100-d/2,d);if(c===':'||c===';')dot(h,34,d);
+    if(c===','||c===';')drop(h,100-d/2,d,h-4-d*.1,114);break
   }
   case '…':for(let x of [w*.17,w*.5,w*.83])dot(x,100-sh*.43,Math.min(sh,w*.23));break;
   case '·':dot(h,50,Math.min(sh,w*.78));break;
@@ -127,7 +139,13 @@ function punctuationGlyph(c,o,alt=0,f=1){
   case '+':case '±':
     line(0,c==='±'?38:50,w,c==='±'?38:50,sh);line(h,c==='±'?10:18,h,c==='±'?68:82,sh);if(c==='±')line(0,87,w,87,sh);break;
   case '=':case '≠':line(0,35,w,35,Math.min(sh,17));line(0,65,w,65,Math.min(sh,17));if(c==='≠')line(w*.16,93,w*.84,8,Math.min(sh,15));break;
-  case '×':line(u,20,w-u,80,sh);line(u,80,w-u,20,sh);break;
+  case '×':{
+    // The box is fixed and so is the direction of the arms. Only their thickness follows the weight.
+    const W=62*widthScale,H=62,y=(H-sh*W/Math.hypot(W,H))/2,x=y*W/H;
+    // A narrow heavy one is wider than its box. Give it that room, so its sides keep their distance.
+    w=Math.max(w,2*x+sh*H/Math.hypot(W,H));const m=w/2;
+    line(m-x,50-y,m+x,50+y,sh);line(m-x,50+y,m+x,50-y,sh);break
+  }
   case '÷':line(0,50,w,50,Math.min(sh,15));dot(h,18,Math.min(sh*.85,13));dot(h,82,Math.min(sh*.85,13));break;
   case '<':case '>':case '≤':case '≥':{
    const dir='<>'.includes(c)?(c==='<'?1:-1):c==='≤'?1:-1;
@@ -138,8 +156,11 @@ function punctuationGlyph(c,o,alt=0,f=1){
   case '^':add([[u,35],[h,0],[w-u,35]],sh);break;
   case '`':line(w*.3,0,w*.68,21,Math.min(sh,15));break;
   case '~':case '≈':{
-    let st=Math.min(sh,14),wave=y=>add([...curve([u,y+3],[w*.19,y-18],[w*.35,y-18],[h,y]),...curve([h,y],[w*.65,y+18],[w*.81,y+18],[w-u,y-3]).slice(1)],st);
-    if(c==='~')wave(46);else {wave(30);wave(69)}break
+    // A crest and a trough, each the same part of one ellipse, with a short straight between them.
+    // Every turn is wider than the stroke, so the inside stays round at every weight.
+    const st=Math.min(sh,w*.212,14),dx=w*.035,rx=(h-dx-st*.38)/1.532,ry=(c==='~'?22:17)*Math.min(1,widthScale),dy=dx*ry/rx*1.19;
+    const wave=y=>add([...arc(h-dx-.766*rx,y-dy+.643*ry,rx,-140,-40,ry),...arc(h+dx+.766*rx,y+dy-.643*ry,rx,140,40,ry)],st);
+    if(c==='~')wave(47);else {wave(32);wave(68)}break
   }
   case '*':{let st=Math.min(sh*.8,w*.18);for(let theta of [90,210,330]){let r=Math.PI*theta/180;line(h-Math.cos(r)*w*.36,26-Math.sin(r)*w*.36,h+Math.cos(r)*w*.36,26+Math.sin(r)*w*.36,st)}break}
   case '#':{
@@ -220,16 +241,34 @@ function punctuationGlyph(c,o,alt=0,f=1){
    add([[st/2,0],[h,50],[w-st/2,0]],st);line(h,50,h,100,st);line(w*.15,62,w*.85,62,st*.76);line(w*.15,82,w*.85,82,st*.76);break
   }
   case 'ƒ':{
-   let st=Math.min(sh,w*.24);add([...curve([w-st*.5,0],[w*.2,-4],[w*.38,16],[w*.38,31]),[w*.38,84],...curve([w*.38,84],[w*.38,103],[st*.5,105],[st*.5,97]).slice(1)],st);line(0,54,w,54,st*.75);break
+   // A straight stem with the same quarter turn at the head and, the other way round, at the foot.
+   const st=Math.min(sh,w*.27),v=st/2,k=w*.36;
+   add([[w,v],...arc(h+k,v+k,k,-90,-180),...arc(h-k,100-v-k,k,0,90),[0,100-v]],st);line(w*.08,43,w*.92,43,st*.75);break
   }
   case '₽':case '₹':case '₺':{
    let st=Math.min(sh,w*.23),l=st*.6,r=w-st*.5;
    if(c==='₽'){line(l,0,l,100,st);add([[l,st*.5],[w*.56,st*.5],...curve([w*.56,st*.5],[r,st*.5],[r,49],[w*.56,49]).slice(1),[l,49]],st);line(0,74,w*.80,74,st*.75)}
    if(c==='₹'){line(0,st/2,w,st/2,st);line(0,28,w,28,st*.78);add([...curve([w*.60,st/2],[r,17],[r,56],[l,56]),[r,100]],st)}
-   if(c==='₺'){line(l,0,l,100-st*.5,st);add([...curve([l,100-st*.5],[r,100],[r,64],[r,56])],st);line(0,41,w*.7,17,st*.68);line(0,62,w*.7,38,st*.68)}break
+   if(c==='₺'){
+     // Stem and bowl are one stroke. Both bars cross the stem and stand out on the left by the same length.
+     const s=w*.13+st/2,z=100-st/2,rx=(r-s)*.78,ry=(z-54)*.86,bar=Math.min(st*.62,9.5);
+     add([[s,0],[s,z],...arc(r-rx,z-ry,rx,90,0,ry),[r,54]],st);
+     for(const y of [46,66])line(0,y,w*.74,y-25,bar)
+   }
+   break
   }
   case '₩':{
-   let st=Math.min(sh,w*.13,12);add([[st*.5,0],[w*.25,100],[h,0],[w*.75,100],[w-st*.5,0]],st);line(0,36,w,36,Math.min(st*.63,8));line(0,64,w,64,Math.min(st*.63,8));break;
+   // Flat feet and a flat top, as on the W. Above weight 400 the outer stems take most of the new weight and
+   // the sign widens with them, so the ink grows outwards and the six holes stay open.
+   const more=Math.max(0,t-10),thin=Math.min(sh,9.3);w+=more*1.65;const m=w/2;
+   const outer=(thin+more*.68)*1.025,inner=(thin+more*.26)*1.03,bar=thin*.54+more*.16;
+   const foot=outer+inner*.5,top=inner*1.5,left=w*.262-foot/2;
+   const bend=[[0,outer,left,left+outer],[m-top/2,m-top/2+inner,left+foot-inner,left+foot]];
+   for(const [a,b,c,d] of bend)for(const flip of [false,true]){
+     const p=[[a,0],[b,0],[d,100],[c,100]].map(([x,y])=>[flip?w-x:x,y]);if(flip)p.reverse();
+     paths.push(coords(p));skeleton.push({points:[[(p[0][0]+p[1][0])/2,p[0][1]],[(p[2][0]+p[3][0])/2,p[2][1]]],thickness:b-a,closed:false});
+   }
+   line(0,41,w,41,bar);line(0,59,w,59,bar);break;
   }
   case '†':case '‡':{
    let st=Math.min(sh,w*.27);line(h,0,h,100,st);line(0,32,w,32,st);

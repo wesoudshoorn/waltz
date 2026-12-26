@@ -103,3 +103,21 @@ for(const w of [100,200,400,600,800,825,847,850,875,900,950,1000]){
   }
 }
 console.log('Shared numeral rings passed');
+
+// Redrawn on 26 December 2026: the arms of × and ✕ keep one direction and one height at every weight,
+// × joins in its middle and ✕ above it. No hole in ₩ gets close to shutting.
+for(const d of [80,100,125]){
+  const lean={};
+  for(const w of [100,200,400,600,800,900,950,1000]){
+    for(const c of '×✕'){
+      const g=ctx.WWDisplay.glyph(c,w,d),[[a,b]]=g.skeleton.map(k=>k.points);
+      const slope=(b[1]-a[1])/(b[0]-a[0]),ys=g.contours.flat().map(p=>p[1]);
+      lean[c]??=slope;
+      assert.ok(Math.abs(slope-lean[c])<.02,[c,w,d,'arms turn'].join(' '));
+      assert.ok(Math.abs(Math.max(...ys)-Math.min(...ys)-(c==='×'?62:100))<.3,[c,w,d,'height'].join(' '));
+    }
+    const holes=ctx.WWDisplay.glyph('₩',w,d).contours.map(p=>ctx.ClipperLib.Clipper.Area(ctx.WaltzGeometry.coords(p))/1e4).filter(a=>a<0);
+    assert.ok(holes.length===6&&Math.min(...holes.map(a=>-a))>50,['₩',w,d,holes.map(a=>a.toFixed(0))].join(' '));
+  }
+}
+console.log('Crosses and ₩ passed');
