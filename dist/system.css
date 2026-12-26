@@ -89,18 +89,22 @@ input[type=range]{
 /* Other ranges raise the three marks on each side of the thumb: every step is taller and
    darker, and every mark is one flat tone from end to end. The marks under the thumb and
    hard against it are left out, so the thumb stands clear. system.js sets where each
-   step ends, always between two marks (--l0 to --l3 on the left, --r0 to --r3 on the right). */
+   step ends, always between two marks (--l0 to --l3 on the left, --r0 to --r3 on the right),
+   where the scale starts (--shift) and where the handle stands (--pos), so that one mark
+   lies under the middle of the handle. */
 :where(body:not(.premiere)) input[type=range]{
- --pos:50%;
+ --pos:-99px;
  --l0:-99px;--l1:-99px;--l2:-99px;--l3:-99px;--r0:-99px;--r1:-99px;--r2:-99px;--r3:-99px;
  --step-0:color-mix(in srgb,currentColor 33%,transparent);
  --step-1:currentColor;
  --step-2:color-mix(in srgb,currentColor 70%,transparent);
  --step-3:color-mix(in srgb,currentColor 50%,transparent);
- --bars:repeating-linear-gradient(90deg,#000 0 1.8px,transparent 1.8px 7px);
+ --shift:0px;
+ --bars:repeating-linear-gradient(90deg,#000 var(--shift) calc(var(--shift) + 1.8px),transparent 0 calc(var(--shift) + 7px));
  --thumb:linear-gradient(90deg,transparent calc(var(--pos) - 5.5px),#000 0 calc(var(--pos) + 5.5px),transparent 0);
  --veils:var(--bars),var(--thumb);
  background:
+  linear-gradient(90deg,transparent calc(var(--pos) - 5.5px),var(--hot) 0 calc(var(--pos) + 5.5px),transparent 0),
   linear-gradient(90deg,transparent var(--l1),var(--step-1) 0 var(--l0),transparent 0 var(--r0),var(--step-1) 0 var(--r1),transparent 0) center/100% 96% no-repeat,
   linear-gradient(90deg,transparent var(--l2),var(--step-2) 0 var(--l1),transparent 0 var(--r1),var(--step-2) 0 var(--r2),transparent 0) center/100% 85% no-repeat,
   linear-gradient(90deg,transparent var(--l3),var(--step-3) 0 var(--l2),transparent 0 var(--r2),var(--step-3) 0 var(--r3),transparent 0) center/100% 74% no-repeat,
@@ -109,6 +113,12 @@ input[type=range]{
 }
 input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:11px;height:var(--control);background:var(--hot);border:none;border-radius:0}
 input[type=range]::-moz-range-thumb{width:11px;height:var(--control);background:var(--hot);border:none;border-radius:0}
+/* The handle is drawn by the range itself (the first background above), in the same place as
+   the marks. The browser's own thumb stays where it is for dragging, but is not painted. */
+@media not (forced-colors:active){
+ :where(body:not(.premiere)) input[type=range]::-webkit-slider-thumb{background:transparent}
+ :where(body:not(.premiere)) input[type=range]::-moz-range-thumb{background:transparent}
+}
 input[type=range]:focus-visible{
  --ring:#000 2px,transparent 2px calc(100% - 2px),#000 0;
  --veils:var(--bars),var(--thumb),linear-gradient(var(--ring)),linear-gradient(90deg,var(--ring));
