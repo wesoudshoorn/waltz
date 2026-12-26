@@ -230,6 +230,10 @@ wherever the candidate is nearer the drawing.
 - **The merge library can silently drop half a letter** when an outline crosses itself by a
   hair. Every merge is checked and retried (`visible()` in `referee/geometry.py`; case `merge`).
 - In `inspect` close-ups, **grey is 0.88, red is new, green is the direct drawing**.
+- **The em is 1400 units, not 1000.** Cap height is 1000. One unit is 0.07px at 100px. A test
+  page that assumes 1000 draws the wrong spot.
+- **In a test page, check the settings applied.** A quoting slip once dropped every
+  `font-variation-settings` and the page showed the default weight without complaint.
 - **"Nothing changed" is a valid answer.** The `1` complaint ended that way. Check the outline,
   the advance and which glyph is really on screen (`[0123]` draws `one.box`, not `one`).
 
@@ -248,13 +252,25 @@ wherever the candidate is nearer the drawing.
 - The declared file is narrowed to where each glyph really differs from 0.88: `⑫ ⑮ ⑰` above weight
   800, `⑭ $ %` above 900, `⅔` above 950, `⑳` above 200, all below width 100. `O/S` differs at every
   weight below width 100, so it stays. It passes on `2bfce23` with 0 regressions.
-- `check` also lists retraces (an outline doubling back) on the redrawn symbols that 0.88 does not
-  have. Same with the old declared file. Not looked at this round.
-- Wes flagged by eye: comma and quotes, `;`, `~`, `$`, `₩`, `₺`, `ƒ`, `×`, `✕`. **Every complaint
-  is about a shape 0.89 has.** Quotes, `₩`, `×`, `✕` are identical; comma, `;`, `~`, `₺` are within
-  about 3 units. Two differ more. `$`: weight 905+ below width 100, up to 41 units at 80 and 20 at
-  90 (symbol redraw; Wes to keep or revert). `ƒ`: weight 225-350, up to 15 units; 0.89 has a step on
-  the bottom hook end and the rebuild does not (`pictures/florin-weight-250.png`).
+- **Doubled-back outlines** on `$ % ⅔ ⑳ O/S` (what `check` lists): looked at, **recommended to
+  document, not fix. Not ruled on.** Each is a tooth at most 1 unit wide and 6.2 long (`$` 975/80/0
+  slnt 6), so under half a pixel at 100px. In the browser at high zoom 0.89 has the same teeth on the
+  same curves (`pictures/doubled-back-2bfce23-a.png`, `-b.png`). Counted over 234 settings (weight
+  700-1000): **at width 100 and 112.5, `$ % ⅔ ⑳` are identical in both builds.** Below width 100,
+  where the symbol fix redrew them, `$` and `O/S` have fewer, `%` and `⅔` 4-8 more, and **`⑳` about
+  50% more** (116 against 74 at width 80). Rule 1 says any new nick is a defect, so those extra ones
+  are Wes's call.
+- Wes flagged nine by eye. **IDs verified by matching each screenshot against every glyph** (shape,
+  size, baseline): `,` `;` `~` `$` `₩` U+20A9 `₺` `ƒ` `×` U+00D7 `✕` **U+2715, not `X`**. The first
+  is the comma, not a quote. All width 100, upright, proportional; roundness, XBAR and HAND cannot be
+  read from them. No second code points; `$` and `×` mono forms are identical outlines.
+- **Every one of the nine is a shape 0.89 has.** `₩`, `×`, `✕` identical; comma, `;`, `~`, `₺` within
+  about 3 units; `$` identical at width 100 (it differs only below, weight 905+, up to 41 units at 80:
+  symbol redraw, Wes to keep or revert); `ƒ` differs at weight 225-350, up to 15 units, where 0.89 has
+  a step on the bottom hook and the rebuild does not (`pictures/florin-weight-250.png`).
+- For whoever draws the fixes: `✕` joins 27-34 units above its middle, `×` and `X` in the middle.
+  From weight 400 to 1000 `×` and `✕` grow 7-8% taller and 2% narrower, so the arms steepen. The `$`
+  holes swap size between 900 and 1000 at width 100.
 - Shared cause at the heavy end: stroke thickness grows 40 font units per 100 weight above 800
   against 12.5 below, inside fixed drawing boxes.
 - Unchanged, going to Wes: the `6` `9` wave.
