@@ -26,12 +26,12 @@
  },
  "dist/beam/headline.js": {
   "by": "scripts/beam-headline.py",
-  "font": "213737e9c49a96127cc4cd594874511ff1bea6d226e10632d7b780b715a1d0fe",
+  "font": "0ca37dee35b5a07fdb703c266d1b2debb471b7b5f66d5c29479988a78045923e",
   "sha256": "79f4644da27d8a7416bc7e96d64d8aa7101e8aef43eaefe8d7ec23950e50c126"
  },
  "dist/beam/profile.js": {
   "by": "scripts/beam-profile.py",
-  "font": "213737e9c49a96127cc4cd594874511ff1bea6d226e10632d7b780b715a1d0fe",
+  "font": "0ca37dee35b5a07fdb703c266d1b2debb471b7b5f66d5c29479988a78045923e",
   "sha256": "a3213157e1223432c378046d022a207f1982526db728755e810f29152516a41c"
  },
  "dist/pair-profiles.js": {
@@ -51,47 +51,47 @@
  },
  "dist/specimen/posters/balls.svg": {
   "by": "development-display/poster_press.py",
-  "font": "213737e9c49a96127cc4cd594874511ff1bea6d226e10632d7b780b715a1d0fe",
-  "sha256": "afbf33812c8c3d6711e762e21dc17fb1b50fae6ba35ea102a5e2271b90be8c5a"
+  "font": "0ca37dee35b5a07fdb703c266d1b2debb471b7b5f66d5c29479988a78045923e",
+  "sha256": "7e5055e09a6f7edd3ab2d4752531156fcc63ae206b512a3c89d7040821a3234d"
  },
  "dist/specimen/posters/runs.js": {
   "by": "development-display/poster_press.py",
-  "font": "213737e9c49a96127cc4cd594874511ff1bea6d226e10632d7b780b715a1d0fe",
+  "font": "0ca37dee35b5a07fdb703c266d1b2debb471b7b5f66d5c29479988a78045923e",
   "sha256": "e6e2bc22f6699bb57a345d85c04d98ef68518a6b97473d83ea7611d0467301c7"
  },
  "dist/specimen/posters/shift.svg": {
   "by": "development-display/poster_press.py",
-  "font": "213737e9c49a96127cc4cd594874511ff1bea6d226e10632d7b780b715a1d0fe",
-  "sha256": "970e346b626d2656ca1a6d274e21b47a147d926d6e0cd414b85489266744ef26"
+  "font": "0ca37dee35b5a07fdb703c266d1b2debb471b7b5f66d5c29479988a78045923e",
+  "sha256": "96195124afd000d27a0989642afa826f93adb92a3aae9302e3a13dd158d19200"
  },
  "dist/specimen/posters/temper.svg": {
   "by": "development-display/poster_press.py",
-  "font": "213737e9c49a96127cc4cd594874511ff1bea6d226e10632d7b780b715a1d0fe",
-  "sha256": "0140a238907bff3b8413651ab4c631bf396658cf721681675965627bed3aecbf"
+  "font": "0ca37dee35b5a07fdb703c266d1b2debb471b7b5f66d5c29479988a78045923e",
+  "sha256": "36016c853404d54c1465b080540d062d360cb0c5bee72ce52e5bbb132abe51cf"
  },
  "dist/specimen/posters/weld.svg": {
   "by": "development-display/poster_press.py",
-  "font": "213737e9c49a96127cc4cd594874511ff1bea6d226e10632d7b780b715a1d0fe",
-  "sha256": "c9d0aacb2f026b30847d8b0f0c001cce5935645f917bf61ac80d62a95a614749"
+  "font": "0ca37dee35b5a07fdb703c266d1b2debb471b7b5f66d5c29479988a78045923e",
+  "sha256": "f8d5c826bcc49a46c32e491aa46d8406954ef0a50550b7775a165c3f1145cc47"
  },
  "dist/specimen/thumbs/balls.webp": {
   "by": "development-display/poster_press.py",
-  "font": "213737e9c49a96127cc4cd594874511ff1bea6d226e10632d7b780b715a1d0fe",
+  "font": "0ca37dee35b5a07fdb703c266d1b2debb471b7b5f66d5c29479988a78045923e",
   "sha256": "a0137ccc7fb6e26fd471c94ce94354b62febd9ae501bef8bb42b6059f5fa2396"
  },
  "dist/specimen/thumbs/shift.webp": {
   "by": "development-display/poster_press.py",
-  "font": "213737e9c49a96127cc4cd594874511ff1bea6d226e10632d7b780b715a1d0fe",
+  "font": "0ca37dee35b5a07fdb703c266d1b2debb471b7b5f66d5c29479988a78045923e",
   "sha256": "571e36947038b8e4e9e2b06ee55253dd25e80feca4a8db4636fe7625c3edc873"
  },
  "dist/specimen/thumbs/temper.webp": {
   "by": "development-display/poster_press.py",
-  "font": "213737e9c49a96127cc4cd594874511ff1bea6d226e10632d7b780b715a1d0fe",
+  "font": "0ca37dee35b5a07fdb703c266d1b2debb471b7b5f66d5c29479988a78045923e",
   "sha256": "fa3d75c4a57b286a98c9339809e7926dff24ed0d60e9a44cf11f8162a3052aa1"
  },
  "dist/specimen/thumbs/weld.webp": {
   "by": "development-display/poster_press.py",
-  "font": "213737e9c49a96127cc4cd594874511ff1bea6d226e10632d7b780b715a1d0fe",
+  "font": "0ca37dee35b5a07fdb703c266d1b2debb471b7b5f66d5c29479988a78045923e",
   "sha256": "56e21acfbfd50f7a3686b2cd837b1294f83e46458654e65dcf1b6bcea5bc4152"
  }
 }
