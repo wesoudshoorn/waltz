@@ -214,10 +214,11 @@ function punctuationGlyph(c,o,alt=0,f=1){
   }
   case '$':{
    // The S stands in the middle of its own width and the bar in the middle of the S, so both holes are
-   // equally wide. From weight 850 the strokes stop growing, like those of € and £, and the holes stay open.
-   const heft=Math.min(1,(17-1.5*narrow)/t),bar=Math.min(sh*.64,9-narrow),wide=106*widthScale;
+   // equally wide. From weight 850 the strokes grow slower than the letters do and the S widens with them.
+   const more=Math.max(0,t-17);w+=more*.9;const m=w/2;
+   const heft=Math.min(1,(17-1.5*narrow+more*(.4-.15*narrow))/t),bar=Math.min(sh*.64,9-narrow+more*.15),wide=106*widthScale+more*1.5;
    const across=.9*glyph('S',{...o,weight:o.weight*heft,width:wide,wear:0},0,f).w;
-   baseChar('S',h-across/2,5,.9,heft,wide,0);line(h,-8,h,108,bar);break
+   baseChar('S',m-across/2,5,.9,heft,wide,0);line(m,-8,m,108,bar);break
   }
   case '₿':{
    const st=Math.min(sh*.64,13),bar=Math.min(st*.7,7);
