@@ -19,7 +19,7 @@ function punctuationGlyph(c,o,alt=0,f=1){
  let t=typeof effectiveStroke==='function'?effectiveStroke(o,f):Math.min(o.weight*Math.max(.1,f)*(1+.085*(o.wear||0)/100),25,o.width*.255);
  if(!Number.isFinite(t)||t<.3)t=.3;
  const widthScale=(o.width||100)/100;
- let w=({ '!':24,'"':36,'#':74,'$':65,'&':75,"'":20,'(':31,')':31,'*':48,'+':62,',':24,'-':40,'.':24,'/':49,':':24,';':24,'<':56,'=':61,'>':56,'?':60,'@':95,'[':31,'\\':49,']':31,'^':57,'_':58,'`':26,'{':39,'|':23,'}':39,'~':66,'¡':24,'¿':60,'«':57,'»':57,'‹':31,'›':31,'‘':20,'’':20,'“':40,'”':40,'‚':20,'„':40,'‛':20,'′':23,'″':41,'…':68,'‐':40,'‑':40,'–':65,'—':99,'−':66,'×':62,'÷':63,'±':64,'≠':65,'≤':63,'≥':63,'≈':65,'∞':100,'·':24,'•':33,'°':36,'§':64,'¶':64,'©':103,'®':103,'™':106,'€':71,'£':65,'¥':67,'¢':56,'ƒ':48,'₽':70,'₴':68,'₩':102,'₺':69,'₹':70,'₿':68,'†':48,'‡':48,'№':120,'℅':112,'¼':86,'½':86,'¾':86,'⅓':86,'⅔':86,'¹':36,'²':41,'³':41,'←':83,'↑':64,'↓':64,'↔':100,'↗':79,'↘':79,'↙':79,'↖':79})[c]||105;
+ let w=({ '!':24,'"':36,'#':74,'$':65,'&':75,"'":20,'(':31,')':31,'*':48,'+':62,',':24,'-':40,'.':24,'/':49,':':24,';':24,'<':56,'=':61,'>':56,'?':60,'@':95,'[':31,'\\':49,']':31,'^':57,'_':58,'`':26,'{':39,'|':23,'}':39,'~':66,'¡':24,'¿':60,'«':57,'»':57,'‹':31,'›':31,'‘':20,'’':20,'“':40,'”':40,'‚':20,'„':40,'‛':20,'′':23,'″':41,'…':68,'‐':40,'‑':40,'–':65,'—':99,'−':66,'×':62,'÷':63,'±':64,'≠':65,'≤':63,'≥':63,'≈':65,'∞':100,'·':24,'•':33,'°':36,'§':64,'¶':64,'©':103,'®':103,'™':106,'€':71,'£':65,'¥':67,'¢':56,'ƒ':48,'₽':70,'₴':68,'₩':112,'₺':69,'₹':70,'₿':68,'†':48,'‡':48,'№':120,'℅':112,'¼':86,'½':86,'¾':86,'⅓':86,'⅔':86,'¹':36,'²':41,'³':41,'←':83,'↑':64,'↓':64,'↔':100,'↗':79,'↘':79,'↙':79,'↖':79})[c]||105;
  w*=widthScale;
  // Prevent counter closure in the heaviest designs without shrinking to an
  // inappropriate hairline. The small punctuation uses size-specific optics.
@@ -127,7 +127,11 @@ function punctuationGlyph(c,o,alt=0,f=1){
   case '+':case '±':
     line(0,c==='±'?38:50,w,c==='±'?38:50,sh);line(h,c==='±'?10:18,h,c==='±'?68:82,sh);if(c==='±')line(0,87,w,87,sh);break;
   case '=':case '≠':line(0,35,w,35,Math.min(sh,17));line(0,65,w,65,Math.min(sh,17));if(c==='≠')line(w*.16,93,w*.84,8,Math.min(sh,15));break;
-  case '×':line(u,20,w-u,80,sh);line(u,80,w-u,20,sh);break;
+  case '×':{
+    // The box is fixed and so is the direction of the arms. Only their thickness follows the weight.
+    const W=62*widthScale,H=62,y=(H-sh*W/Math.hypot(W,H))/2,x=y*W/H;
+    line(h-x,50-y,h+x,50+y,sh);line(h-x,50+y,h+x,50-y,sh);break
+  }
   case '÷':line(0,50,w,50,Math.min(sh,15));dot(h,18,Math.min(sh*.85,13));dot(h,82,Math.min(sh*.85,13));break;
   case '<':case '>':case '≤':case '≥':{
    const dir='<>'.includes(c)?(c==='<'?1:-1):c==='≤'?1:-1;
@@ -138,8 +142,11 @@ function punctuationGlyph(c,o,alt=0,f=1){
   case '^':add([[u,35],[h,0],[w-u,35]],sh);break;
   case '`':line(w*.3,0,w*.68,21,Math.min(sh,15));break;
   case '~':case '≈':{
-    let st=Math.min(sh,14),wave=y=>add([...curve([u,y+3],[w*.19,y-18],[w*.35,y-18],[h,y]),...curve([h,y],[w*.65,y+18],[w*.81,y+18],[w-u,y-3]).slice(1)],st);
-    if(c==='~')wave(46);else {wave(30);wave(69)}break
+    // A crest and a trough, each the same part of one ellipse, with a short straight between them.
+    // Every turn is wider than the stroke, so the inside stays round at every weight.
+    const st=Math.min(sh,w*.212,14),dx=w*.035,rx=(h-dx-st*.38)/1.532,ry=(c==='~'?22:17)*Math.min(1,widthScale),dy=dx*ry/rx*1.19;
+    const wave=y=>add([...arc(h-dx-.766*rx,y-dy+.643*ry,rx,-140,-40,ry),...arc(h+dx+.766*rx,y+dy-.643*ry,rx,140,40,ry)],st);
+    if(c==='~')wave(47);else {wave(32);wave(68)}break
   }
   case '*':{let st=Math.min(sh*.8,w*.18);for(let theta of [90,210,330]){let r=Math.PI*theta/180;line(h-Math.cos(r)*w*.36,26-Math.sin(r)*w*.36,h+Math.cos(r)*w*.36,26+Math.sin(r)*w*.36,st)}break}
   case '#':{
@@ -229,7 +236,9 @@ function punctuationGlyph(c,o,alt=0,f=1){
    if(c==='₺'){line(l,0,l,100-st*.5,st);add([...curve([l,100-st*.5],[r,100],[r,64],[r,56])],st);line(0,41,w*.7,17,st*.68);line(0,62,w*.7,38,st*.68)}break
   }
   case '₩':{
-   let st=Math.min(sh,w*.13,12);add([[st*.5,0],[w*.25,100],[h,0],[w*.75,100],[w-st*.5,0]],st);line(0,36,w,36,Math.min(st*.63,8));line(0,64,w,64,Math.min(st*.63,8));break;
+   // The bars stand close to the middle and stay light: the six holes around them keep their light.
+   const st=Math.min(sh,w*.089,10),bar=st*.5;
+   add([[st*.5,0],[w*.25,100],[h,0],[w*.75,100],[w-st*.5,0]],st);line(0,41,w,41,bar);line(0,59,w,59,bar);break;
   }
   case '†':case '‡':{
    let st=Math.min(sh,w*.27);line(h,0,h,100,st);line(0,32,w,32,st);
