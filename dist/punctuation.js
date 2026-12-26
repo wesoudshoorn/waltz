@@ -212,18 +212,17 @@ function punctuationGlyph(c,o,alt=0,f=1){
    add([...curve([r,22],[r,st/2],[l,st/2],[l,24]),...curve([l,24],[l,43],[r,57],[r,76]).slice(1),...curve([r,76],[r,100-st/2],[l,100-st/2],[l,78]).slice(1)],st);
    line(0,40,w,40,Math.min(st*.62,8));line(0,60,w,60,Math.min(st*.62,8));break
   }
-  case '$':case '₿':{
-   const ch=c==='₿'?'B':'S';
-   const st=Math.min(sh*.64,13);
-   let barX=h;
-   baseChar(ch,2,5,.90,1,Math.max(75,100*widthScale),0,xmax=>{
-     const mix=c==='$'?narrow*clamp((t-19)/2):0;
-     const sx=1+mix*((w+3.9)/(xmax-2)-1);
-     barX+=mix*Math.max(0,2+.9*t*sx+1.5+st/2-h);
-     return [sx,1,2,0];
-   });
-   if(c==='$')line(barX,-8,barX,108,st);
-   else if(c==='₿'){let bar=Math.min(st*.7,7);for(let x of [w*.23,w*.47]){line(x,-7,x,15,bar);line(x,85,x,107,bar)}}
+  case '$':{
+   // The S stands in the middle of its own width and the bar in the middle of the S, so both holes are
+   // equally wide. From weight 850 the strokes stop growing, like those of € and £, and the holes stay open.
+   const heft=Math.min(1,(17-1.5*narrow)/t),bar=Math.min(sh*.64,9-narrow),wide=106*widthScale;
+   const across=.9*glyph('S',{...o,weight:o.weight*heft,width:wide,wear:0},0,f).w;
+   baseChar('S',h-across/2,5,.9,heft,wide,0);line(h,-8,h,108,bar);break
+  }
+  case '₿':{
+   const st=Math.min(sh*.64,13),bar=Math.min(st*.7,7);
+   baseChar('B',2,5,.90,1,Math.max(75,100*widthScale),0);
+   for(let x of [w*.23,w*.47]){line(x,-7,x,15,bar);line(x,85,x,107,bar)}
    break
   }
   case '€':case '¢':{
