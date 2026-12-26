@@ -77,7 +77,8 @@
   // from the handle on both sides, at every value and every width. On a scale fixed to the track
   // the handle sat up to 2.5px off centre between them, and browsers place their own thumb on
   // whole pixels by rules of their own, so the handle is drawn here (see system.css).
-  const dot=window.devicePixelRatio||1,at=Math.min(Math.round(r*(span-11)*dot),Math.floor((span-11)*dot))/dot+5.5;
+  // At the far end it stops one device pixel short, or the edge of the box can cut into it.
+  const dot=window.devicePixelRatio||1,at=Math.min(Math.round(r*(span-11)*dot),Math.floor((span-11)*dot)-1)/dot+5.5;
   const shift=((at-mark/2)%pitch+pitch)%pitch;
   el.first=shift+mark/2;
   if(el.at!==at)el.style.setProperty('--pos',at+'px');
