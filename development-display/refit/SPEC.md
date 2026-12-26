@@ -153,6 +153,11 @@ at that setting. The published font is not the truth.
 Identical topology at 96 masters. Same bytes on Linux and macOS, Intel and ARM (`build.sha256`).
 Kerning, features, alternates, frames, ligatures, mono, widths, names, licence text, `fsType` 0.
 
+Flat cuts, added on 26 December 2026 because the designer wants a switch for each letter: `ss14` is K and Ķ, `ss15` is X.
+`ss13` stays as both together, for pages that already use it. The three share one list of rules in `build.py` and stand
+before `ss12`, or a flat letter gets no mono form. `build.py` stops when 14 and 15 together are not 13, and
+`test-features.py` shapes every combination in every webfont. No outline changed for this.
+
 ## The merge with the symbol branch: done, 25 December 2026
 
 Both sides of `build.py` were kept and everything was built fresh. At all 96 masters the 20 forms of the ten
@@ -179,7 +184,7 @@ as much as `⑬` and `⑰` (fixed, unverified).
 ## The release: staged as 0.90, not published
 
 The font, webfonts, ZIP, kerning tables, page shell and README are 0.90. It is the checked merge: only the
-version in the `head` and `name` tables differs. The web font is 587,508 bytes, 40.3% below 0.89.
+version in the `head` and `name` tables differs. The web font is 587,908 bytes, 40.3% below 0.89.
 `check-pairs.cjs` now pins FO at 111 and OV at 142; the curves moved both by one unit.
 
 Any change to an outline after this means: `build.py` in a new `WW_WORK` folder, `ui-font.py`, `web-release.py`,
