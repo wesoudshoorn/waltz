@@ -179,7 +179,7 @@ as much as `⑬` and `⑰` (fixed, unverified).
 ## The release: staged as 0.90, not published
 
 The font, webfonts, ZIP, kerning tables, page shell and README are 0.90. It is the checked merge: only the
-version in the `head` and `name` tables differs. The web font is 589,440 bytes, 40.3% below 0.89.
+version in the `head` and `name` tables differs. The web font is 587,508 bytes, 40.3% below 0.89.
 `check-pairs.cjs` now pins FO at 111 and OV at 142; the curves moved both by one unit.
 
 Any change to an outline after this means: `build.py` in a new `WW_WORK` folder, `ui-font.py`, `web-release.py`,
@@ -210,15 +210,20 @@ a difference from 0.89 in these glyphs is meant. The referee has to declare them
 
 | Glyph | What changed |
 |---|---|
-| `~` | Two equal turns with a short straight between them. The inside of a turn is round at every weight. `≈` is two of them |
+| `~` `≈` | Two equal turns with a short straight between them. The inside of a turn is round at every weight. When the stroke gets thick for its width the sign widens, so the stroke never has to stop growing. `≈` is the same wave twice, a little flatter, with the same stroke |
 | `₩` | Flat feet and top, as on the `W`. Bars closer to the middle. Above 400 the outer stems take most of the new weight and the sign widens with them, so it keeps up with the digits and its holes stay open |
 | `×` `✕` | The arms keep one direction and one height at every weight. `×` joins in its middle, `✕` above it, as before |
-| `,` `;` | The tail leaves the dot along its edge. No nub when thin, no keyhole when black |
-| `₺` | Stem and bowl are one stroke. Both bars cross the stem and stand out on the left by the same length |
-| `ƒ` | A straight stem with the same quarter turn at head and foot |
+| `,` `;` | The tail leaves the dot along its edge. No nub when thin, no keyhole when black. Near weight 100 the dot stays 4.4 units wide, or the comma reads as a slash |
+| `₺` | Stem and bowl are one stroke. Both bars cross the stem and stand out on the left by the same length. Gains weight up to 1000 |
+| `ƒ` | A straight stem with the same quarter turn at head and foot. The foot stands 120 units below the baseline: ending on it, the sign read as a plain f. Gains weight up to 1000 |
+| `$` | **Candidate, waits for the designer.** The bar stands in the middle of the S, so both holes are equal at every weight and width and no longer swap between 900 and 1000. Above 850 its strokes grow slower than those of the letters, and the S widens with them. This replaces the narrow correction of 0.90 (issue #16) |
 
-`X`, its flat cut in set 13 and the quote marks did not change. The new `$` is on its own branch, `refit-dollar`: it also
-replaces the narrow correction that issue #16 asks about, so it waits for the designer.
+`X`, its flat cut in set 13 and the quote marks did not change.
+
+A second look on the same day found faults in the first redraw, all from fixing one thing and not measuring the next: `~` was
+thinner than in 0.89 at width 80, `~ ₺ ƒ` stood still above 800, `ƒ` had lost its descender, the thin comma its head, and the
+mono `✕` its room (10 units at 800/80). So a redrawn sign is measured at 400, 800 and 1000, at widths 80, 100 and 125, beside
+the `L`, and its mono form against the edge of the cell.
 
 ## What may be claimed
 
