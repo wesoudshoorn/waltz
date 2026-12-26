@@ -80,9 +80,11 @@ function punctuationGlyph(c,o,alt=0,f=1){
    paths.push(coords([[x-nx*a,y-ny*a],[z-nx*b,k-ny*b],[z+nx*b,k+ny*b],[x+nx*a,y+ny*a]]));
    skeleton.push({points:[[x,y],[z,k]],thickness:(a+b)/2,closed:false});tips.push([x,y],[z,k])
  }
+ // Above weight 800 the letters grow three times as fast. ~ ≈ ₺ ƒ take half to three quarters of that and widen with it.
+ const black=Math.max(0,t-15);
  // A dot whose tail leaves it along its own edge, so there is no step. Comma and semicolon.
  function drop(x,y,d,z,k){
-   const e=Math.max(Math.min(d,2.2),d*.45),l=Math.hypot(z-x,k-y),q=Math.asin((d-e)/2/l),s=d/2*Math.sin(q);
+   const e=Math.max(2,d*.45),l=Math.hypot(z-x,k-y),q=Math.asin((d-e)/2/l),s=d/2*Math.sin(q);
    // Both sides touch the dot: start the wedge where they do.
    dot(x,y,d);wedge(x+(z-x)/l*s,y+(k-y)/l*s,d*Math.cos(q),z,k,e)
  }
@@ -120,7 +122,8 @@ function punctuationGlyph(c,o,alt=0,f=1){
     else quote(h,top,dir,q);break
   }
   case '.':case ',':case ':':case ';':{
-    const d=Math.min(sh,w*.77);
+    // A thin comma needs a head, or it reads as a slash. So its dot, and both dots of ;, never get thinner than this.
+    const d=Math.max(Math.min(sh,w*.77),c===','||c===';'?4.4:0);
     if(c==='.'&&o.squareDot){
      paths.push(coords([[h-d/2,100-d],[h+d/2,100-d],[h+d/2,100],[h-d/2,100]]));
      skeleton.push({points:[[h,100-d/2]],thickness:d,closed:false});
@@ -157,10 +160,12 @@ function punctuationGlyph(c,o,alt=0,f=1){
   case '`':line(w*.3,0,w*.68,21,Math.min(sh,15));break;
   case '~':case '≈':{
     // A crest and a trough, each the same part of one ellipse, with a short straight between them.
-    // Every turn is wider than the stroke, so the inside stays round at every weight.
-    const st=Math.min(sh,w*.212,14),dx=w*.035,rx=(h-dx-st*.38)/1.532,ry=(c==='~'?22:17)*Math.min(1,widthScale),dy=dx*ry/rx*1.19;
-    const wave=y=>add([...arc(h-dx-.766*rx,y-dy+.643*ry,rx,-140,-40,ry),...arc(h+dx+.766*rx,y+dy-.643*ry,rx,140,40,ry)],st);
-    if(c==='~')wave(47);else {wave(32);wave(68)}break
+    // The sign widens when the stroke gets thick for its width, so every turn is wider than the stroke
+    // and its inside stays round at every weight and width. ≈ is the same wave twice, a little flatter.
+    const st=Math.min(sh,14)+black*.55;w=66*widthScale;w+=Math.max(0,st-w*.2)*2;
+    const m=w/2,dx=w*.035,rx=(m-dx-st*.38)/1.532,ry=(c==='~'?22:17)*Math.min(1,widthScale),dy=dx*ry/rx*1.19;
+    const wave=y=>add([...arc(m-dx-.766*rx,y-dy+.643*ry,rx,-140,-40,ry),...arc(m+dx+.766*rx,y+dy-.643*ry,rx,140,40,ry)],st);
+    if(c==='~')wave(47);else {const apart=18+black*.3;wave(50-apart);wave(50+apart)}break
   }
   case '*':{let st=Math.min(sh*.8,w*.18);for(let theta of [90,210,330]){let r=Math.PI*theta/180;line(h-Math.cos(r)*w*.36,26-Math.sin(r)*w*.36,h+Math.cos(r)*w*.36,26+Math.sin(r)*w*.36,st)}break}
   case '#':{
@@ -242,8 +247,9 @@ function punctuationGlyph(c,o,alt=0,f=1){
   }
   case 'ƒ':{
    // A straight stem with the same quarter turn at the head and, the other way round, at the foot.
-   const st=Math.min(sh,w*.27),v=st/2,k=w*.36;
-   add([[w,v],...arc(h+k,v+k,k,-90,-180),...arc(h-k,100-v-k,k,0,90),[0,100-v]],st);line(w*.08,43,w*.92,43,st*.75);break
+   // The foot stands below the baseline, so the sign does not read as a plain f.
+   const st=Math.min(sh,w*.27,14)+black*.75;w+=black*1.2;const m=w/2,v=st/2,k=w*.36,foot=112;
+   add([[w,v],...arc(m+k,v+k,k,-90,-180),...arc(m-k,foot-v-k,k,0,90),[0,foot-v]],st);const y=43+black*.3;line(w*.08,y,w*.92,y,st*.75);break
   }
   case '₽':case '₹':case '₺':{
    let st=Math.min(sh,w*.23),l=st*.6,r=w-st*.5;
@@ -251,9 +257,10 @@ function punctuationGlyph(c,o,alt=0,f=1){
    if(c==='₹'){line(0,st/2,w,st/2,st);line(0,28,w,28,st*.78);add([...curve([w*.60,st/2],[r,17],[r,56],[l,56]),[r,100]],st)}
    if(c==='₺'){
      // Stem and bowl are one stroke. Both bars cross the stem and stand out on the left by the same length.
-     const s=w*.13+st/2,z=100-st/2,rx=(r-s)*.78,ry=(z-54)*.86,bar=Math.min(st*.62,9.5);
+     const st=Math.min(sh,w*.23,14)+black*.75;w+=black*1.2;
+     const s=w*.13+st/2,r=w-st/2,z=100-st/2,rx=(r-s)*.78,ry=(z-54)*.86,bar=st*.62;
      add([[s,0],[s,z],...arc(r-rx,z-ry,rx,90,0,ry),[r,54]],st);
-     for(const y of [46,66])line(0,y,w*.74,y-25,bar)
+     for(const y of [46-black*.1,66+black*.1])line(0,y,w*.74,y-25,bar)
    }
    break
   }
