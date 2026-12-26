@@ -86,7 +86,7 @@ const proofLink=['wooop','hand','bars','slant','reverse','names','kerning','kiln
 let state=defaults();
 function resetValue(id){state[id]=defaults()[id]}
 const txt=$('editable'),code=$('code'),sentence=$('sentence'),choices=$('forms');
-const demonstration='HEAVY PLATES\nMADE IN THE\nSTEELWORKS';
+const demonstration='SIX HEAVY PLATES\nMADE IN THE\nSTEELWORKS';
 const roundProof='WOOOP\nWOOOP';
 const barProof='FEEL\nTHE HEAT';
 const help='Choose a form to change that letter throughout your text.';
@@ -440,7 +440,7 @@ function loadExample(key){
   mass:['MASS',{wght:800,wdth:125,tracking:-1}],
   letterpick:['WALTZ',{wght:680,wdth:92,letters:{W:3,A:2,L:2,T:1}}],
   'fox-hand':['THE QUICK\nBROWN FOX\nJUMPS\nOVER THE\nLAZY DOG.',{wght:820,drift:92,letters:{I:1,W:1,L:2,A:2,Y:2,P:1}}],
-  'all-forms':['HEAVY PLATES\nMADE IN THE\nSTEELWORKS',{wght:590}],
+  'all-forms':['SIX HEAVY PLATES\nMADE IN THE\nSTEELWORKS',{wght:590}],
   overtime:['OVERTIME',{wght:950,wdth:81,tracking:-1}],
   nightshift:['NIGHT\nSHIFT',{wght:960,wdth:80,tracking:-2}],
   split:['NOWAK\n10.08',{wght:940,wdth:113,lean:6}],

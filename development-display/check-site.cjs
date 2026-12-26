@@ -30,9 +30,7 @@ for(const [key,text,field,amount] of [
 }
 let count=0;
 for(const [c,[tag,,variants]] of Object.entries(forms)){
- // X got its own switch before the sentence got an X. The sentence is the designer's to change;
- // once it has one, this line fails until X comes off the list.
- assert.equal(demonstration.includes(c),c!=='X',c);
+ assert(demonstration.includes(c),c);
  for(const base of ['beam','poster'])for(const [wght,wdth] of [[100,80],[550,100],[1000,125]])for(const mono of [false,true])for(let n=0;n<variants.length;n++){
  Object.assign(state,{wght,wdth,base,mono,bowl:[0,25,50,55,60][count%5],drift:count%101,lean:(count%121-60)/10,xbar:count%201-100,letters:{[c]:n}});
  const output={style:{}};apply(output,wght,wdth,base,active(),mono);
@@ -195,7 +193,15 @@ for(const filename of ['index.html','playground.html']){
  assert.equal(new Set(initial.match(/[A-Z]/g)).size,26);
  assert.equal(page.match(/<select id="sample"[^>]*>\s*<option value="([^"]+)"/)[1],initial.replaceAll('\n','|'));
  for(const id of ['tracking-note','unframe','your-text'])assert(page.includes('id="'+id+'"'));
+ // The "all alternates" entry sets the sentence that shows every letter with a choice, and counts them.
+ const [,all,counted]=page.match(/<option value="([^"]+)">All (\d+) alternates<\/option>/);
+ assert.equal(all,demonstration.replaceAll('\n','|'));assert.equal(+counted,Object.keys(forms).length);
 }
+for(const name of ['motion/film/index.html','motion/film/watch.js','motion/storyboard/index.html']){
+ const labels=get(name).match(/Try all \d+ letters/g);
+ assert(labels?.length);for(const label of labels)assert.equal(+label.match(/\d+/)[0],Object.keys(forms).length,name);
+}
+assert(js.includes("'all-forms':["+JSON.stringify(demonstration).replaceAll('"',"'")+","));
 assert(!js.includes('setText(txt.defaultValue)'));
 for(const doc of [story,html]){
  assert(doc.includes('id="mill-section"') && doc.includes('src="mill-motion.js"'));
