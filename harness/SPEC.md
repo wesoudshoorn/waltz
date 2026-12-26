@@ -234,21 +234,23 @@ wherever the candidate is nearer the drawing.
 
 ## State on 26 December 2026
 
-- 0.90 is staged, not released. Production is 0.89. Staged preview: `refit` `d5a8b27`.
-- `refit` `7c3cd5f` inspected (font sha256 `bac738a9...`). Confirmed: `Ø` / beam `Ø` nicks 699 / 486
-  settings -> 0; `Ǿ` 639 -> 3; `8` `3` waist; `&` at 975/125/0; heavy `Ą` nib; `Ǿ` flat step;
-  `⑭` 460 tall.
-- **New in `7c3cd5f`, sent to the builder** (weight/width/roundness, XBAR):
-  a crack through the tail of `Ą.v2` and beam `Ą.v1` (100-140/80-85, XBAR -100..-50);
-  a tail nib on `Ą` (450-475/80); hard corners in `Ø` family at roundness 10-25;
-  a bigger `&` nib (800/125); tiny `Ǿ` nick (325/80/40); blunter thin crotches in
-  `B 6 9 Œ @ R Q`; the flat above the `Ç Ģ` cedilla slopes (900/80).
-- **The builder's "new points are real corners 0.89 flattened" is not so**: at the `Ø` crossings the
-  drawing and 0.89 are round; both rebuilds are about 25 degrees tighter, also at 750/100/50.
+- 0.90 is staged, not released. Production is 0.89.
+- `refit` `2bfce23` inspected (font sha256 `213737e9...`). Fixed since `7c3cd5f`: the `Ą` tail crack
+  and nib, the low-roundness hard corner in the `Ø` family, the `&` nib (800/125), the `Ǿ` nick,
+  the sloping cedilla flat, the blunt thin crotches in `B 6 9 Œ @ R Q`. No new step or nick against
+  `7c3cd5f` on any changed glyph (setting by setting, every crossbar position).
+- Left in `2bfce23`: the `Ø` crossing corners (about 25 degrees tighter than 0.89, also at starting
+  settings, Wes's call); a `Q` spot (100/125, 1.6 units); a `₿` wobble (850/100); a few `Ø` spots up
+  to 1.3 units; the wide rounded waist on `8` (roundness 60, width 100-125, about 9 units from 0.89).
+- Circled numbers `⑩`-`⑳` are 460 tall. **`⑳` has the least room: 5.0 units at 600/80 (mono 4.6)**,
+  next is 10.9. Narrowing its digit pair 2% at 600-900 gives about 11. Not ruled on.
+- The declared file covers `⑫ ⑭ ⑮ ⑰` and passes on `2bfce23`. Its other entries (`%` `$` `⅔` and
+  more) still excuse every weight below width 100, which could hide a fault.
+- Wes flagged by eye: comma and quotes, `;`, `~`, `$`, `₩`, `₺`, `ƒ`, `×`, `✕`. **All are 0.89's
+  shapes.** Quotes, `₩`, `×`, `✕` are identical; the rest are within 4 units. Only `$` differs, at
+  950-1000 below width 100 (the symbol redraw). Shared cause at the heavy end: stroke thickness
+  grows 4 units per 100 weight above 800 against 1.25 below, inside fixed drawing boxes.
 - Unchanged, going to Wes: the `6` `9` wave.
-- `⑫ ⑭ ⑮ ⑰`: `013218b` (source only, not built) stops their digits growing before 950. Redrawn
-  here: 460 tall, 14.7-16.2 units from the ring. Full size with growth does not fit at 1000/80.
-  Expect them in the next build; the declared file already covers the region.
 - Older: whole-font `jags` eye verdicts for `d5a8b27` are in `harness/verdicts/jags-d5a8b27.json`.
   Not eye-reviewed: the `inspect` run on `fd0098a`; no `inspect` run since.
 - In the live font, not a rebuild defect: the cedilla bump at weight 100-175.
