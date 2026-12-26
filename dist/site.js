@@ -48,7 +48,8 @@ $('try-print').onclick=()=>{
 }
 // The same OpenType tags drive the live specimen, thumbnails and exported rule.
 const forms={
- K:['ss13','KLAXON',['Angled','Flat'],'K and X end on a diagonal cut. Flat levels them with the top of the capitals and the baseline, like the foot of R.','K and X','KX'],
+ K:['ss14','KLAXON',['Angled','Flat'],'K ends on a diagonal cut. Flat levels it with the top of the capitals and the baseline, like the foot of R.'],
+ X:['ss15','AXLE',['Angled','Flat'],'X ends on a diagonal cut. Flat levels it with the top of the capitals and the baseline.'],
  I:['cv09','MILL',['Stem','Barred'],'The plain I stays a single stroke at every width. The alternate adds a head and a foot.'],
  A:['cv01','ATLAS',['Base','Wide','Extra'],'The alternate spreads the feet, broadens the flat crown and lowers the bar.'],
  M:['cv03','MASS',['Base','Wide','Extra','Classic'],'Classic echoes the open legs of the classic W. Wide spreads the shoulders. Extra lifts the centre.'],
@@ -85,7 +86,7 @@ const proofLink=['wooop','hand','bars','slant','reverse','names','kerning','kiln
 let state=defaults();
 function resetValue(id){state[id]=defaults()[id]}
 const txt=$('editable'),code=$('code'),sentence=$('sentence'),choices=$('forms');
-const demonstration='HEAVY PLATES\nMADE IN THE\nSTEELWORKS';
+const demonstration='SIX HEAVY PLATES\nMADE IN THE\nSTEELWORKS';
 const roundProof='WOOOP\nWOOOP';
 const barProof='FEEL\nTHE HEAT';
 const help='Choose a form to change that letter throughout your text.';
@@ -113,7 +114,7 @@ let savedSample=null;
 const sampleValue=()=>txt?txt.value:draft;
 function snapshot(){
  if(proofLink)return;
- try{sessionStorage.setItem(sessionKey,JSON.stringify({state,text:sampleValue(),savedSample}))}catch{}
+ try{sessionStorage.setItem(sessionKey,JSON.stringify({state,text:sampleValue(),savedSample,split:true}))}catch{}
 }
 function restore(){
  try{
@@ -137,6 +138,8 @@ function restore(){
    const n=v.letters?.[k];
    if(Number.isInteger(n)&&n>0&&n<forms[k][2].length)clean.letters[k]=n;
   }
+  // K and X once shared one switch (ss13, still in the font). A choice saved then meant both.
+  if(!saved.split&&clean.letters.K)clean.letters.X=clean.letters.K;
   state=clean;savedSample=typeof saved.savedSample==="string"?saved.savedSample.slice(0,240):null;draft=saved.text.slice(0,240);
   if(txt){
     txt.value=draft;
@@ -242,7 +245,7 @@ txt.oninput=()=>{wholeFont();savedSample=txt.value;$('your-text').hidden=false;$
 $('sample').onchange=e=>chooseText(e.target.value);
 for(const b of document.querySelectorAll('button.flip'))b.onclick=()=>pressed(b,b.closest('.paper').classList.toggle('inverse'));
 // Place corresponding forms in facing groups. Keep feature IDs independent of layout.
-const keys=['I','T','M','W','A','Y','V','N','H','E','K','L','P'];
+const keys=['I','T','M','W','A','Y','V','N','H','E','K','X','L','P'];
 for(const c of keys){
  const group=document.createElement('div');group.dataset.letter=c;group.className='segments';group.setAttribute('role','group');group.setAttribute('aria-label',(forms[c][4]||c)+' forms');
  // Keep feature numbers stable for existing CSS. Pair the two Classic forms visually.
@@ -435,7 +438,7 @@ function loadExample(key){
   mass:['MASS',{wght:800,wdth:125,tracking:-1}],
   letterpick:['WALTZ',{wght:680,wdth:92,letters:{W:3,A:2,L:2,T:1}}],
   'fox-hand':['THE QUICK\nBROWN FOX\nJUMPS\nOVER THE\nLAZY DOG.',{wght:820,drift:92,letters:{I:1,W:1,L:2,A:2,Y:2,P:1}}],
-  'all-forms':['HEAVY PLATES\nMADE IN THE\nSTEELWORKS',{wght:590}],
+  'all-forms':['SIX HEAVY PLATES\nMADE IN THE\nSTEELWORKS',{wght:590}],
   overtime:['OVERTIME',{wght:950,wdth:81,tracking:-1}],
   nightshift:['NIGHT\nSHIFT',{wght:960,wdth:80,tracking:-2}],
   split:['NOWAK\n10.08',{wght:940,wdth:113,lean:6}],
