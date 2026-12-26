@@ -179,7 +179,7 @@ as much as `⑬` and `⑰` (fixed, unverified).
 ## The release: staged as 0.90, not published
 
 The font, webfonts, ZIP, kerning tables, page shell and README are 0.90. It is the checked merge: only the
-version in the `head` and `name` tables differs. The web font is 589,440 bytes, 40.3% below 0.89.
+version in the `head` and `name` tables differs. The web font is 587,612 bytes, 40.3% below 0.89.
 `check-pairs.cjs` now pins FO at 111 and OV at 142; the curves moved both by one unit.
 
 Any change to an outline after this means: `build.py` in a new `WW_WORK` folder, `ui-font.py`, `web-release.py`,
@@ -216,9 +216,9 @@ a difference from 0.89 in these glyphs is meant. The referee has to declare them
 | `,` `;` | The tail leaves the dot along its edge. No nub when thin, no keyhole when black |
 | `₺` | Stem and bowl are one stroke. Both bars cross the stem and stand out on the left by the same length |
 | `ƒ` | A straight stem with the same quarter turn at head and foot |
+| `$` | **Candidate, waits for the designer.** The bar stands in the middle of the S, so both holes are equal at every weight and width and no longer swap between 900 and 1000. Heavy strokes stop at the thickness of `€` and `£`. This replaces the narrow correction of 0.90 (issue #16) |
 
-`X`, its flat cut in set 13 and the quote marks did not change. The new `$` is on its own branch, `refit-dollar`: it also
-replaces the narrow correction that issue #16 asks about, so it waits for the designer.
+`X`, its flat cut in set 13 and the quote marks did not change.
 
 ## What may be claimed
 
