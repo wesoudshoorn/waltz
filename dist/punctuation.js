@@ -256,9 +256,17 @@ function punctuationGlyph(c,o,alt=0,f=1){
    break
   }
   case '₩':{
-   // The bars stand close to the middle and stay light: the six holes around them keep their light.
-   const st=Math.min(sh,w*.089,10),bar=st*.5;
-   add([[st*.5,0],[w*.25,100],[h,0],[w*.75,100],[w-st*.5,0]],st);line(0,41,w,41,bar);line(0,59,w,59,bar);break;
+   // Flat feet and a flat top, as on the W. Above weight 400 the outer stems take most of the new weight and
+   // the sign widens with them, so the ink grows outwards and the six holes stay open.
+   const more=Math.max(0,t-10),thin=Math.min(sh,9.3);w+=more*1.3*widthScale;const m=w/2;
+   const outer=(thin+more*.68)*1.025,inner=(thin+more*.26)*1.03,bar=thin*.54+more*.16;
+   const foot=outer+inner*.5,top=inner*1.5,left=w*.262-foot/2;
+   const bend=[[0,outer,left,left+outer],[m-top/2,m-top/2+inner,left+foot-inner,left+foot]];
+   for(const [a,b,c,d] of bend)for(const flip of [false,true]){
+     const p=[[a,0],[b,0],[d,100],[c,100]].map(([x,y])=>[flip?w-x:x,y]);if(flip)p.reverse();
+     paths.push(coords(p));skeleton.push({points:[[(p[0][0]+p[1][0])/2,p[0][1]],[(p[2][0]+p[3][0])/2,p[2][1]]],thickness:b-a,closed:false});
+   }
+   line(0,41,w,41,bar);line(0,59,w,59,bar);break;
   }
   case '†':case '‡':{
    let st=Math.min(sh,w*.27);line(h,0,h,100,st);line(0,32,w,32,st);

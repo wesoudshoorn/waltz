@@ -211,7 +211,7 @@ a difference from 0.89 in these glyphs is meant. The referee has to declare them
 | Glyph | What changed |
 |---|---|
 | `~` | Two equal turns with a short straight between them. The inside of a turn is round at every weight. `≈` is two of them |
-| `₩` | Bars closer to the middle, lighter strokes, 10% wider. The smallest hole is 7,400 square units at weight 800, was 460 |
+| `₩` | Flat feet and top, as on the `W`. Bars closer to the middle. Above 400 the outer stems take most of the new weight and the sign widens with them, so it keeps up with the digits and its holes stay open |
 | `×` `✕` | The arms keep one direction and one height at every weight. `×` joins in its middle, `✕` above it, as before |
 | `,` `;` | The tail leaves the dot along its edge. No nub when thin, no keyhole when black |
 | `₺` | Stem and bowl are one stroke. Both bars cross the stem and stand out on the left by the same length |
