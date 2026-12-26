@@ -375,7 +375,12 @@ for letter,tag in tags.items():
   variants=[name+f'.v{i+1}' for i in range(len(names))]
   if all(n in specs for n in variants):subs.append(f'sub {name} from ['+' '.join(variants)+'];')
  feature(tag,params+subs)
-feature('ss13',['featureNames { name "Flat-cut K and X"; };','sub K by K.flat;', 'sub K.beam by K.flat;', 'sub uni0136 by uni0136.flat;', 'sub uni0136.beam by uni0136.flat;', 'sub X by X.flat;'])
+# Set 13 came first and switches both letters. Sets 14 and 15 switch one each. All three stand before ss12:
+# lookups run in this order, and a flat letter still has to get its monospaced form.
+flat={'K':['sub K by K.flat;','sub K.beam by K.flat;','sub uni0136 by uni0136.flat;','sub uni0136.beam by uni0136.flat;'],'X':['sub X by X.flat;']}
+feature('ss13',['featureNames { name "Flat-cut K and X"; };',*flat['K'],*flat['X']])
+feature('ss14',['featureNames { name "Flat-cut K"; };',*flat['K']])
+feature('ss15',['featureNames { name "Flat-cut X"; };',*flat['X']])
 feature('ss12',['featureNames { name "Monospaced"; };']+
  [f'sub {n} by {n}.mono;' for n in mono_names])
 features.extend(compile_pairs(vf,specs))
@@ -423,7 +428,11 @@ for ext in ['ttf','woff']:
  f=TTFont(src)
  assert [a.axisTag for a in f['fvar'].axes]==['wght','wdth','RNDS','HAND','XBAR','slnt']
  assert len(f.getBestCmap())==len(oldmap)
- assert all(t in {r.FeatureTag for r in f['GSUB'].table.FeatureList.FeatureRecord} for t in [*tags.values(),'ss11','ss12','ss13','calt'])
+ assert all(t in {r.FeatureTag for r in f['GSUB'].table.FeatureList.FeatureRecord} for t in [*tags.values(),'ss11','ss12','ss13','ss14','ss15','calt'])
+ sets={r.FeatureTag:r.Feature.LookupListIndex for r in f['GSUB'].table.FeatureList.FeatureRecord if r.FeatureTag.startswith('ss')}
+ swaps=lambda t:{a:b for i in sets[t] for s in f['GSUB'].table.LookupList.Lookup[i].SubTable for a,b in s.mapping.items()}
+ assert swaps('ss13')=={**swaps('ss14'),**swaps('ss15')} and not swaps('ss14').keys()&swaps('ss15').keys()
+ assert max(i for t in ('ss13','ss14','ss15') for i in sets[t])<min(sets['ss12'])
  out.write_bytes(src.read_bytes())
  print(out.name,out.stat().st_size)
 import release;release.record(target.with_suffix('.woff'))
