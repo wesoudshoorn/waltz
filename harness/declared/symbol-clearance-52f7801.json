@@ -1,5 +1,5 @@
 {
- "source": "development-display/symbol-referee.md at 52f7801 (the owner's written list of intentional differences); uni246B, uni246D, uni246E and uni2470 narrowed to where 7c3cd5f differs from 0.88; 013218b changes their digits inside the same region",
+ "source": "development-display/symbol-referee.md at 52f7801 (the owner's written list of intentional differences); uni246B, uni246D, uni246E and uni2470 narrowed to where 7c3cd5f differs from 0.88; 013218b changes their digits inside the same region; dollar, percent, twothirds and uni2473 narrowed the same way, to where 2bfce23 differs",
  "glyphs": {
   "uni246B": {
    "all": true,
@@ -42,25 +42,39 @@
    "wght_above": 900
   },
   "twothirds": {
-   "wdth_below": 100
+   "all": true,
+   "wdth_below": 100,
+   "wght_above": 950
   },
   "twothirds.mono": {
-   "wdth_below": 100
+   "all": true,
+   "wdth_below": 100,
+   "wght_above": 950
   },
   "percent": {
-   "wdth_below": 100
+   "all": true,
+   "wdth_below": 100,
+   "wght_above": 900
   },
   "percent.mono": {
-   "wdth_below": 100
+   "all": true,
+   "wdth_below": 100,
+   "wght_above": 900
   },
   "dollar": {
-   "wdth_below": 100
+   "all": true,
+   "wdth_below": 100,
+   "wght_above": 900
   },
   "dollar.mono": {
-   "wdth_below": 100
+   "all": true,
+   "wdth_below": 100,
+   "wght_above": 900
   },
   "uni2473": {
-   "wdth_below": 100
+   "all": true,
+   "wdth_below": 100,
+   "wght_above": 200
   },
   "OSFraction": {
    "wdth_below": 100

@@ -181,7 +181,8 @@ the same spot, so a bump that only moved reads as "No".
 
 - **The exact setting**: weight, width, roundness, XBAR. The most important field. Most faults
   only show between masters.
-- **A picture** at its worst setting.
+- **A picture** at its worst setting. Commit any picture you cite to `harness/pictures/`; the
+  workspace it was made in does not last.
 - **Whether the release has the same fault.** This stops someone "fixing" the original's shape
   or copying a defect to match a number.
 
@@ -244,12 +245,18 @@ wherever the candidate is nearer the drawing.
   to 1.3 units; the wide rounded waist on `8` (roundness 60, width 100-125, about 9 units from 0.89).
 - Circled numbers `⑩`-`⑳` are 460 tall. **`⑳` has the least room: 5.0 units at 600/80 (mono 4.6)**,
   next is 10.9. Narrowing its digit pair 2% at 600-900 gives about 11. Not ruled on.
-- The declared file covers `⑫ ⑭ ⑮ ⑰` and passes on `2bfce23`. Its other entries (`%` `$` `⅔` and
-  more) still excuse every weight below width 100, which could hide a fault.
-- Wes flagged by eye: comma and quotes, `;`, `~`, `$`, `₩`, `₺`, `ƒ`, `×`, `✕`. **All are 0.89's
-  shapes.** Quotes, `₩`, `×`, `✕` are identical; the rest are within 4 units. Only `$` differs, at
-  950-1000 below width 100 (the symbol redraw). Shared cause at the heavy end: stroke thickness
-  grows 4 units per 100 weight above 800 against 1.25 below, inside fixed drawing boxes.
+- The declared file is narrowed to where each glyph really differs from 0.88: `⑫ ⑮ ⑰` above weight
+  800, `⑭ $ %` above 900, `⅔` above 950, `⑳` above 200, all below width 100. `O/S` differs at every
+  weight below width 100, so it stays. It passes on `2bfce23` with 0 regressions.
+- `check` also lists retraces (an outline doubling back) on the redrawn symbols that 0.88 does not
+  have. Same with the old declared file. Not looked at this round.
+- Wes flagged by eye: comma and quotes, `;`, `~`, `$`, `₩`, `₺`, `ƒ`, `×`, `✕`. **Every complaint
+  is about a shape 0.89 has.** Quotes, `₩`, `×`, `✕` are identical; comma, `;`, `~`, `₺` are within
+  about 3 units. Two differ more. `$`: weight 905+ below width 100, up to 41 units at 80 and 20 at
+  90 (symbol redraw; Wes to keep or revert). `ƒ`: weight 225-350, up to 15 units; 0.89 has a step on
+  the bottom hook end and the rebuild does not (`pictures/florin-weight-250.png`).
+- Shared cause at the heavy end: stroke thickness grows 40 font units per 100 weight above 800
+  against 12.5 below, inside fixed drawing boxes.
 - Unchanged, going to Wes: the `6` `9` wave.
 - Older: whole-font `jags` eye verdicts for `d5a8b27` are in `harness/verdicts/jags-d5a8b27.json`.
   Not eye-reviewed: the `inspect` run on `fd0098a`; no `inspect` run since.
@@ -260,6 +267,8 @@ wherever the candidate is nearer the drawing.
 - A new fault within 40 units of an older one hides, because each place is listed once. Compare
   setting by setting.
 - Joins that got blunter never show. Measure how far each changed glyph moved, and look.
+- A short list of weights misses faults. Weights 100, 400, 750+ skipped the `ƒ` difference at 250.
+  Sample every 25 before calling two glyphs "the same".
 - Its samples are thin at the extremes of XBAR. The `Ą` crack needed a grid with XBAR -100..100.
 
 ## Ground rules
