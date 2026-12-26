@@ -27,7 +27,7 @@
   const study=document.getElementById('weights');
   study.style.setProperty('--stretch',width.value);
   study.style.setProperty('--roundness',roundness.value);
-  roundness.previousElementSibling.value=roundness.value+'%';window.paintRange(roundness);
+  window.scaleValue(roundness,roundness.previousElementSibling);window.paintRange(roundness);
   study.style.setProperty('--source',beam?1:0);
   width.previousElementSibling.value=width.value+'%';window.paintRange(width);
   cuts.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===Number(beam))));
