@@ -83,7 +83,6 @@ body:not(.web-ready) .machine .display,body:not(.web-ready) .display.measure{fon
 #forms .segments{gap:3px;padding:0;background:transparent}
 #forms button{background:var(--ink);padding:.2em 0;min-width:0;display:grid;place-items:center;min-height:clamp(45px,5.9svh,74px);container-type:inline-size}
 #forms button span{--glyph-size:min(4.3svh,67cqw);font-size:var(--glyph-size)}
-#forms button .pair{--glyph-size:min(4.3svh,40cqw)}
 #forms [aria-pressed=true]{color:var(--ink);background:var(--paper)}
 #forms button:is(:hover,:focus-visible){background:var(--hot);color:var(--ink)}
 #detail,#feature-note{font-size:var(--text-xs);min-height:3em;color:var(--grey);line-height:1.45}
@@ -108,7 +107,6 @@ body:not(.web-ready) .machine .display,body:not(.web-ready) .display.measure{fon
  .machine.enlarged .settings :is(button,input),.machine.enlarged #letters{scroll-margin-block-start:var(--gap-s)}
  .machine.enlarged .rack-heading,.machine.enlarged .rack>.actions{padding-block:.5rem}
  #forms button span{--glyph-size:min(4.35svh,71cqw)}
- #forms button .pair{--glyph-size:min(4.35svh,42cqw)}
 }
 @media(max-width:700px){
  .machine .paper .between{gap:var(--gap-s);font-size:var(--text-xs)}
