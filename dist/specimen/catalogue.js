@@ -263,7 +263,7 @@
  };
  roundness.oninput=()=>{
   page.style.setProperty('--cat-round',roundness.value);
-  page.querySelector('output[for="cat-round"]').value=roundness.value+'%';
+  window.scaleValue(roundness,page.querySelector('output[for="cat-round"]'));
  };
  select(keys[0]);
  setWeight();width.oninput();roundness.oninput();

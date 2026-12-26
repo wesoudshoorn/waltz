@@ -173,8 +173,10 @@ function chooseText(value){
 function rangeValue(id,v,unit=''){
  const input=$(id);input.value=v;
  window.paintRange(input);
+ const output=document.querySelector('output[for="'+id+'"]');
+ if(unit==='scale')return window.scaleValue(input,output);
  const label=id==='lean'&&v?(Math.abs(v)+'° '+(v<0?'left':'right')):String(v)+unit;
- document.querySelector('output[for="'+id+'"]').value=label;
+ output.value=label;
  input.setAttribute('aria-valuetext',label);
 }
 function lineHeightNatural(text){return /[^A-Z0-9 .,:;!?\n-]/.test(text.toUpperCase())?132:100}
@@ -364,7 +366,7 @@ function render(){
  axes();
 }
 function axes(){
- rangeValue('wght',state.wght);rangeValue('wdth',state.wdth,'%');rangeValue('bowl',state.bowl,'%');
+ rangeValue('wght',state.wght);rangeValue('wdth',state.wdth,'%');rangeValue('bowl',state.bowl,'scale');
  rangeValue('drift',state.drift,'%');rangeValue('xbar',state.xbar,'%');rangeValue('lean',state.lean,'°');
  $('reset').disabled=JSON.stringify(state)===JSON.stringify(defaults());
  for(const el of [txt,sentence])apply(el,state.wght,state.wdth,state.base,active(),state.mono);

@@ -74,6 +74,7 @@ p{line-height:1.55;letter-spacing:.052em;text-wrap:pretty}
 .picker::after{content:'';position:absolute;width:.5em;height:.5em;border:solid currentColor;border-width:0 1.7px 1.7px 0;top:calc(50% - .39em);right:.9em;transform:rotate(45deg);pointer-events:none}
 .slider{display:grid;min-width:0;grid-template-columns:1fr auto;gap:.45em}
 .slider output{font-weight:650;min-width:4ch;text-align:right;font-variant-numeric:tabular-nums}
+.slider output .of{font-weight:400;color:color-mix(in srgb,currentColor 60%,transparent)}
 .slider input{grid-column:1/-1;width:100%}
 input[type=range]{
  min-width:0;appearance:none;-webkit-appearance:none;

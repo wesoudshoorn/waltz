@@ -112,7 +112,14 @@
   }
   paintRange(input);
  }
- Object.assign(window,{paintRange,paintRanges,bindRangeReset});
+ // A scale that is not a percentage shows its top: 18 on a scale to 60 must not read as 18%.
+ function scaleValue(input,output){
+  const top=document.createElement('span');
+  top.className='of';top.textContent=' / '+input.max;
+  output.replaceChildren(input.value,top);
+  input.setAttribute('aria-valuetext',input.value+' of '+input.max);
+ }
+ Object.assign(window,{paintRange,paintRanges,bindRangeReset,scaleValue});
  for(const el of document.querySelectorAll('.slider input[type=range]')){
   if(!el.closest('.settings')&&el.defaultValue)bindRangeReset(el);
  }
