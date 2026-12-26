@@ -254,7 +254,9 @@ for(const c of keys){
   if(c==='L'&&n===0)return;
   const b=document.createElement('button');b.dataset.option=n;
   b.title=(forms[c][4]||c)+' · '+label;b.setAttribute('aria-label',label+' '+(forms[c][4]||c));
-  b.innerHTML='<span class="display" aria-hidden="true">'+c+'</span>';
+  // A form that changes two letters shows both, so the flat X is on show beside the flat K.
+  const shown=forms[c][5]||c;
+  b.innerHTML='<span class="display'+(shown.length>1?' pair':'')+'" aria-hidden="true">'+shown+'</span>';
   group.append(b);
  });
  choices.append(group);
