@@ -251,7 +251,7 @@ particular machine.
 ## Open work
 
 Tracked as GitHub issues, written so that someone with no history can act on them. Labels:
-`0.90`, `outline`, `release-blocker`, `needs-designer`, `site`, `method`. The ones that must
+`0.90`, `outline`, `release-blocker`, `needs-designer`, `site`, `method`, `design`. The ones that must
 close before 0.90 is published are in the milestone
 [Display 0.90](https://github.com/wesoudshoorn/waltz/milestone/1).
 
@@ -269,6 +269,16 @@ close before 0.90 is published are in the milestone
 | [#9](https://github.com/wesoudshoorn/waltz/issues/9) | Ten symbols are still polygons: turn them into curves |
 | [#10](https://github.com/wesoudshoorn/waltz/issues/10) | Publish Display 0.90: the steps, and what blocks them |
 | [#14](https://github.com/wesoudshoorn/waltz/issues/14) | Beam `Ĺ` `Ļ` `Ľ` have no return where the plain beam `L` has one: bug or intent? |
+| [#16](https://github.com/wesoudshoorn/waltz/issues/16) | `$` below width 100, weight 950 and up: 0.90 changes the shape. Keep it or go back? |
+
+**Design, not defects**
+
+Shapes the designer does not like but the rebuild did not change. Not in the 0.90 milestone.
+His call to pursue or close.
+
+| | |
+|---|---|
+| [#15](https://github.com/wesoudshoorn/waltz/issues/15) | Design backlog: nine symbols the designer flagged by eye. All are 0.89's own shapes |
 
 **The site**
 
