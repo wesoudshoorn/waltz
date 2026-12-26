@@ -142,7 +142,9 @@ function punctuationGlyph(c,o,alt=0,f=1){
   case '×':{
     // The box is fixed and so is the direction of the arms. Only their thickness follows the weight.
     const W=62*widthScale,H=62,y=(H-sh*W/Math.hypot(W,H))/2,x=y*W/H;
-    line(h-x,50-y,h+x,50+y,sh);line(h-x,50+y,h+x,50-y,sh);break
+    // A narrow heavy one is wider than its box. Give it that room, so its sides keep their distance.
+    w=Math.max(w,2*x+sh*H/Math.hypot(W,H));const m=w/2;
+    line(m-x,50-y,m+x,50+y,sh);line(m-x,50+y,m+x,50-y,sh);break
   }
   case '÷':line(0,50,w,50,Math.min(sh,15));dot(h,18,Math.min(sh*.85,13));dot(h,82,Math.min(sh*.85,13));break;
   case '<':case '>':case '≤':case '≥':{
@@ -258,7 +260,7 @@ function punctuationGlyph(c,o,alt=0,f=1){
   case '₩':{
    // Flat feet and a flat top, as on the W. Above weight 400 the outer stems take most of the new weight and
    // the sign widens with them, so the ink grows outwards and the six holes stay open.
-   const more=Math.max(0,t-10),thin=Math.min(sh,9.3);w+=more*1.3*widthScale;const m=w/2;
+   const more=Math.max(0,t-10),thin=Math.min(sh,9.3);w+=more*1.65;const m=w/2;
    const outer=(thin+more*.68)*1.025,inner=(thin+more*.26)*1.03,bar=thin*.54+more*.16;
    const foot=outer+inner*.5,top=inner*1.5,left=w*.262-foot/2;
    const bend=[[0,outer,left,left+outer],[m-top/2,m-top/2+inner,left+foot-inner,left+foot]];

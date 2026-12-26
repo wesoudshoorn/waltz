@@ -197,7 +197,7 @@ def fixed(a):
  return json.loads(path.read_text())
 with ThreadPoolExecutor(max_workers=5) as pool:
  # Only the wide M/W/A/V/Y/N/H/T/E variants are redrawn in a fixed cell.
- # They have no bowl changes. The other mono forms reference their variable base.
+ # They have no bowl changes. So are ₩ and ✕. The other mono forms reference their variable base.
  unique_pairs=[(w,d,b) for b in (0,100) for w,d in grid]
  fixed_by_pair=dict(zip(unique_pairs,pool.map(fixed,unique_pairs)))
  for w,d in grid:
