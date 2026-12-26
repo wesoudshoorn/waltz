@@ -30,7 +30,9 @@ for(const [key,text,field,amount] of [
 }
 let count=0;
 for(const [c,[tag,,variants]] of Object.entries(forms)){
- assert(demonstration.includes(c),c);
+ // X got its own switch before the sentence got an X. The sentence is the designer's to change;
+ // once it has one, this line fails until X comes off the list.
+ assert.equal(demonstration.includes(c),c!=='X',c);
  for(const base of ['beam','poster'])for(const [wght,wdth] of [[100,80],[550,100],[1000,125]])for(const mono of [false,true])for(let n=0;n<variants.length;n++){
  Object.assign(state,{wght,wdth,base,mono,bowl:[0,25,50,55,60][count%5],drift:count%101,lean:(count%121-60)/10,xbar:count%201-100,letters:{[c]:n}});
  const output={style:{}};apply(output,wght,wdth,base,active(),mono);
@@ -86,8 +88,20 @@ vm.runInNewContext([pick('const font=','// Small'),pick('const forms=','// Drag 
 const userText='PIĘĆ TON\nSTALI',shared=s.api;
 Object.assign(shared.start(userText),{base:'beam',wdth:116,wght:840,bowl:57,drift:72,lean:-3.5,xbar:-47,mono:true,letters:{A:2,H:1,K:1}});
 const rule=shared.cssText();
-assert.match(rule,/"ss13" 1/);
-assert.equal(forms.K[0],'ss13');
+assert.match(rule,/"ss14" 1/);assert.doesNotMatch(rule,/"ss1[35]"/);
+assert.equal(forms.K[0],'ss14');assert.equal(forms.X[0],'ss15');
+// K and X switch apart, in every combination, and never through the old shared tag.
+for(const [k,x] of [[0,0],[1,0],[0,1],[1,1]]){
+ shared.state().letters={...(k&&{K:1}),...(x&&{X:1})};
+ const both=shared.cssText();
+ assert.equal(/"ss14" 1/.test(both),!!k);assert.equal(/"ss15" 1/.test(both),!!x);assert.doesNotMatch(both,/"ss13"/);
+ shared.snapshot();shared.start(userText);shared.restore();
+ assert.deepEqual({...shared.state().letters},{...(k&&{K:1}),...(x&&{X:1})});
+}
+// A choice saved while one switch moved both letters comes back as both.
+register.set('waltz-display-v081',JSON.stringify({state:{letters:{K:1}},text:userText,savedSample:null}));
+shared.start(userText);shared.restore();assert.deepEqual({...shared.state().letters},{K:1,X:1});
+Object.assign(shared.start(userText),{base:'beam',wdth:116,wght:840,bowl:57,drift:72,lean:-3.5,xbar:-47,mono:true,letters:{A:2,H:1,K:1}});
 shared.snapshot();shared.start();shared.restore();
 assert.equal(shared.sampleValue(),userText);assert.equal(shared.cssText(),rule);assert.equal(shared.state().bowl,57);
 shared.state().bowl=93;shared.snapshot();shared.start();shared.restore();assert.equal(shared.state().bowl,60);
