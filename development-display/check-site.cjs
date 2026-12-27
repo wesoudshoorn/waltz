@@ -22,7 +22,7 @@ for(const [key,text,field,amount] of [
   'this.demo={...state,text:txt.value};'
  ].join('\n'),proofTest);
  assert.equal(proofTest.demo.text,text);
- assert(html.includes('<option value="'+text.replaceAll('\n','|')+'">'),key+' needs a matching label in the sample picker');
+ assert(playground('?sample='+key).label(),key+' needs a label in the sample menu');
  if(key==='mill')assert.deepEqual({...proofTest.demo.letters},{M:3,I:1,W:1,T:1});
  assert.equal(proofTest.demo[field],amount);
  for(const k of ['drawOn','ends','join','outer'])assert(!(k in proofTest.demo));
@@ -127,9 +127,83 @@ for(const photo of mapping){
  assert.equal(dest.hash,'#references');
 }
 console.log('13 origin photographs and legacy links verified.');
+// The sample menu, run with the page's own entries and the site's own functions.
+function menuOf(page){
+ const block=page.match(/<select id="sample"[^>]*>([\s\S]*?)<\/select>/)[1];
+ return [...block.matchAll(/<option([^>]*)>([^<]*)<\/option>/g)].map(([,attrs,label])=>({
+  value:attrs.match(/value="([^"]*)"/)[1],id:attrs.match(/id="([^"]*)"/)?.[1]||'',hidden:/\bhidden\b/.test(attrs),
+  dataset:{style:attrs.match(/data-style="([^"]*)"/)?.[1]},textContent:label}));
+}
+function playground(search=''){
+ const options=menuOf(html);
+ const menu={options,chosen:options[0],get value(){return this.chosen?this.chosen.value:''},set value(v){this.chosen=options.find(o=>o.value===v)||null},get selectedOptions(){return [this.chosen]}};
+ const ctx={location:{search,pathname:'/playground',hash:''},URLSearchParams,history:{replaceState(){}},byId:id=>id==='sample'?menu:options.find(o=>o.id===id)};
+ vm.runInNewContext([
+  'const $=byId,txt={value:"THE QUICK\\nBROWN FOX\\nJUMPS OVER\\nTHE LAZY DOG."},settings={};let savedSample=null,named=null,firstEdit=true,rendered=0;',
+  'function fit(){}function highlight(){}function wholeFont(){}function render(){rendered++}',
+  pick('const series=','const rail='),pick('const defaults=','const txt='),pick('const demonstration=','// Keep the homepage'),
+  pick('// The menu has two kinds','function rangeValue'),pick('const selectedPoster=','render();enterLetters();'),
+  'this.api={pick:pickSample,label:()=>$("sample").chosen?.textContent||"",entry:()=>$("sample").chosen,state:()=>JSON.stringify(state),set(v){Object.assign(state,v)},',
+  ' text:()=>txt.value,draft:()=>savedSample,type(t){txt.value=t;typed()},rendered:()=>rendered,keys:Object.keys(defaults()),all:()=>$("sample").options}'].join('\n'),ctx);
+ // Read the settings back in this realm, so they compare by value.
+ return {...ctx.api,state:()=>JSON.parse(ctx.api.state())};
+}
+{
+ const menus=['index.html','playground.html'].map(name=>menuOf(get(name)));
+ assert.deepEqual(menus[0],menus[1]);
+ for(const name of ['index.html','playground.html'])assert.deepEqual([...get(name).match(/<select id="sample"[\s\S]*?<\/select>/)[0].matchAll(/<optgroup label="([^"]+)"/g)].map(m=>m[1]),['Text only','Style presets']);
+ const entries=menus[0],texts=entries.filter(o=>!o.dataset.style&&!o.id),presets=entries.filter(o=>o.dataset.style);
+ assert.deepEqual(texts.map(o=>o.textContent),['Quick brown fox','Waltz Work','Beam mark','Polish','Figures']);
+ assert.deepEqual(entries.filter(o=>o.id).map(o=>[o.id,o.hidden]),[['your-text',true],['linked-text',true]]);
+ assert(presets.length>=5&&presets.length<=8&&entries.length<=16,'the menu stays short');
+ assert.equal(new Set(entries.map(o=>o.value)).size,entries.length);assert.equal(new Set(entries.map(o=>o.textContent)).size,entries.length);
+ const links=js.match(/const proofLink=\[(.*?)\]/)[1].match(/[a-z-]+/g);
+ assert.equal(links.length,26);
+ const moved=new Set(),untouched={base:'beam',wght:310,wdth:119,bowl:7,drift:33,lean:-2.5,xbar:-64,tracking:9,align:'right',letters:{A:1}};
+ for(const option of presets){
+  const key=option.dataset.style;assert(links.includes(key),key);
+  // Choosing a preset gives the same words and the same settings as its link, whatever was set before.
+  const byLink=playground('?sample='+key),byMenu=playground();
+  byMenu.set(untouched);byMenu.pick(menuEntry(byMenu,option));
+  assert.deepEqual(byMenu.state(),byLink.state(),key);assert.equal(byMenu.text(),byLink.text());assert.equal(byMenu.text(),option.value.replaceAll('|','\n'));
+  assert.equal(byMenu.label(),option.textContent);assert.equal(byLink.label(),option.textContent);
+  assert.equal(byMenu.rendered(),1);assert.equal(byMenu.draft(),null);assert.equal(byLink.draft(),null);
+  const fresh=playground().state();for(const k of byMenu.keys)if(JSON.stringify(byMenu.state()[k])!==JSON.stringify(fresh[k]))moved.add(k);
+ }
+ // Between them the presets show every axis, and one shows every letter with a choice.
+ for(const axis of ['wght','wdth','bowl','drift','xbar','lean'])assert(moved.has(axis),axis);
+ assert.equal(presets.find(o=>o.dataset.style==='all-forms').value,demonstration.replaceAll('\n','|'));
+ // A text changes the words and nothing else.
+ for(const option of texts){
+  const page=playground();page.set(untouched);const before=page.state();
+  page.pick(menuEntry(page,option));
+  assert.deepEqual(page.state(),before);assert.equal(page.text(),option.value.replaceAll('|','\n'));assert.equal(page.label(),option.textContent);assert.equal(page.draft(),null);
+ }
+ // A typed draft survives presets and texts, and comes back with the style of the moment.
+ const page=playground(),mine='MY OWN\nWORDS';
+ page.type(mine);assert.equal(page.label(),'Your text');assert.equal(page.entry().hidden,false);
+ page.pick(menuEntry(page,presets[1]));assert.equal(page.label(),presets[1].textContent);assert.equal(page.draft(),mine);
+ const styled=page.state();
+ page.pick(menuEntry(page,texts[1]));assert.equal(page.draft(),mine);assert.deepEqual(page.state(),styled);
+ page.pick(menuEntry(page,{id:'your-text'}));assert.equal(page.text(),mine);assert.equal(page.label(),'Your text');assert.deepEqual(page.state(),styled);
+ // Every older link still loads, shows a name, and is never taken for the visitor's draft.
+ for(const key of links){
+  const old=playground('?sample='+key);
+  assert(old.label(),key);assert.equal(old.draft(),null,key);assert.equal(old.entry().hidden,false,key);
+  old.type(mine);assert.equal(old.label(),'Your text');assert.equal(menuEntry(old,{id:'linked-text'}).hidden,true);
+ }
+ // So does a poster from the homepage or the collection.
+ for(const [id,name,words] of [['weld','Sparks fly','SPARKS\nFLY'],['temper','I lost my temper at the hardening shop','I LOST MY\nTEMPER']]){
+  const poster=playground('?poster='+id);
+  assert.equal(poster.text(),words);assert.equal(poster.label(),name);assert.equal(poster.draft(),null);assert.deepEqual(poster.state(),playground().state());
+  poster.pick(poster.entry());assert.equal(poster.label(),name);assert.equal(poster.draft(),null);
+ }
+ function menuEntry(page,like){return page.all().find(o=>like.id?o.id===like.id:o.value===like.value)}
+ console.log('Verified the sample menu: '+texts.length+' texts, '+presets.length+' style presets, '+links.length+' older links and the posters.');
+}
 // A single editor must preserve a custom line when testing the complete set.
 const demo={demo:demonstration,original:'WALCOWNIA\nŁÓDŹ | 1936'};
-vm.runInNewContext(["let savedSample=original,txt={value:original},firstEdit=true;const picker={options:[{value:'WOOOP|WOOOP'}]};const $=()=>picker;function fit(){}function highlight(){}",
+vm.runInNewContext(["let savedSample=original,named=null,txt={value:original},firstEdit=true;const picker={options:[{value:'WOOOP|WOOOP'}]};const $=()=>picker;function fit(){}function highlight(){}",
  pick('function syncPicker','function rangeValue'),
  "chooseText('WOOOP|WOOOP');this.proof=txt.value;chooseText('FEEL|THE HEAT');chooseText('');this.after=txt.value;"].join('\n'),demo);
 assert.equal(demo.proof,'WOOOP\nWOOOP');assert.equal(demo.after,demo.original);
@@ -192,10 +266,10 @@ for(const filename of ['index.html','playground.html']){
  const page=get(filename),initial=page.match(/<textarea[^>]*>([\s\S]*?)<\/textarea>/)[1];
  assert.equal(initial.replaceAll('\n',' '),'THE QUICK BROWN FOX JUMPS OVER THE LAZY DOG.');
  assert.equal(new Set(initial.match(/[A-Z]/g)).size,26);
- assert.equal(page.match(/<select id="sample"[^>]*>\s*<option value="([^"]+)"/)[1],initial.replaceAll('\n','|'));
+ assert.equal(page.match(/<select id="sample"[^>]*>\s*<optgroup[^>]*>\s*<option value="([^"]+)"/)[1],initial.replaceAll('\n','|'));
  for(const id of ['tracking-note','unframe','your-text'])assert(page.includes('id="'+id+'"'));
  // The "all alternates" entry sets the sentence that shows every letter with a choice, and counts them.
- const [,all,counted]=page.match(/<option value="([^"]+)">All (\d+) alternates<\/option>/);
+ const [,all,counted]=page.match(/<option data-style="all-forms" value="([^"]+)">All (\d+) alternates<\/option>/);
  assert.equal(all,demonstration.replaceAll('\n','|'));assert.equal(+counted,Object.keys(forms).length);
 }
 for(const name of ['motion/film/index.html','motion/film/watch.js','motion/storyboard/index.html']){
@@ -226,7 +300,7 @@ for(const name of ['index.html','playground.html']){
  assert(doc.includes('value="WOOOP|WOOOP"'));
  assert(doc.includes('id="lean" type="range" min="-6" max="6"'));
  assert(!/id="(?:heat-proof|edit|to-mill|test-hand|test-curves|test-bars|proof-switch|marks-proof)"/.test(doc));
- assert(doc.includes('value="FEEL|THE HEAT"')&&doc.includes('value="LOOSE|LETTERS"'));
+ assert(doc.includes('value="FEEL|THE HEAT"')&&doc.includes('value="LOOSE|SCREWS"'));
  assert(!/id="(?:draw-proof|drawing|save-drawing|ends|outer|join|css-drawing)"/.test(doc));
  assert(!doc.includes('href="kerning.html"'));
 }

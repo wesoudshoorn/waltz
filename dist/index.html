@@ -89,39 +89,24 @@
   <div class="bench">
    <div class="paper light">
     <div class="between">
-     <label class="picker"><select id="sample" aria-label="Sample text">
+     <label class="picker"><select id="sample" aria-label="Sample">
+      <optgroup label="Text only">
       <option value="THE QUICK|BROWN FOX|JUMPS OVER|THE LAZY DOG.">Quick brown fox</option>
       <option value="" id="your-text" hidden>Your text</option>
+      <option value="|" id="linked-text" hidden></option>
       <option value="WALTZ WORK">Waltz Work</option>
-      <option value="FORGED FROM|STEEL">Forged from steel</option>
       <option value="HUTA KRÓL.|NP 28">Beam mark</option>
-      <option value="HEAVY|INDUSTRY">Heavy industry</option>
-      <option value="PRECISELY|SLICED">Precisely sliced</option>
-      <option value="LOOSE|SCREWS">Loose screws</option>
-      <option value="I LOST MY|TEMPER">I lost my temper</option>
-      <option value="BALLS OF|STEEL">Balls of steel</option>
-      <option value="SPARKS|FLY">Sparks fly</option>
-      <option value="NIGHT SHIFT">Night shift</option>
       <option value="ZAŻÓŁĆ|GĘŚLĄ JAŹŃ">Polish</option>
       <option value="0123456789">Figures</option>
-      <optgroup label="Try a feature">
-       <option value="WOOOP|WOOOP">Roundness</option>
-       <option value="LOOSE|LETTERS">Hand setting</option>
-       <option value="FEEL|THE HEAT">Crossbars</option>
-       <option value="SIX HEAVY PLATES|MADE IN THE|STEELWORKS">All 14 alternates</option>
-       <option value="MILL|TOWN|WALTZ">M I W T forms</option>
-       <option value="KILN|WORK|KRAKÓW">K shapes</option>
-       <option value="WALTZ WORK|STAL STEEL|BUILT TO LAST">Kerning pairs</option>
-       <option value="AVATAR|O/S [20-37]">Mill marks</option>
       </optgroup>
-      <optgroup label="More samples">
-       <option value="HOT|ROLLED">Hot rolled</option>
-       <option value="WALTZ WORK|WALZ WORK">Waltz and Walz</option>
-       <option value="NOCNA|ZMIANA">Nocna zmiana</option>
-       <option value="ROUND|BILLETS">Round billets</option>
-       <option value="ROLLING|MILL">Rolling mill</option>
-       <option value="HAMOWNIA">Hamownia</option>
-       <option value="BUILT|TO LAST">Built to last</option>
+      <optgroup label="Style presets">
+      <option data-style="all-forms" value="SIX HEAVY PLATES|MADE IN THE|STEELWORKS">All 14 alternates</option>
+      <option data-style="wooop" value="WOOOP|WOOOP">Roundness</option>
+      <option data-style="loose" value="LOOSE|SCREWS">Hand setting</option>
+      <option data-style="bars" value="FEEL|THE HEAT">Crossbars</option>
+      <option data-style="slant" value="HOT|ROLLED">Slant</option>
+      <option data-style="industry" value="HEAVY|INDUSTRY">Heavy and wide</option>
+      <option data-style="sliced" value="PRECISELY|SLICED">Light and narrow</option>
       </optgroup>
      </select></label>
      <button id="expand" type="button" class="key" aria-pressed="false" title="Full screen">
