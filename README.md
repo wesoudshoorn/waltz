@@ -362,9 +362,11 @@ it when updating the download.
   `ui-font.py`, `web-release.py` (needs Brotli), `catalogue_data.py`,
   `pair_profiles.py`, `k-web.py`, `test-features.py` and `proof.py` from the same directory. Run
   `node development-display/marks.cjs` and `node development-display/photo-layers.cjs`
-  after changing the underlying drawings, then refresh the shell. The header mark and the
-  browser-tab icon (`dist/logo.svg`, `dist/icon.svg`) are drawn from the font's own W by
-  `python development-display/logo.py`; `--check` fails if either file is not what it draws. After any TTF
+  after changing the underlying drawings, then refresh the shell. The site's mark is WALTZ, a
+  square, WORKS: the header sets it in live type, and `python development-display/logo.py` draws
+  the same mark as curves (`dist/logo.svg`) and the square alone as the browser-tab icon
+  (`dist/icon.svg`). `--check` fails if either file is not what it draws, or if the header's
+  markup and CSS no longer carry the same numbers. The typeface itself is still Waltz Work. After any TTF
   change, run `node posters.cjs` to regenerate the four featured A3 prints.
 - **The rebuild is the release, byte for byte, on every machine.** `build.py`
   writes a byte-identical TTF on Linux and macOS, Intel and ARM; the build date

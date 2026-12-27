@@ -3,8 +3,6 @@
 .premiere{--hot:rgb(255 90 33)}
 .premiere .site-head{padding-block:clamp(1.3rem,2.1vw,3.4rem)}
 .premiere .site-head nav{position:absolute;left:50%;transform:translateX(-50%);gap:clamp(1.25rem,2.6vw,3.7rem)}
-.premiere .site-head .brand{gap:.52em}
-.premiere .site-head .brand i{width:1.96em;height:1.96em}
 .premiere .site-head .action{padding-inline:1.25em;font-weight:735}
 #turn{height:395vh;height:395svh}
 #sheet{--steel:rgb(17 18 16);--stock:var(--paper);--orange:var(--hot);--sheet:var(--steel);--letter:var(--stock);position:sticky;top:0;height:100vh;height:100svh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:var(--sheet);color:var(--letter)}
@@ -83,11 +81,6 @@
 }
 @media(max-width:520px){
  .premiere .site-head .brand{font-size:var(--text)}
- .premiere .site-head .brand i{width:2.35em;height:2.35em}
-}
-@media(max-width:375px){
- .premiere .site-head .brand{overflow:hidden;max-width:38px}
- .premiere .site-head .brand i{height:38px;width:38px;flex:none}
 }
 @media(max-height:550px) and (orientation:landscape){
  #film{width:min(98vw,calc(168dvh - 6rem))}
