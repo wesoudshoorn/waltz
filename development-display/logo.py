@@ -32,13 +32,16 @@ CAP, HALF, CENTRE = 1000, 580, 638
 # view:   e above. Round five used 0.23.
 # margin: band above and below the W.
 # joint:  the height at which the two inner counters stop. See blunt().
-# rim:    thickness of the far edge of the opening, and how far round it runs. 0 leaves it out.
+# rim:    the far edge of the opening: thickness at the back, how far round it runs in degrees,
+#         and how far it stands above the corners. None leaves it out.
 marks = {
-    # The header mark. The far rim says the roll is hollow, and it is the only thing added.
-    'logo.svg': dict(wght=1000, half=50, view=.30, margin=95, joint=545, rim=(120, 66)),
-    # The small cut, for 16 and 32 pixels. No rim: at 16 pixels it is one grey row.
-    # With half at 48.6 the box is square and the W's stems fall on the pixel grid:
-    # band edge at 0, stem from 2 to 4 of 16, so the same drawing is sharp at 16 and at 32.
+    # The header mark: a wide, short roll, 1.22 times as wide as it is tall. The W keeps round
+    # five's reach, so the sides stay broad and solid. The far rim says the roll is hollow, and it
+    # is the only thing added. At 26 pixels wide the rim is 1.6 pixels and the ground under it 2.2.
+    'logo.svg': dict(wght=1000, half=38.7, view=.175, margin=80, joint=545, rim=(105, 64, 95)),
+    # The small cut, for 16 and 32 pixels. No rim: at 16 pixels it is one grey row. The roll is
+    # turned tighter so the W fills a square box. With half at 48.6 the W's stems fall on the pixel
+    # grid: band edge at 0, stem from 2 to 4 of 16, so the same drawing is sharp at 16 and at 32.
     'icon.svg': dict(wght=980, half=48.6, view=.25, margin=98.5, joint=580, rim=None),
 }
 
@@ -97,6 +100,10 @@ def cubics(f, t0, t1, pieces):
     return out
 
 
+def line(a, b):
+    return ((a[0] + (b[0] - a[0]) / 3, a[1] + (b[1] - a[1]) / 3), (a[0] + 2 * (b[0] - a[0]) / 3, a[1] + 2 * (b[1] - a[1]) / 3), b)
+
+
 def number(x):
     text = ('%.1f' % x).rstrip('0').rstrip('.')
     return '0' if text in ('-0', '') else text
@@ -123,14 +130,14 @@ def draw(wght, half, view, margin, joint, rim):
         x, y = along(segments[0], 0); shapes.append(path(roll(x - CENTRE, y), curves))
     high = -top
     if rim:
-        # The far half of the roll's top edge: an even strip, cut short of the corners so it never
-        # thins to a point, with clear ground between it and the band.
-        thick, reach = rim; A = math.radians(reach); high -= view * R
-        def far(a): return (R * math.sin(a), -top - view * R * math.cos(a))
-        def near(a): x, y = far(-a); return (x, y + thick)
-        (ax, ay), (bx, by) = far(A), far(-A)
-        shapes.append(path(far(-A), cubics(far, -A, A, 6) + [((ax, ay + thick / 3), (ax, ay + 2 * thick / 3), (ax, ay + thick))] +
-                           cubics(near, -A, A, 6) + [((bx, by + 2 * thick / 3), (bx, by + thick / 3), (bx, by))]))
+        # The far half of the roll's top edge, as a crescent: thickest at the back, thinning with the
+        # turn, and cut off square before it becomes a point. The ground between it and the band
+        # thins at the same rate, so the two never touch. `rise` is how far the far edge stands above
+        # the corners. It is less than the near edge dips: the far side of a ring looks flatter.
+        thick, reach, rise = rim; A = math.radians(reach); high -= rise
+        def far(a): return (R * math.sin(a), -top - rise * math.cos(a))
+        def near(a): return (R * math.sin(-a), -top - (rise - thick) * math.cos(a))
+        shapes.append(path(far(-A), cubics(far, -A, A, 6) + [line(far(A), near(-A))] + cubics(near, -A, A, 6) + [line(near(A), far(-A))]))
     box = (-R, high, 2 * R, margin + view * R - high)
     return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + ' '.join(number(v) for v in box) +
             '"><path fill="' + hot + '" fill-rule="evenodd" d="' + ''.join(shapes) + '"/></svg>\n')
