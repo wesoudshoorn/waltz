@@ -133,8 +133,10 @@ input[type=range]:focus-visible{
 .site-head nav a{padding-block:12px;white-space:nowrap}
 .site-head a:not(.action),.site-foot a{color:inherit}
 .site-head a:not(.action):hover,.site-foot a:hover{color:var(--hot)}
-.site-head .brand{gap:.45em;font-size:var(--text-lg);font-weight:820;letter-spacing:-.015em;white-space:nowrap}
-.site-head .brand i{width:1.65em;height:1.65em;display:block;background:center/contain no-repeat url(logo.svg)}
+/* The mark: WALTZ, a square, WORKS. The square is as tall as a capital and sits on the baseline.
+   Its size and the space beside it come from development-display/logo.py, which checks these lines. */
+.site-head .brand{align-items:baseline;font-size:var(--text-lg);font-weight:820;letter-spacing:0;font-kerning:normal;white-space:nowrap}
+.site-head .brand i{width:.7143em;height:.7143em;margin-inline:.0571em;background:var(--hot)}
 .site-head .menu{display:none}
 .site-head nav a[aria-current="page"]{color:var(--hot)}
 .site-foot .directory{display:block;margin-block:var(--space) var(--section)}
@@ -179,7 +181,7 @@ input[type=range]:focus-visible{
  .site-foot .foot>span{display:none}
  .segments button{padding-inline:.45em}
 }
-@media(max-width:365px){.site-head{gap:6px}.site-head .action{padding-inline:.45em}.site-head .brand i{width:1.48em;height:1.48em}.site-head .menu{width:25px}}
+@media(max-width:365px){.site-head{gap:6px}.site-head .action{padding-inline:.45em}.site-head .menu{width:25px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 .range-title{display:flex;align-items:center;gap:.45em;flex-wrap:wrap}
 .range-title label{cursor:pointer}

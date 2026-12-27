@@ -130,7 +130,7 @@ def shared(file):
     web_kb=round((root/'WaltzWork-Display.woff2').stat().st_size/1000)
     ttf_mb=(root/'WaltzWork-Display.ttf').stat().st_size/1000000
     shell=f'''<header data-shell class="site-head pad" id="top">
- <a class="brand" href="{home}" aria-label="Waltz Work home"><i aria-hidden="true"></i>Waltz Work</a>
+ <a class="brand" href="{home}" aria-label="Waltz Works home">Waltz <i aria-hidden="true"></i>Works</a>
  <nav id="site-nav" aria-label="Main navigation">
   {nav}
  </nav>
