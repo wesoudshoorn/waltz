@@ -16,11 +16,4 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 24
-      - run: python3 development-display/shell.py --check
-      - run: node development-display/check-site.cjs
-      - run: node scripts/check-beam.cjs
-      # Pins kerning values and the pair workbench. It went stale unseen while CI skipped it.
-      - run: node development-display/check-pairs.cjs
-      # Every font file, and every font the site makes, carries its licence.
-      - run: node scripts/check-fonts.mjs
-      - run: python3 scripts/check.py
+      - run: scripts/deploy.sh --check

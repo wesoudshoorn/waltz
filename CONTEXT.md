@@ -12,17 +12,17 @@ Updated 27 December 2026. The open work is tracked as
 
 | | |
 |---|---|
-| **Live** | Display **0.89**, at https://waltz-work.w-oudshoorn.workers.dev (Cloudflare Worker `waltz-work`). It was deployed before 0.90 was merged. Merging does not deploy; nothing has been deployed since |
-| **Merged, not published** | Display **0.90** is on `main`, merged through the pull request [#25](https://github.com/wesoudshoorn/waltz/pull/25). It is not released: no tag, no line in `published.sha256`, and the live site still serves 0.89. Until the release is made, `scripts/check.py` fails on `main` with three publication errors, by design. The rebuild uses smooth curves, ten redrawn signs, and a flat-cut K and X each with its own switch (`ss14`, `ss15`; `ss13` still turns on both for old CSS). Web font 587,908 bytes, 40.4% below the 986,416 of 0.89. Font sha256 `efd0d1e4…`. It still has open questions; see the issues |
+| **Hosting** | [waltz.works](https://waltz.works/) and [workers.dev](https://waltz-work.w-oudshoorn.workers.dev) share one static Worker, `waltz-work`. Use `python3 scripts/check-host.py` to verify a deployment against this checkout. |
+| **Release** | Display **0.90** went live on 27 December 2026 with the Download page. The TTF, ZIP and webfonts are recorded in `published.sha256`. The rebuild uses smooth curves, ten redrawn signs, and a flat-cut K and X each with its own switch (`ss14`, `ss15`; `ss13` still turns on both for old CSS). Web font 587,908 bytes, 40.4% below the 986,416 of 0.89. Font sha256 `efd0d1e4…`. It still has open questions; see the issues |
 | **Verified font** | The [27 December referee record](https://github.com/wesoudshoorn/waltz/blob/2f4b839a25d9027475d4f18e7742dd66b65ca877/harness/records/0.90-efd0d1e4.md) matches the TTF on `main` (`efd0d1e4…`). The whole-font scan and close inspection of seven changed signs found no release blocker. The other three were reviewed earlier and unchanged. Human kerning proof [#8](https://github.com/wesoudshoorn/waltz/issues/8) and designer decisions remain separate. |
 | **Preview of 0.90** | The addresses of the previews are in the pull request [#25](https://github.com/wesoudshoorn/waltz/pull/25). A commit cannot name the address of its own upload, so it is not written here. A Cloudflare preview version: it can be removed at any time and is not production. **Every build has its own address; see "Previews: one address per build" below** |
-| **On `main`, undecided** | The Download page (`/download`): the full ZIP and web font, or a smaller file cut in the browser, and "Download style" in the Playground. A cut file is named Steel Cut Display, because the licence reserves "Waltz Work" for the original. Three decisions are still the designer's: [#11](https://github.com/wesoudshoorn/waltz/issues/11). The older branch `download-builder` is superseded by this |
+| **Download** | The Download page (`/download`): the full ZIP and web font, or a smaller file cut in the browser, and "Download style" in the Playground. A cut file is named Steel Cut Display, because the licence reserves "Waltz Work" for the original. The older branch `download-builder` is superseded by this |
 
 ## Branches
 
 | Branch | What it holds | Read first |
 |---|---|---|
-| `main` | The site with Display 0.90: merged, not yet released or deployed. The live site still serves 0.89 | [README](README.md) |
+| `main` | The site with Display 0.90 | [README](README.md) |
 | `candidate-0.90` | Everything for 0.90 in one place: the rebuilt font, the Playground fixes, the Download page, the header mark, the notes. Merged into `main` through the pull request [#25](https://github.com/wesoudshoorn/waltz/pull/25) | [README](https://github.com/wesoudshoorn/waltz/blob/candidate-0.90/README.md), "Display 0.90" |
 | `refit`, `refit-symbols`, `refit-dollar`, `refit-flat-cuts` | The rebuild with curves, in four steps. All four are in `main` | [`development-display/refit/SPEC.md`](https://github.com/wesoudshoorn/waltz/blob/refit-flat-cuts/development-display/refit/SPEC.md) |
 | `harness` | The referee: an independent check that a rebuild did not make anything worse. Fully pushed and self-contained, so the checking travels whether or not the font work lands | [`harness/SPEC.md`](https://github.com/wesoudshoorn/waltz/blob/harness/harness/SPEC.md) |
@@ -52,7 +52,7 @@ Four things that cost an hour if nobody tells you:
 - **It is proven from a fresh clone.** The referee's own run of `harness/selftest` from a new
   clone had all 35 cases behave as intended, at `87162cb` and again at `9ca85cf`.
 - **Only on macOS so far.** Before you trust a verdict on Linux, run `harness/selftest` there.
-- **`harness/check` fails on the live 0.89 as well.** It demands 0.88 to within 2 units, and
+- **`harness/check` fails on the previous 0.89 as well.** It demands 0.88 to within 2 units, and
   0.89 changed kerning and names after 0.88. So a FAIL alone means nothing, and the live font
   is not broken. Run it on 0.89 and on the new build, and compare the rows.
 - **`check` and `inspect` keep one fault per glyph**, the largest. A clean row does not mean a
@@ -75,7 +75,7 @@ Earlier issue descriptions and verdicts refer to different builds.
 | Fault list, rebuild at `536477e` | [`record/inspection/refit-536477e/`](record/inspection/refit-536477e) | `index.html` is the inspection page with a picture per fault (open it in a browser). `faults.csv` has the exact setting of each of the 98 faults. `eye-verdicts.json` is what a person saw for each |
 | Fault list, rebuild at `fd0098a` | [`record/inspection/refit-fd0098a/`](record/inspection/refit-fd0098a) | `faults.csv` and `faults.json`: 94 faults with settings. `changed-glyphs.json`: the 159 glyphs that changed since `536477e`. **Not reviewed by eye**; see below |
 | Pictures that carry a decision | [`record/decisions/`](record/decisions/README.md) | 32 comparison pictures, each with what was decided on it |
-| Download page mockup | [`record/design/download-page-mockup-v3.html`](record/design/download-page-mockup-v3.html) | The sketch that waits for approval |
+| Download page mockup | [`record/design/download-page-mockup-v3.html`](record/design/download-page-mockup-v3.html) | Design history |
 | Logo, round two | [`record/design/logo-round-2-square-wordmark.svg`](record/design/logo-round-2-square-wordmark.svg) | **Where the mark in use began**: WALTZ, a square as tall as the capitals, WORKS. The mark now sets a block half as wide again, with more space around it. The designer went back to it after trying the roll. This file is the original drawing. The header sets it in live type; `development-display/logo.py` draws `dist/logo.svg` and `dist/icon.svg` and checks the header against them. The typeface is still named Waltz Work |
 | Logo, round five | [`record/design/logo-round-5.html`](record/design/logo-round-5.html) | The stripped-back set of the W on a roll. Number 7, "Band", was refined into a header mark ([#26](https://github.com/wesoudshoorn/waltz/pull/26)) and then set aside for the square wordmark above. Kept as the record |
 | Outline audit | [`record/reports/outline-audit.html`](record/reports/outline-audit.html) | What was done to the font up to 0.89, and a verdict on the quality of the outlines |
@@ -94,7 +94,7 @@ Earlier issue descriptions and verdicts refer to different builds.
 - In the `fd0098a` list the groups are the machine's proposal and **nobody has reviewed them**:
   69 ours, 17 small, 8 theirs. The jump from 8 to 69 is a change of rule, not of the font:
   after 25 December a new nick counts as a fault however small it is.
-- Both lists compare with 0.88 and predate the staged 0.90. See the referee record above for the comparison with 0.89.
+- Both lists compare with 0.88 and predate 0.90. See the referee record above for the comparison with 0.89.
 - The `picture` column in the `fd0098a` list names files that are not checked in. See "Left out".
 - **Each list keeps one row per glyph**, at the place where that glyph differs most. A second
   fault in the same glyph is not low in the list; it is not in the list. The nick in the
@@ -191,12 +191,9 @@ node --no-global-search-paths scripts/check-fonts.mjs
 python3 -ESB scripts/check.py
 ```
 
-On a fresh GitHub clone of `6624ac5` (macOS, Python 3.14.5, Node 26.5.0),
-the TTF matched [build.sha256](development-display/build.sha256) and the first five
-checks passed. **The last exits 1 with exactly three errors** while 0.90 is staged.
-The TTF and both `release/0.90/` webfonts lack entries in
-[published.sha256](development-display/published.sha256). Investigate any other
-failure. Never run `release.py publish` to make a development check pass.
+All six checks should pass. The TTF should match [build.sha256](development-display/build.sha256)
+and the published release must match [published.sha256](development-display/published.sha256).
+Never run `release.py publish` to make a development check pass.
 This smoke test does not rebuild the font or exercise a browser.
 
 **Building the font needs more**, and CI is the reference for it
@@ -208,21 +205,19 @@ Two things are loose: `numpy` and `scipy` have no pinned version there.
 
 Preview uploads and production deploys need separate approval and Cloudflare access.
 
-- The command is `npx wrangler@4.107.1 deploy`, from the repository root. It publishes `dist/`
-  to the Worker `waltz-work`, which is production. 4.107.1 is the version every deploy so far
-  was made with; use it, so a new Wrangler cannot change the result unnoticed.
-- Until now Wrangler was logged in by hand on one machine. A clone has no login. Without a
-  browser, Wrangler reads two environment variables instead: `CLOUDFLARE_API_TOKEN` and
-  `CLOUDFLARE_ACCOUNT_ID`.
-- The token must belong to the account that owns the Worker `waltz-work`, and may edit
-  Workers scripts there (Cloudflare's token template "Edit Cloudflare Workers" does that).
-  The owner of the account makes it and hands it over as a secret of the environment.
-  **Never write the token or the account id into a file here.** The repository is public.
-- To check access without changing anything: `npx wrangler@4.107.1 whoami`, then
-  `npx wrangler@4.107.1 deployments status`.
-- To show a build without publishing it: `npx wrangler@4.107.1 versions upload --tag <branch>-<commit>`.
+- Use `scripts/deploy.sh --dry-run` to check the upload, then `scripts/deploy.sh --production`
+  for an approved deployment. The script checks the static site before upload and reads
+  back the release from both hosts afterward. If a check fails after upload, inspect the
+  deployment before retrying. Run `python3 scripts/check-host.py` to recheck without uploading.
+- Use `npx wrangler@4.177.0 login --device` for a cloud terminal. For automation provide
+  `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` in the environment. Allow editing Worker
+  scripts and routes for the owning account and reading the zone. Keep credentials and
+  account IDs outside the repository.
+- To check access without changing anything: `npx wrangler@4.177.0 whoami`, then
+  `npx wrangler@4.177.0 deployments status`.
+- To show a build without publishing it: `npx wrangler@4.177.0 versions upload --tag <branch>-<commit>`.
   It leaves production alone. See the rule below for which address to hand out.
-- A custom domain or a DNS change is not part of a deploy and needs the designer.
+- The approved custom domain is in `wrangler.jsonc`. Further DNS changes need the designer.
 - After a deploy, read the result from the live site. Do not trust the command's output.
 
 ### Previews: one address per build
@@ -233,12 +228,8 @@ Preview uploads and production deploys need separate approval and Cloudflare acc
   The first part is the start of the version id. That address shows one build for ever.
 - Do **not** pass `--preview-alias`. The alias `font-090` was used for three builds on
   25 December 2026 and must not be reused or handed out again.
-- Why: the site tells browsers to keep a font for a day (`max-age=86400` in `dist/_headers`),
-  the pages ask for it at the same address each time (`?v=090`), and every 0.90 build calls
-  itself "Version 0.900". So a browser that saw the alias once may show the old font for 24
-  hours, with nothing on screen to say so. Seen once at Cloudflare's own cache: straight after
-  the third upload the alias served the second build's web font. The browser part follows
-  from the header and was not watched happening.
+- Versioned font paths are cached for one year. Reusing a preview address while
+  revising a candidate can leave the browser displaying an earlier build of that version.
 - Before you report a preview, download the font from the address you will hand out and
   compare its sha256 with the commit. The version string proves nothing.
 - A judgement of a shape names the address it was made from. Then the build is known.
@@ -264,8 +255,7 @@ path adjustments. The site checks use the tracked assets in `dist/`.
 ## Open work
 
 Tracked as GitHub issues, written so that someone with no history can act on them. Labels:
-`0.90`, `outline`, `release-blocker`, `needs-designer`, `site`, `method`, `design`. The ones that must
-close before 0.90 is published are in the milestone
+`0.90`, `outline`, `release-blocker`, `needs-designer`, `site`, `method`, `design`. The original launch checklist is in the milestone
 [Display 0.90](https://github.com/wesoudshoorn/waltz/milestone/1).
 
 **The font**
@@ -296,8 +286,8 @@ The designer decides whether to keep the redrawn signs.
 
 | | |
 |---|---|
-| [#11](https://github.com/wesoudshoorn/waltz/issues/11) | Download page: three decisions needed before it can ship |
-| [#12](https://github.com/wesoudshoorn/waltz/issues/12) | Move the site to `waltz.works` once the domain is registered |
+| [#11](https://github.com/wesoudshoorn/waltz/issues/11) | Download page design history |
+| [#12](https://github.com/wesoudshoorn/waltz/issues/12) | Cloudflare custom domain for `waltz.works` |
 | [#13](https://github.com/wesoudshoorn/waltz/issues/13) | Logo: pick one from the stripped-back set |
 
 **The method**

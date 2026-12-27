@@ -1,6 +1,8 @@
 {
   "name": "waltz-work",
   "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "routes": [{ "pattern": "waltz.works", "custom_domain": true }],
   "assets": {
     "directory": "./dist",
     "html_handling": "auto-trailing-slash",

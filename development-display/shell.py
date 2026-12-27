@@ -69,7 +69,7 @@ def download(s):
     s=re.sub(r'<data value="([^"]+)">[^<]*</data>',value,s)
     s=re.sub(r'(<a [^>]*data-current href=")[^"]*"',lambda m:m.group(1)+archive+'.zip"',s)
     files={
-        'woff2':{'href':f'WaltzWork-Display.woff2?v={stamp}','name':'WaltzWork-Display.woff2','bytes':(root/'WaltzWork-Display.woff2').stat().st_size,'characters':len(drawn)},
+        'woff2':{'href':f'release/{version}/WaltzWork-Display.woff2','name':'WaltzWork-Display.woff2','bytes':(root/'WaltzWork-Display.woff2').stat().st_size,'characters':len(drawn)},
         'ttf':{'href':f'WaltzWork-Display.ttf?v={stamp}','name':archive+'.ttf','bytes':len(font),'characters':len(drawn)},
     }
     s=re.sub(r"data-release='[^']*'",lambda _:"data-release='"+json.dumps(files,separators=(',',':'))+"'",s)
@@ -146,7 +146,7 @@ def shared(file):
  <h2>Go deeper<i class="fullstop"></i></h2>
  <nav class="directory" aria-label="Explore Waltz Work">{rows}</nav>
  <a class="sign" href="#top"><img src="{base}signature.svg" alt="Waltz Work · Back to top" width="750" height="102" loading="lazy"></a>
- <div class="foot"><span>Display · v{version}</span><a class="text-link" href="{base}WaltzWork-Display.woff2?v={stamp}" download>Webfont · {web_kb} KB</a><a class="text-link" href="{base}WaltzWork-Display.ttf?v={stamp}" download="{archive}.ttf">Variable TTF · {ttf_mb:.2f} MB</a><a class="text-link" href="{base}{archive}.zip" download>Full ZIP · {zip_kb} KB</a></div>
+ <div class="foot"><span>Display · v{version}</span><a class="text-link" href="{base}release/{version}/WaltzWork-Display.woff2" download>Webfont · {web_kb} KB</a><a class="text-link" href="{base}WaltzWork-Display.ttf?v={stamp}" download="{archive}.ttf">Variable TTF · {ttf_mb:.2f} MB</a><a class="text-link" href="{base}{archive}.zip" download>Full ZIP · {zip_kb} KB</a></div>
 </footer>'''
     for tag,template in [('header',shell),('footer',foot)]:
         if file=='studio.html' and tag=='footer':continue

@@ -1,13 +1,12 @@
 """Which release this is, and which files were made from it.
 
 The version is read from the font, never typed: build.py sets it once in the
-head table. The ?v= tag on font URLs, the ZIP name and the labels in the page
+head table. The webfont paths, ?v= tags, ZIP name and labels in the page
 shell all derive from it, and shell.py writes the tag wherever one stands.
 
 Two failures used to be silent, and problems() now reports both:
-  - A font that changed without a new version. Fonts are cached for a year
-    and only the ?v= tag refreshes them, so a visitor would keep the old file,
-    or get the old basic-Latin cut beside the new full webfont in one line.
+  - A font that changed without a new version. A release URL is cached for
+    a year, so a visitor could get two versions of the font in one line.
     published.sha256 holds the checksum of every release ever put out; the
     font may not differ from the one published under its own version.
   - A generated file left over from an older font. Generators call record()
@@ -17,7 +16,7 @@ Standard library only, so the site check can import it.
 """
 import hashlib,json,re,struct,sys
 from pathlib import Path
-from zipfile import ZipFile
+from zipfile import BadZipFile,ZipFile
 here=Path(__file__).resolve().parent
 root=here.parent
 dist=root/'dist'
@@ -53,6 +52,7 @@ def keep():
 def archive():return f'WaltzWork-Display-{version()}'
 # Three digits after ?v= is the release tag. Other ?v= values (?v=scan, ?v=4) belong to the film and photographs.
 tagged=re.compile(r'\?v=\d{3}\b')
+webfolder=re.compile(r'release/\d\.\d\d/(?=WaltzWork-Display(?:-Latin)?\.woff2)')
 linked=re.compile(r'''(?:url\(|href="|src=")(?:\.\./)*WaltzWork-(?:Display-Latin|Display|UI)\.(?:woff2|woff|ttf)(?!\w|\?v=\d{3}\b)''')
 # The download by name. The archive page and the Download page link older releases on purpose;
 # shell.py writes the Download page's own link to the current one.
@@ -64,13 +64,14 @@ spoken=('README.md',)
 stale=('dist/studio.html','dist/kerning.html','dist/pair-lab.js')
 def texts():
  for path in sorted(dist.rglob('*')):
-  if path.is_file() and (path.suffix in ('.html','.css','.js','.json','.svg') or path.name=='_headers') and 'vendor' not in path.parts:yield path
+  if path.is_file() and (path.suffix in ('.html','.css','.js','.json','.svg') or path.name=='_redirects') and 'vendor' not in path.parts:yield path
 def retag():
  """Write the current tag and download name wherever one stands. Returns the files changed."""
- changed=[]
+ changed=[];current=version();stamp=tag();download=archive()
  for path in texts():
-  old=path.read_text(encoding='utf-8');new=tagged.sub('?v='+tag(),old)
-  if path.relative_to(dist).as_posix() not in history:new=named.sub(archive(),new)
+  old=path.read_text(encoding='utf-8');new=tagged.sub('?v='+stamp,old)
+  new=webfolder.sub(f'release/{current}/',new)
+  if path.relative_to(dist).as_posix() not in history:new=named.sub(download,new)
   if new!=old:path.write_text(new,encoding='utf-8');changed.append(path)
  return changed
 def record(*paths,by=None,note=None):
@@ -91,23 +92,32 @@ def problems():
   text=path.read_text(encoding='utf-8');rel=path.relative_to(dist)
   wrong=sorted({t for t in tagged.findall(text) if t!='?v='+tag()})
   if wrong:errors.append(f'{rel} asks for {", ".join(wrong)} but the font is {current}. Run development-display/shell.py.')
-  if linked.search(text):errors.append(f'{rel} links a font with no ?v={tag()} tag, so browsers would keep it for a year')
+  if linked.search(text):errors.append(f'{rel} links an unversioned font')
+  if set(webfolder.findall(text))-{f'release/{current}/'}:errors.append(f'{rel} links a different webfont release. Run development-display/shell.py.')
   old=sorted(set(named.findall(text))-{archive()})
   if old and rel.as_posix() not in history:errors.append(f'{rel} offers {", ".join(old)} but the font is {current}. Run development-display/shell.py.')
  for rel in stale:
   if before and re.search(r'(?<![\d.])'+re.escape(before)+r'(?!\d)',(root/rel).read_text(encoding='utf-8')):errors.append(f'{rel} still says {before} in a sentence or a file name. The font is {current}.')
  for rel in spoken:
   if current not in (root/rel).read_text(encoding='utf-8'):errors.append(f'{rel} names a release, and it is not {current}. Read it through and bring it up to date.')
- for pack in sorted(dist.glob('WaltzWork-Display-*.zip')):
-  with ZipFile(pack) as z:
-   for name in z.namelist():
-    if name.endswith('.ttf') and name in sums and sums[name]!=sha(z.read(name)):errors.append(f'{pack.name} is not the {name} that was published. A release never changes once it is out.')
+ redirect=f'/WaltzWork-Display.zip /{archive()}.zip 302'
+ if not (dist/'_redirects').exists() or redirect not in (dist/'_redirects').read_text().splitlines():
+  errors.append(f'The latest ZIP redirect should be {redirect}')
  for name,was in sums.items():
-  if not name.startswith('release/'):continue
+  if name.endswith('.ttf'):
+   pack=(dist/name).with_suffix('.zip')
+   if pack.name not in sums:errors.append(f'{pack.name} has no published checksum.')
+   try:
+    with ZipFile(pack) as z:
+     if sha(z.read(name))!=was:errors.append(f'{pack.name} is not the {name} that was published.')
+   except (BadZipFile,KeyError,OSError) as e:errors.append(f'Cannot read {name} from {pack.name}: {e}')
+   continue
+  if not (name.startswith('release/') or name.endswith('.zip')):continue
   if not (dist/name).is_file():errors.append(f'{name} is gone. Other sites link that address; it stays forever.')
   elif sha(dist/name)!=was:errors.append(f'{name} is not the file that was published. A release never changes once it is out.')
  for name in webfonts:
   if f'release/{current}/{name}' not in sums:errors.append(f'release/{current}/{name} is not listed in published.sha256. Run web-release.py, then release.py publish.')
+  elif sha(dist/name)!=sums[f'release/{current}/{name}']:errors.append(f'{name} differs from the published {current} webfont.')
  if sums.get(archive()+'.ttf')!=now:
   errors.append(f'WaltzWork-Display.ttf says it is {current}, but {"that release was published as a different file" if archive()+".ttf" in sums else "no such release is listed in published.sha256"}. A changed font needs a new version: set it in build.py, rebuild, and add the new line.')
  for rel,note in (json.loads(generated.read_text()) if generated.exists() else {}).items():
@@ -119,8 +129,12 @@ def problems():
 if __name__=='__main__':
  if sys.argv[1:2]==['publish']:
   # Once per release, when the font is final: from here on this version may never change.
-  line='\n'.join([f'{sha(font)}  {archive()}.ttf',*(f'{sha(copy)}  {copy.relative_to(dist).as_posix()}' for copy in keep())])
   if archive()+'.ttf' in published.read_text():sys.exit(f'{version()} is already published. A changed font needs a new version.')
+  pack=dist/(archive()+'.zip')
+  with ZipFile(pack) as z:
+   if z.read(archive()+'.ttf')!=font.read_bytes() or z.read('OFL.txt')!=(root/'OFL.txt').read_bytes():
+    sys.exit('The ZIP does not contain the current font and licence. Run web-release.py first.')
+  line='\n'.join([f'{sha(font)}  {archive()}.ttf',f'{sha(pack)}  {pack.name}',*(f'{sha(copy)}  {copy.relative_to(dist).as_posix()}' for copy in keep())])
   published.write_text(published.read_text().rstrip('\n')+'\n'+line+'\n');print(line)
  elif sys.argv[1:2]==['record']:
   # Only for a file that was checked by hand because its generator cannot run here.

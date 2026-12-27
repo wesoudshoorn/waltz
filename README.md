@@ -5,10 +5,9 @@ into their beams and rails — letters cut in reverse, by hand, into a hardened
 finishing roll. The typeface has six variable axes — weight,
 width, roundness, hand setting, crossbar height and slant.
 
-**Display 0.90 is staged on main.** The [live site](https://waltz-work.w-oudshoorn.workers.dev)
-serves **0.89**. Merging does not publish a font or deploy the site.
-See [CONTEXT.md](CONTEXT.md#running-this-from-a-fresh-clone) for the cloud smoke test
-and [the review record](CONTEXT.md#state-of-the-work) for the remaining decisions.
+**Display 0.90** is live at [waltz.works](https://waltz.works/).
+The [original Cloudflare address](https://waltz-work.w-oudshoorn.workers.dev) stays
+enabled for existing links. Merging alone does not deploy the site.
 
 This repository holds the finished typeface, the website that presents it, the
 tooling that drew both, and a separate research add-on in [`lab/`](lab/).
@@ -38,37 +37,31 @@ the configured routing and `_headers`.
 
 ## Deploy to Cloudflare
 
-`wrangler.jsonc` already points Cloudflare at `./dist` as the only served
-directory. **Do not add a build command.** There is nothing to build.
+The `waltz-work` Worker serves only `dist/` as static assets. The browser
+handles previews, subsetting and exports. No server code or build step is needed.
+[wrangler.jsonc](wrangler.jsonc) declares the custom domain and keeps the
+original workers.dev address enabled.
 
-### As a Worker with static assets (what `wrangler.jsonc` configures)
+Run from the repository root with Node 24 and Python 3.10+.
 
-| Setting | Value |
-| --- | --- |
-| Production branch | `main` |
-| Root directory | repository root — leave blank |
-| Build command | *leave empty* |
-| Deploy command | `npx wrangler@4.107.1 deploy` |
-| Static asset directory | `./dist` — comes from `wrangler.jsonc`, don't retype it |
-| Environment variables | none |
-| Secrets | none |
+```sh
+scripts/deploy.sh --check       # same six offline checks as CI
+scripts/deploy.sh --dry-run     # also validate the static upload with Wrangler
+scripts/deploy.sh --production  # run checks, publish, then verify both hosts
+```
 
-The Wrangler version is pinned to the one every deploy so far was made with. Deploying
-from a terminal or by an agent, rather than from Cloudflare's own build, needs access to
-the Cloudflare account: see "Running this from a fresh clone" in [CONTEXT.md](CONTEXT.md).
+Deploy an approved checkout. Wrangler 4.177.0 is pinned in the script and
+supports the configured compatibility date. For access see
+[CONTEXT.md](CONTEXT.md#authorized-cloudflare-work-only). When using Cloudflare
+Workers Builds, use the repository root, production branch `main`, no build
+command and `scripts/deploy.sh --production` as the deploy command. Only connect
+it if every merge to main should go live.
 
-### As Cloudflare Pages
-
-| Setting | Value |
-| --- | --- |
-| Production branch | `main` |
-| Framework preset | None |
-| Build command | *leave empty* |
-| Build output directory | `dist` |
-| Root directory | leave blank |
-| Node version | not needed — nothing is built |
-
-Node 24 and Python 3.10+ are needed only to run the checks below, not to deploy.
+To verify an existing deployment without uploading anything, run
+`python3 scripts/check-host.py`. It compares both sites to the checkout,
+including font and ZIP bytes, cache headers, cross-origin access and the
+custom 404. For local checks use `npx wrangler@4.177.0 dev --local` and
+`python3 scripts/check-host.py http://localhost:8787`.
 
 ### Response headers
 
@@ -77,17 +70,19 @@ site versions its own assets:
 
 - **A font under its plain name is kept for a day.** `WaltzWork-Display.woff2`
   always holds the newest release, so a longer cache would leave another site
-  that links it on the old file. The site's own pages add a version query
-  (`?v=090`) so a release reaches them at once.
+  that links it on the old file. The site loads Display webfonts directly
+  from the release folder. The UI font and TTF carry a version query.
 - **Release archives and the fonts under `/release/0.90/` (and every earlier
   release folder) are immutable for a year.** The version is in the address and the file never changes.
 - **Fonts also send `Access-Control-Allow-Origin: *`**, so the webfonts can be
   used from a subdomain or an external demo page. A cross-origin font request
   fails without it.
-- **CSS and JS get five minutes, revalidated.** They are *not* content-hashed —
-  `site.css` and `site.js` are referenced bare — so marking them immutable would
-  strand visitors on a stale stylesheet after a deploy.
-- **HTML always revalidates**, so a deploy is visible straight away.
+- **HTML, CSS and first-party scripts revalidate on each visit.** ETags allow
+  unchanged files to be reused. Versioned font tools in `/vendor/` are cached
+  for a year. Put upgrades in a new directory.
+- **[The latest ZIP](https://waltz.works/WaltzWork-Display.zip)** uses a temporary
+  redirect to the current archive. For a permanent link use
+  [the versioned ZIP](https://waltz.works/WaltzWork-Display-0.90.zip).
 
 The Worker uses automatic trailing slashes and serves `dist/404.html` for
 misses. Keep both legacy entry points. `research.html` redirects to
@@ -99,7 +94,7 @@ All font binaries live in `dist/`, so the site can serve them directly.
 
 | File | What it is |
 | --- | --- |
-| `WaltzWork-Display.woff2` · `.woff` | The staged 0.90 webfont, six axes |
+| `WaltzWork-Display.woff2` · `.woff` | The 0.90 webfont, six axes |
 | `WaltzWork-Display-Latin.woff2` | The same font cut to basic Latin (105 characters, all six axes, every feature). The site loads this first; the full webfont arrives only for other characters |
 | `WaltzWork-Display.ttf` | The same face, installable |
 | `WaltzWork-Display-0.90.zip` | Full ZIP on `/download` with the TTF above and `OFL.txt` |
@@ -115,12 +110,12 @@ and **ZIP** for the download. All of them are OFL 1.1 — see below.
 
 ### Linking the webfont from another site
 
-Each webfont has two addresses. Use `/release/0.89/` for the current live release.
+Each webfont has two addresses relative to `https://waltz.works`.
 
 | Address | What you get | Cached |
 | --- | --- | --- |
-| `/release/0.90/WaltzWork-Display.woff2` | 0.90 once published | One year, immutable |
-| `/WaltzWork-Display.woff2` | Current deployed font (0.89 live) | One day |
+| `/release/0.90/WaltzWork-Display.woff2` | Display 0.90 | One year, immutable |
+| `/WaltzWork-Display.woff2` | Current deployed font | One day |
 
 - **The versioned address never breaks and never changes under you.** It also
   never improves: a fix reaches your site only when you edit the link to the
@@ -216,7 +211,7 @@ node development-display/check-site.cjs
 node scripts/check-beam.cjs
 node development-display/check-pairs.cjs
 node scripts/check-fonts.mjs
-python3 scripts/check.py   # three expected errors until 0.90 is published
+python3 scripts/check.py
 python3 scripts/check-download.py   # optional, needs Playwright Chromium, fonttools and brotli
 node development-display/film/wide/check.cjs   # also needs ffprobe
 ```
@@ -268,9 +263,8 @@ Two sets of masters are regenerable. See also [omitted proofs and caches](CONTEX
   the prepared film working directory, with the same import paths as
   `development-display/film/wide/build.sh`. The final I uses the actual cv09
   outline at weight 820, width 100.
-- `development-display/shell.py` already sets `site` to `https://waltz.works`
-  for canonical and social metadata. While [the domain is pending](https://github.com/wesoudshoorn/waltz/issues/12),
-  share the live workers.dev address above for 0.89 or a [per-build preview](CONTEXT.md#previews-one-address-per-build) for 0.90.
+- `development-display/shell.py` sets `https://waltz.works` for canonical links
+  and social metadata.
 
 ### Display 0.90
 
@@ -410,10 +404,8 @@ it when updating the download.
 
 - **One version, written once.** `revision` in `build.py` is the only place the
   version is typed. `development-display/release.py` reads it back from the
-  built font, and the `?v=` tag on every font address, the download name and
-  the labels in the page shell follow when `shell.py` runs. Changing the query refreshes
-  the plain font URL, which is cached for a day. Only versioned archives and release paths get
-  a year. The site check catches missing or inconsistent tags and checks
+  built font. Running `shell.py` updates release paths, version queries, the
+  latest ZIP redirect, download names and labels in the page shell. The site check catches missing or inconsistent tags and checks
   published files against `development-display/published.sha256`.
 - **Every generated file says which font made it.** Each generator notes its
   output in `development-display/generated.json`, with the checksum of the
@@ -453,7 +445,7 @@ it when updating the download.
   Keep `generated.json` in `development-display/` and the checksums outside
   `dist/`. Check the versioned webfonts too, as the artifact omits the
   `release/` directory. `python3 development-display/release.py publish`
-  records the final TTF and both versioned webfonts in `published.sha256`.
+  records the final TTF, ZIP and both versioned webfonts in `published.sha256`.
 
 ### Type Lab axes
 
