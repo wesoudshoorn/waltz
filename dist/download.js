@@ -20,6 +20,8 @@ if(box&&tools){
   '<input type="range" min="'+a.min+'" max="'+a.max+'" step="'+a.step+'" value="'+shown(a,a.start)+'" aria-labelledby="axis-'+a.tag+'" hidden>'+
   '<span class="axis-range">'+tidy(a.min)+' to '+tidy(a.max)+a.unit+'</span><output></output></div>').join('');
  const sample=$('sample'),size=$('size'),get=$('get'),share=$('share');
+ // Tell the page how tall the bar along the bottom is, so a focused control scrolls clear of it.
+ new ResizeObserver(([bar])=>document.documentElement.style.setProperty('--file-bar',bar.target.offsetHeight+'px')).observe($('file'));
  // Prefer the explicit link, including in a new tab or with storage disabled.
  function fromPlayground(){
   try{

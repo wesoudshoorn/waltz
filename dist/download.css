@@ -68,6 +68,8 @@
 @media(max-width:900px){
  .builder{grid-template-columns:minmax(0,1fr)}
  .side{display:contents}
+ /* Keyboard focus stops above the bar. download.js measures the bar; the fallback is its usual height. */
+ html:has(.download){scroll-padding-bottom:calc(var(--file-bar,4.5rem) + var(--gap-s))}
  .file{position:sticky;bottom:0;z-index:2;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:var(--gap-s) var(--pad);margin-inline:calc(-1 * var(--pad));box-shadow:0 -.6em 1.2em color-mix(in srgb,var(--ink) 35%,transparent)}
  .file-label,.file .meter,.file-note,.file .facts{display:none}
  .file-size,.file-size.waiting{font-size:var(--title-sm);line-height:1.1}
