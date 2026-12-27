@@ -287,6 +287,13 @@ wherever the candidate is nearer the drawing.
   Sample every 25 before calling two glyphs "the same".
 - Its samples are thin at the extremes of XBAR. The `Ą` crack needed a grid with XBAR -100..100.
 
+## State on 27 December 2026
+
+- Candidate `a71a67a`, font `efd0d1e4…`: see `records/0.90-efd0d1e4.md`. Outlines are identical to
+  `ff7ea5b` (`019e7a82…`). It supersedes the `2bfce23` state above.
+- `harness/release-check NEW.ttf --against OLD.ttf` (10 s): spacing of the redrawn signs, ⑳ room,
+  the flat-cut switches. It has no exemption list; do not add a broad one.
+
 ## Ground rules
 
 - Work only on branch `harness`. Commit and push there are authorised. Never commit to or check
