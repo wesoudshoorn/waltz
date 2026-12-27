@@ -86,8 +86,20 @@ vm.runInNewContext([pick('const font=','// Small'),pick('const forms=','// Drag 
 const userText='PIĘĆ TON\nSTALI',shared=s.api;
 Object.assign(shared.start(userText),{base:'beam',wdth:116,wght:840,bowl:57,drift:72,lean:-3.5,xbar:-47,mono:true,letters:{A:2,H:1,K:1}});
 const rule=shared.cssText();
-assert.match(rule,/"ss13" 1/);
-assert.equal(forms.K[0],'ss13');
+assert.match(rule,/"ss14" 1/);assert.doesNotMatch(rule,/"ss1[35]"/);
+assert.equal(forms.K[0],'ss14');assert.equal(forms.X[0],'ss15');
+// K and X switch apart, in every combination, and never through the old shared tag.
+for(const [k,x] of [[0,0],[1,0],[0,1],[1,1]]){
+ shared.state().letters={...(k&&{K:1}),...(x&&{X:1})};
+ const both=shared.cssText();
+ assert.equal(/"ss14" 1/.test(both),!!k);assert.equal(/"ss15" 1/.test(both),!!x);assert.doesNotMatch(both,/"ss13"/);
+ shared.snapshot();shared.start(userText);shared.restore();
+ assert.deepEqual({...shared.state().letters},{...(k&&{K:1}),...(x&&{X:1})});
+}
+// A choice saved while one switch moved both letters comes back as both.
+register.set('waltz-display-v081',JSON.stringify({state:{letters:{K:1}},text:userText,savedSample:null}));
+shared.start(userText);shared.restore();assert.deepEqual({...shared.state().letters},{K:1,X:1});
+Object.assign(shared.start(userText),{base:'beam',wdth:116,wght:840,bowl:57,drift:72,lean:-3.5,xbar:-47,mono:true,letters:{A:2,H:1,K:1}});
 shared.snapshot();shared.start();shared.restore();
 assert.equal(shared.sampleValue(),userText);assert.equal(shared.cssText(),rule);assert.equal(shared.state().bowl,57);
 shared.state().bowl=93;shared.snapshot();shared.start();shared.restore();assert.equal(shared.state().bowl,60);
@@ -181,7 +193,15 @@ for(const filename of ['index.html','playground.html']){
  assert.equal(new Set(initial.match(/[A-Z]/g)).size,26);
  assert.equal(page.match(/<select id="sample"[^>]*>\s*<option value="([^"]+)"/)[1],initial.replaceAll('\n','|'));
  for(const id of ['tracking-note','unframe','your-text'])assert(page.includes('id="'+id+'"'));
+ // The "all alternates" entry sets the sentence that shows every letter with a choice, and counts them.
+ const [,all,counted]=page.match(/<option value="([^"]+)">All (\d+) alternates<\/option>/);
+ assert.equal(all,demonstration.replaceAll('\n','|'));assert.equal(+counted,Object.keys(forms).length);
 }
+for(const name of ['motion/film/index.html','motion/film/watch.js','motion/storyboard/index.html']){
+ const labels=get(name).match(/Try all \d+ letters/g);
+ assert(labels?.length);for(const label of labels)assert.equal(+label.match(/\d+/)[0],Object.keys(forms).length,name);
+}
+assert(js.includes("'all-forms':["+JSON.stringify(demonstration).replaceAll('"',"'")+","));
 assert(!js.includes('setText(txt.defaultValue)'));
 for(const doc of [story,html]){
  assert(doc.includes('id="mill-section"') && doc.includes('src="mill-motion.js"'));

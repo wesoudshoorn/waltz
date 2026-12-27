@@ -2,7 +2,7 @@
 const byId=s=>document.getElementById(s);
 const movie=byId('movie'),button=byId('start'),poster=byId('poster'),loop=byId('loop'),trial=byId('test');
 const chapters=[...byId('timeline').querySelectorAll('button')];
-const demos=[['all-forms','Try all 13 letters'],['beam-a','Try the beam A'],['wide-i','Try WIDE'],['all-forms','Try all 13 letters'],['letterpick','Try WALTZ'],['masthead','Try Overtime'],['nightshift','Try Night Shift'],['classic-ws','Try Waltz Work']];
+const demos=[['all-forms','Try all 14 letters'],['beam-a','Try the beam A'],['wide-i','Try WIDE'],['all-forms','Try all 14 letters'],['letterpick','Try WALTZ'],['masthead','Try Overtime'],['nightshift','Try Night Shift'],['classic-ws','Try Waltz Work']];
 let index=-1, wanted=null;
 function state(){
  const time=movie.currentTime;
