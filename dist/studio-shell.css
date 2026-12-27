@@ -44,10 +44,10 @@
   padding-block:var(--space) var(--section);
   min-height:100svh;
 }
-.studio :is(h1,h2,h3,.adv-title strong){text-wrap:balance;line-height:1.1}
+.studio :is(h1,h2,h3,.adv-title strong){text-wrap:balance;line-height:var(--lead-tight)}
 .studio h1{font-size:var(--title-sm)}
-.studio :is(h2,.adv-title strong){font-weight:640;font-size:var(--text-lg);letter-spacing:0}
-.studio :is(h3,summary){font-weight:610;font-size:var(--text)}
+.studio :is(h2,.adv-title strong){font-weight:var(--bold);font-size:var(--text-lg);letter-spacing:0}
+.studio :is(h3,summary){font-weight:var(--medium);font-size:var(--text)}
 .studio :is(button,summary){cursor:pointer}
 .studio summary::marker{color:var(--oxide)}
 .studio :is(a,summary,button):hover{color:var(--oxide)}
@@ -55,12 +55,9 @@
 .studio p{color:var(--muted)}
 .studio :is(.help,small,.font-compare p){font-size:var(--text-xs)}
 .studio :is(.workspace,.workbench,.canvas-column,.inspector,.control,.adv-inline>*,.adv-title>*,.adv-preview-tools>*,.adv-preview-status>*,.canvas-foot>*,.advanced-inspector details){min-width:0}
-.workspace-head{
-  gap:var(--space);margin-bottom:var(--space);
-}
-.workspace-head p{max-width:44ch}
+/* The inspector starts one gutter before the column line and keeps that gutter as its padding. */
 .workbench{
-  grid-template-columns:minmax(0,1fr) clamp(320px,28vw,440px);gap:0;
+  grid-template-columns:minmax(0,1fr) calc((100% + var(--gutter))*(12 - var(--split))/12);gap:0;
   align-items:start;background:var(--white);
 }
 .inspector{background:var(--panel);align-self:stretch;padding:var(--inset)}
@@ -69,7 +66,7 @@
 }
 .control-head,.control,.side-section h3{margin-bottom:var(--inset)}
 .side-section{margin-top:var(--inset)}
-.side-section h3 span{font-weight:400;color:var(--muted)}
+.side-section h3 span{font-weight:var(--regular);color:var(--muted)}
 .control:not(.slider) label{margin-bottom:.45rem}
 .control.slider label{grid-column:1/-1}
 .control output{color:var(--oxide);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -81,9 +78,9 @@
   min-width:0;min-height:var(--control);
 }
 .inspector :is(select,textarea,[type=text],[type=search]){width:100%}
-.studio textarea{display:block;resize:vertical;line-height:1.35}
+.studio textarea{display:block;resize:vertical;line-height:var(--lead)}
 .control textarea{min-height:110px}
-.toggle-grid{display:grid;grid-template-columns:1fr 1fr;gap:.25em .65em}
+.toggle-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.25em .65em}
 .toggle-grid label,.adv-feature-list label{
   display:flex;align-items:center;gap:.55em;
   font-size:var(--text-xs);min-height:38px;
@@ -121,7 +118,7 @@
 .glyph-grid button .missing{color:var(--oxide)}
 .font-compare,.compare-block{padding:var(--inset)}
 .compare-block h2{margin-bottom:var(--inset)}
-.font-proof{white-space:pre-wrap;overflow-wrap:anywhere;padding:var(--inset) 0;line-height:1.4;font-size:var(--text-lg)}
+.font-proof{white-space:pre-wrap;overflow-wrap:anywhere;padding:var(--inset) 0;line-height:var(--lead);font-size:var(--text-lg)}
 
 /* One document scrollbar. Each drawing follows its own controls. */
 .studio-tools{gap:var(--gap-m)}
@@ -135,35 +132,30 @@
 .workspace-after .adv-analysis .compare-block{background:var(--paper)}
 .workspace-after .metrics{background:var(--panel)}
 .studio .glyph-library h3{display:flex;justify-content:space-between;gap:.5em;margin-bottom:.55em}
-.studio .glyph-library h3 span{color:var(--muted);font-weight:430}
+.studio .glyph-library h3 span{color:var(--muted);font-weight:var(--regular)}
 .glyph-library{margin-bottom:var(--inset)}
 .studio-tools button:focus-visible{outline-offset:-3px}
-@media(max-width:960px){
-  .studio-tools{display:grid;grid-template-columns:1fr auto;gap:0}
+@media(max-width:900px){
+  .studio-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0}
   .studio-tools nav{grid-area:2/1/3/3;gap:.45em;justify-content:space-between}
   .studio-tools nav button{min-height:var(--control)}
-  .workbench{grid-template-columns:minmax(0,1fr) 310px}
-}
-@media(max-width:720px){
-  .workspace-head{flex-direction:column;align-items:flex-start;gap:.65rem}
-  .workspace-head p{max-width:none}
   .workbench{display:flex;flex-direction:column}
   .workbench .inspector,.workbench .canvas-column,.design-main{width:100%}
   .workbench :is(.canvas-column,.design-main){display:contents}
   .workbench .sticky-canvas{display:contents}
 }
-@media(max-width:530px){
+@media(max-width:540px){
   .studio-tools nav{display:grid;grid-template-columns:repeat(3,1fr);gap:0;padding-bottom:.45em}
   .studio-tools [aria-current]{box-shadow:none;background:var(--paper);color:var(--ink)}
 }
-@media(max-width:375px){
-  .toggle-grid{grid-template-columns:1fr}
+@media(max-width:380px){
+  .toggle-grid{grid-template-columns:minmax(0,1fr)}
 }
 
 /* The release is drawn with its real variable axes. Each row uses one scale. */
 .study-tools{
   position:sticky;top:0;z-index:3;background:var(--paper);
-  display:grid;grid-template-columns:1.25fr 1fr 1.3fr 1.2fr 1fr auto;
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) auto;
   gap:var(--gap-s) var(--gap-m);align-items:center;padding-block:.65rem 0;
 }
 .study-tools>*{min-width:0}
@@ -181,30 +173,28 @@
 .study-row button small{display:none}
 .study-row .display,#study-art{
   font-size:var(--glyph-size);font-variation-settings:'wght' var(--mass),'wdth' var(--stretch),'RNDS' var(--roundness,50);
-  font-feature-settings:'ss11' var(--source);line-height:1.24;white-space:nowrap;
+  font-feature-settings:'ss11' var(--source);line-height:var(--lead);white-space:nowrap;
 }
 .study-row .display{--glyph-size:calc(89cqw / var(--ink-size))}
 .study-row button:hover{background:var(--ink);color:var(--hot)}
-#study-zoom{width:min(90vw,42rem);padding:var(--gap-m);background:var(--ink);color:var(--paper);border:0;max-height:94svh}
-#study-zoom::backdrop{background:color-mix(in srgb,var(--ink) 62%,transparent)}
-body:has(#study-zoom[open]){overflow:hidden}
+#study-zoom{width:min(90vw,42rem);padding:var(--gap-m)}
 #study-zoom button:hover{color:var(--hot)}
 .study-detail{container-type:inline-size;display:grid;place-items:center;height:min(44svh,24rem)}
 #study-art{--glyph-size:min(32svh,18rem,calc(90cqw / var(--ink-size)))}
 .study-end,#study-empty{padding-top:var(--gap-m)}
-@media(max-width:1150px){
+@media(max-width:1180px){
  .study-tools{grid-template-columns:repeat(3,minmax(0,1fr));gap:.55em}
  .study-tools .slider{column-gap:.25em}
  .study-row button{scroll-margin-top:13rem}
 }
-@media(max-width:610px){
+@media(max-width:540px){
  .study-tools{grid-template-columns:repeat(2,minmax(0,1fr));position:static}
  .study-tools .segments{grid-column:1;grid-row:1}
  #study-reset{grid-column:2;grid-row:1;justify-self:end}
  .study-tools .slider{grid-row:2}
  .study-tools .slider output{min-width:3ch}
 }
-@media(max-width:720px){
+@media(max-width:700px){
  .study-tools{font-size:var(--text-xs);padding-bottom:.55rem}
  #study-scale{display:none}
  .study-row{grid-template-columns:repeat(5,minmax(0,1fr));contain-intrinsic-size:auto 37vw}

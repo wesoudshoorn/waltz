@@ -21,16 +21,16 @@
   if(t===previous||!width||!height)return;
   previous=t;
   const light=beamSequence.paper(t);
-  const rgb=[17,18,16].map((c,j)=>Math.round(c+([246,245,239][j]-c)*light));
+  const rgb=[20,21,19].map((c,j)=>Math.round(c+([246,245,239][j]-c)*light));
   sheet.style.setProperty('--sheet','rgb('+rgb.join(',')+')');
-  sheet.style.setProperty('--letter',light>.43?'var(--steel)':'var(--stock)');
+  sheet.style.setProperty('--letter',light>.43?'var(--ink)':'var(--paper)');
   svg.innerHTML=beamSequence.frame(t,width,height);
   step=t<.422?0:t<.657?1:t<.975?2:3;
   cue.textContent=reduced.matches&&step===0?'Turn the beam':stages[step][1];
   slider.value=Math.round(t*1000);
   slider.setAttribute('aria-valuetext',Math.round(t*100)+'% · '+['Beam','Section','Barred I','Built to last'][step]);
   ticks.style.setProperty('--at',t*100+'%');
-  const dots=width<621?16:32, tick=ticks.children[Math.round(t*dots)*(32/dots)];
+  const dots=width<541?16:32, tick=ticks.children[Math.round(t*dots)*(32/dots)];
   if(tick!==previousTick){previousTick?.classList.remove('current');tick.classList.add('current');previousTick=tick}
  }
  function schedule(){if(!request)request=requestAnimationFrame(paint)}

@@ -1,11 +1,10 @@
-/* Each photograph, control and caption follows the same reading measure. */
-.notes .story{max-width:38em;margin-inline:auto;text-align:left;container-type:inline-size}
-.notes h1{--glyph-size:13.6cqw;font-size:var(--glyph-size)}
+/* Origins. The story is one reading column on the middle of the page grid: --span is how many
+   of the twelve columns it takes. Each photograph, control and caption follows that measure. */
+.notes .story{--span:6;width:calc((100% + var(--gutter))*var(--span)/12 - var(--gutter));margin-inline:auto;text-align:left;container-type:inline-size}
 .notes section{margin-top:var(--space)}
-.notes p,.notes ul{line-height:1.65}
 .notes .story>p,.notes section>p,.notes ul,.notes .source-landscape{margin-top:var(--gap-m)}
-.notes p+p{margin-top:.9em}
-.notes a{text-decoration:underline;text-underline-offset:.22em}
+.notes p+p{margin-top:var(--gap-s)}
+.notes a{text-decoration:underline;text-underline-offset:.29em}
 .notes a:has(img){cursor:zoom-in}
 .notes .source-landscape>a{display:block}
 .notes .source-landscape img{width:100%;height:auto}
@@ -13,17 +12,15 @@
 .notes .beam-details svg{display:block;width:100%;height:auto;overflow:hidden}
 .notes .beam-details image{filter:contrast(2.15) brightness(.98)}
 .notes .beam-details path{stroke:var(--hot);stroke-width:clamp(1.35px,.75cqw,3px);stroke-linejoin:round}
-.notes .source-landscape+p{margin-top:var(--gap-m)}
 .notes .reference-control{position:sticky;top:0;background:var(--stock);z-index:2;padding-block:var(--gap-m)}
-.notes .reference-control .slider{margin:0}
 .notes .photo-grid{gap:var(--space)}
 .notes figure{min-width:0;scroll-margin-block-start:calc(var(--control) + 2 * var(--gap-m) + 3em)}
 .notes .strip-window{overflow:hidden}
 .notes .strip-photo{min-width:0}
-.notes figcaption{margin-top:var(--gap-s);line-height:1.5;font-size:var(--text);font-weight:610}
-.notes figcaption p{margin-top:.25em;font-weight:410;font-size:var(--text-xs)}
-.notes ul{list-style:none;padding:0;overflow-wrap:anywhere}
-.notes li+li{margin-top:.85em}
+.notes figcaption{margin-top:var(--gap-s);font-size:var(--text);font-weight:var(--medium)}
+.notes figcaption p{margin-top:.25em;font-weight:var(--regular);font-size:var(--text-xs)}
+.notes ul{list-style:none;padding:0;overflow-wrap:anywhere;line-height:var(--lead-text)}
+.notes li+li{margin-top:var(--gap-s)}
 /* At reading width, give the roll angle its own row and keep the section switch full-width. */
 .notes .mill-demo,.notes .mill-demo+p{margin-top:var(--gap-m)}
 .notes .mill-scene{aspect-ratio:1120/620}
@@ -37,3 +34,6 @@
  .notes .mill-scene{aspect-ratio:800/620}
  .notes .mill-scene:not(.section-view) span{display:none}
 }
+@media(max-width:1180px){.notes .story{--span:8}}
+@media(max-width:900px){.notes .story{--span:10}}
+@media(max-width:700px){.notes .story{--span:12}}

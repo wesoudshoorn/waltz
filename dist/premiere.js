@@ -13,7 +13,7 @@
     dragging=e.isTrusted&&e.touches.length===1&&!reduced.matches;
     moved=false;
     if(!dragging)return;
-    spacing=parseFloat(getComputedStyle(input).getPropertyValue('--tick-spacing'))||7;
+    spacing=7; // the pitch of the marks in system.js
     trackWidth=Math.max(1,input.clientWidth-11);
     lastTick=tick();
    },{passive:true});

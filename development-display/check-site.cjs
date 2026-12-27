@@ -312,7 +312,7 @@ for(const tag of ['RNDS','slnt','XBAR','HAND','wght','wdth'])assert(get('font-ma
 assert(logic.includes('"RNDS" ')&&get('specimen/catalogue.css').includes("'RNDS' var(--cat-round)"));
 assert(get('studio-shell.css').includes("'RNDS' var(--roundness,50)"));
 assert(html.includes('<h2>A 90-year-old<br> new typeface<i class="fullstop"></i></h2>'));
-assert(story.includes('<span class="beam-word">I-beam.</span>'));
+assert(story.includes('<span class="beam-word">I-beam</span><i class="fullstop"></i>'));
 for (const tag of ['watch','film','type-samples','mill-section','mill-roll-view'])assert.equal(html.split('id="'+tag+'"').length,2);
 assert(!/drawn in tokens|proof-stack|film\/cuts\.js|from the film/i.test(html));
 for(const key of ['industry','sliced','loose'])assert(html.includes('href="#playground" data-example="'+key+'"'));
