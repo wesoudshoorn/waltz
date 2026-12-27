@@ -23,17 +23,17 @@ points at all 96 masters. Nothing here is fitted. `build.py` uses it for every c
 - `nicks.py`: steps and jags that the old font does not have, at and between masters
 - `crossbar.py`: letters that move with the crossbar and did not before. Seconds; run it on every build
 
-Status, 25 December 2026, full build, same font otherwise:
+Status, 26 December 2026 (font `efd0d1e4`), full build, with the redrawn signs:
 
 | | 0.89 | curves |
 |---|---|---|
-| Points | 48,354 | 26,972 |
-| WOFF2 | 986,416 | 586,512 |
-| Latin WOFF2 | 436,676 | 235,032 |
-| Interface WOFF2 | 60,136 | 33,080 |
-| TTF | 4,762,472 | 2,766,928 |
+| Points | 48,354 | 26,508 |
+| WOFF2 | 986,416 | 587,908 |
+| Latin WOFF2 | 436,676 | 235,296 |
+| Interface WOFF2 | 60,136 | 32,532 |
+| TTF | 4,762,472 | 2,763,136 |
 
-Ten symbols are still polygons (`SPECIAL` in `outline.py`, separate work) and hold 3,815 of the
+Ten symbols are still polygons (`SPECIAL` in `outline.py`, separate work) and hold 3,334 of the
 points. Inferred movements (IUP) make the WOFF2 larger, so they stay off.
 
-Kerning: 15,487 of 16,065 values unchanged, 560 move by 1 and 18 by 2 (1400 units per em).
+Kerning: 15,472 of 16,065 values unchanged, 569 move by 1 and 24 by 2 (1400 units per em).
