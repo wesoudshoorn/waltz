@@ -98,7 +98,7 @@ All font binaries live in `dist/`, so the site can serve them directly.
 | `WaltzWork-Display.woff2` · `.woff` | The shipped 0.90 webfont, six axes |
 | `WaltzWork-Display-Latin.woff2` | The same font cut to basic Latin (105 characters, all six axes, every feature). The site loads this first; the full webfont arrives only for other characters |
 | `WaltzWork-Display.ttf` | The same face, installable |
-| `WaltzWork-Display-0.90.zip` | What the download button hands out — the TTF above and `OFL.txt` |
+| `WaltzWork-Display-0.90.zip` | Full ZIP on `/download` with the TTF above and `OFL.txt` |
 | `release/0.90/WaltzWork-Display.woff2` · `release/0.90/WaltzWork-Display-Latin.woff2` | The two webfonts again, at an address that names the release. Never changed, never removed. `release/0.88/` and `release/0.89/` hold the same two files for those releases |
 | `WaltzWork-Display-0.81 … 0.89.zip` | Earlier releases, deliberately kept reachable |
 | `WaltzWork-UI.woff2` · `.woff` | The site's own interface face |
@@ -161,15 +161,17 @@ the OFL expects. No trademark is claimed.
 
 **Every path that makes a font file must put four things in it: the copyright
 (name record 0), the licence notice (13), the licence URL (14) and `fsType` 0.**
-There are five such paths. Offline, `development-display/build.py` writes the four
+There are six such paths. Offline, `development-display/build.py` writes the four
 into the release TTF, and `web-release.py` (the WOFF2 files and the Latin cut),
 `ui-font.py` (the small UI face) and `release.py` (the ZIP and the `release/`
 copies) carry them through. In the browser, `dist/custom-export.js`, the Studio's
 "Export static TTF", writes a new font and takes the notices and its name from
-`dist/font-name.js`. A path that drops them still makes a file that loads and
+`dist/font-name.js`. The Download page uses `dist/font-cut.js` in a worker to
+subset the release webfont, preserve the four records and rename the family to
+Steel Cut Display. The worker returns TTF or encodes WOFF2. A path that drops them still makes a file that loads and
 looks right, so nobody sees it: that has happened in this repository three times.
 `scripts/check-fonts.mjs` opens every font file under `dist/`, builds a font the
-way the Studio does, and fails if one of the four is missing. A new way of making
+way the Studio does, runs `scripts/check-cut.mjs` on both formats and fails if one of the four is missing. A new way of making
 a font goes in this list and in that check before it ships.
 
 **Neither licence covers the third-party material.** The historical archive
@@ -179,14 +181,12 @@ their respective owners. OFL and MIT cover Wes Oudshoorn's own work only.
 
 ### Third-party code
 
-One library ships with the site: [harfbuzzjs](https://github.com/harfbuzz/harfbuzzjs) 1.6.4 (MIT),
-in `dist/vendor/harfbuzzjs-1.6.4/`. The three files are copied unmodified from the npm package
-(tarball SHA-256 `79451cab97566a87d0d9ed21127bea01e87361f8d8dbf76256cb018b05fdcfd0`), with its
-`LICENSE` beside them. It is the text-shaping engine behind **Copy SVG** in the Playground
-(`dist/svg-export.js`): it turns the current setting into outlines that match the proof on screen.
-It loads only when a visitor presses the button, together with `WaltzWork-Display.ttf`.
-To update it, replace the folder with the new version's three files and change the folder name
-in `dist/svg-export.js`.
+The Playground loads harfbuzzjs 1.6.4 for **Copy SVG**. The Download page
+loads its subsetter and woff2-encoder 2.0.0 on the first custom cut.
+Both libraries live under `dist/vendor/` with their licences. [NOTICE](NOTICE)
+records package checksums and the bundled WOFF2 and Brotli sources.
+When updating, check paths in `dist/svg-export.js`, `dist/font-worker.js` and
+`scripts/check-cut.mjs`.
 
 ## The research add-on
 
@@ -214,6 +214,7 @@ node development-display/check-site.cjs
 node scripts/check-beam.cjs
 node development-display/check-pairs.cjs
 node scripts/check-fonts.mjs
+python3 scripts/check-download.py   # optional, needs Playwright Chromium, fonttools and brotli
 node development-display/film/wide/check.cjs   # also needs ffprobe
 ```
 
@@ -252,8 +253,10 @@ Two things are deliberately left out, both regenerable:
 - `/motion/film/` plays the orchestral edit at 1080p and 50 fps. The colour
   change lands at 38.40 seconds. The master includes chapters; the English
   captions are `dist/motion/film/film.vtt`.
-- `/playground.html` lets a visitor copy the selected CSS. Everyone downloads the
-  same 0.90 ZIP. Earlier proofs and versioned releases stay directly accessible.
+- **Download style** in the Playground opens `/download` with all six axes fixed.
+  Letter choices and typesetting features travel as CSS. Desktop users select
+  those features in their apps. The original ZIP and WOFF2 links work without
+  JavaScript. Earlier proofs and versioned releases stay directly accessible.
 - The scroll illustration uses projected SVG geometry. In `dist/beam/`,
   `profile.js` holds the section and inscription, `sequence.js` composes the
   frames and `scroll.js` ties them to the page. To refresh the outlines after a

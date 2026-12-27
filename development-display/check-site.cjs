@@ -53,14 +53,14 @@ console.log(count,'CSS settings match their previews.');
 
 // All primary destinations must work without depending on the homepage.
 const menu=['in-use.html','origins.html','playground.html','specimen/'];
-const pages=['index.html',...menu.map(p=>p.endsWith('/')?p+'index.html':p),'studio.html','kerning.html'];
+const pages=['index.html',...menu.map(p=>p.endsWith('/')?p+'index.html':p),'studio.html','kerning.html','download.html'];
 for(const file of pages){
  const page=get(file),nav=page.match(/<nav id="site-nav"[^>]*>([\s\S]*?)<\/nav>/)[1];
  assert.deepEqual([...nav.matchAll(/href="([^"]+)"/g)].map(m=>m[1].replace(/^\.\.\//,'')),menu,file);
  if(file!=='studio.html'){
   const rows=page.match(/<nav class="directory"[^>]*>([\s\S]*?)<\/nav>/)[1];
   assert(!rows.includes('studio.html')&&!rows.includes('kerning.html'));
-  assert.equal(rows.match(/<small>[^<]+<\/small>/g)?.length,['index.html','kerning.html'].includes(file)?4:3,file);
+  assert.equal(rows.match(/<small>[^<]+<\/small>/g)?.length,['index.html','kerning.html','download.html'].includes(file)?4:3,file);
  }
  if(['index.html','playground.html'].includes(file)){
   const controls=['wght','wdth','bowl','drift','lean','xbar','your-text','code','snippet','copy','copy-status'];
@@ -213,6 +213,7 @@ const ttf=fs.readFileSync(path.resolve(__dirname,'../dist/WaltzWork-Display.ttf'
 for(let i=0;i<ttf.readUInt16BE(4);i++)if(ttf.toString('latin1',12+16*i,16+16*i)==='head')download='WaltzWork-Display-'+(ttf.readInt32BE(ttf.readUInt32BE(20+16*i)+4)/65536).toFixed(2)+'.zip';
 for(const page of pages){
  assert(get(page).includes(download));
+ assert.match(get(page),/<a class="action hot" href="(?:\.\.\/)?download\.html">Download font<\/a>/);
  assert(!get(page).includes('href="builder.html"'));
 }
 const studio=get('studio.html'),weightScript=get('studio-weights.js');

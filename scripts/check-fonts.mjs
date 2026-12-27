@@ -33,4 +33,6 @@ assert(licensed('Studio export',found,notice).get(1).startsWith(naming.family+' 
 // The same notices again in the Mac record, as build.py writes them.
 assert.deepEqual([...names(found,1)],[0,13,14].map(id=>[id,notice[id]]),'Studio export: Mac records');
 assert(made.glyphCount>200,'Studio export: glyphs');
+// 3. Download page cuts, including the worker's WOFF2 encoding.
+await import('./check-cut.mjs');
 console.log(shipped,'shipped font files and the Studio export carry their copyright, licence and embedding records.');

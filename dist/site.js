@@ -245,6 +245,12 @@ function fitNode(node,text){
  window.dispatchEvent(new Event('work-proof'));
 }
 function fit(){
+ // Carry the same active overrides as Copy SVG, including on ?sample= links.
+ // Only settings travel in the fragment. The visitor's text stays in this tab.
+ const {text,...style}=window.waltzProof();
+ const encoded=JSON.stringify(style);
+ $('this-style').href='download.html#style='+encodeURIComponent(encoded);
+ try{sessionStorage.setItem('waltz-download-style',encoded)}catch{}
  fitNode(txt,txt.value);
 
  if(!sentence.hidden)syncMirror();
