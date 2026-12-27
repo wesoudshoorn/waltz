@@ -4,48 +4,16 @@
 #   - Release archives and the fonts under /release/ carry the version in
 #     their address and never change, so they are pinned for a year.
 #   - Fonts under their plain name are kept for a day (see below).
-#   - CSS and JS are NOT content-hashed (site.css, site.js are referenced bare),
-#     so they get a short cache with revalidation. Marking them immutable would
-#     strand visitors on a stale stylesheet after the next deploy.
-#   - HTML always revalidates, so a deploy is visible immediately.
+#   - HTML and unversioned code use Workers Static Assets’ default ETag
+#     revalidation so a release can update the page, CSS and font tools together.
 
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
 
-# --- HTML: always revalidate -------------------------------------------------
-
-/
-  Cache-Control: public, max-age=0, must-revalidate
-/*.html
-  Cache-Control: public, max-age=0, must-revalidate
-/beam/
-  Cache-Control: public, max-age=0, must-revalidate
-/heat/
-  Cache-Control: public, max-age=0, must-revalidate
-/motion/
-  Cache-Control: public, max-age=0, must-revalidate
-/motion/film/
-  Cache-Control: public, max-age=0, must-revalidate
-/motion/storyboard/
-  Cache-Control: public, max-age=0, must-revalidate
-/specimen/
-  Cache-Control: public, max-age=0, must-revalidate
-
-# --- Unhashed CSS and JS: short cache, revalidated ---------------------------
-
-/*.css
-  Cache-Control: public, max-age=300, must-revalidate
-/*.js
-  Cache-Control: public, max-age=300, must-revalidate
-/*.json
-  Cache-Control: public, max-age=300, must-revalidate
-# The shaping engine behind Copy SVG sits in a versioned folder (vendor/harfbuzzjs-x.y.z),
-# but stays on the short cache like the other scripts: one rule per extension only.
-/*.mjs
-  Cache-Control: public, max-age=300, must-revalidate
-/*.wasm
-  Cache-Control: public, max-age=300, must-revalidate
+# The font tools are downloaded on demand. Upgrade them in a new versioned folder.
+/vendor/*
+  Cache-Control: public, max-age=31536000, immutable
 
 # --- Fonts: a day under the plain name, a year under the release ------------
 # Access-Control-Allow-Origin lets the webfonts be used from a subdomain or an
@@ -53,8 +21,8 @@
 #
 # A plain name (WaltzWork-Display.woff2) always holds the newest release, so it
 # may only be kept for a day: another site linking it gets a fix within a day.
-# The site's own pages add ?v=090 to refresh at once. The copies under
-# /release/<version>/ never change and are pinned for a year.
+# The site uses /release/<version>/ for Display webfonts and a version
+# query for the TTF and interface font.
 #
 # One rule per extension and no per-file duplicates: Cloudflare APPENDS the
 # values of every rule that matches, so a file covered twice comes back with
@@ -84,7 +52,8 @@
 
 # --- Release archives: version is in the filename ----------------------------
 
-/*.zip
+/WaltzWork-Display-*.zip
+  Content-Disposition: attachment
   Cache-Control: public, max-age=31536000, immutable
   Access-Control-Allow-Origin: *
 

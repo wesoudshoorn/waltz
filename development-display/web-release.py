@@ -74,7 +74,7 @@ with ZipFile(z) as package:
  assert package.namelist()==[file+'.ttf','OFL.txt'] and package.testzip() is None
  assert package.read(file+'.ttf')==src.read_bytes() and package.read('OFL.txt')==licence.read_bytes()
 print('Verified',z.name,z.stat().st_size)
-# The ZIP is left out: its packing differs between machines, and published.sha256 holds the font inside it.
+# Rebuilds may pack the ZIP differently. release.py publish pins the final archive bytes.
 release.record(*(d/n for n in ['WaltzWork-Display.woff2','WaltzWork-Display-Latin.woff2','WaltzWork-UI.woff2']))
 # Permanent copies for sites that link the webfonts from outside. published.sha256 guards them.
 release.keep()
