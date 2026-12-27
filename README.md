@@ -268,7 +268,7 @@ Two things are deliberately left out, both regenerable:
 ### Display 0.90
 
 The font is about 40% smaller, with several faults fixed. The full webfont went
-from 986 KB to 589 KB and the Latin cut from 437 KB to 238 KB. Every letter with a
+from 986 KB to 588 KB and the Latin cut from 437 KB to 235 KB. Every letter with a
 bend is now drawn with true curves. Before, each arc was a row of short straight
 lines; the O had 238 points and now has 40. Only the ten symbols named below are
 still drawn the old way. How it works is in
@@ -279,15 +279,28 @@ the J is redrawn. The ten symbols `⑳ O/S ⑫ ⑮ ⑰ ⋮ $ % ⑭ ⅔` have mor
 at the heaviest and narrowest settings, except ⑭, which looks as it did in 0.89. The
 digits in ⑩ to ⑳ all have the same height there. At
 width 80, O/S, ⑳, ⑫, ⑮ and ⑰ are up to 220 units narrower at some weights, so a line
-that uses them can set shorter there.
+that uses them can set shorter there. `$` is also redrawn at every setting, see below.
+
+The signs `, ; ~ ≈ $ ₩ ₺ ƒ × ✕` are redrawn. The tail of the comma and semicolon leaves
+the dot along its edge. `~` and `≈` are two equal, round turns. The bar of `$` stands in
+the middle of the S, so both holes are equally wide. `₩` has flat feet like the W and
+keeps its holes open when heavy. `₺` is one stroke with two even bars, `ƒ` a straight
+stem with the same turn at head and foot. The arms of `×` and `✕` keep one direction at
+every weight.
+
+Some of these signs take more room, so a line that uses them can set longer: `₩` by 80 to
+339 units, `≈` by 8 to 165, `~` by up to 157, `₺` and `ƒ` by up to 96, `✕` by up to 79,
+`×` by up to 56 and `$` by up to 54. Heavy weights gain the most; for `~ ≈ × ✕` so do
+narrow widths. The comma and semicolon keep their width.
 
 The flat cuts can now be switched one by one: stylistic set 14 (`ss14`) flattens K and Ķ,
 set 15 (`ss15`) flattens X. Set 13 still does both, so existing CSS keeps working. The
-letters themselves did not change. `python development-display/test-features.py` checks
-every combination in the TTF and the three webfonts, in Poster, Beam and Monospaced.
+Playground has a switch for each letter. The letters themselves did not change.
+`python development-display/test-features.py` checks every combination in the TTF and the
+three webfonts, in Poster, Beam and Monospaced.
 
-No kerning rule changed. The values are measured from the outlines, so 560 of the 16,065
-values moved by one unit and 18 by two.
+No kerning rule changed. The values are measured from the outlines, so 569 of the 16,065
+values moved by one unit and 24 by two.
 
 ### Display 0.89
 
