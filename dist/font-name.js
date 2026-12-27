@@ -12,12 +12,13 @@ export const notice={
  13:'This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org',
  14:'https://openfontlicense.org'
 };
+// `scale` marks an axis that is not a percentage: its value reads "18 / 60", as in the Playground.
 // `start` is the font's own default. The pages show slant the way the Playground does,
 // leaning right for a positive value, which is the reverse of the axis.
 export const axes=[
  {tag:'wght',name:'Weight',min:100,max:1000,start:400,step:10,unit:'',short:'Wght'},
  {tag:'wdth',name:'Width',min:80,max:125,start:100,step:1,unit:'%',short:'Wdth'},
- {tag:'RNDS',name:'Roundness',min:0,max:60,start:50,step:1,unit:'%',short:'Rnds'},
+ {tag:'RNDS',name:'Roundness',min:0,max:60,start:50,step:1,unit:'',short:'Rnds',scale:true},
  {tag:'HAND',name:'Hand setting',min:0,max:100,start:0,step:1,unit:'%',short:'Hand'},
  {tag:'XBAR',name:'Crossbar',min:-100,max:100,start:0,step:1,unit:'%',short:'Xbar'},
  {tag:'slnt',name:'Slant',min:-6,max:6,start:0,step:.1,unit:'°',short:'Slnt',reversed:true}

@@ -14,7 +14,7 @@ if(box&&tools){
  const pressed=(el,on)=>el.setAttribute('aria-pressed',String(on));
  const shown=(a,v)=>a.reversed?-v:v;
  const tidy=v=>String(Math.round(v*10)/10).replace('-','−');
- const label=(a,v)=>tidy(shown(a,v))+a.unit;
+ const label=(a,v)=>tidy(shown(a,v))+(a.scale?' / '+tidy(a.max):a.unit);
  $('axes').innerHTML=axes.map(a=>'<div class="axis" data-axis="'+a.tag+'"><span class="axis-name" id="axis-'+a.tag+'">'+a.name+'</span>'+
   '<div class="segments" role="group" aria-labelledby="axis-'+a.tag+'"><button type="button" aria-pressed="true">Variable</button><button type="button" data-fixed aria-pressed="false">Fixed</button></div>'+
   '<input type="range" min="'+a.min+'" max="'+a.max+'" step="'+a.step+'" value="'+shown(a,a.start)+'" aria-labelledby="axis-'+a.tag+'" hidden>'+
