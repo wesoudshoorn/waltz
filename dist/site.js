@@ -42,7 +42,7 @@ poster.onkeydown=e=>{if(e.key==='ArrowRight')openPoster(shown+1);if(e.key==='Arr
 $('try-print').onclick=()=>{
  poster.close();
  if(gallery){location.assign('playground.html?poster='+series[shown][0]);return}
- chooseText(series[shown][2]);$('playground').scrollIntoView({behavior:motion()});
+ chooseText(series[shown][2],series[shown][1]);$('playground').scrollIntoView({behavior:motion()});
 };
 
 }
@@ -111,10 +111,12 @@ function apply(node,w,d,cut,letters,mono=false){
 let draft=txt?.defaultValue??'';
 const sessionKey='waltz-display-v081';
 let savedSample=null;
+// The name shown for words that came from a poster or an older link, not from the menu or the visitor.
+let named=null;
 const sampleValue=()=>txt?txt.value:draft;
 function snapshot(){
  if(proofLink)return;
- try{sessionStorage.setItem(sessionKey,JSON.stringify({state,text:sampleValue(),savedSample,split:true}))}catch{}
+ try{sessionStorage.setItem(sessionKey,JSON.stringify({state,text:sampleValue(),savedSample,split:true,named}))}catch{}
 }
 function restore(){
  try{
@@ -140,7 +142,7 @@ function restore(){
   }
   // K and X once shared one switch (ss13, still in the font). A choice saved then meant both.
   if(!saved.split&&clean.letters.K)clean.letters.X=clean.letters.K;
-  state=clean;savedSample=typeof saved.savedSample==="string"?saved.savedSample.slice(0,240):null;draft=saved.text.slice(0,240);
+  state=clean;savedSample=typeof saved.savedSample==="string"?saved.savedSample.slice(0,240):null;named=typeof saved.named==="string"?saved.named.slice(0,240):null;draft=saved.text.slice(0,240);
   if(txt){
     txt.value=draft;
     syncPicker();
@@ -155,24 +157,35 @@ measure.style.cssText='position:absolute;visibility:hidden;pointer-events:none;w
 const hiddenBox=document.createElement('div');
 hiddenBox.style.cssText='position:absolute;top:0;left:0;width:1px;height:1px;overflow:hidden;pointer-events:none';
 hiddenBox.append(measure);document.body.append(hiddenBox);
-// Text choices do not touch axes. Keep an edited draft available at the
-// top of the picker through sample changes and tab-local page navigation.
+// The menu has two kinds of entry. A text changes the words and leaves the style alone.
+// A style preset sets the words and every setting, exactly as its link (?sample=name) does.
+// An edited draft stays at the top of the menu through both, and through tab-local navigation.
 function syncPicker(){
- const options=$('sample').options,value=txt.value.replaceAll('\n','|');
- const match=!txt.value.includes('|')&&Array.from(options).some(o=>o.value===value && o.value!=='');
- if(!match && savedSample===null)savedSample=txt.value;
+ const menu=$('sample'),other=$('linked-text'),value=txt.value.replaceAll('\n','|');
+ const listed=!txt.value.includes('|')&&Array.from(menu.options).some(o=>o.id!=='linked-text'&&o.value===value&&o.value!=='');
+ if(listed)named=null;
+ if(!listed&&named===null&&savedSample===null)savedSample=txt.value;
  $('your-text').hidden=savedSample===null;
- $('sample').value=match?value:'';
+ // Words from a poster or an older link are not in the menu. Show them under their own name,
+ // so they never pass for the visitor's draft.
+ other.hidden=named===null;other.textContent=named??'';other.value=named===null?'|':value;
+ menu.value=listed||named!==null?value:'';
 }
 function setText(text){
  txt.value=text;
  syncPicker();
  firstEdit=true;highlight(null);fit();
 }
-function chooseText(value){
- if(value===''){if(savedSample!==null)setText(savedSample)}
- else setText(value.split('|').join('\n'));
+function chooseText(value,name=null){
+ if(value===''){if(savedSample!==null){named=null;setText(savedSample)}}
+ else{named=name;setText(value.split('|').join('\n'))}
 }
+function pickSample(option){
+ if(option.id==='linked-text')return;
+ if(option.dataset.style){loadExample(option.dataset.style);render()}
+ else chooseText(option.value);
+}
+function typed(){wholeFont();savedSample=txt.value;named=null;$('your-text').hidden=false;$('linked-text').hidden=true;$('sample').value='';highlight(null);fit()}
 function rangeValue(id,v,unit=''){
  const input=$(id);input.value=v;
  window.paintRange(input);
@@ -243,8 +256,8 @@ txt.onfocus=()=>{
 };
 function edit(){txt.focus({preventScroll:true});txt.select()}
 txt.parentElement.onclick=e=>{if(e.target!==txt)edit()};
-txt.oninput=()=>{wholeFont();savedSample=txt.value;$('your-text').hidden=false;$('sample').value='';highlight(null);fit()};
-$('sample').onchange=e=>chooseText(e.target.value);
+txt.oninput=typed;
+$('sample').onchange=e=>pickSample(e.target.selectedOptions[0]);
 for(const b of document.querySelectorAll('button.flip'))b.onclick=()=>pressed(b,b.closest('.paper').classList.toggle('inverse'));
 // Place corresponding forms in facing groups. Keep feature IDs independent of layout.
 const keys=['I','T','M','W','A','Y','V','N','H','E','K','X','L','P'];
@@ -465,12 +478,13 @@ function loadExample(key){
  };
  const [proofText,position]=samples[key];
  state={...defaults(),...position};
+ named=proofText.replaceAll('\n',' ');
  setText(proofText);
  settings.scrollTop=0;txt.scrollTop=txt.scrollLeft=0;
 }
 if(proofLink)loadExample(proofName);
 else if(selectedPoster){
- chooseText(selectedPoster[2]);
+ chooseText(selectedPoster[2],selectedPoster[1]);
  history.replaceState(null,'',location.pathname+location.hash);
 }
 render();enterLetters();
