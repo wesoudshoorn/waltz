@@ -71,7 +71,8 @@ body:not(.web-ready) .machine .display,body:not(.web-ready) .display.measure{fon
 .rack-heading,.rack>.actions{padding:var(--tray);flex:none}
 .rack-heading h1,.rack-heading h2{font-size:var(--title-sm)}
 .rack-heading{border-bottom:1px solid var(--rule)}
-.rack>.actions{border-top:1px solid var(--rule)}
+.rack>.actions{border-top:1px solid var(--rule);flex-wrap:wrap}
+.rack>.actions .action{flex:1 1 40%}
 .settings{padding:0 var(--tray);flex:1 1 auto;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--grey) var(--box);scroll-padding-block:var(--gap-s)}
 .settings:focus-visible{outline-offset:-3px}
 .rack .panel{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--gap-m);padding-block:var(--tray)}
