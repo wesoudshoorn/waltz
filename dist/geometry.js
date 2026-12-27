@@ -208,7 +208,15 @@ function glyph(ch,o,alt,factor=1){
   for(const x of [a,b])add([[x,inset],[w-x,100-inset]]);
   break
  }
- let y=c=='X'?49:46;for(let x of [a,b])add([[x,0],[h,y],[w-x,100]],t,false,c=='X');break}
+ if(c==='✕'){
+  // The arms meet at 46. Each half keeps one direction at every weight and ends on the cap line or the baseline.
+  const half=rise=>{const l=Math.hypot(h,rise),v=u*h/l,dx=(rise-v)*h/rise;return [dx,v,dx+u*rise/l]},[p,top]=half(46),[q,foot,side]=half(54);
+  // A narrow heavy one is wider than its box. Give it that room, so its sides keep their distance.
+  w=Math.max(w,2*side);const m=w/2;
+  for(const s of [1,-1])add([[m-s*p,top],[m,46],[m+s*q,100-foot]]);
+  break
+ }
+ for(let x of [a,b])add([[x,0],[h,49],[w-x,100]],t,false,true);break}
  case 'Z':line(0,u,b,u,a,z,w,z);break
  case '1':
  if(o.studyK){

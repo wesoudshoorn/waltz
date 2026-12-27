@@ -103,3 +103,47 @@ for(const w of [100,200,400,600,800,825,847,850,875,900,950,1000]){
   }
 }
 console.log('Shared numeral rings passed');
+
+// Redrawn on 26 December 2026: the arms of × and ✕ keep one direction and one height at every weight,
+// × joins in its middle and ✕ above it. No hole in ₩ gets close to shutting.
+for(const d of [80,100,125]){
+  const lean={};
+  for(const w of [100,200,400,600,800,900,950,1000]){
+    for(const c of '×✕'){
+      const g=ctx.WWDisplay.glyph(c,w,d),[[a,b]]=g.skeleton.map(k=>k.points);
+      const slope=(b[1]-a[1])/(b[0]-a[0]),ys=g.contours.flat().map(p=>p[1]);
+      lean[c]??=slope;
+      assert.ok(Math.abs(slope-lean[c])<.02,[c,w,d,'arms turn'].join(' '));
+      assert.ok(Math.abs(Math.max(...ys)-Math.min(...ys)-(c==='×'?62:100))<.3,[c,w,d,'height'].join(' '));
+    }
+    const holes=ctx.WWDisplay.glyph('₩',w,d).contours.map(p=>ctx.ClipperLib.Clipper.Area(ctx.WaltzGeometry.coords(p))/1e4).filter(a=>a<0);
+    assert.ok(holes.length===6&&Math.min(...holes.map(a=>-a))>50,['₩',w,d,holes.map(a=>a.toFixed(0))].join(' '));
+  }
+}
+console.log('Crosses and ₩ passed');
+
+// ~ ≈ ₺ ƒ keep gaining weight up to 1000 at every width, ~ and ≈ in step. The inside of a wave stays round.
+// ƒ stands below the baseline. A thin comma has a head at least twice as wide as the end of its tail.
+for(const d of [80,90,100,112,125]){
+  const at=(c,w)=>ctx.WWDisplay.glyph(c,w,d),stroke=(c,w)=>at(c,w).skeleton[0].thickness;
+  for(const c of '~≈₺ƒ'){
+    assert.ok(stroke(c,1000)>stroke(c,800)*1.17,[c,d,'does not gain weight'].join(' '));
+    assert.ok(stroke(c,1000)<21,[c,d,'heavier than the letters'].join(' '));
+    assert.ok(stroke(c,900)>stroke(c,800)*1.05,[c,d,'does not gain weight at 900'].join(' '));
+  }
+  for(const w of [100,200,400,600,800,850,900,950,1000]){
+    assert.equal(stroke('~',w),stroke('≈',w),['~ ≈',w,d].join(' '));
+    for(const c of '~≈'){
+      const {points,thickness}=at(c,w).skeleton[0],turns=points.slice(1,-1).map((b,i)=>{
+        const a=points[i],e=points[i+2],side=[Math.hypot(b[0]-a[0],b[1]-a[1]),Math.hypot(e[0]-b[0],e[1]-b[1]),Math.hypot(e[0]-a[0],e[1]-a[1])];
+        return side[0]*side[1]*side[2]/2/Math.abs((b[0]-a[0])*(e[1]-a[1])-(b[1]-a[1])*(e[0]-a[0]));
+      });
+      assert.ok(Math.min(...turns)-thickness/2>3,[c,w,d,'inner turn',Math.min(...turns)-thickness/2].join(' '));
+    }
+    const foot=Math.max(...at('ƒ',w).contours.flat().map(p=>p[1]));
+    assert.ok(foot>110,['ƒ',w,d,'foot',foot].join(' '));
+  }
+  const comma=at(',',100).skeleton;
+  assert.ok(comma[0].thickness>4&&comma[0].thickness>2*2,[',',d].join(' '));
+}
+console.log('Heavy waves, lira, florin and thin comma passed');

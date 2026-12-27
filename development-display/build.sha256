@@ -7,4 +7,4 @@
 # Glyphs in which the release may differ from this build: none. 0.88 needed two
 # (its 8 and beam 8 predate align.c). Keep the line below; CI reads it.
 # allow:
-8c9ed89fb0823baf9e34c6197b66373809025d9fc6bcc72c02e4c7e48b6c1c5b  WaltzWork-Display.ttf
+efd0d1e4f48ccb9f3b96a28af01ea1c73b95e1c4e9f144fefbcde8a07b2a2d16  WaltzWork-Display.ttf

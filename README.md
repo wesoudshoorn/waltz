@@ -281,6 +281,11 @@ digits in ⑩ to ⑳ all have the same height there. At
 width 80, O/S, ⑳, ⑫, ⑮ and ⑰ are up to 220 units narrower at some weights, so a line
 that uses them can set shorter there.
 
+The flat cuts can now be switched one by one: stylistic set 14 (`ss14`) flattens K and Ķ,
+set 15 (`ss15`) flattens X. Set 13 still does both, so existing CSS keeps working. The
+letters themselves did not change. `python development-display/test-features.py` checks
+every combination in the TTF and the three webfonts, in Poster, Beam and Monospaced.
+
 No kerning rule changed. The values are measured from the outlines, so 560 of the 16,065
 values moved by one unit and 18 by two.
 
@@ -339,7 +344,7 @@ it when updating the download.
   [`development-display/requirements.txt`](development-display/requirements.txt)
   into a virtualenv, not system-wide. Then run
   `ui-font.py`, `web-release.py` (needs Brotli), `catalogue_data.py`,
-  `pair_profiles.py`, `k-web.py` and `proof.py` from the same directory. Run
+  `pair_profiles.py`, `k-web.py`, `test-features.py` and `proof.py` from the same directory. Run
   `node development-display/marks.cjs` and `node development-display/photo-layers.cjs`
   after changing the underlying drawings, then refresh the shell. After any TTF
   change, run `node posters.cjs` to regenerate the four featured A3 prints.
