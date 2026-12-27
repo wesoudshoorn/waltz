@@ -54,6 +54,24 @@ fraction. They were redrawn on the branch `wesoudshoorn/symbol-clearance` and me
 | [`symbols-52f7801.webp`](symbols-52f7801.webp) | Narrow, heaviest weight: 0.88 above, build `52f7801` below | The build that was merged |
 | [`circled14-52f7801.webp`](circled14-52f7801.webp) | `⑬ ⑭ ⑭ ⑮`: `⑭` as built is 416 units tall, undone it is 460 | `⑭` lost 10% of its height and gained no room in its ring. Approved to change back, 26 December 2026 |
 
+## Shapes the designer flagged by eye (26 December 2026)
+
+Drawn by the referee from the two web fonts: live 0.89 above, 0.90 at `2bfce23` below, width
+100, roundness 50. One row of each sheet per picture. These are not faults of the rebuild.
+
+| Picture | What it shows | What was decided |
+|---|---|---|
+| [`flagged-comma.webp`](flagged-comma.webp) | Comma and `;` at five weights | 0.89's shape, kept by the rebuild. Whether to redraw it is the designer's call |
+| [`flagged-quotes.webp`](flagged-quotes.webp) | The quote marks at five weights | Identical in both. The designer's call |
+| [`flagged-tilde.webp`](flagged-tilde.webp) | `~` at five weights | 0.89's shape. The designer's call |
+| [`flagged-dollar.webp`](flagged-dollar.webp) | `$` at width 100 | 0.89's shape at this width. The designer's call |
+| [`flagged-won.webp`](flagged-won.webp) | `₩` at five weights | Identical in both. The designer's call |
+| [`flagged-lira.webp`](flagged-lira.webp) | `₺` at five weights | 0.89's shape. The designer's call |
+| [`flagged-florin.webp`](flagged-florin.webp) | `ƒ` at five weights | 0.89's shape. The designer's call |
+| [`flagged-times.webp`](flagged-times.webp) | `×` at five weights | Identical in both. The designer's call |
+| [`flagged-wide-x.webp`](flagged-wide-x.webp) | `✕` at five weights | Identical in both. The designer's call |
+| [`dollar-narrow-089-090.webp`](dollar-narrow-089-090.webp) | `$` at width 80, weight 900, 950 and 1000 | The one place where 0.90 changes one of these shapes. Open: keep the change or go back |
+
 ## Release 0.89, and how the font is built and served
 
 | Picture | What it shows | What was decided |

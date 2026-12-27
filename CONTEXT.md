@@ -13,9 +13,9 @@ Written 26 December 2026. The open work is tracked as
 | | |
 |---|---|
 | **Live** | Display **0.89**, from `main`, at https://waltz-work.w-oudshoorn.workers.dev (Cloudflare Worker `waltz-work`) |
-| **Staged, not published** | Display **0.90** on the branch `refit`. The whole font redrawn with smooth curves. Web font 589,848 bytes, 40.2% below 0.89. It still has open faults; see the issues |
-| **Fixed, unverified** | `refit` stands at `7c3cd5f` since 26 December 2026, with fixes for the nicks, the thin waists and `⑭`. The builder marks each one "fixed, unverified". The referee has not inspected that commit, so no fix counts as landed yet |
-| **Preview of 0.90** | https://font-090-waltz-work.w-oudshoorn.workers.dev, built from `refit` at `7c3cd5f` (the font files it serves are byte-identical to that commit; TTF sha256 `bac738a9…`). Both this build and the one before it call themselves "Version 0.900", so only the hash tells them apart. A Cloudflare preview version: it can be removed at any time and is not production |
+| **Staged, not published** | Display **0.90** on the branch `refit`. The whole font redrawn with smooth curves. Web font 589,264 bytes at `2bfce23`, 40.3% below 0.89. It still has open faults; see the issues |
+| **Fixed, unverified** | `refit` stands at `2bfce23` since 26 December 2026 (font sha256 `213737e9…`). The referee inspected the build before it, `7c3cd5f`: it confirmed seven fixes and found seven new faults, among them a crack through the tail of `Ą`. `2bfce23` answers those. The builder marks each fix "fixed, unverified" until the referee has inspected that exact commit, and that inspection was still running when this was written |
+| **Preview of 0.90** | https://64a12d50-waltz-work.w-oudshoorn.workers.dev, built from `refit` at `2bfce23` (the font files it serves are byte-identical to that commit). A Cloudflare preview version: it can be removed at any time and is not production. **Every build has its own address; see "Previews: one address per build" below** |
 | **Parked** | The branch `download-builder`: a Download page that cuts a smaller font file in the browser, and "This style" in the Playground. Built and checked. It waits for the designer's approval and must not be merged or deployed before that |
 
 ## Branches
@@ -47,7 +47,7 @@ compares. The full instructions are in [`harness/SPEC.md`](https://github.com/we
 Four things that cost an hour if nobody tells you:
 
 - **It is proven from a fresh clone.** The referee's own run of `harness/selftest` from a new
-  clone had all 35 cases behave as intended, at `87162cb` and again at `9ca85cf`. This is the
+  clone had all 35 cases behave as intended, at `87162cb` and again at `9ca85cf` (the branch has moved on since). This is the
   only part of the project whose readiness for another machine has been shown, not assumed.
 - **Only on macOS so far.** Before you trust a verdict on Linux, run `harness/selftest` there.
 - **`harness/check` fails on the live 0.89 as well.** It demands 0.88 to within 2 units, and
@@ -56,10 +56,11 @@ Four things that cost an hour if nobody tells you:
 - **`check` and `inspect` keep one fault per glyph**, the largest. A clean row does not mean a
   clean glyph, and two lists cannot show a regression: measure both builds at the same spot.
 
-On `d5a8b27`, the build before the current `7c3cd5f`, a whole-font `jags` run exists: 478
+On `d5a8b27`, two builds before the current `2bfce23`, a whole-font `jags` run exists: 478
 places, 224 of them judged by eye (`harness/verdicts/jags-d5a8b27.json` on `harness`). The
 rest, mostly hits on the redrawn symbols, were not looked at. No `inspect` run exists for it.
-On `7c3cd5f` the referee has run nothing yet.
+On `7c3cd5f` the referee ran an inspection of its own choosing, written up in `harness/SPEC.md`.
+On `2bfce23` nothing is recorded yet.
 
 ## Where to find things
 
@@ -92,13 +93,45 @@ On `7c3cd5f` the referee has run nothing yet.
   69 ours, 17 small, 8 theirs. The jump from 8 to 69 is a change of rule, not of the font:
   after 25 December a new nick counts as a fault however small it is.
 - Both lists compare with 0.88. Neither covers the staged 0.90: for `d5a8b27` only the `jags` run
-  above exists, and for `7c3cd5f` nothing.
+  above exists, for `7c3cd5f` the referee's notes in `harness/SPEC.md`, and for `2bfce23` nothing yet.
 - The `picture` column in the `fd0098a` list names files that are not checked in. See "Left out".
 - **Each list keeps one row per glyph**, at the place where that glyph differs most. A second
   fault in the same glyph is not low in the list; it is not in the list. The nick in the
   counter tip of narrow `Ø` at 450/80/0 has no row in either list, and the designer found it
   by eye. So a list is where to start looking, never proof that the rest is clean. See
   [#1](https://github.com/wesoudshoorn/waltz/issues/1).
+
+## How the rebuild actually went: two lessons
+
+Read these before you trust a report or accept a fix. Both cost days.
+
+**1. A clean report means "clean within what was examined".** Three times the problem was a
+blind spot in the checking, not the font.
+
+- The referee's lists keep one fault per glyph. A nick in narrow `Ø` sat in no list through
+  three builds; the designer saw it by eye in seconds.
+- The builder's scans after each fix all stood at Crossbar 0. So they reported `7c3cd5f` clean
+  while a white crack ran through the tail of `Ą` at Crossbar -100. The referee found it with a
+  grid from -100 to 100. The builder's scans now cover -100 to 100 as well.
+
+- For a day nobody could know which build was on a viewer's screen: one preview address
+  served three builds, and browsers keep a font for 24 hours. See "Previews: one address per
+  build".
+
+So every report must say what it examined: which axes, which values, one fault per glyph or
+all. "Clean" without that cannot tell "nothing there" from "never looked". See
+[#1](https://github.com/wesoudshoorn/waltz/issues/1).
+
+**2. Fixes that reach further than intended are the recurring failure, not bad fixes.**
+
+- The extra rounding for the waist of `8` and `3` was applied to every letter at weight 100.
+  The thin crotches of `B 6 9 Œ @ R Q` got blunter before anyone noticed. `2bfce23` contains it
+  to five: `8`, `3`, `Ø`, `Ǿ` and `₿`. See [#2](https://github.com/wesoudshoorn/waltz/issues/2).
+- Undoing the shrink of `⑭` brought a narrowing nobody asked for. See
+  [#6](https://github.com/wesoudshoorn/waltz/issues/6).
+- Both nicks "moved once" when the place beside them was fixed.
+
+So a fix is done when two things are shown: the fault is gone, and nothing else moved.
 
 ## Rulings that hold
 
@@ -174,11 +207,38 @@ is the first thing a cloud agent will hit.
   **Never write the token or the account id into a file here.** The repository is public.
 - To check access without changing anything: `npx wrangler@4.107.1 whoami`, then
   `npx wrangler@4.107.1 deployments status`.
-- To show a build without publishing it:
-  `npx wrangler@4.107.1 versions upload --preview-alias <name>`. That is how the 0.90 preview
-  was made. It gets its own address and leaves production alone.
+- To show a build without publishing it: `npx wrangler@4.107.1 versions upload --tag <branch>-<commit>`.
+  It leaves production alone. See the rule below for which address to hand out.
 - A custom domain or a DNS change is not part of a deploy and needs the designer.
 - After a deploy, read the result from the live site. Do not trust the command's output.
+
+### Previews: one address per build
+
+**Rule: hand out the per-version address of a preview, and never a reusable alias.**
+
+- Every upload prints a "Version Preview URL" like `https://64a12d50-waltz-work.w-oudshoorn.workers.dev`.
+  The first part is the start of the version id. That address shows one build for ever.
+- Do **not** pass `--preview-alias`. The alias `font-090` was used for three builds on
+  25 December 2026 and must not be reused or handed out again.
+- Why: the site tells browsers to keep a font for a day (`max-age=86400` in `dist/_headers`),
+  the pages ask for it at the same address each time (`?v=090`), and every 0.90 build calls
+  itself "Version 0.900". So a browser that saw the alias once may show the old font for 24
+  hours, with nothing on screen to say so. Seen once at Cloudflare's own cache: straight after
+  the third upload the alias served the second build's web font. The browser part follows
+  from the header and was not watched happening.
+- Before you report a preview, download the font from the address you will hand out and
+  compare its sha256 with the commit. The version string proves nothing.
+- A judgement of a shape names the address it was made from. Then the build is known.
+
+The builds uploaded so far, each still at its own address (checked 26 December 2026):
+
+| Build of `refit` | Uploaded (UTC) | Address | Font sha256 |
+|---|---|---|---|
+| `d5a8b27` | 25 Dec 2026, 17:02 | https://c76f571b-waltz-work.w-oudshoorn.workers.dev | `5221a830…` |
+| `7c3cd5f` | 25 Dec 2026, 19:19 | https://5c14fc9a-waltz-work.w-oudshoorn.workers.dev | `bac738a9…` |
+| `2bfce23` | 25 Dec 2026, 20:59 | https://64a12d50-waltz-work.w-oudshoorn.workers.dev | `213737e9…` |
+
+So two builds can be compared side by side in two tabs.
 
 **Pushing needs access too:** write access to `wesoudshoorn/waltz` on GitHub.
 
@@ -191,7 +251,7 @@ particular machine.
 ## Open work
 
 Tracked as GitHub issues, written so that someone with no history can act on them. Labels:
-`0.90`, `outline`, `release-blocker`, `needs-designer`, `site`, `method`. The ones that must
+`0.90`, `outline`, `release-blocker`, `needs-designer`, `site`, `method`, `design`. The ones that must
 close before 0.90 is published are in the milestone
 [Display 0.90](https://github.com/wesoudshoorn/waltz/milestone/1).
 
@@ -209,6 +269,16 @@ close before 0.90 is published are in the milestone
 | [#9](https://github.com/wesoudshoorn/waltz/issues/9) | Ten symbols are still polygons: turn them into curves |
 | [#10](https://github.com/wesoudshoorn/waltz/issues/10) | Publish Display 0.90: the steps, and what blocks them |
 | [#14](https://github.com/wesoudshoorn/waltz/issues/14) | Beam `Ĺ` `Ļ` `Ľ` have no return where the plain beam `L` has one: bug or intent? |
+| [#16](https://github.com/wesoudshoorn/waltz/issues/16) | `$` below width 100, weight 950 and up: 0.90 changes the shape. Keep it or go back? |
+
+**Design, not defects**
+
+Shapes the designer does not like but the rebuild did not change. Not in the 0.90 milestone.
+His call to pursue or close.
+
+| | |
+|---|---|
+| [#15](https://github.com/wesoudshoorn/waltz/issues/15) | Design backlog: nine symbols the designer flagged by eye. All are 0.89's own shapes |
 
 **The site**
 
@@ -222,4 +292,4 @@ close before 0.90 is published are in the milestone
 
 | | |
 |---|---|
-| [#1](https://github.com/wesoudshoorn/waltz/issues/1) | Method: a fault list shows one fault per glyph, and distance must never rank |
+| [#1](https://github.com/wesoudshoorn/waltz/issues/1) | Method: a clean report is clean only within what was examined, and distance must never rank |
