@@ -12,21 +12,22 @@ Written 26 December 2026. The open work is tracked as
 
 | | |
 |---|---|
-| **Live** | Display **0.89**, from `main`, at https://waltz-work.w-oudshoorn.workers.dev (Cloudflare Worker `waltz-work`) |
-| **Staged, not published** | Display **0.90** on the branch `refit`. The whole font redrawn with smooth curves. Web font 589,264 bytes at `2bfce23`, 40.3% below 0.89. It still has open faults; see the issues |
-| **Fixed, unverified** | `refit` stands at `2bfce23` since 26 December 2026 (font sha256 `213737e9…`). The referee inspected the build before it, `7c3cd5f`: it confirmed seven fixes and found seven new faults, among them a crack through the tail of `Ą`. `2bfce23` answers those. The builder marks each fix "fixed, unverified" until the referee has inspected that exact commit, and that inspection was still running when this was written |
-| **Preview of 0.90** | https://64a12d50-waltz-work.w-oudshoorn.workers.dev, built from `refit` at `2bfce23` (the font files it serves are byte-identical to that commit). A Cloudflare preview version: it can be removed at any time and is not production. **Every build has its own address; see "Previews: one address per build" below** |
-| **Parked** | The branch `download-builder`: a Download page that cuts a smaller font file in the browser, and "This style" in the Playground. Built and checked. It waits for the designer's approval and must not be merged or deployed before that |
+| **Live** | Display **0.89**, at https://waltz-work.w-oudshoorn.workers.dev (Cloudflare Worker `waltz-work`). It was deployed before 0.90 was merged. Merging does not deploy; nothing has been deployed since |
+| **Merged, not published** | Display **0.90** is on `main`, merged through the pull request [#25](https://github.com/wesoudshoorn/waltz/pull/25). It is not released: no tag, no line in `published.sha256`, and the live site still serves 0.89. Until the release is made, `scripts/check.py` fails on `main` with three "0.90 is not published" lines, by design. The whole font redrawn with smooth curves, ten signs redrawn, and a flat-cut K and X each with its own switch (`ss14`, `ss15`; `ss13` still turns on both for old CSS). Web font 587,908 bytes, 40.4% below the 986,416 of 0.89. Font sha256 `efd0d1e4…`. It still has open questions; see the issues |
+| **Not yet reviewed** | The last referee inspection recorded in this guide is of `refit` at `7c3cd5f`. No inspection of anything later is recorded here: the fixes at `2bfce23`, the ten redrawn signs ([#15](https://github.com/wesoudshoorn/waltz/issues/15), [#16](https://github.com/wesoudshoorn/waltz/issues/16)) and the flat-cut tags. The designer has not yet decided on the redrawn signs |
+| **Preview of 0.90** | The addresses of the previews are in the pull request [#25](https://github.com/wesoudshoorn/waltz/pull/25). A commit cannot name the address of its own upload, so it is not written here. A Cloudflare preview version: it can be removed at any time and is not production. **Every build has its own address; see "Previews: one address per build" below** |
+| **On `main`, undecided** | The Download page (`/download`): the full ZIP and web font, or a smaller file cut in the browser, and "Download style" in the Playground. A cut file is named Steel Cut Display, because the licence reserves "Waltz Work" for the original. Three decisions are still the designer's: [#11](https://github.com/wesoudshoorn/waltz/issues/11). The older branch `download-builder` is superseded by this |
 
 ## Branches
 
 | Branch | What it holds | Read first |
 |---|---|---|
-| `main` | The live site and Display 0.89 | [README](README.md) |
-| `refit` | The rebuild with curves, staged as 0.90 | [`development-display/refit/SPEC.md`](https://github.com/wesoudshoorn/waltz/blob/refit/development-display/refit/SPEC.md) |
+| `main` | The site with Display 0.90: merged, not yet released or deployed. The live site still serves 0.89 | [README](README.md) |
+| `candidate-0.90` | Everything for 0.90 in one place: the rebuilt font, the Playground fixes, the Download page, the header mark, the notes. Merged into `main` through the pull request [#25](https://github.com/wesoudshoorn/waltz/pull/25) | [README](https://github.com/wesoudshoorn/waltz/blob/candidate-0.90/README.md), "Display 0.90" |
+| `refit`, `refit-symbols`, `refit-dollar`, `refit-flat-cuts` | The rebuild with curves, in four steps. All four are in `main` | [`development-display/refit/SPEC.md`](https://github.com/wesoudshoorn/waltz/blob/refit-flat-cuts/development-display/refit/SPEC.md) |
 | `harness` | The referee: an independent check that a rebuild did not make anything worse. Fully pushed and self-contained, so the checking travels whether or not the font work lands | [`harness/SPEC.md`](https://github.com/wesoudshoorn/waltz/blob/harness/harness/SPEC.md) |
 | `wesoudshoorn/symbol-clearance` | Ten symbols redrawn. Already merged into `refit` | the `refit` SPEC, "The merge with the symbol branch" |
-| `download-builder` | The Download page and the Playground export | its README, "The fonts" |
+| `download-builder` | The first Download page. Superseded by the one on `main` | its README, "The fonts" |
 | `repro-check`, `wesoudshoorn/bezier-outlines` | Earlier experiments, kept for reference | — |
 
 The two SPEC files are the working rules of the rebuild. They are written as handovers and
@@ -75,7 +76,7 @@ On `2bfce23` nothing is recorded yet.
 | Fault list, rebuild at `fd0098a` | [`record/inspection/refit-fd0098a/`](record/inspection/refit-fd0098a) | `faults.csv` and `faults.json`: 94 faults with settings. `changed-glyphs.json`: the 159 glyphs that changed since `536477e`. **Not reviewed by eye**; see below |
 | Pictures that carry a decision | [`record/decisions/`](record/decisions/README.md) | 32 comparison pictures, each with what was decided on it |
 | Download page mockup | [`record/design/download-page-mockup-v3.html`](record/design/download-page-mockup-v3.html) | The sketch that waits for approval |
-| Logo, round five | [`record/design/logo-round-5.html`](record/design/logo-round-5.html) | The stripped-back set. A direction is chosen; no logo is picked |
+| Logo, round five | [`record/design/logo-round-5.html`](record/design/logo-round-5.html) | The stripped-back set. Number 7, "Band", is the chosen direction. A refinement of it is drawn by `development-display/logo.py` into `dist/logo.svg` (header) and `dist/icon.svg` (browser tab). The fourth cut, a wide short roll, is the header mark on `main` ([#26](https://github.com/wesoudshoorn/waltz/pull/26)) |
 | Outline audit | [`record/reports/outline-audit.html`](record/reports/outline-audit.html) | What was done to the font up to 0.89, and a verdict on the quality of the outlines |
 | Winding of the symbols | [`record/reports/symbols-winding.html`](record/reports/symbols-winding.html) | The check that the redrawn symbols hold their winding (which side is ink) in all 960 cases |
 | Release notes | [README, "Review notes from the author"](README.md#review-notes-from-the-author) | What changed in each release |
@@ -230,7 +231,7 @@ is the first thing a cloud agent will hit.
   compare its sha256 with the commit. The version string proves nothing.
 - A judgement of a shape names the address it was made from. Then the build is known.
 
-The builds uploaded so far, each still at its own address (checked 26 December 2026):
+The first three builds of `refit`, each still at its own address (checked 26 December 2026). Later builds are listed in the pull request of their branch:
 
 | Build of `refit` | Uploaded (UTC) | Address | Font sha256 |
 |---|---|---|---|

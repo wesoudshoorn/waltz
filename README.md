@@ -2,7 +2,7 @@
 
 A display typeface of capitals, drawn from the lettering that steel mills pressed
 into their beams and rails — letters cut in reverse, by hand, into a hardened
-finishing roll. It ships as **Display 0.89** with six variable axes: weight,
+finishing roll. It ships as **Display 0.90** with six variable axes: weight,
 width, roundness, hand setting, crossbar height and slant.
 
 This repository holds the finished typeface, the website that presents it, the
@@ -74,8 +74,8 @@ site versions its own assets:
 - **A font under its plain name is kept for a day.** `WaltzWork-Display.woff2`
   always holds the newest release, so a longer cache would leave another site
   that links it on the old file. The site's own pages add a version query
-  (`?v=089`) so a release reaches them at once.
-- **Release archives and the fonts under `/release/0.89/` (and every earlier
+  (`?v=090`) so a release reaches them at once.
+- **Release archives and the fonts under `/release/0.90/` (and every earlier
   release folder) are immutable for a year.** The version is in the address and the file never changes.
 - **Fonts also send `Access-Control-Allow-Origin: *`**, so the webfonts can be
   used from a subdomain or an external demo page. A cross-origin font request
@@ -95,12 +95,12 @@ All font binaries live in `dist/`, so the site can serve them directly.
 
 | File | What it is |
 | --- | --- |
-| `WaltzWork-Display.woff2` · `.woff` | The shipped 0.89 webfont, six axes |
+| `WaltzWork-Display.woff2` · `.woff` | The shipped 0.90 webfont, six axes |
 | `WaltzWork-Display-Latin.woff2` | The same font cut to basic Latin (105 characters, all six axes, every feature). The site loads this first; the full webfont arrives only for other characters |
 | `WaltzWork-Display.ttf` | The same face, installable |
-| `WaltzWork-Display-0.89.zip` | What the download button hands out — the TTF above and `OFL.txt` |
-| `release/0.89/WaltzWork-Display.woff2` · `release/0.89/WaltzWork-Display-Latin.woff2` | The two webfonts again, at an address that names the release. Never changed, never removed. `release/0.88/` holds the same two files for 0.88 |
-| `WaltzWork-Display-0.81 … 0.88.zip` | Earlier releases, deliberately kept reachable |
+| `WaltzWork-Display-0.90.zip` | Full ZIP on `/download` with the TTF above and `OFL.txt` |
+| `release/0.90/WaltzWork-Display.woff2` · `release/0.90/WaltzWork-Display-Latin.woff2` | The two webfonts again, at an address that names the release. Never changed, never removed. `release/0.88/` and `release/0.89/` hold the same two files for those releases |
+| `WaltzWork-Display-0.81 … 0.89.zip` | Earlier releases, deliberately kept reachable |
 | `WaltzWork-UI.woff2` · `.woff` | The site's own interface face |
 | `WaltzWork-VF.ttf` · `WaltzWork-0.6-VF.ttf` | The 0.6 release (identical files) |
 | `WaltzWork-0.7-VF.ttf` · `WaltzWork-0.71-VF.ttf` | Four-axis development prototypes |
@@ -115,7 +115,7 @@ Each webfont has two addresses. Pick one on purpose.
 
 | Address | What you get | Cached |
 | --- | --- | --- |
-| `/release/0.89/WaltzWork-Display.woff2` | Exactly release 0.89, forever | One year, immutable |
+| `/release/0.90/WaltzWork-Display.woff2` | Exactly release 0.90, forever | One year, immutable |
 | `/WaltzWork-Display.woff2` | Whatever the newest release is | One day |
 
 - **The versioned address never breaks and never changes under you.** It also
@@ -161,15 +161,17 @@ the OFL expects. No trademark is claimed.
 
 **Every path that makes a font file must put four things in it: the copyright
 (name record 0), the licence notice (13), the licence URL (14) and `fsType` 0.**
-There are five such paths. Offline, `development-display/build.py` writes the four
+There are six such paths. Offline, `development-display/build.py` writes the four
 into the release TTF, and `web-release.py` (the WOFF2 files and the Latin cut),
 `ui-font.py` (the small UI face) and `release.py` (the ZIP and the `release/`
 copies) carry them through. In the browser, `dist/custom-export.js`, the Studio's
 "Export static TTF", writes a new font and takes the notices and its name from
-`dist/font-name.js`. A path that drops them still makes a file that loads and
+`dist/font-name.js`. The Download page uses `dist/font-cut.js` in a worker to
+subset the release webfont, preserve the four records and rename the family to
+Steel Cut Display. The worker returns TTF or encodes WOFF2. A path that drops them still makes a file that loads and
 looks right, so nobody sees it: that has happened in this repository three times.
 `scripts/check-fonts.mjs` opens every font file under `dist/`, builds a font the
-way the Studio does, and fails if one of the four is missing. A new way of making
+way the Studio does, runs `scripts/check-cut.mjs` on both formats and fails if one of the four is missing. A new way of making
 a font goes in this list and in that check before it ships.
 
 **Neither licence covers the third-party material.** The historical archive
@@ -179,14 +181,12 @@ their respective owners. OFL and MIT cover Wes Oudshoorn's own work only.
 
 ### Third-party code
 
-One library ships with the site: [harfbuzzjs](https://github.com/harfbuzz/harfbuzzjs) 1.6.4 (MIT),
-in `dist/vendor/harfbuzzjs-1.6.4/`. The three files are copied unmodified from the npm package
-(tarball SHA-256 `79451cab97566a87d0d9ed21127bea01e87361f8d8dbf76256cb018b05fdcfd0`), with its
-`LICENSE` beside them. It is the text-shaping engine behind **Copy SVG** in the Playground
-(`dist/svg-export.js`): it turns the current setting into outlines that match the proof on screen.
-It loads only when a visitor presses the button, together with `WaltzWork-Display.ttf`.
-To update it, replace the folder with the new version's three files and change the folder name
-in `dist/svg-export.js`.
+The Playground loads harfbuzzjs 1.6.4 for **Copy SVG**. The Download page
+loads its subsetter and woff2-encoder 2.0.0 on the first custom cut.
+Both libraries live under `dist/vendor/` with their licences. [NOTICE](NOTICE)
+records package checksums and the bundled WOFF2 and Brotli sources.
+When updating, check paths in `dist/svg-export.js`, `dist/font-worker.js` and
+`scripts/check-cut.mjs`.
 
 ## The research add-on
 
@@ -214,6 +214,7 @@ node development-display/check-site.cjs
 node scripts/check-beam.cjs
 node development-display/check-pairs.cjs
 node scripts/check-fonts.mjs
+python3 scripts/check-download.py   # optional, needs Playwright Chromium, fonttools and brotli
 node development-display/film/wide/check.cjs   # also needs ffprobe
 ```
 
@@ -252,8 +253,10 @@ Two things are deliberately left out, both regenerable:
 - `/motion/film/` plays the orchestral edit at 1080p and 50 fps. The colour
   change lands at 38.40 seconds. The master includes chapters; the English
   captions are `dist/motion/film/film.vtt`.
-- `/playground.html` lets a visitor copy the selected CSS. Everyone downloads the
-  same 0.89 ZIP. Earlier proofs and versioned releases stay directly accessible.
+- **Download style** in the Playground opens `/download` with all six axes fixed.
+  Letter choices and typesetting features travel as CSS. Desktop users select
+  those features in their apps. The original ZIP and WOFF2 links work without
+  JavaScript. Earlier proofs and versioned releases stay directly accessible.
 - The scroll illustration uses projected SVG geometry. In `dist/beam/`,
   `profile.js` holds the section and inscription, `sequence.js` composes the
   frames and `scroll.js` ties them to the page. To refresh the outlines after a
@@ -264,6 +267,43 @@ Two things are deliberately left out, both regenerable:
 - The public address is one value: `site` at the top of `development-display/shell.py`.
   Every canonical link, `og:url` and link-preview image address is written from it. To
   move the site to another domain, change that line and run `shell.py`.
+
+### Display 0.90
+
+The font is about 40% smaller, with several faults fixed. The full webfont went
+from 986 KB to 588 KB and the Latin cut from 437 KB to 235 KB. Every letter with a
+bend is now drawn with true curves. Before, each arc was a row of short straight
+lines; the O had 238 points and now has 40. Only the ten symbols named below are
+still drawn the old way. How it works is in
+[`development-display/refit/`](development-display/refit/README.md).
+
+Some shapes are cleaner by choice. The small ledges in `{ } £ ₹ ẞ Ø` are gone and
+the J is redrawn. The ten symbols `⑳ O/S ⑫ ⑮ ⑰ ⋮ $ % ⑭ ⅔` have more room inside
+at the heaviest and narrowest settings, except ⑭, which looks as it did in 0.89. The
+digits in ⑩ to ⑳ all have the same height there. At
+width 80, O/S, ⑳, ⑫, ⑮ and ⑰ are up to 220 units narrower at some weights, so a line
+that uses them can set shorter there. `$` is also redrawn at every setting, see below.
+
+The signs `, ; ~ ≈ $ ₩ ₺ ƒ × ✕` are redrawn. The tail of the comma and semicolon leaves
+the dot along its edge. `~` and `≈` are two equal, round turns. The bar of `$` stands in
+the middle of the S, so both holes are equally wide. `₩` has flat feet like the W and
+keeps its holes open when heavy. `₺` is one stroke with two even bars, `ƒ` a straight
+stem with the same turn at head and foot. The arms of `×` and `✕` keep one direction at
+every weight.
+
+Some of these signs take more room, so a line that uses them can set longer: `₩` by 80 to
+339 units, `≈` by 8 to 165, `~` by up to 157, `₺` and `ƒ` by up to 96, `✕` by up to 79,
+`×` by up to 56 and `$` by up to 54. Heavy weights gain the most; for `~ ≈ × ✕` so do
+narrow widths. The comma and semicolon keep their width.
+
+The flat cuts can now be switched one by one: stylistic set 14 (`ss14`) flattens K and Ķ,
+set 15 (`ss15`) flattens X. Set 13 still does both, so existing CSS keeps working. The
+Playground has a switch for each letter. The letters themselves did not change.
+`python development-display/test-features.py` checks every combination in the TTF and the
+three webfonts, in Poster, Beam and Monospaced.
+
+No kerning rule changed. The values are measured from the outlines, so 569 of the 16,065
+values moved by one unit and 24 by two.
 
 ### Display 0.89
 
@@ -320,9 +360,11 @@ it when updating the download.
   [`development-display/requirements.txt`](development-display/requirements.txt)
   into a virtualenv, not system-wide. Then run
   `ui-font.py`, `web-release.py` (needs Brotli), `catalogue_data.py`,
-  `pair_profiles.py`, `k-web.py` and `proof.py` from the same directory. Run
+  `pair_profiles.py`, `k-web.py`, `test-features.py` and `proof.py` from the same directory. Run
   `node development-display/marks.cjs` and `node development-display/photo-layers.cjs`
-  after changing the underlying drawings, then refresh the shell. After any TTF
+  after changing the underlying drawings, then refresh the shell. The header mark and the
+  browser-tab icon (`dist/logo.svg`, `dist/icon.svg`) are drawn from the font's own W by
+  `python development-display/logo.py`; `--check` fails if either file is not what it draws. After any TTF
   change, run `node posters.cjs` to regenerate the four featured A3 prints.
 - **The rebuild is the release, byte for byte, on every machine.** `build.py`
   writes a byte-identical TTF on Linux and macOS, Intel and ARM; the build date
@@ -369,11 +411,9 @@ it when updating the download.
 - **Merging a branch that changes outlines means a fresh build.** Do not carry
   a branch's built fonts, `build.sha256` or generated files across a merge.
   Merge the source, then run the release steps below on the merged tree, so
-  every guard in `build.py` runs on the combined result. This matters first
-  for `wesoudshoorn/symbol-clearance` (the ten special symbols and the 21
-  circled numbers): its winding guard only takes effect when the font is
-  built, so artefacts made before the merge would skip it. The same holds
-  when `refit` lands.
+  every guard in `build.py` runs on the combined result. The
+  winding guard only takes effect when the font is built, so artefacts made
+  before the merge would skip it.
 - **A release, in order.** Set `revision` and the date in `build.py`. Run
   `build.py`, `ui-font.py`, `web-release.py`, `catalogue_data.py`,
   `pair_profiles.py` and `k-web.py`, then `shell.py`. Put the new checksum in

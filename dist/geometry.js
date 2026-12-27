@@ -208,7 +208,15 @@ function glyph(ch,o,alt,factor=1){
   for(const x of [a,b])add([[x,inset],[w-x,100-inset]]);
   break
  }
- let y=c=='X'?49:46;for(let x of [a,b])add([[x,0],[h,y],[w-x,100]],t,false,c=='X');break}
+ if(c==='✕'){
+  // The arms meet at 46. Each half keeps one direction at every weight and ends on the cap line or the baseline.
+  const half=rise=>{const l=Math.hypot(h,rise),v=u*h/l,dx=(rise-v)*h/rise;return [dx,v,dx+u*rise/l]},[p,top]=half(46),[q,foot,side]=half(54);
+  // A narrow heavy one is wider than its box. Give it that room, so its sides keep their distance.
+  w=Math.max(w,2*side);const m=w/2;
+  for(const s of [1,-1])add([[m-s*p,top],[m,46],[m+s*q,100-foot]]);
+  break
+ }
+ for(let x of [a,b])add([[x,0],[h,49],[w-x,100]],t,false,true);break}
  case 'Z':line(0,u,b,u,a,z,w,z);break
  case '1':
  if(o.studyK){
@@ -244,8 +252,11 @@ function glyph(ch,o,alt,factor=1){
  case '-':line(0,m,w,m);break
  case '+':line(h,19,h,81);line(0,m,w,m);break
  case '/':line(a,100,b,0);break
- case '%':line(10,100,w-10,0);rect(3,3,w*.35,38,12,t*.66);rect(w*.65,62,w-3,97,12,t*.66);break
- case '⋮':for(let i=0;i<6;i++)dot(8+i%2*16,25+Math.floor(i/2)*22+i%2*6,t*.84*fade(.38,.62));break
+ case '%':{
+ const narrow=clamp((100-o.width)/20);
+ add([[10,100],[w-10,0]],t-narrow*Math.max(0,t-19.2));
+ rect(3,3,w*.35,38,12,t*.66);rect(w*.65,62,w-3,97,12,t*.66);break}
+ case '⋮':for(let i=0;i<6;i++)dot(8+i%2*16,25+Math.floor(i/2)*22+i%2*6,Math.min(t*.84*fade(.38,.62),16.5));break
  case '➳':case '→':{let q=t*.42;add([[0,50],[w,50]],q*fade(.33,.52));add([[w-108,28],[w,50],[w-108,72]],q*fade(.26,.42));if(c=='➳')for(let x of [0,33,66])add([[x,15],[x+43,50],[x,85]],q*fade(.19,.36));break}
  case '①':case '⑳':{
  let ring=c=='①',divider=ring?w:w*.475,th=Math.min(t*.72,divider*.098,10.5),border=th*.70,fw=border*fade(.2,.38);

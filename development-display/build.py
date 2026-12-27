@@ -8,7 +8,6 @@ Run python development-display/build.py. Intermediates stay in a temporary direc
 """
 import sys, copy, json, os, subprocess, tempfile, ctypes, itertools, unicodedata
 from pathlib import Path
-from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 from spacing import compile_pairs, tail
@@ -41,7 +40,7 @@ assert align.exact(),'align.c: doubles are not rounded the IEEE 754 way here, so
 warp=align.warp
 # The version is written here and nowhere else. The site, the download name and the
 # ?v= tag on every font address read it back from the built font (release.py).
-revision='0.890'
+revision='0.900'
 # The build date, fixed so the same source gives the same file byte for byte on any
 # machine, with no setting to remember. Move it along with the version.
 import calendar
@@ -130,15 +129,10 @@ def build_paths(key,drawings=data):
  def shape(e):return [np.ascontiguousarray(p,dtype='f8') for p in e['p'] if len(p)>=3]
  paths=list(map(shape,entries))
  perms=[np.array([ringinfo(r) for r in p]) for p in paths]
- def topology(m):return tuple(sorted(perms[m][:,0]))
- # Prevent colliding internal details in extreme currency/circled punctuation.
- # Use the closest compatible source master when topology would change.
- available=[i for i in range(len(loc)) if topology(i)==topology(0)]
- for m,(w,d,r,lift) in enumerate(loc):
-  if topology(m)==topology(0):continue
-  j=min(available,key=lambda i:((loc[i][0]-w)/6)**2+(d-loc[i][1])**2+(r-loc[i][2])**2)
-  paths[m]=paths[j];perms[m]=perms[j];entries[m]=entries[j]
-  substitutions[key].append([loc[m],loc[j]])
+ def topology(m):return tuple(sorted(int(np.sign(ring[0])) for ring in perms[m]))
+ for i,location in enumerate(loc):
+  if topology(i)!=topology(0):
+   raise ValueError(f'{key} at {location}: expected winding {topology(0)}, got {topology(i)}')
  if len(paths[0])>1:
   for i in range(1,len(paths)):
    _,indices=linear_sum_assignment(np.linalg.norm(perms[0][:,None,:]-perms[i][None,:,:],axis=2))
@@ -164,11 +158,16 @@ def root(c):return unicodedata.normalize('NFD',c)[0]
 def keyname(c,cut,v):
  return (oldmap[ord(c)] if len(c)==1 else 'OSFraction')+('.beam' if cut=='beam' else '')+('.v'+v if v!='0' else '')
 oldmap=source.getBestCmap()
-glyphs={}; specs={}; substitutions=defaultdict(list)
+glyphs={}; specs={}
 for key in data[0]:
  c,cut,v=key.rsplit('|',2)
  gname=keyname(c,cut,v); specs[gname]=(c,cut,int(v))
  glyphs[gname]=build_paths(key)
+# Every contour with an arc now comes from the drawing's own curves. Straight ones stay.
+from refit.outline import export as export_curves, redraw, settle
+curved=redraw({name:'|'.join(map(str,spec)) for name,spec in specs.items()},export_curves(work,loc,os.cpu_count()),loc,glyphs)
+glyphs.update(curved)
+print('Curved letters',len(curved),flush=True)
 from kinsert import paths
 glyphs['K']=paths('B',loc)
 glyphs['K.flat']=paths('D',loc)
@@ -185,7 +184,7 @@ for suffix in ['', '.flat']:
 specs['uni0136.flat']=('Ķ','poster',1)
 # The engine draws the flat X. It joins the flat K under one suffix and feature.
 glyphs['X.flat']=glyphs.pop('X.v1');specs['X.flat']=specs.pop('X.v1')
-print('Compatible outlines ready',len(glyphs),'exceptions',dict(substitutions),flush=True)
+print('Compatible outlines ready',len(glyphs),flush=True)
 order=['.notdef','space',*glyphs]
 boxes=[g for g in source.getGlyphOrder() if g.endswith('.box') or g.startswith('box')]
 order.extend(boxes)
@@ -198,7 +197,7 @@ def fixed(a):
  return json.loads(path.read_text())
 with ThreadPoolExecutor(max_workers=5) as pool:
  # Only the wide M/W/A/V/Y/N/H/T/E variants are redrawn in a fixed cell.
- # They have no bowl changes. The other mono forms reference their variable base.
+ # They have no bowl changes. So are ₩ and ✕. The other mono forms reference their variable base.
  unique_pairs=[(w,d,b) for b in (0,100) for w,d in grid]
  fixed_by_pair=dict(zip(unique_pairs,pool.map(fixed,unique_pairs)))
  for w,d in grid:
@@ -333,7 +332,8 @@ for w,style in styles.items():
  s=InstanceDescriptor();s.familyName=family;s.styleName=style;s.name=family+' '+style;s.location=location(w)
  doc.addInstance(s)
 print('Building variable outlines',flush=True)
-vf,_,_=build(doc,optimize=False)
+vf,model,_=build(doc,optimize=False)
+settle(vf,model,[s.font for s in doc.sources],'uni20BF')
 print('Built axes',flush=True)
 # The horizontal bars travel on straight stems and diagonal rails.
 # Mirror the rise to get the same travel below the native position.
@@ -375,7 +375,12 @@ for letter,tag in tags.items():
   variants=[name+f'.v{i+1}' for i in range(len(names))]
   if all(n in specs for n in variants):subs.append(f'sub {name} from ['+' '.join(variants)+'];')
  feature(tag,params+subs)
-feature('ss13',['featureNames { name "Flat-cut K and X"; };','sub K by K.flat;', 'sub K.beam by K.flat;', 'sub uni0136 by uni0136.flat;', 'sub uni0136.beam by uni0136.flat;', 'sub X by X.flat;'])
+# Set 13 came first and switches both letters. Sets 14 and 15 switch one each. All three stand before ss12:
+# lookups run in this order, and a flat letter still has to get its monospaced form.
+flat={'K':['sub K by K.flat;','sub K.beam by K.flat;','sub uni0136 by uni0136.flat;','sub uni0136.beam by uni0136.flat;'],'X':['sub X by X.flat;']}
+feature('ss13',['featureNames { name "Flat-cut K and X"; };',*flat['K'],*flat['X']])
+feature('ss14',['featureNames { name "Flat-cut K"; };',*flat['K']])
+feature('ss15',['featureNames { name "Flat-cut X"; };',*flat['X']])
 feature('ss12',['featureNames { name "Monospaced"; };']+
  [f'sub {n} by {n}.mono;' for n in mono_names])
 features.extend(compile_pairs(vf,specs))
@@ -423,7 +428,11 @@ for ext in ['ttf','woff']:
  f=TTFont(src)
  assert [a.axisTag for a in f['fvar'].axes]==['wght','wdth','RNDS','HAND','XBAR','slnt']
  assert len(f.getBestCmap())==len(oldmap)
- assert all(t in {r.FeatureTag for r in f['GSUB'].table.FeatureList.FeatureRecord} for t in [*tags.values(),'ss11','ss12','ss13','calt'])
+ assert all(t in {r.FeatureTag for r in f['GSUB'].table.FeatureList.FeatureRecord} for t in [*tags.values(),'ss11','ss12','ss13','ss14','ss15','calt'])
+ sets={r.FeatureTag:r.Feature.LookupListIndex for r in f['GSUB'].table.FeatureList.FeatureRecord if r.FeatureTag.startswith('ss')}
+ swaps=lambda t:{a:b for i in sets[t] for s in f['GSUB'].table.LookupList.Lookup[i].SubTable for a,b in s.mapping.items()}
+ assert swaps('ss13')=={**swaps('ss14'),**swaps('ss15')} and not swaps('ss14').keys()&swaps('ss15').keys()
+ assert max(i for t in ('ss13','ss14','ss15') for i in sets[t])<min(sets['ss12'])
  out.write_bytes(src.read_bytes())
  print(out.name,out.stat().st_size)
 import release;release.record(target.with_suffix('.woff'))

@@ -19,7 +19,7 @@ for(const modal of document.querySelectorAll('dialog')){
 const gallery=!!rail?.closest('.gallery');
 if(rail){
 let shown=0;
-rail.innerHTML=series.map(([id,name],i)=>'<button aria-label="Enlarge '+name+'"><img width="580" height="820" '+(i?'loading="lazy" ':'')+'decoding="async" alt="'+name+'" data-file="specimen/thumbs/'+id+'.webp?v=089"></button>').join('');
+rail.innerHTML=series.map(([id,name],i)=>'<button aria-label="Enlarge '+name+'"><img width="580" height="820" '+(i?'loading="lazy" ':'')+'decoding="async" alt="'+name+'" data-file="specimen/thumbs/'+id+'.webp?v=090"></button>').join('');
 const loadThumb=img=>{if(!img.src)img.src=img.dataset.file};
 if('IntersectionObserver' in window){
  const visible=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){loadThumb(e.target);visible.unobserve(e.target)}}),{root:gallery?null:rail,rootMargin:gallery?'400px 0px':'0px 14%'});
@@ -31,7 +31,7 @@ if(!gallery)rail.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.p
 function openPoster(n){
  shown=(n+series.length)%series.length;
  const [id,label]=series[shown];
- $('print').src=$('save-print').href='specimen/posters/'+id+'.svg?v=089';$('print').alt=label;
+ $('print').src=$('save-print').href='specimen/posters/'+id+'.svg?v=090';$('print').alt=label;
  $('save-print').download='Waltz-Work-'+id+'.svg';
  if(!poster.open)poster.showModal();
 }
@@ -42,13 +42,14 @@ poster.onkeydown=e=>{if(e.key==='ArrowRight')openPoster(shown+1);if(e.key==='Arr
 $('try-print').onclick=()=>{
  poster.close();
  if(gallery){location.assign('playground.html?poster='+series[shown][0]);return}
- chooseText(series[shown][2]);$('playground').scrollIntoView({behavior:motion()});
+ chooseText(series[shown][2],series[shown][1]);$('playground').scrollIntoView({behavior:motion()});
 };
 
 }
 // The same OpenType tags drive the live specimen, thumbnails and exported rule.
 const forms={
- K:['ss13','KLAXON',['Angled','Flat'],'K and X end on a diagonal cut. Flat levels them with the top of the capitals and the baseline, like the foot of R.','K and X','KX'],
+ K:['ss14','KLAXON',['Angled','Flat'],'K ends on a diagonal cut. Flat levels it with the top of the capitals and the baseline, like the foot of R.'],
+ X:['ss15','AXLE',['Angled','Flat'],'X ends on a diagonal cut. Flat levels it with the top of the capitals and the baseline.'],
  I:['cv09','MILL',['Stem','Barred'],'The plain I stays a single stroke at every width. The alternate adds a head and a foot.'],
  A:['cv01','ATLAS',['Base','Wide','Extra'],'The alternate spreads the feet, broadens the flat crown and lowers the bar.'],
  M:['cv03','MASS',['Base','Wide','Extra','Classic'],'Classic echoes the open legs of the classic W. Wide spreads the shoulders. Extra lifts the centre.'],
@@ -85,7 +86,7 @@ const proofLink=['wooop','hand','bars','slant','reverse','names','kerning','kiln
 let state=defaults();
 function resetValue(id){state[id]=defaults()[id]}
 const txt=$('editable'),code=$('code'),sentence=$('sentence'),choices=$('forms');
-const demonstration='HEAVY PLATES\nMADE IN THE\nSTEELWORKS';
+const demonstration='SIX HEAVY PLATES\nMADE IN THE\nSTEELWORKS';
 const roundProof='WOOOP\nWOOOP';
 const barProof='FEEL\nTHE HEAT';
 const help='Choose a form to change that letter throughout your text.';
@@ -110,10 +111,12 @@ function apply(node,w,d,cut,letters,mono=false){
 let draft=txt?.defaultValue??'';
 const sessionKey='waltz-display-v081';
 let savedSample=null;
+// The name shown for words that came from a poster or an older link, not from the menu or the visitor.
+let named=null;
 const sampleValue=()=>txt?txt.value:draft;
 function snapshot(){
  if(proofLink)return;
- try{sessionStorage.setItem(sessionKey,JSON.stringify({state,text:sampleValue(),savedSample}))}catch{}
+ try{sessionStorage.setItem(sessionKey,JSON.stringify({state,text:sampleValue(),savedSample,split:true,named}))}catch{}
 }
 function restore(){
  try{
@@ -137,7 +140,9 @@ function restore(){
    const n=v.letters?.[k];
    if(Number.isInteger(n)&&n>0&&n<forms[k][2].length)clean.letters[k]=n;
   }
-  state=clean;savedSample=typeof saved.savedSample==="string"?saved.savedSample.slice(0,240):null;draft=saved.text.slice(0,240);
+  // K and X once shared one switch (ss13, still in the font). A choice saved then meant both.
+  if(!saved.split&&clean.letters.K)clean.letters.X=clean.letters.K;
+  state=clean;savedSample=typeof saved.savedSample==="string"?saved.savedSample.slice(0,240):null;named=typeof saved.named==="string"?saved.named.slice(0,240):null;draft=saved.text.slice(0,240);
   if(txt){
     txt.value=draft;
     syncPicker();
@@ -152,29 +157,42 @@ measure.style.cssText='position:absolute;visibility:hidden;pointer-events:none;w
 const hiddenBox=document.createElement('div');
 hiddenBox.style.cssText='position:absolute;top:0;left:0;width:1px;height:1px;overflow:hidden;pointer-events:none';
 hiddenBox.append(measure);document.body.append(hiddenBox);
-// Text choices do not touch axes. Keep an edited draft available at the
-// top of the picker through sample changes and tab-local page navigation.
+// The menu has two kinds of entry. A text changes the words and leaves the style alone.
+// A style preset sets the words and every setting, exactly as its link (?sample=name) does.
+// An edited draft stays at the top of the menu through both, and through tab-local navigation.
 function syncPicker(){
- const options=$('sample').options,value=txt.value.replaceAll('\n','|');
- const match=!txt.value.includes('|')&&Array.from(options).some(o=>o.value===value && o.value!=='');
- if(!match && savedSample===null)savedSample=txt.value;
+ const menu=$('sample'),other=$('linked-text'),value=txt.value.replaceAll('\n','|');
+ const listed=!txt.value.includes('|')&&Array.from(menu.options).some(o=>o.id!=='linked-text'&&o.value===value&&o.value!=='');
+ if(listed)named=null;
+ if(!listed&&named===null&&savedSample===null)savedSample=txt.value;
  $('your-text').hidden=savedSample===null;
- $('sample').value=match?value:'';
+ // Words from a poster or an older link are not in the menu. Show them under their own name,
+ // so they never pass for the visitor's draft.
+ other.hidden=named===null;other.textContent=named??'';other.value=named===null?'|':value;
+ menu.value=listed||named!==null?value:'';
 }
 function setText(text){
  txt.value=text;
  syncPicker();
  firstEdit=true;highlight(null);fit();
 }
-function chooseText(value){
- if(value===''){if(savedSample!==null)setText(savedSample)}
- else setText(value.split('|').join('\n'));
+function chooseText(value,name=null){
+ if(value===''){if(savedSample!==null){named=null;setText(savedSample)}}
+ else{named=name;setText(value.split('|').join('\n'))}
 }
+function pickSample(option){
+ if(option.id==='linked-text')return;
+ if(option.dataset.style){loadExample(option.dataset.style);render()}
+ else chooseText(option.value);
+}
+function typed(){wholeFont();savedSample=txt.value;named=null;$('your-text').hidden=false;$('linked-text').hidden=true;$('sample').value='';highlight(null);fit()}
 function rangeValue(id,v,unit=''){
  const input=$(id);input.value=v;
  window.paintRange(input);
+ const output=document.querySelector('output[for="'+id+'"]');
+ if(unit==='scale')return window.scaleValue(input,output);
  const label=id==='lean'&&v?(Math.abs(v)+'° '+(v<0?'left':'right')):String(v)+unit;
- document.querySelector('output[for="'+id+'"]').value=label;
+ output.value=label;
  input.setAttribute('aria-valuetext',label);
 }
 function lineHeightNatural(text){return /[^A-Z0-9 .,:;!?\n-]/.test(text.toUpperCase())?132:100}
@@ -227,6 +245,12 @@ function fitNode(node,text){
  window.dispatchEvent(new Event('work-proof'));
 }
 function fit(){
+ // Carry the same active overrides as Copy SVG, including on ?sample= links.
+ // Only settings travel in the fragment. The visitor's text stays in this tab.
+ const {text,...style}=window.waltzProof();
+ const encoded=JSON.stringify(style);
+ $('this-style').href='download.html#style='+encodeURIComponent(encoded);
+ try{sessionStorage.setItem('waltz-download-style',encoded)}catch{}
  fitNode(txt,txt.value);
 
  if(!sentence.hidden)syncMirror();
@@ -238,11 +262,11 @@ txt.onfocus=()=>{
 };
 function edit(){txt.focus({preventScroll:true});txt.select()}
 txt.parentElement.onclick=e=>{if(e.target!==txt)edit()};
-txt.oninput=()=>{wholeFont();savedSample=txt.value;$('your-text').hidden=false;$('sample').value='';highlight(null);fit()};
-$('sample').onchange=e=>chooseText(e.target.value);
+txt.oninput=typed;
+$('sample').onchange=e=>pickSample(e.target.selectedOptions[0]);
 for(const b of document.querySelectorAll('button.flip'))b.onclick=()=>pressed(b,b.closest('.paper').classList.toggle('inverse'));
 // Place corresponding forms in facing groups. Keep feature IDs independent of layout.
-const keys=['I','T','M','W','A','Y','V','N','H','E','K','L','P'];
+const keys=['I','T','M','W','A','Y','V','N','H','E','K','X','L','P'];
 for(const c of keys){
  const group=document.createElement('div');group.dataset.letter=c;group.className='segments';group.setAttribute('role','group');group.setAttribute('aria-label',(forms[c][4]||c)+' forms');
  // Keep feature numbers stable for existing CSS. Pair the two Classic forms visually.
@@ -250,7 +274,7 @@ for(const c of keys){
  order.forEach(n=>{
   const label=forms[c][2][n];
   if(c==='L'&&n===0)return;
-  const b=document.createElement('button');b.dataset.option=n;
+  const b=document.createElement('button');b.type='button';b.dataset.option=n;
   b.title=(forms[c][4]||c)+' · '+label;b.setAttribute('aria-label',label+' '+(forms[c][4]||c));
   b.innerHTML='<span class="display" aria-hidden="true">'+c+'</span>';
   group.append(b);
@@ -364,7 +388,7 @@ function render(){
  axes();
 }
 function axes(){
- rangeValue('wght',state.wght);rangeValue('wdth',state.wdth,'%');rangeValue('bowl',state.bowl,'%');
+ rangeValue('wght',state.wght);rangeValue('wdth',state.wdth,'%');rangeValue('bowl',state.bowl,'scale');
  rangeValue('drift',state.drift,'%');rangeValue('xbar',state.xbar,'%');rangeValue('lean',state.lean,'°');
  $('reset').disabled=JSON.stringify(state)===JSON.stringify(defaults());
  for(const el of [txt,sentence])apply(el,state.wght,state.wdth,state.base,active(),state.mono);
@@ -394,9 +418,12 @@ for(const b of document.querySelectorAll('[data-align]'))b.onclick=()=>{state.al
 $('unframe').onclick=()=>{
  state.calt=false;render();$('tracking').focus({preventScroll:true});
 };
-$('clear').onclick=()=>{state.letters={};state.custom=true;render();highlight(null)};
+// Both buttons leave the page once they have done their work. Hand the keyboard to the settings
+// instead of dropping it at the top of the page.
+const keep=button=>{if(document.activeElement===button)settings.focus({preventScroll:true})};
+$('clear').onclick=()=>{keep($('clear'));state.letters={};state.custom=true;render();highlight(null)};
 $('reset').onclick=()=>{
- state=defaults();
+ keep($('reset'));state=defaults();
  highlight(null);render();settings.scrollTop=0;txt.scrollTop=txt.scrollLeft=0;
 };
 function cssText(text=sampleValue()){
@@ -435,7 +462,7 @@ function loadExample(key){
   mass:['MASS',{wght:800,wdth:125,tracking:-1}],
   letterpick:['WALTZ',{wght:680,wdth:92,letters:{W:3,A:2,L:2,T:1}}],
   'fox-hand':['THE QUICK\nBROWN FOX\nJUMPS\nOVER THE\nLAZY DOG.',{wght:820,drift:92,letters:{I:1,W:1,L:2,A:2,Y:2,P:1}}],
-  'all-forms':['HEAVY PLATES\nMADE IN THE\nSTEELWORKS',{wght:590}],
+  'all-forms':['SIX HEAVY PLATES\nMADE IN THE\nSTEELWORKS',{wght:590}],
   overtime:['OVERTIME',{wght:950,wdth:81,tracking:-1}],
   nightshift:['NIGHT\nSHIFT',{wght:960,wdth:80,tracking:-2}],
   split:['NOWAK\n10.08',{wght:940,wdth:113,lean:6}],
@@ -457,12 +484,13 @@ function loadExample(key){
  };
  const [proofText,position]=samples[key];
  state={...defaults(),...position};
+ named=proofText.replaceAll('\n',' ');
  setText(proofText);
  settings.scrollTop=0;txt.scrollTop=txt.scrollLeft=0;
 }
 if(proofLink)loadExample(proofName);
 else if(selectedPoster){
- chooseText(selectedPoster[2]);
+ chooseText(selectedPoster[2],selectedPoster[1]);
  history.replaceState(null,'',location.pathname+location.hash);
 }
 render();enterLetters();
