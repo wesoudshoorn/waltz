@@ -7,20 +7,12 @@
   document.addEventListener('click',e=>{if(!trigger.contains(e.target))toggle(false)});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){toggle(false);trigger.focus()}});
  }
- const head=document.querySelector('.site-head');
- if(head&&document.querySelector('.standalone')){
-  const fitHeader=()=>document.documentElement.style.setProperty('--head-size',head.offsetHeight+'px');
-  fitHeader();
-  if('ResizeObserver' in window)new ResizeObserver(fitHeader).observe(head);
- }
  const selector='input[type=range]';
  // The three marks on each side of the thumb stand taller, one step each. The first step
  // moves with the thumb. The second and third are sprung behind it, one after the other.
  // A step always ends between two marks, so each mark jumps from one height to the next:
  // the second and third step trail the thumb and settle a beat after it.
  // The marks travel with the thumb (see paintRange), so it is always centred between them.
- // The homepage keeps its flat marks.
- const stepped=!document.body.classList.contains('premiere');
  const pitch=7,mark=1.8,clear=9.5; // mark spacing, mark width, room kept beside the thumb (3px at least), in px
  const springs=[[46,.72],[30,.68]]; // second and third step: rad/s and damping ratio
  const still=matchMedia('(prefers-reduced-motion: reduce)'),moving=new Set();
@@ -68,7 +60,6 @@
  function paintRange(el){
   if(el.resetButton)el.resetButton.disabled=el.atDefault();
   const min=Number(el.min||0),max=Number(el.max||100),r=Math.min(1,Math.max(0,(+el.value-min)/(max-min||1)));
-  if(!stepped){el.style.setProperty('--pos','calc('+(100*r)+'% + '+((.5-r)*11)+'px)');return}
   if(!el.steps){el.steps=[];if(sized)sized.observe(el)}
   const span=parseFloat(getComputedStyle(el).width)||el.clientWidth;
   if(!span)return;

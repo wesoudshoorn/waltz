@@ -105,7 +105,11 @@ with ThreadingHTTPServer(('127.0.0.1', 0), Site) as server, TemporaryDirectory()
     assert not page.get_attribute('#get', 'href')
     page.fill('#words', 'KxÉ7')
     wanted = set(map(ord, ' KkXxÉé7'))
-    page.click('[data-axis=wdth] [data-fixed]')
+    # One style ticks all six axes. Untick five to leave Width alone fixed.
+    page.click('[data-styles=fixed]')
+    for tag in axes:
+        if tag != 'wdth':
+            page.click(f'[data-axis={tag}] .toggle')
     check(page, wanted, [a for a in axes if a != 'wdth'])
     page.click('[data-format=ttf]')
     check(page, wanted, [a for a in axes if a != 'wdth'], 'ttf')
@@ -119,7 +123,7 @@ with ThreadingHTTPServer(('127.0.0.1', 0), Site) as server, TemporaryDirectory()
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'), width
     page.set_viewport_size({'width': 375, 'height': 812})
     page.click('[data-scope=western]')
-    page.click('#fix-all')
+    page.click('[data-styles=fixed]')
     page.wait_for_selector('#get[href^="blob:"]')
     western = TTFont(download(page, '#get'))
     assert 'fvar' not in western and {75, 88, 233, 8364} <= set(western.getBestCmap()) < all_chars

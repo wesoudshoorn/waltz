@@ -4,7 +4,7 @@
  'use strict';
  const smooth=(a,b,t)=>{const k=Math.min(1,Math.max(0,(t-a)/(b-a)));return k*k*k*(10+k*(-15+6*k))};
  const mix=(a,b,k)=>a+(b-a)*k;
- const ink='#111210', hot='#ff5b21';
+ const ink='#141513', hot='#ff602a';
  const mark=(path,x,y,s,color)=>'<path d="'+path+'" fill="'+color+'" transform="translate('+x+' '+y+') scale('+s+')"/>';
  const split=.68;
  function headline(q,w,h){

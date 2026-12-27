@@ -351,9 +351,34 @@ it when updating the download.
 - Use the showcase, editorial or workbench layout in
   `development-display/shell.py`. Build sections with `.pad`, `.chapter`,
   `.spread` and `.bench`.
-- Use the five UI sizes in `dist/system.css` and its shared buttons, sliders,
-  pickers and segmented controls. Use `--glyph-size` only to fit drawings of the
-  typeface.
+- **One grid.** Twelve columns run between the page margins (`--pad`) with one
+  gutter (`--gutter`). A `.spread` or `.bench` is two panes divided on a column
+  line: set `--split` to the number of columns the first pane takes (6 for a
+  spread, 8 for a bench, 7 below 1180px). `.bench.bleed` is the same division
+  for a bench that runs to both edges of the window: each pane then keeps the
+  page margin on both of its sides, and the Playground and the kerning bench
+  are as tall as the window. Equal columns use
+  `repeat(2|3|4|6, minmax(0,1fr))` with the gutter, which falls on the same
+  lines. A stylesheet that divides a layout by loose fractions (`1.25fr 1fr`)
+  fails `shell.py --check`.
+- **Five widths.** 380, 540, 700, 900 and 1180 pixels, and the heights 540 and
+  710. 700 is where a spread becomes one column, 900 where the menu folds and a
+  bench stacks. `shell.py --check` rejects any other breakpoint.
+- **One scale.** `dist/system.css` holds five UI sizes, five weights
+  (`--light` to `--heavy`), four line heights (`--lead-*`) and four trackings
+  (`--track*`), one rule colour (`--rule`) and one dialog backdrop (`--veil`).
+  The check rejects a number in their place. Drawings of the typeface are the
+  exception: size them with `--glyph-size` and weight them with
+  `--glyph-weight`.
+- **One of each control.** Buttons, keys, switches, sliders, pickers, text
+  fields (`.field`), option cards (`.options`), code blocks (`.code`), dialogs,
+  the page head (`.spread.page-head`) and the square full stop (`.fullstop`)
+  are in `dist/system.css`. A page stylesheet may place them but not redraw
+  them. Every title at the `--title` size ends in the full stop.
+- The cover is one stylesheet, `dist/beam/beam.css`, loaded by the homepage and
+  by `/beam/`. Its scripts draw in the palette of `system.css`; after editing a
+  colour in `beam/profile.js`, run
+  `python3 development-display/release.py record dist/beam/profile.js`.
 - Edit navigation and the download once in the shell template, then run
   `python development-display/shell.py` to refresh every page.
 - To rebuild the variable font, run `python development-display/build.py`. **It
@@ -366,8 +391,8 @@ it when updating the download.
   `pair_profiles.py`, `k-web.py`, `test-features.py` and `proof.py` from the same directory. Run
   `node development-display/marks.cjs` and `node development-display/photo-layers.cjs`
   after changing the underlying drawings, then refresh the shell. The site's mark is WALTZ, a
-  square, WORKS: the header sets it in live type, and `python development-display/logo.py` draws
-  the same mark as curves (`dist/logo.svg`) and the square alone as the browser-tab icon
+  block, WORKS: the header sets it in live type, and `python development-display/logo.py` draws
+  the same mark as curves (`dist/logo.svg`) and a square of the same orange as the browser-tab icon
   (`dist/icon.svg`). `--check` fails if either file is not what it draws, or if the header's
   markup and CSS no longer carry the same numbers. The typeface itself is still Waltz Work. After any TTF
   change, run `node posters.cjs` to regenerate the four featured A3 prints.

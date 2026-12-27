@@ -32,7 +32,8 @@
  "dist/beam/profile.js": {
   "by": "scripts/beam-profile.py",
   "font": "efd0d1e4f48ccb9f3b96a28af01ea1c73b95e1c4e9f144fefbcde8a07b2a2d16",
-  "sha256": "a3213157e1223432c378046d022a207f1982526db728755e810f29152516a41c"
+  "sha256": "1f234de1b36bc74fb0d0ad0ba2c6022f33e2da8870a03f517f47441e6e443d16",
+  "note": "Recorded by hand, not by running the generator."
  },
  "dist/pair-profiles.js": {
   "by": "development-display/pair_profiles.py",

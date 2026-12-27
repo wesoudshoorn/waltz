@@ -27,7 +27,7 @@
 .metric small{color:var(--muted)}
 .metric strong{
   display:block;margin-top:.25em;
-  font-size:var(--text-lg);line-height:1.15;font-variant-numeric:tabular-nums
+  font-size:var(--text-lg);line-height:var(--lead-tight);font-variant-numeric:tabular-nums
 }
 .weight-strip{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
 .weight-strip button{
@@ -92,7 +92,7 @@
 .audit-note.flagged,.audit-cell .flag,.studio .missing{color:var(--oxide)}
 .studio .missing-stage{padding:var(--space)}
 
-@media(max-width:1150px){
+@media(max-width:1180px){
   .weight-strip{grid-template-columns:repeat(5,minmax(0,1fr))}
   .audit-scroll table,.audit-scroll tbody{display:block}
   .audit-scroll thead{display:none}
@@ -107,7 +107,7 @@
 
   .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-@media(max-width:720px){
+@media(max-width:900px){
   /* Keep the drawing with its controls. Metrics and comparisons come after. */
   .workbench:not(.advanced-workbench) .canvas-column{display:contents}
   .workbench:not(.advanced-workbench) :is(.canvas-head,.canvas-foot,.proof-stage,.glyph-stage,#wordmark-list,.compare-block,.metrics,.font-compare){width:100%;min-width:0}
@@ -137,6 +137,6 @@
   .monograms>div{padding:.35em}
   .audit-toolbar .filter-row{flex-basis:100%}
 }
-@media(max-height:550px) and (max-width:720px){
+@media(max-height:540px) and (max-width:900px){
   .glyph-stage,.proof-stage,#wordmark-list{position:static}
 }

@@ -16,6 +16,11 @@ site='https://waltz.works'
 previews=('motion/film/index.html','motion/storyboard/index.html','motion/storyboard/first.html')
 pages={'kerning.html':'workbench','index.html':'showcase','in-use.html':'showcase','origins.html':'editorial','playground.html':'workbench','studio.html':'workbench','specimen/index.html':'workbench','download.html':'editorial'}
 sizes=('text-xs','text','text-lg','title-sm','title','glyph-size')
+# The rest of the scale in dist/system.css. A stylesheet may use these and nothing beside them.
+widths={380,540,700,900,1180};heights={540,710}
+weights=('light','regular','medium','bold','heavy','glyph-weight')
+leads=('lead-title','lead-tight','lead','lead-text')
+tracks=('track-title','track-control','track','track-text')
 errors=[]
 def require(test,msg):
     if not test:errors.append(msg)
@@ -80,7 +85,7 @@ def standalone():
     name='Playground'
     description='Edit a headline, try both cuts of Waltz Work and choose your letterforms. Take the settings with you as CSS.'
     section=source.split('<section class="pad machine" id="playground">',1)[1].split('</section>',1)[0]
-    section=section.replace('<h2>', '<h1>').replace('</h2>', '</h1>')
+    section=section.replace('<h2 class="title-sm">', '<h1 class="title-sm">').replace('</h2>', '</h1>')
     code=source.split('<dialog id="code">',1)[1].split('</dialog>',1)[0]
     caret='<link rel="stylesheet" href="caret.css">\n<script defer src="caret.js"></script>'
     return f'''<!doctype html>
@@ -138,10 +143,10 @@ def shared(file):
  <button class="menu" aria-label="Menu" aria-controls="site-nav" aria-expanded="false"><i></i><i></i></button>
 </header>'''
     foot=f'''<footer data-shell class="site-foot pad chapter">
- <h2>Go deeper</h2>
+ <h2>Go deeper<i class="fullstop"></i></h2>
  <nav class="directory" aria-label="Explore Waltz Work">{rows}</nav>
  <a class="sign" href="#top"><img src="{base}signature.svg" alt="Waltz Work · Back to top" width="750" height="102" loading="lazy"></a>
- <div class="foot"><span>Waltz Work Display · v{version}</span><a class="text-link" href="{base}WaltzWork-Display.woff2?v={stamp}" download>Webfont · {web_kb} KB</a><a class="text-link" href="{base}WaltzWork-Display.ttf?v={stamp}" download="{archive}.ttf">Variable TTF · {ttf_mb:.2f} MB</a><a class="text-link" href="{base}{archive}.zip" download>Full ZIP · {zip_kb} KB</a></div>
+ <div class="foot"><span>Display · v{version}</span><a class="text-link" href="{base}WaltzWork-Display.woff2?v={stamp}" download>Webfont · {web_kb} KB</a><a class="text-link" href="{base}WaltzWork-Display.ttf?v={stamp}" download="{archive}.ttf">Variable TTF · {ttf_mb:.2f} MB</a><a class="text-link" href="{base}{archive}.zip" download>Full ZIP · {zip_kb} KB</a></div>
 </footer>'''
     for tag,template in [('header',shell),('footer',foot)]:
         if file=='studio.html' and tag=='footer':continue
@@ -205,8 +210,20 @@ def check_css(path):
         require(value in allowed,path.name+' outside type scale: '+key+' '+val)
     for selector in re.findall(r'(?:^|[{}])\s*([^{}]+)\{',css):
         for sel in re.sub(r'\([^()]*\)', '(...)', selector).strip().split(','):
-            require(sel.strip() not in {'.segments','.segment','.action','.text-link','.site-head','.site-foot','.bench','.slider','.pad','.spread','.chapter','.picker','body','button','h1','h2','h3','p','input[type=range]'},path.name+' redefines shared '+sel)
+            require(sel.strip() not in {'.segments','.segment','.action','.text-link','.site-head','.site-foot','.bench','.slider','.pad','.spread','.chapter','.picker','.options','.toggle','.key','.field','.code','.fullstop','.page-head','dialog','body','button','h1','h2','h3','p','input[type=range]'},path.name+' redefines shared '+sel)
     require('slider-thumb' not in css and 'range-thumb' not in css,path.name+' uses private range styling')
+    # Five widths and two heights. A min- query starts one pixel after a max- query ends.
+    for edge,side,n in re.findall(r'\((max|min)-(width|height):\s*([\d.]+)px\)',css):
+        allowed=widths if side=='width' else heights
+        require(float(n)-(edge=='min') in allowed,f'{path.name} has its own breakpoint: {edge}-{side} {n}px. Use one of {sorted(allowed)}.')
+    for key,names,plain in (('font-weight',weights,{'inherit'}),('line-height',leads,{'inherit','1'}),('letter-spacing',tracks,{'inherit','0'})):
+        for val in re.findall(r'(?:^|[;{\s])'+key+r'\s*:\s*([^;}]+)',css):
+            value=val.strip()
+            require(value in plain or value in {'var(--'+n+')' for n in names},f'{path.name} outside the scale: {key} {value}')
+    # One rule colour, one backdrop, and no layout written as loose fractions.
+    require(not re.search(r'::backdrop',css),path.name+' styles its own dialog backdrop')
+    for cols in re.findall(r'grid-template-columns\s*:\s*([^;}]+)',css):
+        require(not re.search(r'(?<![\w.(,])\d*\.?\d+fr(?![\w)])',re.sub(r'minmax\([^()]*\)|repeat\([^()]*(?:\([^()]*\))?[^()]*\)','',cols)),f'{path.name} divides a layout by loose fractions: {cols.strip()}. Use minmax(0,1fr), repeat() or a --split of the twelve columns.')
     require(not re.search(r'#[a-fA-F\d]{6}\b',css.replace('#11cdff','')),path.name+' defines a new colour')
 def run():
     global file
@@ -224,7 +241,9 @@ def run():
         require(s.count('system.js"')==1,file+' must include system.js once')
         require(set(page.refs)<=page.ids,file+' missing label target '+str(set(page.refs)-page.ids))
         for f in page.css[1:]: styles.add((path.parent/f).resolve())
-    for css in styles:check_css(css)
+    # Pages outside the shared shell keep to the same scale.
+    for f in ('heat/heat.css','motion/film/watch.css'):styles.add((root/f).resolve())
+    for css in sorted(styles):check_css(css)
     for file in previews:
         path=root/file;original=path.read_text();s=addressed(original,file)
         if '--check' in sys.argv:require(s==original,file+' has an address that differs from the template. Run shell.py first.')

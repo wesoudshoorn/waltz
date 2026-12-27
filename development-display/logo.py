@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""Draw the site mark: WALTZ, a square, WORKS.
+"""Draw the site mark: WALTZ, a block, WORKS.
 
     python development-display/logo.py           writes dist/logo.svg and dist/icon.svg
     python development-display/logo.py --check   fails if either file is not what this script draws,
                                                  or if the site header no longer sets the same mark
 
-The mark is the one from the second round of logo ideas, "Square in the wordmark": the two words
-in capitals, in the font's own letters at weight 820 with the font's own kerning, and between
-them a square as tall as the capitals. Nothing is traced or drawn by hand.
+The mark grew from the second round of logo ideas, "Square in the wordmark": the two words in
+capitals, in the font's own letters at weight 820 with the font's own kerning, and between them
+a block as tall as the capitals and half as wide again. Nothing is traced or drawn by hand.
 
 The site header sets the same mark in live type, so it takes the colour of the page it is on:
-shell.py writes the link and dist/system.css sizes the square. logo.svg is one drawing of it as
-curves, for use anywhere the web font is not. icon.svg is the square alone, for the browser tab.
+shell.py writes the link and dist/system.css sizes the block. logo.svg is one drawing of it as
+curves, for use anywhere the web font is not. icon.svg is a square of the same orange, for the browser tab.
 --check ties the three together, so a changed number here is a failed check there.
 
 The earlier mark, the W on a roll, is in record/design/logo-round-5.html and in this file's history.
@@ -32,9 +32,10 @@ hot = '#ff602a'
 # The header's own weight. Width, roundness and the rest are the font's defaults.
 WEIGHT = 820
 WORDS = ('WALTZ', 'WORKS')
-# The square is as tall as a capital. GAP is the clear space on each side of it, measured from
-# the letters' own side bearings, in font units: 80 of 1000, as first drawn.
-GAP = 80
+# The block is as tall as a capital and WIDE times as wide. GAP is the clear space on each side
+# of it, measured from the letters' own side bearings, in font units of 1000.
+WIDE = 1.5
+GAP = 160
 
 
 def number(x):
@@ -99,16 +100,16 @@ def draw():
     one = instancer.instantiateVariableFont(TTFont(font), dict(wght=WEIGHT, wdth=100, RNDS=50, HAND=0, XBAR=0, slnt=0))
     cap = one['OS/2'].sCapHeight; upm = one['head'].unitsPerEm
     first, a = word(one, WORDS[0], 0)
-    square = a + GAP
-    second, b = word(one, WORDS[1], square + cap + GAP)
-    width = square + cap + GAP + b
+    block = a + GAP; across = cap * WIDE
+    second, b = word(one, WORDS[1], block + across + GAP)
+    width = block + across + GAP + b
     logo = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {number(width)} {cap}" role="img" aria-label="Waltz Works">'
             f'<path fill="currentColor" d="{first}{second}"/>'
-            f'<rect x="{number(square)}" width="{cap}" height="{cap}" fill="{hot}"/></svg>\n')
+            f'<rect x="{number(block)}" width="{number(across)}" height="{cap}" fill="{hot}"/></svg>\n')
     icon = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><rect width="16" height="16" fill="{hot}"/></svg>\n'
     # What the header must say for the live mark to be this drawing.
     header = {
-        'dist/system.css': [f'.site-head .brand i{{width:{em(cap, upm)};height:{em(cap, upm)};margin-inline:{em(GAP, upm)};background:var(--hot)}}',
+        'dist/system.css': [f'.site-head .brand i{{width:{em(across, upm)};height:{em(cap, upm)};margin-inline:{em(GAP, upm)};background:var(--hot)}}',
                             f'font-weight:{WEIGHT};letter-spacing:0;font-kerning:normal'],
         'development-display/shell.py': ['aria-label="Waltz Works home">Waltz <i aria-hidden="true"></i>Works</a>'],
     }

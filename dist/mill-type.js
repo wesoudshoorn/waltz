@@ -50,7 +50,7 @@
   if(immediate)refresh(id);else timer=setTimeout(()=>refresh(id),105);
  }
  function usePlayground(){
-  follow=true;source=select.value='style';field.classList.remove('as-entered');
+  follow=true;source=select.value='style';field.classList.remove('as-typed');
   field.value=simplify(window.waltzProof().text);
   schedule(true);
  }
@@ -66,13 +66,13 @@
  field.addEventListener('input',()=>{follow=false;schedule()});
  $('mill-use').onclick=playSample;
  $('mill-reset').onclick=()=>{
-  follow=false;source=select.value='beam';field.classList.remove('as-entered');field.value=original;notice.textContent='';
+  follow=false;source=select.value='beam';field.classList.remove('as-typed');field.value=original;notice.textContent='';
   schedule(true);
  };
  select.onchange=()=>{
   if(select.value==='file'){select.value=source;file.value='';file.click();return}
   source=select.value;follow=false;
-  field.classList.toggle('as-entered',source==='local');schedule(true);
+  field.classList.toggle('as-typed',source==='local');schedule(true);
  };
  file.onchange=async()=>{
   const chosen=file.files[0];if(!chosen)return;
@@ -86,7 +86,7 @@
    let opt=select.querySelector('option[value="local"]');
    if(!opt){opt=new Option('','local');select.insertBefore(opt,select.lastElementChild)}
    opt.textContent=chosen.name.replace(/\.[^.]+$/,'');
-   select.value=source='local';follow=false;field.classList.add('as-entered');schedule(true);
+   select.value=source='local';follow=false;field.classList.add('as-typed');schedule(true);
   }catch{notice.textContent='Could not open that font. Choose a TTF, OTF, WOFF or WOFF2 file.'}
  };
 })();
