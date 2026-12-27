@@ -42,7 +42,7 @@
  "dist/specimen/catalogue-data.js": {
   "by": "development-display/catalogue_data.py",
   "font": "efd0d1e4f48ccb9f3b96a28af01ea1c73b95e1c4e9f144fefbcde8a07b2a2d16",
-  "sha256": "09e8e0ee5316b345f72d751cc513f4914dc946351c6c527046696c50ea5a71fc"
+  "sha256": "06cfb963ce29dc64b5669340df9c05eb960146750a4ebfcc2024328ddc6d9f32"
  },
  "dist/specimen/display-forms.js": {
   "by": "development-display/k-web.py",
