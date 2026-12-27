@@ -5,7 +5,7 @@ research, the fault lists and the decisions live, and what state the work is in.
 [README](README.md) covers the site, the fonts, the licence and the release notes; this
 file does not repeat them.
 
-Written 26 December 2026. The open work is tracked as
+Updated 27 December 2026. The open work is tracked as
 [GitHub issues](https://github.com/wesoudshoorn/waltz/issues); the list is at the end.
 
 ## State of the work
@@ -13,8 +13,8 @@ Written 26 December 2026. The open work is tracked as
 | | |
 |---|---|
 | **Live** | Display **0.89**, at https://waltz-work.w-oudshoorn.workers.dev (Cloudflare Worker `waltz-work`). It was deployed before 0.90 was merged. Merging does not deploy; nothing has been deployed since |
-| **Merged, not published** | Display **0.90** is on `main`, merged through the pull request [#25](https://github.com/wesoudshoorn/waltz/pull/25). It is not released: no tag, no line in `published.sha256`, and the live site still serves 0.89. Until the release is made, `scripts/check.py` fails on `main` with three "0.90 is not published" lines, by design. The whole font redrawn with smooth curves, ten signs redrawn, and a flat-cut K and X each with its own switch (`ss14`, `ss15`; `ss13` still turns on both for old CSS). Web font 587,908 bytes, 40.4% below the 986,416 of 0.89. Font sha256 `efd0d1e4…`. It still has open questions; see the issues |
-| **Not yet reviewed** | The last referee inspection recorded in this guide is of `refit` at `7c3cd5f`. No inspection of anything later is recorded here: the fixes at `2bfce23`, the ten redrawn signs ([#15](https://github.com/wesoudshoorn/waltz/issues/15), [#16](https://github.com/wesoudshoorn/waltz/issues/16)) and the flat-cut tags. The designer has not yet decided on the redrawn signs |
+| **Merged, not published** | Display **0.90** is on `main`, merged through the pull request [#25](https://github.com/wesoudshoorn/waltz/pull/25). It is not released: no tag, no line in `published.sha256`, and the live site still serves 0.89. Until the release is made, `scripts/check.py` fails on `main` with three publication errors, by design. The rebuild uses smooth curves, ten redrawn signs, and a flat-cut K and X each with its own switch (`ss14`, `ss15`; `ss13` still turns on both for old CSS). Web font 587,908 bytes, 40.4% below the 986,416 of 0.89. Font sha256 `efd0d1e4…`. It still has open questions; see the issues |
+| **Verified font** | The [27 December referee record](https://github.com/wesoudshoorn/waltz/blob/2f4b839a25d9027475d4f18e7742dd66b65ca877/harness/records/0.90-efd0d1e4.md) matches the TTF on `main` (`efd0d1e4…`). The whole-font scan and close inspection of seven changed signs found no release blocker. The other three were reviewed earlier and unchanged. Human kerning proof [#8](https://github.com/wesoudshoorn/waltz/issues/8) and designer decisions remain separate. |
 | **Preview of 0.90** | The addresses of the previews are in the pull request [#25](https://github.com/wesoudshoorn/waltz/pull/25). A commit cannot name the address of its own upload, so it is not written here. A Cloudflare preview version: it can be removed at any time and is not production. **Every build has its own address; see "Previews: one address per build" below** |
 | **On `main`, undecided** | The Download page (`/download`): the full ZIP and web font, or a smaller file cut in the browser, and "Download style" in the Playground. A cut file is named Steel Cut Display, because the licence reserves "Waltz Work" for the original. Three decisions are still the designer's: [#11](https://github.com/wesoudshoorn/waltz/issues/11). The older branch `download-builder` is superseded by this |
 
@@ -30,8 +30,10 @@ Written 26 December 2026. The open work is tracked as
 | `download-builder` | The first Download page. Superseded by the one on `main` | its README, "The fonts" |
 | `repro-check`, `wesoudshoorn/bezier-outlines` | Earlier experiments, kept for reference | — |
 
-The two SPEC files are the working rules of the rebuild. They are written as handovers and
-are kept up to date on their own branches. Read them before touching an outline.
+Read [the builder rules on main](development-display/refit/SPEC.md) before touching outlines.
+The referee, its records and proof images live on `harness`. In a shallow
+clone, fetch them separately with `git fetch origin harness` and read
+`git show FETCH_HEAD:harness/SPEC.md`. The site needs no other branch.
 
 ## The referee, in short
 
@@ -48,8 +50,7 @@ compares. The full instructions are in [`harness/SPEC.md`](https://github.com/we
 Four things that cost an hour if nobody tells you:
 
 - **It is proven from a fresh clone.** The referee's own run of `harness/selftest` from a new
-  clone had all 35 cases behave as intended, at `87162cb` and again at `9ca85cf` (the branch has moved on since). This is the
-  only part of the project whose readiness for another machine has been shown, not assumed.
+  clone had all 35 cases behave as intended, at `87162cb` and again at `9ca85cf`.
 - **Only on macOS so far.** Before you trust a verdict on Linux, run `harness/selftest` there.
 - **`harness/check` fails on the live 0.89 as well.** It demands 0.88 to within 2 units, and
   0.89 changed kerning and names after 0.88. So a FAIL alone means nothing, and the live font
@@ -57,11 +58,10 @@ Four things that cost an hour if nobody tells you:
 - **`check` and `inspect` keep one fault per glyph**, the largest. A clean row does not mean a
   clean glyph, and two lists cannot show a regression: measure both builds at the same spot.
 
-On `d5a8b27`, two builds before the current `2bfce23`, a whole-font `jags` run exists: 478
-places, 224 of them judged by eye (`harness/verdicts/jags-d5a8b27.json` on `harness`). The
-rest, mostly hits on the redrawn symbols, were not looked at. No `inspect` run exists for it.
-On `7c3cd5f` the referee ran an inspection of its own choosing, written up in `harness/SPEC.md`.
-On `2bfce23` nothing is recorded yet.
+For the current font use [the matching record](https://github.com/wesoudshoorn/waltz/blob/2f4b839a25d9027475d4f18e7742dd66b65ca877/harness/records/0.90-efd0d1e4.md).
+Its 1,206 scan hits in 191 glyphs are places to inspect. The reviewer zoomed in
+on all 253 hits for `~ ≈ ₺ ƒ , ; ✕`. The overlap scan excluded hand setting and slant.
+Earlier issue descriptions and verdicts refer to different builds.
 
 ## Where to find things
 
@@ -94,8 +94,7 @@ On `2bfce23` nothing is recorded yet.
 - In the `fd0098a` list the groups are the machine's proposal and **nobody has reviewed them**:
   69 ours, 17 small, 8 theirs. The jump from 8 to 69 is a change of rule, not of the font:
   after 25 December a new nick counts as a fault however small it is.
-- Both lists compare with 0.88. Neither covers the staged 0.90: for `d5a8b27` only the `jags` run
-  above exists, for `7c3cd5f` the referee's notes in `harness/SPEC.md`, and for `2bfce23` nothing yet.
+- Both lists compare with 0.88 and predate the staged 0.90. See the referee record above for the comparison with 0.89.
 - The `picture` column in the `fd0098a` list names files that are not checked in. See "Left out".
 - **Each list keeps one row per glyph**, at the place where that glyph differs most. A second
   fault in the same glyph is not low in the list; it is not in the list. The nick in the
@@ -177,25 +176,37 @@ The README lists two more, both older: the audio masters and the UFO masters.
 
 ## Running this from a fresh clone
 
-**The checks need nothing but Python 3 and Node.** A new clone of `main` passes all six
-(tried on 26 December 2026):
+Start at the repository root on current `origin/main`. Serving [the site](README.md#run-it-locally)
+and running the six checks need only Python 3.10+ and Node (CI uses 24).
+No package install, copied workspace files, local login or production access is needed.
 
 ```sh
-python3 scripts/check.py
-python3 development-display/shell.py --check
-node development-display/check-site.cjs
-node scripts/check-beam.cjs
-node development-display/check-pairs.cjs
-node scripts/check-fonts.mjs
+git rev-parse --short HEAD
+python3 -ESB -c "import hashlib,pathlib; print(hashlib.sha256(pathlib.Path('dist/WaltzWork-Display.ttf').read_bytes()).hexdigest())"
+python3 -ESB development-display/shell.py --check
+node --no-global-search-paths development-display/check-site.cjs
+node --no-global-search-paths scripts/check-beam.cjs
+node --no-global-search-paths development-display/check-pairs.cjs
+node --no-global-search-paths scripts/check-fonts.mjs
+python3 -ESB scripts/check.py
 ```
 
+On a fresh GitHub clone of `6624ac5` (macOS, Python 3.14.5, Node 26.5.0),
+the TTF matched [build.sha256](development-display/build.sha256) and the first five
+checks passed. **The last exits 1 with exactly three errors** while 0.90 is staged.
+The TTF and both `release/0.90/` webfonts lack entries in
+[published.sha256](development-display/published.sha256). Investigate any other
+failure. Never run `release.py publish` to make a development check pass.
+This smoke test does not rebuild the font or exercise a browser.
+
 **Building the font needs more**, and CI is the reference for it
-(`.github/workflows/`): Python 3.12, Node 24, the libraries in
+([font-build.yml](.github/workflows/font-build.yml)): Python 3.12, Node 24, the libraries in
 `development-display/requirements.txt`, and HarfBuzz 8.3.0, which Ubuntu 24.04 installs.
 Two things are loose: `numpy` and `scipy` have no pinned version there.
 
-**Deploying needs access to one Cloudflare account, and nothing in a clone gives it.** This
-is the first thing a cloud agent will hit.
+### Authorized Cloudflare work only
+
+Preview uploads and production deploys need separate approval and Cloudflare access.
 
 - The command is `npx wrangler@4.107.1 deploy`, from the repository root. It publishes `dist/`
   to the Worker `waltz-work`, which is production. 4.107.1 is the version every deploy so far
@@ -247,8 +258,8 @@ So two builds can be compared side by side in two tabs.
 **Screenshots** were made with a headless Chrome on one machine. No tool for them is in the
 repository; any browser that can save a 2x screenshot will do.
 
-No tracked file on `main`, `refit`, `harness` or `download-builder` refers to a path on a
-particular machine.
+The older `development-v07/` scripts are an engineering record and may need
+path adjustments. The site checks use the tracked assets in `dist/`.
 
 ## Open work
 
@@ -267,20 +278,19 @@ close before 0.90 is published are in the milestone
 | [#5](https://github.com/wesoudshoorn/waltz/issues/5) | `Œ`: the bottom notch is 11 to 13 units too deep |
 | [#6](https://github.com/wesoudshoorn/waltz/issues/6) | `⑭` lost 10% of its height at 1000/80 and gained no room: undo the shrink |
 | [#7](https://github.com/wesoudshoorn/waltz/issues/7) | 72 small construction faults in the rebuild, listed with their settings |
-| [#8](https://github.com/wesoudshoorn/waltz/issues/8) | Kerning in 0.90: measured again on the new outlines, not yet proofed by eye |
+| [#8](https://github.com/wesoudshoorn/waltz/issues/8) | Kerning in 0.90 still needs human sign-off |
 | [#9](https://github.com/wesoudshoorn/waltz/issues/9) | Ten symbols are still polygons: turn them into curves |
 | [#10](https://github.com/wesoudshoorn/waltz/issues/10) | Publish Display 0.90: the steps, and what blocks them |
 | [#14](https://github.com/wesoudshoorn/waltz/issues/14) | Beam `Ĺ` `Ļ` `Ľ` have no return where the plain beam `L` has one: bug or intent? |
-| [#16](https://github.com/wesoudshoorn/waltz/issues/16) | `$` below width 100, weight 950 and up: 0.90 changes the shape. Keep it or go back? |
+| [#16](https://github.com/wesoudshoorn/waltz/issues/16) | `$` below width 100, weight 950 and up: the original issue concerns the narrow correction. Review the new all-width redraw on main |
 
 **Design, not defects**
 
-Shapes the designer does not like but the rebuild did not change. Not in the 0.90 milestone.
-His call to pursue or close.
+The designer decides whether to keep the redrawn signs.
 
 | | |
 |---|---|
-| [#15](https://github.com/wesoudshoorn/waltz/issues/15) | Design backlog: nine symbols the designer flagged by eye. All are 0.89's own shapes |
+| [#15](https://github.com/wesoudshoorn/waltz/issues/15) | Nine signs flagged in 0.89 now have redrawn candidates on main. With the dollar sign that makes ten |
 
 **The site**
 

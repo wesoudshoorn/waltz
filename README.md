@@ -2,8 +2,13 @@
 
 A display typeface of capitals, drawn from the lettering that steel mills pressed
 into their beams and rails — letters cut in reverse, by hand, into a hardened
-finishing roll. It ships as **Display 0.90** with six variable axes: weight,
+finishing roll. The typeface has six variable axes — weight,
 width, roundness, hand setting, crossbar height and slant.
+
+**Display 0.90 is staged on main.** The [live site](https://waltz-work.w-oudshoorn.workers.dev)
+serves **0.89**. Merging does not publish a font or deploy the site.
+See [CONTEXT.md](CONTEXT.md#running-this-from-a-fresh-clone) for the cloud smoke test
+and [the review record](CONTEXT.md#state-of-the-work) for the remaining decisions.
 
 This repository holds the finished typeface, the website that presents it, the
 tooling that drew both, and a separate research add-on in [`lab/`](lab/).
@@ -25,12 +30,11 @@ is compiled, bundled or installed to serve it.
 python3 -m http.server 8000 --directory dist
 ```
 
-Then open <http://localhost:8000>.
-
-Verified: the homepage renders in the real typeface, the console is clean,
-`/specimen/` resolves and a missing path returns the 404 page. Python 3.13's
-server already sends `font/woff2` correctly, and `dist/_headers` states it
-explicitly for Cloudflare.
+Open <http://localhost:8000> or forward port 8000 from the cloud workspace.
+Try `/specimen/`, `/playground.html` and `/download.html`. Python serves files
+literally. It returns its own 404 for `/download` and missing paths. Open
+`/404.html` directly to see the site's error page. Only the Worker applies
+the configured routing and `_headers`.
 
 ## Deploy to Cloudflare
 
@@ -85,9 +89,9 @@ site versions its own assets:
   strand visitors on a stale stylesheet after a deploy.
 - **HTML always revalidates**, so a deploy is visible straight away.
 
-No `_redirects` file is needed. `wrangler.jsonc` already handles trailing
-slashes and serves `dist/404.html` for misses, and the one legacy URL
-(`research.html` → `origins.html`) is a canonical stub.
+The Worker uses automatic trailing slashes and serves `dist/404.html` for
+misses. Keep both legacy entry points. `research.html` redirects to
+`origins.html` and `builder.html` opens `playground.html#letters`.
 
 ## The fonts
 
@@ -95,7 +99,7 @@ All font binaries live in `dist/`, so the site can serve them directly.
 
 | File | What it is |
 | --- | --- |
-| `WaltzWork-Display.woff2` · `.woff` | The shipped 0.90 webfont, six axes |
+| `WaltzWork-Display.woff2` · `.woff` | The staged 0.90 webfont, six axes |
 | `WaltzWork-Display-Latin.woff2` | The same font cut to basic Latin (105 characters, all six axes, every feature). The site loads this first; the full webfont arrives only for other characters |
 | `WaltzWork-Display.ttf` | The same face, installable |
 | `WaltzWork-Display-0.90.zip` | Full ZIP on `/download` with the TTF above and `OFL.txt` |
@@ -111,12 +115,12 @@ and **ZIP** for the download. All of them are OFL 1.1 — see below.
 
 ### Linking the webfont from another site
 
-Each webfont has two addresses. Pick one on purpose.
+Each webfont has two addresses. Use `/release/0.89/` for the current live release.
 
 | Address | What you get | Cached |
 | --- | --- | --- |
-| `/release/0.90/WaltzWork-Display.woff2` | Exactly release 0.90, forever | One year, immutable |
-| `/WaltzWork-Display.woff2` | Whatever the newest release is | One day |
+| `/release/0.90/WaltzWork-Display.woff2` | 0.90 once published | One year, immutable |
+| `/WaltzWork-Display.woff2` | Current deployed font (0.89 live) | One day |
 
 - **The versioned address never breaks and never changes under you.** It also
   never improves: a fix reaches your site only when you edit the link to the
@@ -161,10 +165,9 @@ the OFL expects. No trademark is claimed.
 
 **Every path that makes a font file must put four things in it: the copyright
 (name record 0), the licence notice (13), the licence URL (14) and `fsType` 0.**
-There are six such paths. Offline, `development-display/build.py` writes the four
-into the release TTF, and `web-release.py` (the WOFF2 files and the Latin cut),
-`ui-font.py` (the small UI face) and `release.py` (the ZIP and the `release/`
-copies) carry them through. In the browser, `dist/custom-export.js`, the Studio's
+Offline, `development-display/build.py` writes the four
+into the release TTF. `ui-font.py` carries them into the UI face and
+`web-release.py` into the webfonts, Latin cut, ZIP and versioned copies. In the browser, `dist/custom-export.js`, the Studio's
 "Export static TTF", writes a new font and takes the notices and its name from
 `dist/font-name.js`. The Download page uses `dist/font-cut.js` in a worker to
 subset the release webfont, preserve the four records and rename the family to
@@ -208,12 +211,12 @@ OFL 1.1 like the rest, though under their own name rather than the reserved
 ## Checks before publishing
 
 ```sh
-python3 scripts/check.py
 python3 development-display/shell.py --check
 node development-display/check-site.cjs
 node scripts/check-beam.cjs
 node development-display/check-pairs.cjs
 node scripts/check-fonts.mjs
+python3 scripts/check.py   # three expected errors until 0.90 is published
 python3 scripts/check-download.py   # optional, needs Playwright Chromium, fonttools and brotli
 node development-display/film/wide/check.cjs   # also needs ffprobe
 ```
@@ -234,7 +237,7 @@ records. CI runs the first six on every push
 
 ## What's not in the repository
 
-Two things are deliberately left out, both regenerable:
+Two sets of masters are regenerable. See also [omitted proofs and caches](CONTEXT.md#left-out-and-how-to-get-it-back).
 
 - **37 MB of uncompressed audio masters** under `development-display/film/wide/score/`.
   The finished audio is already in the delivered films in `dist/`. The scripts
@@ -255,7 +258,8 @@ Two things are deliberately left out, both regenerable:
   captions are `dist/motion/film/film.vtt`.
 - **Download style** in the Playground opens `/download` with all six axes fixed.
   Letter choices and typesetting features travel as CSS. Desktop users select
-  those features in their apps. The original ZIP and WOFF2 links work without
+  those features in their apps. Custom cuts are made in the browser as
+  Steel Cut Display (TTF or WOFF2). The original ZIP and WOFF2 links work without
   JavaScript. Earlier proofs and versioned releases stay directly accessible.
 - The scroll illustration uses projected SVG geometry. In `dist/beam/`,
   `profile.js` holds the section and inscription, `sequence.js` composes the
@@ -264,17 +268,16 @@ Two things are deliberately left out, both regenerable:
   the prepared film working directory, with the same import paths as
   `development-display/film/wide/build.sh`. The final I uses the actual cv09
   outline at weight 820, width 100.
-- The public address is one value: `site` at the top of `development-display/shell.py`.
-  Every canonical link, `og:url` and link-preview image address is written from it. To
-  move the site to another domain, change that line and run `shell.py`.
+- `development-display/shell.py` already sets `site` to `https://waltz.works`
+  for canonical and social metadata. While [the domain is pending](https://github.com/wesoudshoorn/waltz/issues/12),
+  share the live workers.dev address above for 0.89 or a [per-build preview](CONTEXT.md#previews-one-address-per-build) for 0.90.
 
 ### Display 0.90
 
 The font is about 40% smaller, with several faults fixed. The full webfont went
 from 986 KB to 588 KB and the Latin cut from 437 KB to 235 KB. Every letter with a
 bend is now drawn with true curves. Before, each arc was a row of short straight
-lines; the O had 238 points and now has 40. Only the ten symbols named below are
-still drawn the old way. How it works is in
+lines; the O had 238 points and now has 40. The rebuild is described in
 [`development-display/refit/`](development-display/refit/README.md).
 
 Some shapes are cleaner by choice. The small ledges in `{ } £ ₹ ẞ Ø` are gone and
@@ -383,11 +386,10 @@ it when updating the download.
 - **One version, written once.** `revision` in `build.py` is the only place the
   version is typed. `development-display/release.py` reads it back from the
   built font, and the `?v=` tag on every font address, the download name and
-  the labels in the page shell follow when `shell.py` runs. Fonts are cached
-  for a year and only that tag refreshes them, so the site check fails if two
-  tags disagree, if a font link has none, or if the font changed and the
-  version did not: `published.sha256` lists every release ever put out, and
-  none of them may change.
+  the labels in the page shell follow when `shell.py` runs. Changing the query refreshes
+  the plain font URL, which is cached for a day. Only versioned archives and release paths get
+  a year. The site check catches missing or inconsistent tags and checks
+  published files against `development-display/published.sha256`.
 - **Every generated file says which font made it.** Each generator notes its
   output in `development-display/generated.json`, with the checksum of the
   font it read. The site check fails if one is left over from an older font
@@ -421,10 +423,12 @@ it when updating the download.
   `pair_profiles.py` and `k-web.py`, then `shell.py`. Put the new checksum in
   `build.sha256`, empty its `allow` list and push. The *Build the release
   files* job builds everything again, posters and beam headline included.
-  Copy its `release-files` artifact over `dist/` (keep `generated.json`), run
-  `python3 development-display/release.py publish` to list the release and its
-  `/release/` folder in `published.sha256`, and push again. From then on the
-  job fails unless the committed files are byte for byte the fonts it makes.
+  Follow [the release checklist](https://github.com/wesoudshoorn/waltz/issues/10)
+  only when publication is approved. Verify the artifact against `SHA256SUMS`.
+  Keep `generated.json` in `development-display/` and the checksums outside
+  `dist/`. Check the versioned webfonts too, as the artifact omits the
+  `release/` directory. `python3 development-display/release.py publish`
+  records the final TTF and both versioned webfonts in `published.sha256`.
 
 ### Type Lab axes
 
@@ -439,9 +443,10 @@ default to 0.
 
 ### Playground and Hot steel
 
-Both editors use the shipped variable font. The homepage demos load a type sample
-and its settings into the Playground; the sample picker returns to your own
-wording, and Reset style preserves the text. The mill's *Use playground* action
+Both editors use the checked-in variable font. The Playground offers five
+text samples that preserve the settings and seven presets that change text
+and style together. Choose Your text to restore your wording.
+Reset style preserves the text. The mill's *Use playground* action
 reads the current design through `dist/font-mask.js`. Use
 `playground.html?sample=mill` for Classic M, Classic W, Barred I and Wide T;
 other proof keys are `hand`, `wooop`, `names`, `bars`, `slant`, `reverse`,
