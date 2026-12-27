@@ -134,7 +134,7 @@ input[type=range]:focus-visible{
 .site-head a:not(.action),.site-foot a{color:inherit}
 .site-head a:not(.action):hover,.site-foot a:hover{color:var(--hot)}
 .site-head .brand{gap:.45em;font-size:var(--text-lg);font-weight:820;letter-spacing:-.015em;white-space:nowrap}
-.site-head .brand i{width:1.65em;height:1.65em;display:block;background:center/contain no-repeat url(mill.svg)}
+.site-head .brand i{width:1.65em;height:1.65em;display:block;background:center/contain no-repeat url(logo.svg)}
 .site-head .menu{display:none}
 .site-head nav a[aria-current="page"]{color:var(--hot)}
 .site-foot .directory{display:block;margin-block:var(--space) var(--section)}

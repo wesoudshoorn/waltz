@@ -362,7 +362,9 @@ it when updating the download.
   `ui-font.py`, `web-release.py` (needs Brotli), `catalogue_data.py`,
   `pair_profiles.py`, `k-web.py`, `test-features.py` and `proof.py` from the same directory. Run
   `node development-display/marks.cjs` and `node development-display/photo-layers.cjs`
-  after changing the underlying drawings, then refresh the shell. After any TTF
+  after changing the underlying drawings, then refresh the shell. The header mark and the
+  browser-tab icon (`dist/logo.svg`, `dist/icon.svg`) are drawn from the font's own W by
+  `python development-display/logo.py`; `--check` fails if either file is not what it draws. After any TTF
   change, run `node posters.cjs` to regenerate the four featured A3 prints.
 - **The rebuild is the release, byte for byte, on every machine.** `build.py`
   writes a byte-identical TTF on Linux and macOS, Intel and ARM; the build date

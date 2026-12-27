@@ -76,7 +76,7 @@ On `2bfce23` nothing is recorded yet.
 | Fault list, rebuild at `fd0098a` | [`record/inspection/refit-fd0098a/`](record/inspection/refit-fd0098a) | `faults.csv` and `faults.json`: 94 faults with settings. `changed-glyphs.json`: the 159 glyphs that changed since `536477e`. **Not reviewed by eye**; see below |
 | Pictures that carry a decision | [`record/decisions/`](record/decisions/README.md) | 32 comparison pictures, each with what was decided on it |
 | Download page mockup | [`record/design/download-page-mockup-v3.html`](record/design/download-page-mockup-v3.html) | The sketch that waits for approval |
-| Logo, round five | [`record/design/logo-round-5.html`](record/design/logo-round-5.html) | The stripped-back set. A direction is chosen; no logo is picked |
+| Logo, round five | [`record/design/logo-round-5.html`](record/design/logo-round-5.html) | The stripped-back set. Number 7, "Band", is the chosen direction. A refinement of it is drawn by `development-display/logo.py` into `dist/logo.svg` (header) and `dist/icon.svg` (browser tab); it waits for the designer's approval |
 | Outline audit | [`record/reports/outline-audit.html`](record/reports/outline-audit.html) | What was done to the font up to 0.89, and a verdict on the quality of the outlines |
 | Winding of the symbols | [`record/reports/symbols-winding.html`](record/reports/symbols-winding.html) | The check that the redrawn symbols hold their winding (which side is ink) in all 960 cases |
 | Release notes | [README, "Review notes from the author"](README.md#review-notes-from-the-author) | What changed in each release |
