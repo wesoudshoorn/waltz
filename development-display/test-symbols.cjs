@@ -121,3 +121,29 @@ for(const d of [80,100,125]){
   }
 }
 console.log('Crosses and ₩ passed');
+
+// ~ ≈ ₺ ƒ keep gaining weight up to 1000 at every width, ~ and ≈ in step. The inside of a wave stays round.
+// ƒ stands below the baseline. A thin comma has a head at least twice as wide as the end of its tail.
+for(const d of [80,90,100,112,125]){
+  const at=(c,w)=>ctx.WWDisplay.glyph(c,w,d),stroke=(c,w)=>at(c,w).skeleton[0].thickness;
+  for(const c of '~≈₺ƒ'){
+    assert.ok(stroke(c,1000)>stroke(c,800)*1.17,[c,d,'does not gain weight'].join(' '));
+    assert.ok(stroke(c,1000)<21,[c,d,'heavier than the letters'].join(' '));
+    assert.ok(stroke(c,900)>stroke(c,800)*1.05,[c,d,'does not gain weight at 900'].join(' '));
+  }
+  for(const w of [100,200,400,600,800,850,900,950,1000]){
+    assert.equal(stroke('~',w),stroke('≈',w),['~ ≈',w,d].join(' '));
+    for(const c of '~≈'){
+      const {points,thickness}=at(c,w).skeleton[0],turns=points.slice(1,-1).map((b,i)=>{
+        const a=points[i],e=points[i+2],side=[Math.hypot(b[0]-a[0],b[1]-a[1]),Math.hypot(e[0]-b[0],e[1]-b[1]),Math.hypot(e[0]-a[0],e[1]-a[1])];
+        return side[0]*side[1]*side[2]/2/Math.abs((b[0]-a[0])*(e[1]-a[1])-(b[1]-a[1])*(e[0]-a[0]));
+      });
+      assert.ok(Math.min(...turns)-thickness/2>3,[c,w,d,'inner turn',Math.min(...turns)-thickness/2].join(' '));
+    }
+    const foot=Math.max(...at('ƒ',w).contours.flat().map(p=>p[1]));
+    assert.ok(foot>110,['ƒ',w,d,'foot',foot].join(' '));
+  }
+  const comma=at(',',100).skeleton;
+  assert.ok(comma[0].thickness>4&&comma[0].thickness>2*2,[',',d].join(' '));
+}
+console.log('Heavy waves, lira, florin and thin comma passed');

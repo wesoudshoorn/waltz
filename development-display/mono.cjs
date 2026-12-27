@@ -43,7 +43,7 @@ for (const c of candidates){
 if(!+lift){
  const cell=(pitch-60)/10,own=D.glyph('₩',w,d).w,gain=Math.max(0,t-10)*1.65;
  data['₩|poster|0']=(g=>({w:g.w,p:corners(g)}))(D.glyph('₩',w,own>cell?(cell-gain)/1.12:d,'poster',0,{barLift:0}));
- // One width for all weights keeps the arms in one direction.
- data['✕|poster|0']=(g=>({w:g.w,p:corners(g)}))(D.glyph('✕',w,(9.35*d-10)/10.2,'poster',0,{barLift:0}));
+ // One width for all weights keeps the arms in one direction. A narrow one gives up more, or a heavy one touches the cell.
+ data['✕|poster|0']=(g=>({w:g.w,p:corners(g)}))(D.glyph('✕',w,(9.35*d-10-Math.max(0,125-d)*.95)/10.2,'poster',0,{barLift:0}));
 }
 fs.writeFileSync(output,JSON.stringify({pitch,data}));
