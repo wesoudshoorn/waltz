@@ -147,7 +147,7 @@ def shared(file):
         if file=='studio.html' and tag=='footer':continue
         s,n=re.subn(r'<'+tag+r' data-shell[^>]*>.*?</'+tag+'>',lambda _:template,s,flags=re.S)
         require(n==1,file+' needs a '+tag+' placeholder')
-    assets=f'''<link rel="icon" href="{base}mill.svg" type="image/svg+xml">
+    assets=f'''<link rel="icon" href="{base}icon.svg" type="image/svg+xml">
 <link rel="preload" href="{base}WaltzWork-UI.woff2?v={stamp}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{base}system.css">
 <script defer src="{base}system.js"></script>'''
