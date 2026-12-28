@@ -1,20 +1,31 @@
-/* Download page. Two parts down the page: the whole font, then a smaller file made in three
-   numbered steps. The steps take the first eight columns and the file they make the last four. */
+/* Download page. Four numbered steps down the page. The first asks for the whole typeface or
+   a smaller file. The other three open for a smaller file: they take the first eight columns
+   and the file they make the last four. */
 .download{padding-block:var(--space) var(--section)}
 .download a:not(.action){text-decoration:underline;text-underline-offset:.29em}
 .download h3{font-size:var(--text-lg)}
 .originals{display:flex;flex-wrap:wrap;gap:var(--gap-s);margin-block:var(--gap-m)}
 .originals .action{white-space:normal;text-align:center}
-.smaller{margin-top:var(--section);padding-top:var(--space);border-top:1px solid var(--rule)}
 .builder{align-items:start}
-.choices{counter-reset:step}
-.step+.step{margin-top:var(--space);padding-top:var(--space);border-top:1px solid var(--rule)}
-.step>h3{display:flex;align-items:baseline;gap:.6em;margin-bottom:var(--gap-m)}
-.step>h3::before{counter-increment:step;content:counter(step);color:var(--hot);font-variant-numeric:tabular-nums}
+.steps{counter-reset:step}
+.builder,.step+.step{margin-top:var(--space);padding-top:var(--space);border-top:1px solid var(--rule)}
+.step>h2{display:flex;align-items:baseline;gap:.6em;margin-bottom:var(--gap-m);font-size:var(--text-lg);font-weight:var(--bold);line-height:var(--lead-tight);letter-spacing:0}
+/* The numbers come with the script: without it the page is one step long. */
+.stepper .step>h2::before{counter-increment:step;content:counter(step);color:var(--hot);font-variant-numeric:tabular-nums}
+#need{margin-bottom:var(--gap-m)}
 #kinds{--options:4}
 .words{display:grid;gap:var(--gap-s);margin-top:var(--gap-m)}
-.words label,.words p,.sample p,.axes-note{font-size:var(--text-xs)}
-.words p,.axes-note{color:var(--grey)}
+.words label,.kept p,.sample p,.axes-foot{font-size:var(--text-xs)}
+/* The characters a choice keeps. The ones it leaves out stay in place, faded, so the eye can
+   find what is missing. For typed words only the kept ones show. */
+.kept{margin-top:var(--gap-m);padding:var(--gap-m);display:grid;gap:var(--gap-s)}
+/* Each character as it is: the page's capitals would turn ß into SS. */
+.glyphs{--glyph-size:clamp(1.1rem,1.5vw,1.6rem);--cell:1.75em;font-size:var(--glyph-size);text-transform:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--cell),1fr))}
+.glyphs span{height:var(--cell);display:grid;place-items:center}
+.glyphs .out{opacity:.2}
+.glyphs.only{--glyph-size:clamp(1.7rem,3.1vw,3.2rem);--cell:1.7em}
+.glyphs.only .out{display:none}
+.kept-foot{color:color-mix(in srgb,var(--ink) 62%,transparent)}
 #style-panel{margin-top:var(--gap-m)}
 #style-note{margin-bottom:var(--gap-m);border-left:4px solid var(--hot);padding-left:1em}
 #feature-list{display:block;text-transform:none;overflow-wrap:anywhere;margin-top:var(--gap-s)}
@@ -23,13 +34,16 @@
    display font is asked for when someone first touches the line or the styles (download.js). */
 .sample input{--glyph-size:clamp(1.7rem,4.3vw,4.4rem);--glyph-weight:400;font-size:var(--glyph-size);font-weight:var(--glyph-weight);line-height:var(--lead-tight);letter-spacing:0;width:100%;min-width:0;text-overflow:clip}
 .sample input.display{font-weight:inherit}
-/* An axis: its tick on two of the eight columns, then the value it is fixed at. */
-.axis{--span:2;display:grid;grid-template-columns:calc((100% + var(--gutter))*var(--span)/8 - var(--gutter)) minmax(0,1fr) 4.6em;gap:var(--gutter);align-items:center;border-bottom:1px solid var(--rule)}
+/* An axis: its name on two of the eight columns, variable or fixed, then the value it is fixed at. */
+.axis{--span:2;display:grid;grid-template-columns:max(7.6em,calc((100% + var(--gutter))*var(--span)/8 - var(--gutter))) auto minmax(0,1fr) 4.6em;gap:var(--gutter);align-items:center;min-height:calc(var(--control) + 2*var(--gap-s));border-bottom:1px solid var(--rule)}
 #axes{margin-top:var(--gap-m);border-top:1px solid var(--rule)}
-.axis .toggle{font-weight:var(--medium)}
+.axis-name{font-weight:var(--medium)}
+.axis .segments{font-size:var(--text-xs)}
+.axis .segments button{min-height:36px;padding-inline:.9em}
 .axis-range{color:var(--grey);font-size:var(--text-xs)}
 .axis output{font-weight:var(--bold);text-align:right;font-variant-numeric:tabular-nums}
-.axes-note{margin-top:var(--gap-s)}
+.axes-foot{margin-top:var(--gap-s);display:flex;flex-wrap:wrap;gap:0 var(--gap-m);align-items:center}
+.axes-foot span{color:var(--grey);margin-right:auto}
 .shortcuts{margin-top:var(--gap-s)}
 .shortcuts .text-link,.css .text-link,.file .text-link{font-size:var(--text-xs)}
 .side{position:sticky;top:var(--gap-m);display:grid;gap:var(--gap-m);grid-template-columns:minmax(0,1fr);min-width:0}
@@ -48,14 +62,15 @@
 .facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.35em var(--gap-m);margin:var(--gap-s) 0 0;font-size:var(--text-xs)}
 .facts dt{color:color-mix(in srgb,var(--ink) 62%,transparent)}
 .facts dd{margin:0;font-weight:var(--medium);text-align:right;overflow-wrap:anywhere}
-#fact-name{text-transform:none;letter-spacing:0}
+/* A file name has small letters, and the interface face has none. */
+#fact-name{font-family:var(--code-face);text-transform:none;letter-spacing:0}
+.file-name-note{font-size:var(--text-xs);color:color-mix(in srgb,var(--ink) 62%,transparent)}
 .css .code{margin-top:var(--gap-s)}
 .css p{display:flex;gap:var(--gap-m);align-items:center;font-size:var(--text-xs)}
 .older{margin-top:var(--section);padding-top:var(--gap-m);border-top:1px solid var(--rule);display:flex;flex-wrap:wrap;gap:0 var(--gap-m);align-items:center}
 .older a{padding-block:9px}
 @media(max-width:1180px){
  #kinds{--options:2}
- .axis{--span:3}
 }
 /* One column. The file follows the choices down the page as a bar along the bottom. */
 @media(max-width:900px){
@@ -63,14 +78,20 @@
  /* Keyboard focus stops above the bar. download.js measures the bar; the fallback is its usual height. */
  html:has(.download){scroll-padding-bottom:calc(var(--file-bar,4.5rem) + var(--gap-s))}
  .file{position:sticky;bottom:0;z-index:2;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:var(--gap-s) var(--pad);margin-inline:calc(-1 * var(--pad));box-shadow:0 -.6em 1.2em color-mix(in srgb,var(--ink) 35%,transparent)}
- .file-label,.file-note,.file .facts,.file .text-link{display:none}
+ .file-label,.file-note,.file .facts,.file .text-link,.file-name-note{display:none}
  .file .meter{grid-column:1/-1;grid-row:1;height:3px;margin:calc(-1 * var(--gap-s)) calc(-1 * var(--pad)) 0}
  .file-size,.file-size.waiting{font-size:var(--title-sm);line-height:var(--lead-tight)}
  .file .action{width:auto}
  .file-note.problem{display:block;grid-column:1/-1;min-height:0}
 }
+/* On a phone the whole set is a long way to scroll past, so it scrolls in its own window. */
+@media(max-width:700px){
+ .glyphs:not(.only){max-height:calc(var(--cell)*7.5);overflow-y:auto;overscroll-behavior:contain}
+}
 @media(max-width:540px){
- .axis{grid-template-columns:minmax(0,1fr) 4.6em;gap:0 var(--gutter);padding-block:var(--gap-s)}
+ .axis{grid-template-columns:minmax(0,1fr) auto;gap:0 var(--gutter);padding-block:var(--gap-s)}
  .axis input,.axis .axis-range{grid-column:1/-1;grid-row:2}
- .axis output{grid-column:2;grid-row:1}
+ .axis .axis-range{padding-block:var(--gap-s)}
+ .axis output{grid-column:1/-1;grid-row:3;text-align:left}
+ .axis output:empty{display:none}
 }

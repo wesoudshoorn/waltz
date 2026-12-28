@@ -85,6 +85,31 @@ site versions its own assets:
   redirect to the current archive. For a permanent link use
   [the versioned ZIP](https://waltz.works/WaltzWorks-Display-0.91.zip).
 
+### Link previews and search
+
+Every page says what a chat, a feed or a search engine needs, and none of it is
+typed into the pages. `development-display/shell.py` writes it from the page's own
+title and description.
+
+- **Link previews.** Each page has its own picture in `dist/share/`, 1200 by 630
+  pixels, with the title, description and picture tags that Slack, iMessage,
+  LinkedIn, X and the rest read. `python development-display/share.py` draws the
+  pictures from `development-display/share/cards.html` with the site's own
+  stylesheet and fonts; it needs Chrome and Pillow. The table `cards` in `shell.py`
+  names the picture of each page and describes it in words. Draw them again after
+  a new font: the site check asks for it.
+- **Search.** `dist/sitemap.xml` lists every page that may be indexed and
+  `dist/robots.txt` points to it. `shell.py` writes both, and leaves out any page
+  marked `noindex`. The homepage also describes the site, the typeface, its maker
+  and its licence as structured data.
+- **One address.** Each page names `https://waltz.works/…` as its canonical
+  address. The workers.dev address and every preview address send
+  `X-Robots-Tag: noindex` (see `dist/_headers`), so only the public address is listed.
+- **Icons.** `development-display/logo.py` writes the orange square as `icon.svg`,
+  `favicon.ico`, `apple-touch-icon.png` and two sizes for `site.webmanifest`.
+
+After a deploy, `scripts/check-host.py` reads all of these back from both hosts.
+
 The Worker uses automatic trailing slashes and serves `dist/404.html` for
 misses. Keep both legacy entry points. `research.html` redirects to
 `origins.html` and `builder.html` opens `playground.html#letters`.
@@ -252,6 +277,10 @@ Two sets of masters are regenerable. See also [omitted proofs and caches](CONTEX
 - `/motion/film/` plays the orchestral edit at 1080p and 50 fps. The colour
   change lands at 38.40 seconds. The master includes chapters; the English
   captions are `dist/motion/film/film.vtt`.
+- **Download** is four steps: the whole typeface or a smaller file, then the
+  characters (with a picture of what is kept), the styles and the format. Every
+  axis is variable until it is fixed. A file made there downloads as a ZIP with
+  the font, its CSS for the web and `OFL.txt`, written by `dist/zip.js`.
 - **Download style** in the Playground opens `/download` with all six axes fixed.
   Letter choices and typesetting features travel as CSS. Desktop users select
   those features in their apps. Custom cuts are made in the browser as
@@ -264,8 +293,9 @@ Two sets of masters are regenerable. See also [omitted proofs and caches](CONTEX
   the prepared film working directory, with the same import paths as
   `development-display/film/wide/build.sh`. The final I uses the actual cv09
   outline at weight 820, width 100.
-- `development-display/shell.py` sets `https://waltz.works` for canonical links
-  and social metadata.
+- `development-display/shell.py` sets `https://waltz.works` for canonical links,
+  link previews, the sitemap and `robots.txt`. See
+  [Link previews and search](#link-previews-and-search).
 
 ### Display 0.91
 

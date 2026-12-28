@@ -7,8 +7,19 @@
 <meta name="description" content="Download Waltz Works Display: the whole variable font, or a smaller file with only the characters and axes you need.">
 <link rel="canonical" href="https://waltz.works/download">
 <meta property="og:url" content="https://waltz.works/download">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Waltz Works">
+<meta property="og:title" content="Download · Waltz Works">
+<meta property="og:description" content="Download Waltz Works Display: the whole variable font, or a smaller file with only the characters and axes you need.">
+<meta property="og:image" content="https://waltz.works/share/download.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Waltz Works set five times, from the thinnest weight to the heaviest.">
+<meta name="twitter:card" content="summary_large_image">
 <title>Download · Waltz Works</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
 <link rel="preload" href="WaltzWorks-UI.woff2?v=091" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="system.css">
 <script defer src="system.js"></script>
@@ -30,41 +41,47 @@
   <h1>Download<i class="fullstop"></i></h1>
   <p>Waltz Works Display <data value="version">0.91</data> · one variable font, <data value="axes">6</data> axes, <data value="characters">396</data> characters</p>
  </div>
- <section class="whole" aria-labelledby="whole-title">
-  <h2 class="title-sm" id="whole-title">The whole font</h2>
-  <div class="originals">
-   <a class="action hot" data-current href="WaltzWorks-Display-0.91.zip" download>Download ZIP · <data value="zip">859 KB</data></a>
-   <a class="action outline" href="release/0.91/WaltzWorks-Display.woff2" download>Webfont only · WOFF2 · <data value="WaltzWorks-Display.woff2">588 KB</data></a>
-  </div>
-  <p>The ZIP holds the TTF to install and the <a href="OFL.txt">SIL Open Font License 1.1</a>.</p>
- </section>
- <noscript>Enable JavaScript to make a smaller file.</noscript>
- <section class="smaller" id="builder" aria-labelledby="smaller-title" hidden>
-  <div class="spread page-head">
-   <h2 class="title-sm" id="smaller-title">Or make a smaller file</h2>
-   <p>Keep only the characters and styles you need. The file is made in your browser and carries the family name Steel Cut Display.</p>
-  </div>
-  <div class="bench builder">
-   <div class="choices" id="choices" data-release='{"woff2":{"href":"release/0.91/WaltzWorks-Display.woff2","name":"WaltzWorks-Display.woff2","bytes":587596,"characters":396},"ttf":{"href":"WaltzWorks-Display.ttf?v=091","name":"WaltzWorks-Display-0.91.ttf","bytes":2763152,"characters":396}}'>
+ <div class="steps">
+  <section class="step" aria-labelledby="need-title">
+   <h2 id="need-title">What do you need?</h2>
+   <div class="options" id="need" role="group" aria-labelledby="need-title" hidden>
+    <button type="button" data-need="whole" aria-pressed="true"><b>The whole typeface</b><span>Every character and every style, ready to download</span></button>
+    <button type="button" data-need="smaller" aria-pressed="false"><b>A smaller file</b><span>Only the characters and styles you need. Made here, in your browser</span></button>
+   </div>
+   <div id="whole">
+    <div class="originals">
+     <a class="action hot" data-current href="WaltzWorks-Display-0.91.zip" download>Download ZIP · <data value="zip">859 KB</data></a>
+     <a class="action outline" href="release/0.91/WaltzWorks-Display.woff2" download>Webfont only · WOFF2 · <data value="WaltzWorks-Display.woff2">588 KB</data></a>
+    </div>
+    <p>The ZIP holds the TTF to install and the <a href="OFL.txt">SIL Open Font License 1.1</a>.</p>
+   </div>
+   <noscript>Enable JavaScript to make a smaller file.</noscript>
+  </section>
+  <div class="bench builder" id="builder" hidden>
+   <div class="choices" id="choices" data-drawn="20-7e,a0-a3,a5,a7,a9,ab,ae,b0-b3,b6-b7,b9,bb-125,128-130,134-137,139-13e,141-148,14c-165,168-17e,192,1cd-1d4,1e6-1e7,1fa-1ff,218-21b,1e80-1e85,1e9e,1ef2-1ef3,2010-2011,2013-2014,2018-201e,2020-2022,2026,2032-2033,2039-203a,20a9,20ac,20b4,20b9-20ba,20bd,20bf,2105,2116,2122,2153-2154,2190-2194,2196-2199,2212,221e,2248,2260,2264-2265,22ee,2460-2473,24c0,24da,24ea,2715,27b3" data-release='{"woff2":{"href":"release/0.91/WaltzWorks-Display.woff2","name":"WaltzWorks-Display.woff2","bytes":587596,"characters":396},"ttf":{"href":"WaltzWorks-Display.ttf?v=091","name":"WaltzWorks-Display-0.91.ttf","bytes":2763152,"characters":396}}'>
     <section class="step" aria-labelledby="characters-title">
-     <h3 id="characters-title">Characters</h3>
+     <h2 id="characters-title">Which characters?</h2>
      <div class="options" id="kinds" role="group" aria-labelledby="characters-title">
       <button type="button" data-scope="all" aria-pressed="true"><b>Everything</b><span>All <data value="characters">396</data> characters</span></button>
       <button type="button" data-scope="western" aria-pressed="false"><b>Western European</b><span>English, French, German, Spanish and their neighbours</span></button>
       <button type="button" data-scope="basic" aria-pressed="false"><b>Basic Latin</b><span>A to Z, figures and common punctuation</span></button>
-      <button type="button" data-scope="typed" aria-pressed="false"><b>Only what I type</b><span>A logo or a headline</span></button>
+      <button type="button" data-scope="typed" aria-pressed="false"><b>Only my letters</b><span>A logo or a headline</span></button>
      </div>
      <div class="words" id="words-row" hidden>
       <label for="words">The words to keep</label>
       <input class="field as-typed" id="words" type="text" maxlength="200" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type them here">
-      <p>Both cases are kept. Characters the font does not have are skipped.</p>
+     </div>
+     <div class="kept light">
+      <p id="kept-note">All <data value="characters">396</data> characters.</p>
+      <div class="glyphs display whole-font" id="glyphs" aria-hidden="true"></div>
+      <p class="kept-foot">Small letters are drawn as capitals, so each letter shows once.</p>
      </div>
     </section>
     <section class="step" aria-labelledby="styles-title">
-     <h3 id="styles-title">Styles</h3>
+     <h2 id="styles-title">Which styles?</h2>
      <div class="options" id="styles" role="group" aria-labelledby="styles-title">
-      <button type="button" data-styles="variable" aria-pressed="true"><b>Variable</b><span>Every weight, width and setting in one file</span></button>
-      <button type="button" data-styles="fixed" aria-pressed="false"><b>One style</b><span>Fixed at the values you set. The smallest file</span></button>
+      <button type="button" data-styles="all" aria-pressed="true"><b>All styles</b><span>Variable. Every weight, width and setting in one file</span></button>
+      <button type="button" data-styles="choose" aria-pressed="false"><b>Let me choose</b><span>Fix the settings you will not change. Each one makes the file smaller</span></button>
      </div>
      <p class="shortcuts" id="from-row" hidden><button type="button" class="text-link" id="from-playground">Use the style from my Playground</button></p>
      <div id="style-panel" hidden>
@@ -74,31 +91,34 @@
        <p id="sample-note">Your style. Click the line to type your own.</p>
       </div>
       <div id="axes"></div>
-      <p class="axes-note">Untick an axis to keep it variable.</p>
+      <p class="axes-foot"><span id="axes-note"></span><button type="button" class="text-link" id="fix-all">Fix all six</button><button type="button" class="text-link" id="reset-styles" hidden>Reset styles</button></p>
      </div>
     </section>
     <section class="step" aria-labelledby="format-title">
-     <h3 id="format-title">Format</h3>
+     <h2 id="format-title">Which format?</h2>
      <div class="options" id="format" role="group" aria-labelledby="format-title">
-      <button type="button" data-format="woff2" aria-pressed="true"><b>Web</b><span>WOFF2, with the CSS to copy</span></button>
+      <button type="button" data-format="woff2" aria-pressed="true"><b>Web</b><span>WOFF2, with its CSS</span></button>
       <button type="button" data-format="ttf" aria-pressed="false"><b>Desktop</b><span>TTF, to install on your computer</span></button>
      </div>
     </section>
    </div>
    <div class="side">
     <div class="file light" id="file">
-     <p class="file-label">Your file</p>
+     <p class="file-label">Your font file</p>
      <p class="file-size" id="size" role="status"><data value="WaltzWorks-Display.woff2">588 KB</data></p>
      <div class="meter" id="meter-box" aria-hidden="true"><i id="meter"></i></div>
-     <p class="file-note" id="share">The whole font. Choose fewer characters or one style to make it smaller.</p>
+     <p class="file-note" id="share">Still the whole font. Choose fewer characters or fix a style to make it smaller.</p>
      <p id="tools-note" hidden>Fetching the font tools, <data value="tools">1.29 MB</data>. This happens once.</p>
      <a class="action hot" id="get" href="release/0.91/WaltzWorks-Display.woff2" download>Download ·&nbsp;<data value="WaltzWorks-Display.woff2">588 KB</data></a>
+     <a class="text-link" id="font-only" download hidden>Font file only</a>
      <dl class="facts">
       <dt>Characters</dt><dd id="fact-characters"><data value="characters">396</data></dd>
       <dt>Variable axes</dt><dd id="fact-axes"><data value="axes">6</data> of <data value="axes">6</data></dd>
       <dt>File</dt><dd id="fact-name">WaltzWorks-Display.woff2</dd>
+      <dt id="zip-label" hidden>In the ZIP</dt><dd id="fact-zip" hidden></dd>
       <dt>Licence</dt><dd><a href="OFL.txt">SIL OFL 1.1</a></dd>
      </dl>
+     <p class="file-name-note" id="name-note" hidden>A file made here is named Steel Cut. The licence keeps the name Waltz Works for the original font.</p>
      <button type="button" class="text-link" id="reset" hidden>Start over</button>
     </div>
     <section class="css" id="css-block" aria-labelledby="css-title" hidden>
@@ -108,7 +128,7 @@
     </section>
    </div>
   </div>
- </section>
+ </div>
  <p class="older">Earlier releases<a href="WaltzWork-Display-0.90.zip" download>0.90</a><a href="WaltzWork-Display-0.89.zip" download>0.89</a><a href="WaltzWork-Display-0.88.zip" download>0.88</a><a href="WaltzWork-Display-0.87.zip" download>0.87</a><a href="WaltzWork-Display-0.86.zip" download>0.86</a><a href="WaltzWork-Display-0.85.zip" download>0.85</a><a href="WaltzWork-Display-0.84.zip" download>0.84</a><a href="WaltzWork-Display-0.83.zip" download>0.83</a><a href="WaltzWork-Display-0.82.zip" download>0.82</a><a href="WaltzWork-Display-0.81.zip" download>0.81</a><!-- older --></p>
 </main>
 <footer data-shell class="site-foot pad chapter">

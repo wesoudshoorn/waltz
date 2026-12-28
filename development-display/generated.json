@@ -39,6 +39,51 @@
   "font": "f7b587e0fbf86ad82c9080109f72e18faadd52d7bea6bcbec789b033b3681428",
   "sha256": "e506d9e8336a5c07ba811cccda4b34b3d98c4527fe7f3466ac546e8393adf2aa"
  },
+ "dist/share/download.png": {
+  "by": "development-display/share.py",
+  "font": "f7b587e0fbf86ad82c9080109f72e18faadd52d7bea6bcbec789b033b3681428",
+  "sha256": "92dc9e230e38b0fa44154967f3a102d414e9e3c2f74c1278362f12c661ccfd31"
+ },
+ "dist/share/glyphs.png": {
+  "by": "development-display/share.py",
+  "font": "f7b587e0fbf86ad82c9080109f72e18faadd52d7bea6bcbec789b033b3681428",
+  "sha256": "4fd5fc7091acbd717f75a6dbb7ed80f24249158336a56b0bfb8b410e98ca0d1d"
+ },
+ "dist/share/heat.jpg": {
+  "by": "development-display/share.py",
+  "font": "f7b587e0fbf86ad82c9080109f72e18faadd52d7bea6bcbec789b033b3681428",
+  "sha256": "f20ed5aac128e5e1e71400405ab89a901137ed5f449b43ef42d6e16b355bc586"
+ },
+ "dist/share/home.png": {
+  "by": "development-display/share.py",
+  "font": "f7b587e0fbf86ad82c9080109f72e18faadd52d7bea6bcbec789b033b3681428",
+  "sha256": "077cd0fe04818bef7fb27aafccad3eaa73fc3326ca03a9d4cf3b4c677a848776"
+ },
+ "dist/share/in-use.jpg": {
+  "by": "development-display/share.py",
+  "font": "f7b587e0fbf86ad82c9080109f72e18faadd52d7bea6bcbec789b033b3681428",
+  "sha256": "78029357aa68deba376997eb66828e27003d5348525341ddc74a0856273785be"
+ },
+ "dist/share/kerning.png": {
+  "by": "development-display/share.py",
+  "font": "f7b587e0fbf86ad82c9080109f72e18faadd52d7bea6bcbec789b033b3681428",
+  "sha256": "0f16ebd8688ac9b2f8a9b748416a72a136f8744c54e1dd79ad0e40434cb74082"
+ },
+ "dist/share/origins.jpg": {
+  "by": "development-display/share.py",
+  "font": "f7b587e0fbf86ad82c9080109f72e18faadd52d7bea6bcbec789b033b3681428",
+  "sha256": "0b363721ccde710aa56a5ffdbef96405d77817f8dfb16fe2d592a668211375a9"
+ },
+ "dist/share/playground.png": {
+  "by": "development-display/share.py",
+  "font": "f7b587e0fbf86ad82c9080109f72e18faadd52d7bea6bcbec789b033b3681428",
+  "sha256": "dde0cebc1e3d37cceb0ef9458db499f1ba6094d764ae3b3cb0d885b205ff1c19"
+ },
+ "dist/share/studio.png": {
+  "by": "development-display/share.py",
+  "font": "f7b587e0fbf86ad82c9080109f72e18faadd52d7bea6bcbec789b033b3681428",
+  "sha256": "c9307fac59b7ff17f8f3573ee50713e4daccdfff71800661721040234e84bb5c"
+ },
  "dist/specimen/catalogue-data.js": {
   "by": "development-display/catalogue_data.py",
   "font": "f7b587e0fbf86ad82c9080109f72e18faadd52d7bea6bcbec789b033b3681428",

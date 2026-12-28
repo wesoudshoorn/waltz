@@ -194,6 +194,11 @@ body:has(dialog[open]){overflow:hidden}
    Its size and the space beside it come from development-display/logo.py, which checks these lines. */
 .site-head .brand{align-items:baseline;justify-self:start;font-size:var(--text-lg);font-weight:820;letter-spacing:0;font-kerning:normal;white-space:nowrap}
 .site-head .brand i{width:1.0714em;height:.7143em;margin-inline:.1143em;background:var(--hot)}
+/* A box is painted on whole screen pixels, top and bottom rounded apart, so a height between two
+   of them can lose a row and leave the block short of the capitals. Round it to a whole one. */
+.site-head .brand i{--dot:1px;height:round(.7143em,var(--dot))}
+@media (min-resolution:1.5dppx){.site-head .brand i{--dot:.5px}}
+@media (min-resolution:2.5dppx){.site-head .brand i{--dot:calc(1px/3)}}
 .site-head .menu{display:none}
 .site-head nav a[aria-current="page"]{color:var(--hot)}
 .site-foot{padding-bottom:var(--space)}

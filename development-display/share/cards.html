@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Link previews · Waltz Works</title>
+<!-- The drawings behind dist/share/. share.py opens this page once per card, as
+     cards.html?card=home, and saves a picture of exactly 1200 by 630 pixels.
+     Colours, faces and the mark come from the site's own stylesheet. -->
+<link rel="stylesheet" href="../../dist/system.css">
+<style>
+ html,body{width:1200px;height:630px;overflow:hidden}
+ body{position:relative}
+ .card{position:absolute;inset:0;padding:54px 56px;display:none;overflow:hidden;background:var(--ink);color:var(--paper)}
+ .card.on{display:block}
+ .card.paper{background:var(--paper);color:var(--ink)}
+ .card.stock{background:var(--stock);color:var(--ink)}
+ /* The header mark, with the numbers logo.py checks in system.css. */
+ .mark{display:flex;align-items:baseline;font-size:30px;font-weight:820;letter-spacing:0;font-kerning:normal;white-space:nowrap;line-height:1}
+ .mark i{width:1.0714em;height:.7143em;margin-inline:.1143em;background:var(--hot)}
+ .name{position:absolute;left:56px;bottom:50px;font-size:64px;font-weight:var(--heavy);line-height:var(--lead-title);letter-spacing:var(--track-title);margin:0}
+ .note{position:absolute;right:56px;bottom:56px;font-size:22px;letter-spacing:var(--track-text);line-height:1.3;text-align:right;margin:0}
+ .display{white-space:nowrap}
+ .beam-word{white-space:nowrap;font-feature-settings:"cv09" 1}
+ .fit{display:block;width:max-content;transform-origin:0 0}
+
+ /* Home: the orange band of the first screen. */
+ #home .band{position:absolute;inset:190px 0 auto;height:250px;background:var(--hot);color:var(--ink);display:grid;align-items:center;padding-inline:56px}
+ #home .band .display{font-weight:820}
+ #home .note{left:56px;right:auto;text-align:left}
+ #home .note+.note{left:auto;right:56px;text-align:right}
+
+ /* Origins: the beam the letters were found on. */
+ #origins .name{position:static;font-size:92px;margin-top:44px}
+ #origins .photo{position:absolute;inset:auto 0 0;height:286px;overflow:hidden}
+ #origins .photo img{position:absolute;max-width:none;width:1200px;left:0;top:-186px;filter:contrast(1.25) brightness(.98)}
+
+ /* In use: three of the prints, the last one running off the edge. */
+ #in-use .prints{position:absolute;left:336px;top:54px;display:flex;gap:18px}
+ #in-use .prints img{width:369px;height:522px;max-width:none}
+ #in-use .note{left:56px;right:auto;bottom:146px;text-align:left}
+
+ /* Playground: the three lines the homepage offers, each at its own setting. */
+ #playground .lines{position:absolute;inset:128px 56px auto;display:grid;gap:14px}
+ #playground .note{color:color-mix(in srgb,currentColor 70%,transparent)}
+
+ /* Glyphs: the grid, with the chosen cell in orange. */
+ #glyphs .grid{position:absolute;inset:122px 56px auto;display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:0}
+ #glyphs .grid span{display:grid;place-items:center;height:106px;font-size:70px;--glyph-weight:550}
+ #glyphs .grid .chosen{background:var(--hot);color:var(--ink)}
+ #glyphs .grid .faint{color:var(--grey)}
+
+ /* Download: one name through the weights. */
+ #download .ramp{position:absolute;right:56px;top:58px;width:520px;display:grid;gap:12px}
+ #download .name{bottom:auto;top:138px;font-size:92px}
+ #download .action{position:absolute;left:56px;bottom:56px;font-size:24px;min-height:66px;padding-inline:1.1em}
+
+ /* Studio: outlines, not ink. */
+ #studio .outline{position:absolute;inset:118px 56px auto;font-size:330px;--glyph-weight:900;color:transparent;-webkit-text-stroke:2.5px var(--paper);letter-spacing:.02em;display:flex;justify-content:space-between}
+ #studio .outline b{font-weight:inherit;-webkit-text-stroke-color:var(--hot)}
+
+ /* Kerning: three pairs and the gap between them. */
+ #kerning .pairs{position:absolute;inset:150px 56px auto;display:flex;justify-content:space-between;font-size:232px;--glyph-weight:780}
+ #kerning .pairs b{font-weight:inherit;color:var(--hot)}
+</style>
+</head>
+<body>
+<section class="card" id="home">
+ <div class="mark">Waltz <i></i>Works</div>
+ <div class="band"><span class="display fit">A typeface found on a beam</span></div>
+ <p class="note">A variable display typeface</p>
+ <p class="note">Free to download</p>
+</section>
+
+<section class="card stock" id="origins">
+ <div class="mark">Waltz <i></i>Works</div>
+ <h1 class="name">Found on an <span class="beam-word">I-beam</span><i class="fullstop"></i></h1>
+ <div class="photo"><img src="../../dist/specimen/assets/painted-beam.webp" alt=""></div>
+</section>
+
+<section class="card" id="in-use">
+ <div class="mark">Waltz <i></i>Works</div>
+ <h1 class="name">In use<i class="fullstop"></i></h1>
+ <p class="note">Eight posters<br>inspired by<br>steelmaking</p>
+ <div class="prints">
+  <img src="../../dist/specimen/thumbs/waltz.webp" alt="">
+  <img src="../../dist/specimen/thumbs/shift.webp" alt="">
+  <img src="../../dist/specimen/thumbs/metal.webp" alt="">
+ </div>
+</section>
+
+<section class="card paper" id="playground">
+ <div class="mark">Waltz <i></i>Works</div>
+ <div class="lines" data-fit="together" data-most="102">
+  <span class="display fit" style="font-weight:1000;font-stretch:125%">Heavy industry</span>
+  <span class="display fit" style="font-weight:160;font-stretch:92%">Precisely sliced</span>
+  <span class="display fit" style="font-weight:650;font-variation-settings:'HAND' 100;font-feature-settings:'HSET' 1">Loose screws</span>
+ </div>
+ <h1 class="name">Playground<i class="fullstop"></i></h1>
+ <p class="note">Set a line. Copy the CSS.</p>
+</section>
+
+<section class="card" id="glyphs">
+ <div class="mark">Waltz <i></i>Works</div>
+ <div class="grid display whole-font" data-letters="ABCDEFGHIJKLMNOPQRSTUVWXYZĄĆĘŁŃÓŚŹŻ&012" data-chosen="A"></div>
+ <h1 class="name">Glyphs<i class="fullstop"></i></h1>
+ <p class="note"><span data-fact="characters"></span> characters</p>
+</section>
+
+<section class="card" id="download">
+ <div class="mark">Waltz <i></i>Works</div>
+ <h1 class="name">Download<i class="fullstop"></i></h1>
+ <div class="ramp" data-ramp="Waltz Works" data-weights="100 325 550 775 1000"></div>
+ <span class="action hot">One variable font · Six axes</span>
+</section>
+
+<section class="card" id="studio">
+ <div class="mark">Waltz <i></i>Works</div>
+ <div class="outline display"><span>R</span><span>Ø</span><b>8</b><span>K</span></div>
+ <h1 class="name">Studio<i class="fullstop"></i></h1>
+ <p class="note">Inspect the outlines</p>
+</section>
+
+<section class="card" id="kerning">
+ <div class="mark">Waltz <i></i>Works</div>
+ <div class="pairs display"><span>AV</span><b>TO</b><span>LY</span></div>
+ <h1 class="name">Kerning<i class="fullstop"></i></h1>
+ <p class="note">Pairs across weights and widths</p>
+</section>
+
+<script>
+ const query=new URLSearchParams(location.search);
+ const card=document.getElementById(query.get('card')||'home');
+ card.classList.add('on');
+ for(const node of card.querySelectorAll('[data-fact]'))node.textContent=query.get(node.dataset.fact)||'';
+ for(const grid of card.querySelectorAll('[data-letters]'))
+  for(const c of grid.dataset.letters){
+   const cell=document.createElement('span');cell.textContent=c;
+   if(c===grid.dataset.chosen)cell.className='chosen';
+   grid.append(cell);
+  }
+ for(const ramp of card.querySelectorAll('[data-ramp]'))
+  for(const weight of ramp.dataset.weights.split(' ')){
+   const line=document.createElement('span');line.className='display fit';
+   line.style.fontWeight=weight;line.textContent=ramp.dataset.ramp;ramp.append(line);
+  }
+ // Set each line as wide as its column: the size changes, never the letters.
+ document.fonts.ready.then(async()=>{
+  await Promise.all([...document.fonts].map(face=>face.load().catch(()=>{})));
+  const sizes=new Map();
+  for(const line of card.querySelectorAll('.fit')){
+   line.style.fontSize='100px';
+   const column=line.parentElement,edge=getComputedStyle(column);
+   const room=column.clientWidth-parseFloat(edge.paddingLeft)-parseFloat(edge.paddingRight);
+   sizes.set(line,100*room/line.getBoundingClientRect().width);
+  }
+  // Lines that are compared share the size of the widest, so their widths can differ.
+  for(const [line,size] of sizes){
+   const group=line.parentElement.dataset.fit==='together'?[...line.parentElement.children].map(l=>sizes.get(l)):[size];
+   line.style.fontSize=Math.min(...group,+line.parentElement.dataset.most||Infinity)+'px';
+  }
+  document.documentElement.dataset.ready='';
+ });
+</script>
+</body>
+</html>

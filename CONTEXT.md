@@ -5,7 +5,7 @@ research, the fault lists and the decisions live, and what state the work is in.
 [README](README.md) covers the site, the fonts, the licence and the release notes; this
 file does not repeat them.
 
-Updated 27 December 2026. The open work is tracked as
+Updated 28 December 2026. The open work is tracked as
 [GitHub issues](https://github.com/wesoudshoorn/waltz/issues); the list is at the end.
 
 ## State of the work
@@ -17,7 +17,7 @@ Updated 27 December 2026. The open work is tracked as
 | **Next release** | Display **0.91** is built on the branch `wesoudshoorn/poster-examples-redesign` and not yet deployed. It renames the typeface from Waltz Work to **Waltz Works** (family, PostScript name, file names, CSS family, Reserved Font Name). No outline changed: only the `name` and `head` tables differ from 0.90. Releases up to 0.90 keep their `WaltzWork-Display…` file names. The film and its subtitles still say Waltz Work |
 | **Verified font** | The [27 December referee record](https://github.com/wesoudshoorn/waltz/blob/2f4b839a25d9027475d4f18e7742dd66b65ca877/harness/records/0.90-efd0d1e4.md) matches the TTF on `main` (`efd0d1e4…`). The whole-font scan and close inspection of seven changed signs found no release blocker. The other three were reviewed earlier and unchanged. Human kerning proof [#8](https://github.com/wesoudshoorn/waltz/issues/8) and designer decisions remain separate. |
 | **Preview of 0.90** | The addresses of the previews are in the pull request [#25](https://github.com/wesoudshoorn/waltz/pull/25). A commit cannot name the address of its own upload, so it is not written here. A Cloudflare preview version: it can be removed at any time and is not production. **Every build has its own address; see "Previews: one address per build" below** |
-| **Download** | The Download page (`/download`): the full ZIP and web font, or a smaller file cut in the browser, and "Download style" in the Playground. A cut file is named Steel Cut Display, because the licence reserves "Waltz Works" for the original. The older branch `download-builder` is superseded by this |
+| **Download** | The Download page (`/download`): the full ZIP and web font, or a smaller file cut in the browser in four steps (it downloads as a ZIP with its CSS and the licence), and "Download style" in the Playground. A cut file is named Steel Cut Display, because the licence reserves "Waltz Works" for the original. The older branch `download-builder` is superseded by this |
 
 ## Branches
 
@@ -81,6 +81,7 @@ Earlier issue descriptions and verdicts refer to different builds.
 | Logo, round five | [`record/design/logo-round-5.html`](record/design/logo-round-5.html) | The stripped-back set of the W on a roll. Number 7, "Band", was refined into a header mark ([#26](https://github.com/wesoudshoorn/waltz/pull/26)) and then set aside for the square wordmark above. Kept as the record |
 | Outline audit | [`record/reports/outline-audit.html`](record/reports/outline-audit.html) | What was done to the font up to 0.89, and a verdict on the quality of the outlines |
 | Winding of the symbols | [`record/reports/symbols-winding.html`](record/reports/symbols-winding.html) | The check that the redrawn symbols hold their winding (which side is ink) in all 960 cases |
+| Link previews, sitemap, icons | [README, "Link previews and search"](README.md#link-previews-and-search) | Which script writes the share pictures in `dist/share/`, the tags in each page, `sitemap.xml`, `robots.txt` and the icons |
 | Release notes | [README, "Review notes from the author"](README.md#review-notes-from-the-author) | What changed in each release |
 
 ### How to read the two fault lists
