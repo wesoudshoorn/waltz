@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Draw the site mark: WALTZ, a block, WORKS.
 
-    python development-display/logo.py           writes dist/logo.svg and dist/icon.svg
-    python development-display/logo.py --check   fails if either file is not what this script draws,
+    python development-display/logo.py           writes dist/logo.svg, dist/icon.svg and the icons below
+    python development-display/logo.py --check   fails if a file is not what this script draws,
                                                  or if the site header no longer sets the same mark
 
 The mark grew from the second round of logo ideas, "Square in the wordmark": the two words in
@@ -14,11 +14,18 @@ shell.py writes the link and dist/system.css sizes the block. logo.svg is one dr
 curves, for use anywhere the web font is not. icon.svg is a square of the same orange, for the browser tab.
 --check ties the three together, so a changed number here is a failed check there.
 
+The same square is written in the formats other places ask for: favicon.ico for anything
+that fetches /favicon.ico without reading the page, apple-touch-icon.png for a phone's home
+screen, and icon-192.png and icon-512.png for site.webmanifest, which names the site.
+
 The earlier mark, the W on a roll, is in record/design/logo-round-5.html and in this file's history.
 
 Needs fontTools (development-display/requirements.txt).
 """
+import json
+import struct
 import sys
+import zlib
 from pathlib import Path
 from fontTools.ttLib import TTFont
 from fontTools.varLib import instancer
@@ -28,6 +35,11 @@ root = Path(__file__).resolve().parents[1]
 dist = root / 'dist'
 font = dist / 'WaltzWork-Display.ttf'
 hot = '#ff602a'
+ink = '#141513'
+# The square icon in pixels: the home screen of a phone, then the two sizes a manifest asks for.
+SQUARES = {'apple-touch-icon.png': 180, 'icon-192.png': 192, 'icon-512.png': 512}
+# The sizes inside favicon.ico.
+ICO = (16, 32, 48)
 
 # The header's own weight. Width, roundness and the rest are the font's defaults.
 WEIGHT = 820
@@ -46,6 +58,39 @@ def number(x):
 def em(units, upm):
     """A length in font units as the CSS writes it: four decimals, no leading zero."""
     return ('%.4f' % (units / upm)).lstrip('0') + 'em'
+
+
+def square(size):
+    """A square of the orange as a PNG."""
+    def chunk(tag, data): return struct.pack('>I', len(data)) + tag + data + struct.pack('>I', zlib.crc32(tag + data))
+    row = b'\0' + bytes.fromhex(hot[1:]) * size
+    return (b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', size, size, 8, 2, 0, 0, 0))
+            + chunk(b'IDAT', zlib.compress(row * size, 9)) + chunk(b'IEND', b''))
+
+
+def pixels(png):
+    """The size and the pixels of a PNG written by square(). Two machines can pack the same pixels differently."""
+    try:
+        return png[16:24], zlib.decompress(png[41:41 + struct.unpack('>I', png[33:37])[0]])
+    except (struct.error, zlib.error):
+        return None
+
+
+def favicon():
+    """The same square as an ICO file, in plain bitmaps so that every reader opens it."""
+    red, green, blue = bytes.fromhex(hot[1:]); entries = b''; images = b''
+    for size in ICO:
+        mask = bytes((size + 31) // 32 * 4) * size
+        image = struct.pack('<IiiHHIIiiII', 40, size, 2 * size, 1, 32, 0, 4 * size * size + len(mask), 0, 0, 0, 0) + bytes((blue, green, red, 255)) * size * size + mask
+        entries += struct.pack('<BBBBHHII', size, size, 0, 0, 1, 32, len(image), 6 + 16 * len(ICO) + len(images)); images += image
+    return struct.pack('<HHH', 0, 1, len(ICO)) + entries + images
+
+
+def manifest():
+    icons = [{'src': '/icon.svg', 'type': 'image/svg+xml', 'sizes': 'any'}]
+    icons += [{'src': '/' + name, 'type': 'image/png', 'sizes': f'{size}x{size}', 'purpose': 'any maskable'} for name, size in SQUARES.items() if name.startswith('icon-')]
+    return json.dumps({'name': 'Waltz Work', 'short_name': 'Waltz Work', 'description': 'A variable display typeface drawn from the marks of a steel mill.',
+                       'start_url': '/', 'display': 'browser', 'background_color': ink, 'theme_color': ink, 'icons': icons}, indent=1) + '\n'
 
 
 def kerning(one):
@@ -115,17 +160,21 @@ def draw():
                             f'.site-head .brand i{{--dot:1px;height:round({em(cap, upm)},var(--dot))}}'],
         'development-display/shell.py': ['aria-label="Waltz Works home">Waltz <i aria-hidden="true"></i>Works</a>'],
     }
-    return {'logo.svg': logo, 'icon.svg': icon}, header
+    files = {'logo.svg': logo, 'icon.svg': icon, 'site.webmanifest': manifest(), 'favicon.ico': favicon()}
+    files.update((name, square(size)) for name, size in SQUARES.items())
+    return files, header
 
 
 def main():
     files, header = draw(); check = '--check' in sys.argv; wrong = []
-    for name, text in files.items():
-        target = dist / name
+    for name, made in files.items():
+        target = dist / name; data = made.encode() if isinstance(made, str) else made
         if check:
-            if not target.exists() or target.read_text() != text: wrong.append(f'dist/{name} is not what logo.py draws. Run python development-display/logo.py.')
+            have = target.read_bytes() if target.exists() else b''
+            same = pixels(have) == pixels(data) if name.endswith('.png') else have == data
+            if not same: wrong.append(f'dist/{name} is not what logo.py draws. Run python development-display/logo.py.')
         else:
-            target.write_text(text)
+            target.write_bytes(data)
     for name, lines in header.items():
         source = (root / name).read_text()
         wrong += [f'{name} no longer has: {line}' for line in lines if line not in source]
