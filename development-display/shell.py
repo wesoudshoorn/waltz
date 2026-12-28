@@ -73,6 +73,12 @@ def download(s):
         'ttf':{'href':f'WaltzWork-Display.ttf?v={stamp}','name':archive+'.ttf','bytes':len(font),'characters':len(drawn)},
     }
     s=re.sub(r"data-release='[^']*'",lambda _:"data-release='"+json.dumps(files,separators=(',',':'))+"'",s)
+    # The characters the font draws, as runs of code points in hex: the page shows which ones a choice keeps.
+    runs=[]
+    for c in sorted(drawn):
+        if runs and runs[-1][1]==c-1:runs[-1][1]=c
+        else:runs.append([c,c])
+    s=re.sub(r'data-drawn="[^"]*"',lambda _:'data-drawn="'+','.join(f'{a:x}' if a==b else f'{a:x}-{b:x}' for a,b in runs)+'"',s)
     older=sorted((m.group(1) for m in (re.fullmatch(r'WaltzWork-Display-(\d\.\d\d)\.zip',p.name) for p in root.glob('WaltzWork-Display-*.zip')) if m and m.group(1)<version),reverse=True)
     s=re.sub(r'<p class="older">.*?</p>',lambda _:'<p class="older">Earlier releases'+''.join(f'<a href="WaltzWork-Display-{v}.zip" download>{v}</a>' for v in older)+'<!-- older --></p>',s,flags=re.S)
     # The licence the page links is the repository's own file.

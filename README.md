@@ -251,6 +251,10 @@ Two sets of masters are regenerable. See also [omitted proofs and caches](CONTEX
 - `/motion/film/` plays the orchestral edit at 1080p and 50 fps. The colour
   change lands at 38.40 seconds. The master includes chapters; the English
   captions are `dist/motion/film/film.vtt`.
+- **Download** is four steps: the whole typeface or a smaller file, then the
+  characters (with a picture of what is kept), the styles and the format. Every
+  axis is variable until it is fixed. A file made there downloads as a ZIP with
+  the font, its CSS for the web and `OFL.txt`, written by `dist/zip.js`.
 - **Download style** in the Playground opens `/download` with all six axes fixed.
   Letter choices and typesetting features travel as CSS. Desktop users select
   those features in their apps. Custom cuts are made in the browser as
