@@ -1,4 +1,4 @@
-"""Lossless contour sharing for Waltz Work Display, before IUP optimization.
+"""Lossless contour sharing for Waltz Works Display, before IUP optimization.
 
 python share-contours.py input.ttf output.ttf
 Each point carries its default coordinates and one full delta per variation

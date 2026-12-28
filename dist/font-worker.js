@@ -3,7 +3,7 @@
 // request fetches three things: the subsetter (harfbuzz-subset.wasm), the WOFF2 packer
 // (woff2-encoder) and the release webfont, which is unpacked here and cut from.
 import {engine,cut,title,sets,typed,characters,axes} from './font-cut.js';
-const release='release/0.90/WaltzWork-Display.woff2',subsetter='./vendor/harfbuzzjs-1.6.4/harfbuzz-subset.wasm',packer='./vendor/woff2-encoder-2.0.0/index.js';
+const release='release/0.91/WaltzWorks-Display.woff2',subsetter='./vendor/harfbuzzjs-1.6.4/harfbuzz-subset.wasm',packer='./vendor/woff2-encoder-2.0.0/index.js';
 const bytes=async url=>{const r=await fetch(url);if(!r.ok)throw Error('Could not load '+url.split('?')[0]+'.');return new Uint8Array(await r.arrayBuffer())};
 let tools;
 // given: the compiled subsetter and the unpacked font from an earlier worker, so a worker

@@ -6,7 +6,7 @@ import json
 import unicodedata as ud
 
 here=Path(__file__).resolve().parents[1]/'dist'/'specimen'
-font=TTFont(here.parent/'WaltzWork-Display.ttf')
+font=TTFont(here.parent/'WaltzWorks-Display.ttf')
 cmap=font.getBestCmap()
 ordered=defaultdict(str)
 for code, glyph in cmap.items():
@@ -63,6 +63,6 @@ for record in gsub.FeatureList.FeatureRecord:
     assert all(len(lookup[cmap[ord(c)]])==len(variantLabels[letter]) for c in keys)
     variants[letter]=[record.FeatureTag,keys,variantLabels[letter]]
 data=dict(count=len(cmap),groups=groups,aliases=aliases,names=names,variants=variants)
-(here/'catalogue-data.js').write_text('// Generated from Waltz Work Display cmap and GSUB.\nwindow.WWCatalogue='+json.dumps(data,ensure_ascii=False,separators=(',',':'))+';\n')
+(here/'catalogue-data.js').write_text('// Generated from Waltz Works Display cmap and GSUB.\nwindow.WWCatalogue='+json.dumps(data,ensure_ascii=False,separators=(',',':'))+';\n')
 print('Characters',len(cmap),'glyph buttons',len(names),'alternate bases',len(variants))
 import release;release.record(here/'catalogue-data.js')

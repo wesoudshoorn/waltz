@@ -76,7 +76,7 @@ def check():
     if len(files) > MAX_FILES:
         errors.append(f'{len(files)} files exceeds the {MAX_FILES} asset limit')
 
-    for name in ('index.html', 'WaltzWork-Display.ttf', 'WaltzWork-Display.woff2', 'WaltzWork-Display-Latin.woff2', 'WaltzWork-UI.woff2'):
+    for name in ('index.html', 'WaltzWorks-Display.ttf', 'WaltzWorks-Display.woff2', 'WaltzWorks-Display-Latin.woff2', 'WaltzWorks-UI.woff2'):
         if SITE / name not in files:
             errors.append(f'Missing {name}')
 
@@ -107,13 +107,14 @@ def check():
 
     # 0.85 supplies the original K contour used by the font build.
     for version in ('0.85', RELEASE):
-        name = f'WaltzWork-Display-{version}'
+        # Up to 0.90 the typeface, and so the archive, was named Waltz Work.
+        name = f"WaltzWork{'s' if version > '0.90' else ''}-Display-{version}"
         try:
             with ZipFile(SITE / (name + '.zip')) as archive:
                 data = archive.read(name + '.ttf')
                 if not data.startswith(FONT_HEADERS['.ttf']):
                     errors.append(f'{name}.zip contains an invalid TTF')
-                if version == RELEASE and data != (SITE / 'WaltzWork-Display.ttf').read_bytes():
+                if version == RELEASE and data != (SITE / 'WaltzWorks-Display.ttf').read_bytes():
                     errors.append(f'{name}.zip differs from the downloadable TTF')
         except (OSError, KeyError, BadZipFile) as error:
             errors.append(f'Cannot check {name}.zip ({error})')

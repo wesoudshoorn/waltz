@@ -20,7 +20,7 @@ from zipfile import BadZipFile,ZipFile
 here=Path(__file__).resolve().parent
 root=here.parent
 dist=root/'dist'
-font=dist/'WaltzWork-Display.ttf'
+font=dist/'WaltzWorks-Display.ttf'
 published=here/'published.sha256'
 generated=here/'generated.json'
 def sha(data):
@@ -33,8 +33,8 @@ def version(path=font):
  raise ValueError(f'{path} has no head table')
 def tag():return version().replace('.','')
 # The webfonts also stand at an address that names the release, for sites that link
-# them from outside: dist/release/0.88/WaltzWork-Display.woff2. Those copies stay forever.
-webfonts=('WaltzWork-Display.woff2','WaltzWork-Display-Latin.woff2')
+# them from outside: dist/release/0.88/WaltzWorks-Display.woff2. Those copies stay forever.
+webfonts=('WaltzWorks-Display.woff2','WaltzWorks-Display-Latin.woff2')
 def pinned():
  """Stop unless the HarfBuzz on this machine is the version requirements.txt names."""
  import ctypes
@@ -49,14 +49,14 @@ def keep():
  folder=dist/'release'/version();folder.mkdir(parents=True,exist_ok=True)
  for name in webfonts:(folder/name).write_bytes((dist/name).read_bytes())
  return [folder/name for name in webfonts]
-def archive():return f'WaltzWork-Display-{version()}'
+def archive():return f'WaltzWorks-Display-{version()}'
 # Three digits after ?v= is the release tag. Other ?v= values (?v=scan, ?v=4) belong to the film and photographs.
 tagged=re.compile(r'\?v=\d{3}\b')
-webfolder=re.compile(r'release/\d\.\d\d/(?=WaltzWork-Display(?:-Latin)?\.woff2)')
-linked=re.compile(r'''(?:url\(|href="|src=")(?:\.\./)*WaltzWork-(?:Display-Latin|Display|UI)\.(?:woff2|woff|ttf)(?!\w|\?v=\d{3}\b)''')
-# The download by name. The archive page and the Download page link older releases on purpose;
+webfolder=re.compile(r'release/\d\.\d\d/(?=WaltzWorks-Display(?:-Latin)?\.woff2)')
+linked=re.compile(r'''(?:url\(|href="|src=")(?:\.\./)*WaltzWorks-(?:Display-Latin|Display|UI)\.(?:woff2|woff|ttf)(?!\w|\?v=\d{3}\b)''')
+# The download by name. Releases up to 0.90 are WaltzWork-Display: the typeface was Waltz Work then. The archive page and the Download page link older releases on purpose;
 # shell.py writes the Download page's own link to the current one.
-named=re.compile(r'WaltzWork-Display-\d\.\d\d(?=\.(?:zip|ttf)\b)')
+named=re.compile(r'WaltzWorks?-Display-\d\.\d\d(?=\.(?:zip|ttf)\b)')
 history=('specimen/archive.html','download.html')
 # Sentences that name the release. Nothing can rewrite prose, so these are only checked:
 # the README must name this release, and these pages may not still name the one before.
@@ -100,7 +100,7 @@ def problems():
   if before and re.search(r'(?<![\d.])'+re.escape(before)+r'(?!\d)',(root/rel).read_text(encoding='utf-8')):errors.append(f'{rel} still says {before} in a sentence or a file name. The font is {current}.')
  for rel in spoken:
   if current not in (root/rel).read_text(encoding='utf-8'):errors.append(f'{rel} names a release, and it is not {current}. Read it through and bring it up to date.')
- redirect=f'/WaltzWork-Display.zip /{archive()}.zip 302'
+ redirect=f'/WaltzWorks-Display.zip /{archive()}.zip 302'
  if not (dist/'_redirects').exists() or redirect not in (dist/'_redirects').read_text().splitlines():
   errors.append(f'The latest ZIP redirect should be {redirect}')
  for name,was in sums.items():
@@ -119,7 +119,7 @@ def problems():
   if f'release/{current}/{name}' not in sums:errors.append(f'release/{current}/{name} is not listed in published.sha256. Run web-release.py, then release.py publish.')
   elif sha(dist/name)!=sums[f'release/{current}/{name}']:errors.append(f'{name} differs from the published {current} webfont.')
  if sums.get(archive()+'.ttf')!=now:
-  errors.append(f'WaltzWork-Display.ttf says it is {current}, but {"that release was published as a different file" if archive()+".ttf" in sums else "no such release is listed in published.sha256"}. A changed font needs a new version: set it in build.py, rebuild, and add the new line.')
+  errors.append(f'WaltzWorks-Display.ttf says it is {current}, but {"that release was published as a different file" if archive()+".ttf" in sums else "no such release is listed in published.sha256"}. A changed font needs a new version: set it in build.py, rebuild, and add the new line.')
  for rel,note in (json.loads(generated.read_text()) if generated.exists() else {}).items():
   path=root/rel
   if not path.is_file():errors.append(f'{rel} is listed in generated.json but missing')

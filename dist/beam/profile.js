@@ -1,4 +1,4 @@
-// Waltz Work Display 0.88. Registered outlines from the film's section.py
+// Waltz Works Display 0.88. Registered outlines from the film's section.py
 // (NP 28 → cv09 I, 820/100) and its shaping engine (A TYPEFACE FOUND ON A BEAM, 776/80).
 (() => {
   'use strict';
@@ -41,7 +41,7 @@
       '<path d="'+d+'" stroke="'+ink+'" fill="none" stroke-opacity=".41" stroke-width="'+line+'"/>'+
       '<path d="'+units+'" stroke="'+ink+'" fill="none" stroke-width="'+(1.16*line)+'"/>'+
       '<path d="M0 '+(-v-dy*.45)+'V'+(v+dy*.54)+'" stroke="'+hot+'" stroke-width="'+line+'" stroke-dasharray="11 5 2 5"/>'+
-      '<g text-anchor="middle" font-family="Waltz Work, Work, sans-serif" font-size="'+font+'" font-weight="590">'+
+      '<g text-anchor="middle" font-family="Waltz Works, Work, sans-serif" font-size="'+font+'" font-weight="590">'+
       '<text y="'+(-v-dy+.335*font)+'">'+Math.round(mix(119,630,morph))+'</text><text x="'+(r+dx)+'" y="'+.335*font+'">'+Math.round(mix(280,1000,morph))+'</text></g></g>';
   }
 

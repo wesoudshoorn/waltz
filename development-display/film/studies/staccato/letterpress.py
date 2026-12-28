@@ -7,11 +7,11 @@ from functools import lru_cache
 import numpy as np, cairo as ca
 from PIL import Image, ImageFilter, ImageDraw
 candidates=Path(__file__).resolve().parents
-project=next(p for p in candidates if (p/'dist/WaltzWork-Display.ttf').is_file())
+project=next(p for p in candidates if (p/'dist/WaltzWorks-Display.ttf').is_file())
 film=project/'development-display/film'
 sys.path.insert(0,str(film))
 import faces
-font=faces.Font(project/'dist/WaltzWork-Display.ttf')
+font=faces.Font(project/'dist/WaltzWorks-Display.ttf')
 if not Path('./outlines.so').exists():
  subprocess.run(['g++','-O3','-std=c++17','-shared','-fPIC',str(film/'raw.cpp'),'-l:libharfbuzz.so.0','-o','outlines.so'],check=True)
 raw=ct.CDLL('./outlines.so')

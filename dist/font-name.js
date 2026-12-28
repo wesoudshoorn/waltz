@@ -2,13 +2,13 @@
 //
 // Keep the reserved name on original releases only. The Studio and the subsetter
 // share this stem. The release font's family records include the Display suffix.
-export const naming={family:'Steel Cut',file:'SteelCut',release:'Waltz Work'};
+export const naming={family:'Steel Cut',file:'SteelCut',release:'Waltz Works'};
 // What every font file made here carries, by name record: copyright, licence, licence URL.
 // build.py writes the same three into the release. A font written from nothing
 // (custom-export.js) takes them from here.
 // scripts/check-fonts.mjs fails when these and the release differ.
 export const notice={
- 0:'Copyright (c) 2026 Wes Oudshoorn (https://github.com/wesoudshoorn), with Reserved Font Name "Waltz Work".',
+ 0:'Copyright (c) 2026 Wes Oudshoorn (https://github.com/wesoudshoorn), with Reserved Font Name "Waltz Works".',
  13:'This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org',
  14:'https://openfontlicense.org'
 };

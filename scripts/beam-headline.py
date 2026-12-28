@@ -26,5 +26,5 @@ print([(x['width'],[(a,b,c) for a,b,c,_ in x['glyphs']]) for x in headline])
 out = Path(__file__).resolve().parents[1]/'dist/beam/headline.js'
 import sys;sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'development-display'))
 import release;release.pinned()
-out.write_text('// Generated from Waltz Work '+release.version()+' by scripts/beam-headline.py.\nglobalThis.beamHeadline = '+json.dumps(headline,separators=(',',':'))+';\n')
+out.write_text('// Generated from Waltz Works '+release.version()+' by scripts/beam-headline.py.\nglobalThis.beamHeadline = '+json.dumps(headline,separators=(',',':'))+';\n')
 release.record(out)

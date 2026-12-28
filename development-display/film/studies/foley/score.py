@@ -113,7 +113,7 @@ def locate_font():
  # Locate the worktree both during production and once sources are filed.
  if os.getenv("WALTZ_FONT"):return Path(os.environ["WALTZ_FONT"])
  for root in base.parents:
-  p=root/'dist'/'WaltzWork-Display.ttf'
+  p=root/'dist'/'WaltzWorks-Display.ttf'
   if p.exists():return p
  raise FileNotFoundError('Set WALTZ_FONT to the 0.88 Display TTF path.')
 

@@ -44,7 +44,7 @@ if ! git rev-parse --quiet --verify HEAD >/dev/null; then
   git add -- .github README.md development-display development-v07 dist posters.cjs scripts typeproof.py wrangler.jsonc
   if [[ -f .gitignore ]]; then git add -- .gitignore; fi
   git -c user.name="$owner" -c user.email="$owner@users.noreply.github.com" \
-    commit -q -m 'Import Waltz Work site, typeface and film'
+    commit -q -m 'Import Waltz Works site, typeface and film'
 fi
 [[ -z "$(git status --porcelain)" ]] || fail 'Commit or set aside local changes first.'
 

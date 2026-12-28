@@ -33,7 +33,7 @@ from fontTools.pens.recordingPen import DecomposingRecordingPen
 
 root = Path(__file__).resolve().parents[1]
 dist = root / 'dist'
-font = dist / 'WaltzWork-Display.ttf'
+font = dist / 'WaltzWorks-Display.ttf'
 hot = '#ff602a'
 ink = '#141513'
 # The square icon in pixels: the home screen of a phone, then the two sizes a manifest asks for.
@@ -89,7 +89,7 @@ def favicon():
 def manifest():
     icons = [{'src': '/icon.svg', 'type': 'image/svg+xml', 'sizes': 'any'}]
     icons += [{'src': '/' + name, 'type': 'image/png', 'sizes': f'{size}x{size}', 'purpose': 'any maskable'} for name, size in SQUARES.items() if name.startswith('icon-')]
-    return json.dumps({'name': 'Waltz Work', 'short_name': 'Waltz Work', 'description': 'A variable display typeface drawn from the marks of a steel mill.',
+    return json.dumps({'name': 'Waltz Works', 'short_name': 'Waltz Works', 'description': 'A variable display typeface drawn from the marks of a steel mill.',
                        'start_url': '/', 'display': 'browser', 'background_color': ink, 'theme_color': ink, 'icons': icons}, indent=1) + '\n'
 
 

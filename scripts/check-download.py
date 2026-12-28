@@ -12,7 +12,7 @@ from fontTools.ttLib import TTFont
 from playwright.sync_api import sync_playwright
 
 dist = Path(__file__).resolve().parents[1] / 'dist'
-source = TTFont(dist / 'WaltzWork-Display.ttf')
+source = TTFont(dist / 'WaltzWorks-Display.ttf')
 all_chars = set(source.getBestCmap())
 axes = [axis.axisTag for axis in source['fvar'].axes]
 licence = (dist.parent / 'OFL.txt').read_bytes()
@@ -125,13 +125,13 @@ with ThreadingHTTPServer(('127.0.0.1', 0), Site) as server, TemporaryDirectory()
     check(page, all_chars, [], 'ttf')
     # Back to every style: the release file as it is, and no Playground settings.
     page.click('#reset-styles')
-    assert page.get_attribute('#get', 'href') == 'WaltzWork-Display.ttf?v=' + page.evaluate("JSON.parse(document.querySelector('#choices').dataset.release).ttf.href.split('=')[1]")
+    assert page.get_attribute('#get', 'href') == 'WaltzWorks-Display.ttf?v=' + page.evaluate("JSON.parse(document.querySelector('#choices').dataset.release).ttf.href.split('=')[1]")
     assert page.is_hidden('#font-only') and page.is_hidden('#reset-styles') and page.is_visible('#style-panel')
     assert page.locator('.axis [data-fix="0"][aria-pressed=true]').count() == len(axes)
     page.click('#fix-all')
     check(page, all_chars, [], 'ttf')
     page.click('#reset')
-    assert 'Waltz Work Display' in page.text_content('#css') and page.is_hidden('#style-panel') and page.is_hidden('#reset')
+    assert 'Waltz Works Display' in page.text_content('#css') and page.is_hidden('#style-panel') and page.is_hidden('#reset')
     assert page.locator('#glyphs span').count() == len(cells) and page.locator('#glyphs .out').count() == 0
     # The first step: the whole typeface shows the release files, a smaller file the other three steps.
     page.click('[data-need=whole]')
@@ -139,7 +139,7 @@ with ThreadingHTTPServer(('127.0.0.1', 0), Site) as server, TemporaryDirectory()
     page.click('[data-need=smaller]')
     assert page.is_hidden('.originals') and page.is_visible('#builder')
     page.click('[data-scope=basic]')
-    check(page, set(TTFont(dist / 'WaltzWork-Display-Latin.woff2').getBestCmap()), axes)
+    check(page, set(TTFont(dist / 'WaltzWorks-Display-Latin.woff2').getBestCmap()), axes)
     page.click('[data-scope=typed]')
     page.fill('#words', '🚂')
     page.wait_for_selector('.problem', state='attached')

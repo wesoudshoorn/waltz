@@ -98,7 +98,7 @@
  }
  function exportedCSS(){
   const tags=[cut?'"ss11" 1':'',features(current,option)].filter(Boolean).join(', ')||'normal';
-  return '.waltz-work {\n  font-family: "Waltz Work", sans-serif;\n  font-weight: '+weight.value+';\n  font-variation-settings: "wght" '+weight.value+', "wdth" '+width.value+', "RNDS" '+roundness.value+';\n  font-feature-settings: '+tags+';\n  letter-spacing: 0;\n}';
+  return '.waltz-work {\n  font-family: "Waltz Works", sans-serif;\n  font-weight: '+weight.value+';\n  font-variation-settings: "wght" '+weight.value+', "wdth" '+width.value+', "RNDS" '+roundness.value+';\n  font-feature-settings: '+tags+';\n  letter-spacing: 0;\n}';
  }
  async function copy(text){
   clearTimeout(timer);

@@ -1,5 +1,5 @@
 /*
- * WALTZ WORK — tooling-based punctuation & marks.
+ * WALTZ WORKS — tooling-based punctuation & marks.
  * The outlines are derived from the same cap-height 100 monoline/offset/boolean
  * construction as the original Huta glyphs. No imported or fallback font paths.
  * Positive y points down. The profile is intentionally omitted for punctuation
@@ -11,7 +11,7 @@ const punctuationInventory = [...new Set(Array.from(
   '←↑↓↔↗↘↙↖Ⓚ①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳⓪'
 ))];
 const punctuationSequenceInventory = ['O/S','[20]','[20-37]'];
-const punctuationProof = '„WALTZ WORK” — HUTA KRÓLEWSKA, 1936. P.K.P. [20-37] / (NP 28) !? 50% + 20 zł • € £ ¥ $';
+const punctuationProof = '„WALTZ WORKS” — HUTA KRÓLEWSKA, 1936. P.K.P. [20-37] / (NP 28) !? 50% + 20 zł • € £ ¥ $';
 function punctuationGlyph(c,o,alt=0,f=1){
  if(!punctuationInventory.includes(c)&&c!=='O/S') return null;
  // The existing original arrow and framed number glyphs remain with their authentic

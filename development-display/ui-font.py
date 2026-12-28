@@ -4,7 +4,7 @@ from fontTools import subset
 from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
 d=Path(__file__).resolve().parent.parent/'dist'
-font=d/'WaltzWork-Display.ttf'
+font=d/'WaltzWorks-Display.ttf'
 f=TTFont(font if font.exists() else d/'WaltzWork-0.71-VF.ttf',recalcTimestamp=False)
 options=subset.Options()
 options.layout_features=['kern','cv09']  # Real flanged I in the origins headline.
@@ -15,5 +15,5 @@ sub.subset(f)
 for n in licence:f['name'].setName(n.toUnicode(),n.nameID,n.platformID,n.platEncID,n.langID)
 instantiateVariableFont(f,{a.axisTag:a.defaultValue for a in f['fvar'].axes if a.axisTag!='wght'},inplace=True)
 f.flavor="woff"
-f.save(d/'WaltzWork-UI.woff')
-import release;release.record(d/'WaltzWork-UI.woff')
+f.save(d/'WaltzWorks-UI.woff')
+import release;release.record(d/'WaltzWorks-UI.woff')

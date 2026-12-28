@@ -9,7 +9,7 @@ from scipy import signal,ndimage
 from scipy.io import wavfile
 from PIL import ImageFont
 ROOT=Path(__file__).resolve().parent
-FONT=next(x for x in [Path(os.getenv('WALTZ_TTF','WaltzWork-Display.ttf'))]+[folder/x for folder in [ROOT,*ROOT.parents] for x in ('WaltzWork-Display.ttf','dist/WaltzWork-Display.ttf','wide/WaltzWork-Display.ttf')] if x.is_file())
+FONT=next(x for x in [Path(os.getenv('WALTZ_TTF','WaltzWorks-Display.ttf'))]+[folder/x for folder in [ROOT,*ROOT.parents] for x in ('WaltzWorks-Display.ttf','dist/WaltzWorks-Display.ttf','wide/WaltzWorks-Display.ttf')] if x.is_file())
 B=.48
 SR=48000
 N=round(B*112*SR)

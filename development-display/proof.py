@@ -9,7 +9,7 @@ from pathlib import Path
 from fontTools.ttLib import TTFont
 from fontTools.pens.boundsPen import BoundsPen
 
-path = Path(__file__).resolve().parent.parent / "dist" / "WaltzWork-Display.ttf"
+path = Path(__file__).resolve().parent.parent / "dist" / "WaltzWorks-Display.ttf"
 tt = TTFont(path)
 woff = TTFont(path.with_suffix(".woff"))
 order = tt.getGlyphOrder()
@@ -70,7 +70,7 @@ def shape(text, positions=False, **params):
 def check_k():
     """Check the released HarfBuzz substitutions and optical pair adjustments."""
     assert tt["name"].getDebugName(5) == "Version 0.880"
-    assert tt["name"].getDebugName(1) == "Waltz Work Display"
+    assert tt["name"].getDebugName(1) == "Waltz Works Display"
     cases = 0
     set_axes = fn("font_set_variations", None, P, c.POINTER(Variation), U)
     for w in [100,200,250,300,350,400,500,520,600,700,750,800,850,900,950,980,1000]:
@@ -212,7 +212,7 @@ def check_roundness():
                 assert all(adv==advances[0] for adv in advances),(w,d,advances)
     fn('font_set_variations',None,P,c.POINTER(Variation),U)(font,None,0)
     assert shape('I',cv09=1)==['I.v1']
-    ui=TTFont(path.with_name('WaltzWork-UI.woff'))
+    ui=TTFont(path.with_name('WaltzWorks-UI.woff'))
     lookup=next(r.Feature.LookupListIndex[0] for r in ui['GSUB'].table.FeatureList.FeatureRecord if r.FeatureTag=='cv09')
     plain=ui.getBestCmap()[ord('I')]
     barred=ui['GSUB'].table.LookupList.Lookup[lookup].SubTable[0].alternates[plain][0]

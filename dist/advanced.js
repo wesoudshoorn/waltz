@@ -113,11 +113,11 @@ function setup(){
  q('adv-search').oninput=()=>{q('adv-inventory').dataset.from=0;renderInventory()};q('adv-detail').onchange=e=>{detail=+e.target.value;renderCanvas()};q('adv-baseline-mode').onchange=e=>{baselineMode=e.target.value;detail=0;q('adv-baseline-label').textContent=baselineMode==='v06'?'V0.6 geometry':'Sharp construction';renderCanvas()};q('adv-text').oninput=()=>renderProof();q('adv-kern').onchange=e=>{state.features.kerning=e.target.checked;renderProof()};q('adv-liga').onchange=e=>{state.features.ligatures=e.target.checked;renderProof()};q('adv-skeleton').onchange=e=>{showSkeleton=e.target.checked;renderCanvas()};
  q('adv-reset').onclick=()=>{state=structuredClone(base);proofFocus='';baselineMode='sharp';q('adv-baseline-mode').value='sharp';q('adv-baseline-label').textContent='Sharp construction';showSkeleton=false;q('adv-skeleton').checked=false;q('adv-kern').checked=q('adv-liga').checked=true;updateRanges([...specs,...fine],state,'adv-g-');renderInventory();renderLocal();renderFeatures();schedule()};
  q('adv-vf-details').ontoggle=renderVF;renderFeatures();
- const samples=['WALTZ WORK','SẞB 3469 &?@','AYMWVNP · [20-37] O/S','BUDUJEMY NOWĄ HUTĘ','ZAŻÓŁĆ GĘŚLĄ JAŹŃ.','POCZTA POLSKA','HUTA KRÓLEWSKA · O/S [20-37]','PÓJDŹŻE KIŃ TĘ CHMURNOŚĆ W GŁĄB FLASZY','„ŁÓDŹ — GDAŃSK”; 1 234,56 ZŁ'];
+ const samples=['WALTZ WORKS','SẞB 3469 &?@','AYMWVNP · [20-37] O/S','BUDUJEMY NOWĄ HUTĘ','ZAŻÓŁĆ GĘŚLĄ JAŹŃ.','POCZTA POLSKA','HUTA KRÓLEWSKA · O/S [20-37]','PÓJDŹŻE KIŃ TĘ CHMURNOŚĆ W GŁĄB FLASZY','„ŁÓDŹ — GDAŃSK”; 1 234,56 ZŁ'];
  const presets=q('adv-presets');presets.innerHTML='<option value="">Text samples</option>'+samples.map((s,i)=>'<option value="'+i+'">'+esc(s)+'</option>').join('');presets.onchange=()=>{if(presets.value==='')return;q('adv-text').value=samples[+presets.value];presets.value='';renderProof()};
  const stage=q('adv-proof-stage');stage.addEventListener('click',()=>q('adv-text').focus());stage.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();q('adv-text').focus()}});new ResizeObserver(sizeProof).observe(stage);
 
- q('adv-copy-svg').onclick=()=>save(proofSVG(),'WaltzWork-custom-proof.svg','image/svg+xml');q('adv-export-settings').onclick=()=>save(JSON.stringify(window.waltzCustomState(),null,2),'WaltzWork-custom-settings.json','application/json');
+ q('adv-copy-svg').onclick=()=>save(proofSVG(),'WaltzWorks-custom-proof.svg','image/svg+xml');q('adv-export-settings').onclick=()=>save(JSON.stringify(window.waltzCustomState(),null,2),'WaltzWorks-custom-settings.json','application/json');
 }
 window.renderWaltzAdvanced=()=>{if(!started){started=true;setup();renderInventory();renderLocal();}renderProof();renderCanvas();renderPins()};
 })();

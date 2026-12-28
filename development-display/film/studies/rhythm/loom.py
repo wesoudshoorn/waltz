@@ -17,7 +17,7 @@ raw=ct.CDLL(str(here/'hb.so'))
 raw.outline.argtypes=[ct.c_void_p,ct.c_uint,ct.c_void_p]
 raw.grain.argtypes=[ct.c_void_p,ct.c_int,ct.c_int,ct.c_uint,ct.c_int]
 buf=(ct.c_float*78000)()
-font=faces.Font(root/'dist/WaltzWork-Display.ttf')
+font=faces.Font(root/'dist/WaltzWorks-Display.ttf')
 def clamp(u):return min(1.,max(0.,u))
 def sm(u):u=clamp(u);return u*u*(3-2*u)
 def sm5(u):u=clamp(u);return u*u*u*(10+u*(6*u-15))

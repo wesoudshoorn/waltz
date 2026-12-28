@@ -8,7 +8,7 @@ from PIL import Image
 import cairo as ca,numpy as np
 import reel as r
 from reel import sm,ease,ramp,clamp,at,draw,mix,rect,clip,color,circ,back,blend
-r.font[12]=r.faces.Font(r.root/'WaltzWork-Display.ttf')
+r.font[12]=r.faces.Font(r.root/'WaltzWorks-Display.ttf')
 def at(t,a,b,fn=sm):return fn(clamp((t-a)/(b-a)))
 def L(s,w=500,d=100,**kw):return r.L(s,w,d,v=12,**kw)
 def hi(a,b,f):return a+(b-a)*f

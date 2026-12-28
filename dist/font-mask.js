@@ -7,9 +7,9 @@
  const beyondLatin=/[^\u0020-\u007e\u00a0\u00b7\u00d7\u2013\u2014\u2018\u2019\u201c\u201d\u2026\n]/;
  const faces={};
  function fontData(text){
-  const file=beyondLatin.test(text)?'release/0.90/WaltzWork-Display.woff2':'release/0.90/WaltzWork-Display-Latin.woff2';
+  const file=beyondLatin.test(text)?'release/0.91/WaltzWorks-Display.woff2':'release/0.91/WaltzWorks-Display-Latin.woff2';
   if(!faces[file])faces[file]=fetch(file).then(r=>{
-   if(!r.ok)throw Error('Could not load Waltz Work.');
+   if(!r.ok)throw Error('Could not load Waltz Works.');
    return r.blob();
   }).then(blob=>new Promise((resolve,reject)=>{
    const reader=new FileReader();
@@ -32,7 +32,7 @@
   const tracking=frame?0:bound(style.tracking,-5,25)/100;
   const leading=bound(style.leading,85,180,100)/100;
   const align=style.align==='left'?0:style.align==='right'?1:.5;
-  const css='font-family:"Waltz Work";font-weight:'+weight+';font-variation-settings:'+axes+';font-feature-settings:'+(features.join(', ')||'normal')+';font-kerning:'+(style.kern===false?'none':'normal')+';letter-spacing:'+tracking+'em';
+  const css='font-family:"Waltz Works";font-weight:'+weight+';font-variation-settings:'+axes+';font-feature-settings:'+(features.join(', ')||'normal')+';font-kerning:'+(style.kern===false?'none':'normal')+';letter-spacing:'+tracking+'em';
   return {css,weight,align,leading};
  }
  function crop(ctx){
@@ -52,11 +52,11 @@
   text=text.slice(0,240).toUpperCase().normalize('NFC').replace(/[\u0000-\u0009\u000b-\u001f]/g,' ');
   const {css,weight,align,leading}=settings(style,text);
   // Measure with the same single font the mask is drawn from.
-  const family=beyondLatin.test(text)?'"Waltz Work Complete"':'"Waltz Work"';
+  const family=beyondLatin.test(text)?'"Waltz Works Complete"':'"Waltz Works"';
   const [font]=await Promise.all([fontData(text),document.fonts.load('400 128px '+family,text)]);
   const probe=document.createElement('span');
   probe.setAttribute('aria-hidden','true');
-  probe.style.cssText='visibility:hidden;position:fixed;left:0;top:0;white-space:pre;line-height:1;pointer-events:none;text-transform:none;width:max-content;font-size:128px;'+css.replace('"Waltz Work"',family);
+  probe.style.cssText='visibility:hidden;position:fixed;left:0;top:0;white-space:pre;line-height:1;pointer-events:none;text-transform:none;width:max-content;font-size:128px;'+css.replace('"Waltz Works"',family);
   probe.textContent=text;
   document.body.append(probe);
   const advance=probe.getBoundingClientRect().width/128;
@@ -69,7 +69,7 @@
   const anchor=align===0?'start':align===1?'end':'middle';
   const body=lines.map((line,i)=>'<text x="'+px*(.6+align*advance)+'" y="'+px*(1.24+i*leading)+'" text-anchor="'+anchor+'" xml:space="preserve" fill="'+fill+'">'+xml(line)+'</text>').join('');
   const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+height+'"><style>'+
-   '@font-face{font-family:"Waltz Work";font-weight:100 1000;font-stretch:80% 125%;src:url('+font+') format("woff2")}text{font-size:'+px+'px;white-space:pre;'+css+'}</style>'+body+'</svg>';
+   '@font-face{font-family:"Waltz Works";font-weight:100 1000;font-stretch:80% 125%;src:url('+font+') format("woff2")}text{font-size:'+px+'px;white-space:pre;'+css+'}</style>'+body+'</svg>';
   const image=new Image(),url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml;charset=utf-8'}));
   const raster=document.createElement('canvas');
   raster.width=width;raster.height=height;

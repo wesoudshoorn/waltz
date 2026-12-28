@@ -1,4 +1,4 @@
-# Cloudflare response headers for the Waltz Work site.
+# Cloudflare response headers for the Waltz Works site.
 #
 # Caching policy follows how the site versions its assets:
 #   - Release archives and the fonts under /release/ carry the version in
@@ -25,7 +25,7 @@ https://:version.w-oudshoorn.workers.dev/*
 # Access-Control-Allow-Origin lets the webfonts be used from a subdomain or an
 # external demo page; a cross-origin font request is blocked without it.
 #
-# A plain name (WaltzWork-Display.woff2) always holds the newest release, so it
+# A plain name (WaltzWorks-Display.woff2) always holds the newest release, so it
 # may only be kept for a day: another site linking it gets a fix within a day.
 # The site uses /release/<version>/ for Display webfonts and a version
 # query for the TTF and interface font.
@@ -58,6 +58,12 @@ https://:version.w-oudshoorn.workers.dev/*
 
 # --- Release archives: version is in the filename ----------------------------
 
+/WaltzWorks-Display-*.zip
+  Content-Disposition: attachment
+  Cache-Control: public, max-age=31536000, immutable
+  Access-Control-Allow-Origin: *
+
+# Releases up to 0.90, from when the typeface was named Waltz Work.
 /WaltzWork-Display-*.zip
   Content-Disposition: attachment
   Cache-Control: public, max-age=31536000, immutable

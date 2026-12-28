@@ -12,7 +12,7 @@ for(const [key,text,field,amount] of [
  ['kiln','KILN\nWORK\nKRAKÓW','wdth',80],
  ['industry','HEAVY\nINDUSTRY','wdth',125],['sliced','PRECISELY\nSLICED','wght',160],['loose','LOOSE\nSCREWS','drift',100],
  ['industry','HEAVY\nINDUSTRY','wght',1000],['nocna','NOCNA\nZMIANA','wdth',125],
- ['names','WALTZ WORK\nWALZ WORK','wght',780]
+ ['names','WALTZ WORKS\nWALZ WORKS','wght',780]
 ]){
  const proofTest={location:{search:'?sample='+key},URLSearchParams};
  vm.runInNewContext([
@@ -42,7 +42,7 @@ for(const [c,[tag,,variants]] of Object.entries(forms)){
  assert.equal(css.includes('"HSET" 1'),!!state.drift);
  assert(css.includes('font-kerning: '+output.style.fontKerning+';'));
  assert.equal(css.includes('"ss11" 1'),base==='beam');assert.equal(css.includes('"ss12" 1'),mono);
- assert.equal(css.includes('"'+tag+'" '+n),!!n);assert(css.includes('WaltzWork-Display.woff2'));count++;
+ assert.equal(css.includes('"'+tag+'" '+n),!!n);assert(css.includes('WaltzWorks-Display.woff2'));count++;
  }
 }
 for(const [,id] of js.matchAll(/\$\('([\w-]+)'\)/g))assert(id==='roll-dialog'||html.includes('id="'+id+'"'),id);
@@ -153,7 +153,7 @@ function playground(search=''){
  assert.deepEqual(menus[0],menus[1]);
  for(const name of ['index.html','playground.html'])assert.deepEqual([...get(name).match(/<select id="sample"[\s\S]*?<\/select>/)[0].matchAll(/<optgroup label="([^"]+)"/g)].map(m=>m[1]),['Text only','Style presets']);
  const entries=menus[0],texts=entries.filter(o=>!o.dataset.style&&!o.id),presets=entries.filter(o=>o.dataset.style);
- assert.deepEqual(texts.map(o=>o.textContent),['Quick brown fox','Waltz Work','Beam mark','Polish','Figures']);
+ assert.deepEqual(texts.map(o=>o.textContent),['Quick brown fox','Waltz Works','Beam mark','Polish','Figures']);
  assert.deepEqual(entries.filter(o=>o.id).map(o=>[o.id,o.hidden]),[['your-text',true],['linked-text',true]]);
  assert(presets.length>=5&&presets.length<=8&&entries.length<=16,'the menu stays short');
  assert.equal(new Set(entries.map(o=>o.value)).size,entries.length);assert.equal(new Set(entries.map(o=>o.textContent)).size,entries.length);
@@ -193,7 +193,7 @@ function playground(search=''){
   old.type(mine);assert.equal(old.label(),'Your text');assert.equal(menuEntry(old,{id:'linked-text'}).hidden,true);
  }
  // So does a poster from the homepage or the collection.
- for(const [id,name,words] of [['weld','Sparks fly','SPARKS\nFLY'],['temper','I lost my temper at the hardening shop','I LOST MY\nTEMPER']]){
+ for(const [id,name,words] of [['weld','A spark in the dark','A SPARK\nIN THE\nDARK'],['temper','I lost my temper at the hardening shop','I LOST MY\nTEMPER']]){
   const poster=playground('?poster='+id);
   assert.equal(poster.text(),words);assert.equal(poster.label(),name);assert.equal(poster.draft(),null);assert.deepEqual(poster.state(),playground().state());
   poster.pick(poster.entry());assert.equal(poster.label(),name);assert.equal(poster.draft(),null);
@@ -209,8 +209,8 @@ vm.runInNewContext(["let savedSample=original,named=null,txt={value:original},fi
 assert.equal(demo.proof,'WOOOP\nWOOOP');assert.equal(demo.after,demo.original);
 assert.match(get('builder.html'),/playground\.html.+#letters/);
 // The download is named after the version the font itself states.
-const ttf=fs.readFileSync(path.resolve(__dirname,'../dist/WaltzWork-Display.ttf'));let download;
-for(let i=0;i<ttf.readUInt16BE(4);i++)if(ttf.toString('latin1',12+16*i,16+16*i)==='head')download='WaltzWork-Display-'+(ttf.readInt32BE(ttf.readUInt32BE(20+16*i)+4)/65536).toFixed(2)+'.zip';
+const ttf=fs.readFileSync(path.resolve(__dirname,'../dist/WaltzWorks-Display.ttf'));let download;
+for(let i=0;i<ttf.readUInt16BE(4);i++)if(ttf.toString('latin1',12+16*i,16+16*i)==='head')download='WaltzWorks-Display-'+(ttf.readInt32BE(ttf.readUInt32BE(20+16*i)+4)/65536).toFixed(2)+'.zip';
 for(const page of pages){
  assert(get(page).includes(download));
  assert.match(get(page),/<a class="action hot" href="(?:\.\.\/)?download\.html">Download font<\/a>/);
@@ -317,7 +317,7 @@ for (const tag of ['watch','film','type-samples','mill-section','mill-roll-view'
 assert(!/drawn in tokens|proof-stack|film\/cuts\.js|from the film/i.test(html));
 for(const key of ['industry','sliced','loose'])assert(html.includes('href="#playground" data-example="'+key+'"'));
 assert(!catalog.includes('cat-filter') && !logic.includes('filter.onchange'));
-assert.deepEqual([...pick('const series=','const rail=').matchAll(/\['(\w+)',/g)].map(x=>x[1]),['temper','balls','weld','shift']);
+assert.deepEqual([...pick('const series=','const rail=').matchAll(/\['(\w+)',/g)].map(x=>x[1]),['waltz','shift','weld','balls','temper','room','metal','mark']);
 assert(html.includes('data-src="motion/film/Waltz-Work-16x9.mp4?v=orchestra"') && html.includes('preload="none"'));
 assert(fs.statSync(path.resolve(__dirname,'../dist/motion/film/Waltz-Work-16x9.mp4')).size>10000);
 const archive={window:{}};

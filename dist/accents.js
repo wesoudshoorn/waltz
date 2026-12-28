@@ -1,4 +1,4 @@
-/* Waltz Work — Latin extension / Polish-first.
+/* Waltz Works — Latin extension / Polish-first.
    Uses the actual Huta offset/boolean contours, cap metrics, weight and rounding.
    Sources: Adam Twardoch, Polish Diacritics: how to?
    https://www.twardoch.com/download/polishhowto/

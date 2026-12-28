@@ -3,13 +3,17 @@
 const $=id=>document.getElementById(id);
 const pressed=(el,v)=>el.setAttribute('aria-pressed',String(v));
 const motion=()=>matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth';
-const font='WaltzWork-Display.woff2';
+const font='WaltzWorks-Display.woff2';
 // Small, rendered proofs are served on the rail. Load the original vector poster on demand.
 const series=[
- ['temper','I lost my temper at the hardening shop','I LOST MY|TEMPER'],
+ ['waltz','We rolled steel all night and called it a waltz','WE ROLLED|STEEL ALL NIGHT|AND CALLED IT|A WALTZ'],
+ ['shift','Night shift','NIGHT|SHIFT'],
+ ['weld','A spark in the dark','A SPARK|IN THE|DARK'],
  ['balls','Balls of steel','BALLS OF|STEEL'],
- ['weld','Sparks fly','SPARKS|FLY'],
- ['shift','Night shift','NIGHT SHIFT']
+ ['temper','I lost my temper at the hardening shop','I LOST MY|TEMPER'],
+ ['room','Nothing good was ever made at room temperature','NOTHING GOOD|WAS EVER MADE|AT ROOM|TEMPERATURE.'],
+ ['metal','Heavy metal','HEAVY|METAL'],
+ ['mark','Waltz Works','WALTZ|WORKS®']
 ];
 const rail=$('rail'), poster=$('poster');
 for(const modal of document.querySelectorAll('dialog')){
@@ -19,7 +23,7 @@ for(const modal of document.querySelectorAll('dialog')){
 const gallery=!!rail?.closest('.gallery');
 if(rail){
 let shown=0;
-rail.innerHTML=series.map(([id,name],i)=>'<button aria-label="Enlarge '+name+'"><img width="580" height="820" '+(i?'loading="lazy" ':'')+'decoding="async" alt="'+name+'" data-file="specimen/thumbs/'+id+'.webp?v=090"></button>').join('');
+rail.innerHTML=series.map(([id,name],i)=>'<button aria-label="Enlarge '+name+'"><img width="580" height="820" '+(i?'loading="lazy" ':'')+'decoding="async" alt="'+name+'" data-file="specimen/thumbs/'+id+'.webp?v=091"></button>').join('');
 const loadThumb=img=>{if(!img.src)img.src=img.dataset.file};
 if('IntersectionObserver' in window){
  const visible=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){loadThumb(e.target);visible.unobserve(e.target)}}),{root:gallery?null:rail,rootMargin:gallery?'400px 0px':'0px 14%'});
@@ -31,8 +35,8 @@ if(!gallery)rail.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.p
 function openPoster(n){
  shown=(n+series.length)%series.length;
  const [id,label]=series[shown];
- $('print').src=$('save-print').href='specimen/posters/'+id+'.svg?v=090';$('print').alt=label;
- $('save-print').download='Waltz-Work-'+id+'.svg';
+ $('print').src=$('save-print').href='specimen/posters/'+id+'.svg?v=091';$('print').alt=label;
+ $('save-print').download='Waltz-Works-'+id+'.svg';
  if(!poster.open)poster.showModal();
 }
 Array.from(rail.children).forEach((b,i)=>b.onclick=()=>openPoster(i));
@@ -363,7 +367,7 @@ function wholeFont(){
  if(whole||!txt||!beyondLatin.test(txt.value))return;
  whole=true;
  // On the root, so the hidden line that measures the fit is set from the same font.
- document.fonts.load('400 90px "Waltz Work Complete"').then(()=>{document.documentElement.classList.add('whole-font');fit()}).catch(()=>{whole=false});
+ document.fonts.load('400 90px "Waltz Works Complete"').then(()=>{document.documentElement.classList.add('whole-font');fit()}).catch(()=>{whole=false});
 }
 function render(){
  wholeFont();
@@ -427,7 +431,7 @@ $('reset').onclick=()=>{
  highlight(null);render();settings.scrollTop=0;txt.scrollTop=txt.scrollLeft=0;
 };
 function cssText(text=sampleValue()){
- return '@font-face {\n  font-family: "Waltz Work";\n  src: url("./'+font+'") format("woff2");\n  font-weight: 100 1000;\n  font-stretch: 80% 125%;\n  font-display: swap;\n}\n\n.waltz-work {\n  font-family: "Waltz Work", sans-serif;\n  font-weight: '+state.wght+';\n  font-variation-settings: '+fontAxes(state.wght,state.wdth)+';\n  font-feature-settings: '+tags(state.base,active(),state.mono)+';\n  font-kerning: '+(state.mono||!state.kern?'none':'normal')+';\n  letter-spacing: '+(trackingFor(text)/100)+'em;\n  text-align: '+state.align+';\n  line-height: '+(lineHeight(text)/100)+';\n  '+(state.size?'font-size: '+state.size+'px;\n  ':'')+'text-transform: uppercase;\n}';
+ return '@font-face {\n  font-family: "Waltz Works";\n  src: url("./'+font+'") format("woff2");\n  font-weight: 100 1000;\n  font-stretch: 80% 125%;\n  font-display: swap;\n}\n\n.waltz-work {\n  font-family: "Waltz Works", sans-serif;\n  font-weight: '+state.wght+';\n  font-variation-settings: '+fontAxes(state.wght,state.wdth)+';\n  font-feature-settings: '+tags(state.base,active(),state.mono)+';\n  font-kerning: '+(state.mono||!state.kern?'none':'normal')+';\n  letter-spacing: '+(trackingFor(text)/100)+'em;\n  text-align: '+state.align+';\n  line-height: '+(lineHeight(text)/100)+';\n  '+(state.size?'font-size: '+state.size+'px;\n  ':'')+'text-transform: uppercase;\n}';
 }
 function cssModal(){
  $('hand-note').hidden=!state.drift;
@@ -477,8 +481,8 @@ function loadExample(key){
   nocna:['NOCNA\nZMIANA',{wght:220,wdth:125}],
   mill:['MILL\nTOWN\nWALTZ',{wght:700,letters:{M:3,I:1,W:1,T:1}}],
   kiln:['KILN\nWORK\nKRAKÓW',{wght:900,wdth:80}],
-  kerning:['WALTZ WORK\nSTAL STEEL\nBUILT TO LAST',{}],
-  names:['WALTZ WORK\nWALZ WORK',{wght:780}],
+  kerning:['WALTZ WORKS\nSTAL STEEL\nBUILT TO LAST',{}],
+  names:['WALTZ WORKS\nWALZ WORKS',{wght:780}],
   reverse:['HOT\nROLLED',{wght:830,lean:-6}],
   slant:['HOT\nROLLED',{wght:830,lean:6}]
  };
@@ -513,7 +517,7 @@ document.fonts.ready.then(fit);
 let started=false;
 function loadDisplay(){
  if(started)return;started=true;
- document.fonts.load('400 90px "Waltz Work"').then(faces=>{
+ document.fonts.load('400 90px "Waltz Works"').then(faces=>{
   if(!faces.length)throw Error('Font missing');
   document.body.classList.add('web-ready');fit();
  }).catch(()=>{

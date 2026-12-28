@@ -1,10 +1,10 @@
-/* Waltz Work. The only UI faces, palette, type scale, grid, spacing and shared controls.
+/* Waltz Works. The only UI faces, palette, type scale, grid, spacing and shared controls.
 
    Breakpoints. A media query cannot read a variable, so the widths are written out, and
    shell.py rejects any other:
      380 small phone · 540 phone · 700 one column · 900 menu and benches stack · 1180 laptop
    and two heights: 540 for a phone on its side, 710 for a short laptop. */
-@font-face{font-family:Work;src:url(WaltzWork-UI.woff2?v=090) format("woff2");font-weight:100 1000;font-display:swap}
+@font-face{font-family:Work;src:url(WaltzWorks-UI.woff2?v=091) format("woff2");font-weight:100 1000;font-display:swap}
 /* The display face arrives in two files under one name. Pages set it in basic Latin, so
    they fetch a cut with those characters only: all six axes and every feature, at less
    than half the size. Any other character comes from the full webfont, which a browser
@@ -14,14 +14,14 @@
    control characters: the font draws none, and Safari and Firefox fetch a file for a
    line break if a range claims it. web-release.py builds the cut and checks the first
    range against it. */
-@font-face{font-family:"Waltz Work";src:url(release/0.90/WaltzWork-Display-Latin.woff2) format("woff2");font-weight:100 1000;font-stretch:80% 125%;font-display:swap;unicode-range:U+20-7E,U+A0,U+B7,U+D7,U+2013-2014,U+2018-2019,U+201C-201D,U+2026}
-@font-face{font-family:"Waltz Work";src:url(release/0.90/WaltzWork-Display.woff2) format("woff2");font-weight:100 1000;font-stretch:80% 125%;font-display:swap;unicode-range:U+A1-B6,U+B8-D6,U+D8-2012,U+2015-2017,U+201A-201B,U+201E-2025,U+2027-10FFFF}
+@font-face{font-family:"Waltz Works";src:url(release/0.91/WaltzWorks-Display-Latin.woff2) format("woff2");font-weight:100 1000;font-stretch:80% 125%;font-display:swap;unicode-range:U+20-7E,U+A0,U+B7,U+D7,U+2013-2014,U+2018-2019,U+201C-201D,U+2026}
+@font-face{font-family:"Waltz Works";src:url(release/0.91/WaltzWorks-Display.woff2) format("woff2");font-weight:100 1000;font-stretch:80% 125%;font-display:swap;unicode-range:U+A1-B6,U+B8-D6,U+D8-2012,U+2015-2017,U+201A-201B,U+201E-2025,U+2027-10FFFF}
 /* The whole font in one piece. Kerning stops where two files meet, so pages and text
    that go beyond basic Latin are set from this one instead. */
-@font-face{font-family:"Waltz Work Complete";src:url(release/0.90/WaltzWork-Display.woff2) format("woff2");font-weight:100 1000;font-stretch:80% 125%;font-display:swap}
+@font-face{font-family:"Waltz Works Complete";src:url(release/0.91/WaltzWorks-Display.woff2) format("woff2");font-weight:100 1000;font-stretch:80% 125%;font-display:swap}
 :root{
  --ink:#141513;--paper:#f6f5ef;--stock:#eae8df;--hot:#ff602a;--grey:#bdbfb7;--box:#272825;
- --face:Work,sans-serif;--display-face:"Waltz Work",Work,sans-serif;--code-face:ui-monospace,monospace;
+ --face:Work,sans-serif;--display-face:"Waltz Works",Work,sans-serif;--code-face:ui-monospace,monospace;
  /* Type: five sizes, five weights, four leadings and four trackings. Drawings of the typeface
     are the exception: they are sized with --glyph-size and weighted with --glyph-weight. */
  --text-xs:clamp(.875rem,1.05vw,1.0625rem);--text:clamp(1rem,1.24vw,1.375rem);
@@ -38,7 +38,7 @@
  --rule:color-mix(in srgb,currentColor 20%,transparent);--veil:color-mix(in srgb,black 88%,transparent);
  color-scheme:dark;font-synthesis:none
 }
-.whole-font{--display-face:"Waltz Work Complete",Work,sans-serif}
+.whole-font{--display-face:"Waltz Works Complete",Work,sans-serif}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--ink);color:var(--paper);font:var(--regular) var(--text)/var(--lead) var(--face);letter-spacing:var(--track);text-transform:uppercase}
