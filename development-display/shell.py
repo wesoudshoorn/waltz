@@ -13,7 +13,25 @@ version,stamp,archive=release.version(),release.tag(),release.archive()
 # image address is rewritten from it.
 site='https://waltz.works'
 # Pages outside the shared shell that carry their own link preview.
-previews=('motion/film/index.html','motion/storyboard/index.html','motion/storyboard/first.html')
+previews=('heat.html','motion/film/index.html','motion/storyboard/index.html','motion/storyboard/first.html')
+# The link preview of each page: the picture a chat or a feed shows beside the link, and
+# what it shows in words. share.py draws the pictures into dist/share/, all 1200 by 630.
+name='Waltz Work'
+cards={
+ 'index.html':('home.png','A typeface found on a beam, set in black capitals on an orange band.'),
+ 'in-use.html':('in-use.jpg','Three posters set in Waltz Work: I lost my temper at the hardening shop, Balls of steel and Sparks fly.'),
+ 'origins.html':('origins.jpg','Found on an I-beam. Below it the raised letters Huta Król. NP 28 on a painted steel beam.'),
+ 'playground.html':('playground.png','Three lines in three settings of Waltz Work: Heavy industry, Precisely sliced and Loose screws.'),
+ 'specimen/index.html':('glyphs.png','A grid of Waltz Work capitals, Polish letters and figures, with the A picked out in orange.'),
+ 'download.html':('download.png','Waltz Work set five times, from the thinnest weight to the heaviest.'),
+ 'studio.html':('studio.png','The letters R, Ø, 8 and K drawn as outlines.'),
+ 'kerning.html':('kerning.png','The letter pairs AV, TO and LY in heavy capitals.'),
+ 'heat.html':('heat.jpg','Waltz Work in glowing yellow letters on red-hot steel.'),
+}
+card_size=(1200,630)
+# Where a preview says more than the page's own description.
+said={'index.html':'A variable display typeface that began with a steel beam in my living room. Watch the film, try the letters and download the font.'}
+author='Wes Oudshoorn'
 pages={'kerning.html':'workbench','index.html':'showcase','in-use.html':'showcase','origins.html':'editorial','playground.html':'workbench','studio.html':'workbench','specimen/index.html':'workbench','download.html':'editorial'}
 sizes=('text-xs','text','text-lg','title-sm','title','glyph-size')
 # The rest of the scale in dist/system.css. A stylesheet may use these and nothing beside them.
@@ -24,12 +42,65 @@ tracks=('track-title','track-control','track','track-text')
 errors=[]
 def require(test,msg):
     if not test:errors.append(msg)
+def address(file):
+    return site+'/'+re.sub(r'(?:index)?\.html$','',file)
 def addressed(s,file):
-    """Write the page's own address and point its preview image at the same host."""
-    url=site+'/'+re.sub(r'(?:index)?\.html$','',file)
-    s=re.sub(r'<link rel="canonical" [^>]*>\s*<meta property="og:url" [^>]*>\s*','',s)
-    s=re.sub(r'(<meta property="og:image" content=")https?://[^/"]+',lambda m:m.group(1)+site,s)
-    return s.replace('<title>',f'<link rel="canonical" href="{url}">\n<meta property="og:url" content="{url}">\n<title>',1)
+    """Write the page's own address and its link preview: title, description and picture.
+
+    The title and the description are the page's own, read from its head. A page listed in
+    cards shows its card; any other page keeps the picture it names, moved to this host.
+    """
+    url=address(file)
+    own=re.search(r'<meta property="og:image" content="https?://[^/"]+([^"]*)"',s)
+    s=re.sub(r'[ \t]*(?:<link rel="canonical" [^>]*>|<meta (?:property="og:|name="twitter:)[^>]*>)\n?','',s)
+    title=re.search(r'<title>(.*?)</title>',s);description=re.search(r'<meta name="description" content="([^"]*)"',s)
+    require(title and description,file+' needs a title and a description for its link preview')
+    if not (title and description):return s
+    lines=[f'<link rel="canonical" href="{url}">',f'<meta property="og:url" content="{url}">',
+        '<meta property="og:type" content="website">',f'<meta property="og:site_name" content="{name}">',
+        f'<meta property="og:title" content="{title.group(1)}">',
+        f'<meta property="og:description" content="{html.escape(said[file]) if file in said else description.group(1)}">']
+    if file in cards:
+        picture,shows=cards[file]
+        lines+=[f'<meta property="og:image" content="{site}/share/{picture}">',
+            f'<meta property="og:image:width" content="{card_size[0]}">',f'<meta property="og:image:height" content="{card_size[1]}">',
+            f'<meta property="og:image:alt" content="{html.escape(shows)}">']
+    elif own:lines.append(f'<meta property="og:image" content="{site}{own.group(1)}">')
+    lines.append('<meta name="twitter:card" content="summary_large_image">')
+    indent=re.search(r'^[ \t]*(?=<title>)',s,re.M).group()
+    return s.replace('<title>',''.join(line+'\n'+indent for line in lines)+'<title>',1)
+def size(path):
+    """Width and height of a PNG or a JPEG, read from its header."""
+    data=path.read_bytes()
+    if data[:8]==b'\x89PNG\r\n\x1a\n':return struct.unpack('>II',data[16:24])
+    at=2
+    while at<len(data) and data[at]==0xff:
+        kind,length=data[at+1],struct.unpack('>H',data[at+2:at+4])[0]
+        if 0xc0<=kind<=0xcf and kind not in (0xc4,0xc8,0xcc):return struct.unpack('>HH',data[at+5:at+9])[::-1]
+        at+=2+length
+def indexed(file):
+    return '<meta name="robots" content="noindex">' not in (root/file).read_text()
+def found():
+    """What a search engine is told: the pages to list, and where that list is."""
+    listed=[address(file) for file in cards if indexed(file)]
+    sitemap='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'<url><loc>{url}</loc></url>\n' for url in listed)+'</urlset>\n'
+    robots=f'User-agent: *\nAllow: /\n\nSitemap: {site}/sitemap.xml\n'
+    return {'sitemap.xml':sitemap,'robots.txt':robots}
+def described(s):
+    """Tell a search engine in its own format what the site is: a typeface, its maker, its licence."""
+    licence=re.search(r'https://\S*openfontlicense\S*|https://\S*scripts\.sil\.org/OFL\S*',(root.parent/'OFL.txt').read_text())
+    summary=html.unescape(re.search(r'<meta name="description" content="([^"]*)"',s).group(1))
+    home=site+'/'
+    graph=[
+        {'@type':'WebSite','@id':home+'#site','url':home,'name':name,'alternateName':['Waltz Works',urlparse(site).netloc],'description':summary,'inLanguage':'en','publisher':{'@id':home+'#author'}},
+        {'@type':'Person','@id':home+'#author','name':author},
+        {'@type':'CreativeWork','@id':home+'#typeface','name':name+' Display','version':version,'genre':'Typeface','description':summary,'url':home,
+         'image':f'{site}/share/{cards["index.html"][0]}','creator':{'@id':home+'#author'},'isAccessibleForFree':True,
+         **({'license':licence.group().rstrip('.,')} if licence else {})},
+    ]
+    block='<script type="application/ld+json" data-shell>'+json.dumps({'@context':'https://schema.org','@graph':graph},ensure_ascii=False,separators=(',',':')).replace('</','<\\/')+'</script>'
+    s=re.sub(r'<script type="application/ld\+json" data-shell>.*?</script>\n?','',s,flags=re.S)
+    return s.replace('</head>',block+'\n</head>',1)
 def table(data,want):
     for i in range(struct.unpack('>H',data[4:6])[0]):
         tag,_,offset,length=struct.unpack('>4sIII',data[12+16*i:28+16*i])
@@ -153,10 +224,12 @@ def shared(file):
         s,n=re.subn(r'<'+tag+r' data-shell[^>]*>.*?</'+tag+'>',lambda _:template,s,flags=re.S)
         require(n==1,file+' needs a '+tag+' placeholder')
     assets=f'''<link rel="icon" href="{base}icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{base}apple-touch-icon.png">
+<link rel="manifest" href="{base}site.webmanifest">
 <link rel="preload" href="{base}WaltzWork-UI.woff2?v={stamp}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{base}system.css">
 <script defer src="{base}system.js"></script>'''
-    s=re.sub(r'(?:<link rel="icon" [^>]*>\s*<link rel="preload" [^>]*>\s*)?<link rel="stylesheet" href="(?:\.\./)?system.css">(?:\s*<script defer src="(?:\.\./)?system.js"></script>)?',lambda _:assets,s)
+    s=re.sub(r'(?:<link rel="icon" [^>]*>\s*(?:<link rel="apple-touch-icon" [^>]*>\s*<link rel="manifest" [^>]*>\s*)?<link rel="preload" [^>]*>\s*)?<link rel="stylesheet" href="(?:\.\./)?system.css">(?:\s*<script defer src="(?:\.\./)?system.js"></script>)?',lambda _:assets,s)
     if file in ('index.html','origins.html'):
         items=json.loads((root/'specimen/layers/index.json').read_text())
         pictures=[]
@@ -184,6 +257,7 @@ def shared(file):
     if file=='download.html':s=download(s)
     s=re.sub(r'<main(?: data-layout="[^"]+")?(?=[ >])',f'<main data-layout="{pages[file]}"',s,count=1)
     s=addressed(s,file)
+    if file=='index.html':s=described(s)
     if '--check' in sys.argv:
         require(s==original,file+' has drifted from the template. Run shell.py first.')
     elif s!=original:path.write_text(s)
@@ -248,6 +322,16 @@ def run():
         path=root/file;original=path.read_text();s=addressed(original,file)
         if '--check' in sys.argv:require(s==original,file+' has an address that differs from the template. Run shell.py first.')
         elif s!=original:path.write_text(s)
+    # Every page with a card is either a shared page or a preview, and its picture is the size the tags say.
+    require(set(cards)==set(pages)|(set(cards)&set(previews)),'cards names a page that shell.py does not write')
+    for file,(picture,_) in cards.items():
+        drawn=root/'share'/picture
+        require(drawn.is_file() and tuple(size(drawn) or ())==card_size,f'share/{picture} is missing or not {card_size[0]} by {card_size[1]}. Run share.py.')
+        require(not drawn.is_file() or drawn.stat().st_size<400_000,f'share/{picture} is heavier than 400 KB; some services drop a preview that large.')
+    for file,text in found().items():
+        path=root/file
+        if '--check' in sys.argv:require(path.is_file() and path.read_text()==text,file+' is not what shell.py writes. Run shell.py first.')
+        elif not path.is_file() or path.read_text()!=text:path.write_text(text)
     for path,page in inventory.items():
         for link in page.links:
             u=urlparse(link);dest=(path.parent/u.path).resolve() if u.path else path

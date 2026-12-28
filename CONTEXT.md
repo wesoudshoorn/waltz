@@ -5,7 +5,7 @@ research, the fault lists and the decisions live, and what state the work is in.
 [README](README.md) covers the site, the fonts, the licence and the release notes; this
 file does not repeat them.
 
-Updated 27 December 2026. The open work is tracked as
+Updated 28 December 2026. The open work is tracked as
 [GitHub issues](https://github.com/wesoudshoorn/waltz/issues); the list is at the end.
 
 ## State of the work
@@ -80,6 +80,7 @@ Earlier issue descriptions and verdicts refer to different builds.
 | Logo, round five | [`record/design/logo-round-5.html`](record/design/logo-round-5.html) | The stripped-back set of the W on a roll. Number 7, "Band", was refined into a header mark ([#26](https://github.com/wesoudshoorn/waltz/pull/26)) and then set aside for the square wordmark above. Kept as the record |
 | Outline audit | [`record/reports/outline-audit.html`](record/reports/outline-audit.html) | What was done to the font up to 0.89, and a verdict on the quality of the outlines |
 | Winding of the symbols | [`record/reports/symbols-winding.html`](record/reports/symbols-winding.html) | The check that the redrawn symbols hold their winding (which side is ink) in all 960 cases |
+| Link previews, sitemap, icons | [README, "Link previews and search"](README.md#link-previews-and-search) | Which script writes the share pictures in `dist/share/`, the tags in each page, `sitemap.xml`, `robots.txt` and the icons |
 | Release notes | [README, "Review notes from the author"](README.md#review-notes-from-the-author) | What changed in each release |
 
 ### How to read the two fault lists
