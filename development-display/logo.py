@@ -110,7 +110,9 @@ def draw():
     # What the header must say for the live mark to be this drawing.
     header = {
         'dist/system.css': [f'.site-head .brand i{{width:{em(across, upm)};height:{em(cap, upm)};margin-inline:{em(GAP, upm)};background:var(--hot)}}',
-                            f'font-weight:{WEIGHT};letter-spacing:0;font-kerning:normal'],
+                            f'font-weight:{WEIGHT};letter-spacing:0;font-kerning:normal',
+                            # The same height again, rounded to a whole screen pixel so the block is never a row short.
+                            f'.site-head .brand i{{--dot:1px;height:round({em(cap, upm)},var(--dot))}}'],
         'development-display/shell.py': ['aria-label="Waltz Works home">Waltz <i aria-hidden="true"></i>Works</a>'],
     }
     return {'logo.svg': logo, 'icon.svg': icon}, header
