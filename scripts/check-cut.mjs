@@ -10,7 +10,7 @@ import {notice} from '../dist/font-name.js';
 import {tables as read,licensed} from './font-records.mjs';
 const dist=new URL('../dist/',import.meta.url);
 const module=await engine(readFileSync(new URL('vendor/harfbuzzjs-1.6.4/harfbuzz-subset.wasm',dist)));
-const font=new Uint8Array(readFileSync(new URL('WaltzWork-Display.ttf',dist)));
+const font=new Uint8Array(readFileSync(new URL('WaltzWorks-Display.ttf',dist)));
 const view=b=>new DataView(b.buffer,b.byteOffset,b.byteLength);
 const all=characters(font),defaults=Object.fromEntries(axes.map(a=>[a.tag,a.start]));
 const without=(...keep)=>Object.fromEntries(Object.entries(defaults).filter(([tag])=>!keep.includes(tag)));
@@ -48,8 +48,8 @@ await make('everything, one static style',{unicodes:null,axes:{...defaults,wght:
 // This needed the fallback in 0.89. The smaller 0.90 font fits in one pass.
 await make('everything, width fixed off its default',{unicodes:null,axes:{wdth:90}},{characters:all.length,parts:n=>n===1});
 await make('everything, weight only',{unicodes:null,axes:without('wght')},{characters:all.length});
-const words=typed('Waltz Work').filter(c=>all.includes(c));
-await make('only "Waltz Work", weight only',{unicodes:words,axes:without('wght')},{characters:words.length});
+const words=typed('Waltz Works').filter(c=>all.includes(c));
+await make('only "Waltz Works", weight only',{unicodes:words,axes:without('wght')},{characters:words.length});
 // Where one run works, the long way round must give the same font: the same outlines, and
 // a variation table that differs only in the order of its shared tuples.
 for(const pins of [{wdth:90},{wdth:90,slnt:3,RNDS:20},without('wght')]){

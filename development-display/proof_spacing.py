@@ -9,7 +9,7 @@ from itertools import product
 from film.faces import Font
 from spacing import TTFont, dist, np, profile
 
-path = dist / 'WaltzWork-Display.ttf'
+path = dist / 'WaltzWorks-Display.ttf'
 font = Font(path)
 tt = TTFont(path)
 letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZĄĆĘŁŃÓŚŹŻ'

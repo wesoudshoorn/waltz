@@ -7,12 +7,12 @@
  'use strict';
  const button=document.getElementById('copy-svg'),field=document.getElementById('editable'),status=document.getElementById('svg-status');
  if(!button||!field)return;
- const engine='./vendor/harfbuzzjs-1.6.4/index.mjs',release='WaltzWork-Display.ttf?v=090';
+ const engine='./vendor/harfbuzzjs-1.6.4/index.mjs',release='WaltzWorks-Display.ttf?v=091';
  let ready;
  function load(){
   if(!ready)ready=Promise.all([
    import(engine),
-   fetch(release).then(r=>{if(!r.ok)throw Error('Could not load Waltz Work.');return r.arrayBuffer()})
+   fetch(release).then(r=>{if(!r.ok)throw Error('Could not load Waltz Works.');return r.arrayBuffer()})
   ]).then(([hb,data])=>({hb,face:new hb.Face(new hb.Blob(data))})).catch(e=>{ready=null;throw e});
   return ready;
  }
@@ -81,7 +81,7 @@
  }
  function save(svg){
   const link=document.createElement('a'),url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));
-  link.href=url;link.download='Waltz-Work.svg';document.body.append(link);link.click();link.remove();
+  link.href=url;link.download='Waltz-Works.svg';document.body.append(link);link.click();link.remove();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
  }
  button.onclick=async()=>{

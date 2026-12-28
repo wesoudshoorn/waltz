@@ -57,11 +57,11 @@ def first_cut():
     """Approximate payload with gzip compression, excluding HTTP overhead."""
     worker=(root/'font-worker.js').read_text()
     fetched=['font-worker.js','font-cut.js']+re.findall(r"'\./(vendor/[^']+)'",worker)
-    require(len(fetched)==4 and 'WaltzWork-Display.woff2' in worker,'font-worker.js no longer names its two tools and the release webfont.')
-    return sum(len(zlib.compress((root/p).read_bytes(),9)) for p in fetched)+(root/'WaltzWork-Display.woff2').stat().st_size
+    require(len(fetched)==4 and 'WaltzWorks-Display.woff2' in worker,'font-worker.js no longer names its two tools and the release webfont.')
+    return sum(len(zlib.compress((root/p).read_bytes(),9)) for p in fetched)+(root/'WaltzWorks-Display.woff2').stat().st_size
 def download(s):
     """Fill the Download page from the files: nothing on it is typed in."""
-    font=(root/'WaltzWork-Display.ttf').read_bytes();drawn=characters(font)
+    font=(root/'WaltzWorks-Display.ttf').read_bytes();drawn=characters(font)
     facts={'tools':measured(first_cut()),'version':version,'characters':str(len(drawn)),'axes':str(struct.unpack('>H',table(font,b'fvar')[8:10])[0]),'zip':measured((root/(archive+'.zip')).stat().st_size)}
     def value(m):
         key=m.group(1)
@@ -69,12 +69,13 @@ def download(s):
     s=re.sub(r'<data value="([^"]+)">[^<]*</data>',value,s)
     s=re.sub(r'(<a [^>]*data-current href=")[^"]*"',lambda m:m.group(1)+archive+'.zip"',s)
     files={
-        'woff2':{'href':f'release/{version}/WaltzWork-Display.woff2','name':'WaltzWork-Display.woff2','bytes':(root/'WaltzWork-Display.woff2').stat().st_size,'characters':len(drawn)},
-        'ttf':{'href':f'WaltzWork-Display.ttf?v={stamp}','name':archive+'.ttf','bytes':len(font),'characters':len(drawn)},
+        'woff2':{'href':f'release/{version}/WaltzWorks-Display.woff2','name':'WaltzWorks-Display.woff2','bytes':(root/'WaltzWorks-Display.woff2').stat().st_size,'characters':len(drawn)},
+        'ttf':{'href':f'WaltzWorks-Display.ttf?v={stamp}','name':archive+'.ttf','bytes':len(font),'characters':len(drawn)},
     }
     s=re.sub(r"data-release='[^']*'",lambda _:"data-release='"+json.dumps(files,separators=(',',':'))+"'",s)
-    older=sorted((m.group(1) for m in (re.fullmatch(r'WaltzWork-Display-(\d\.\d\d)\.zip',p.name) for p in root.glob('WaltzWork-Display-*.zip')) if m and m.group(1)<version),reverse=True)
-    s=re.sub(r'<p class="older">.*?</p>',lambda _:'<p class="older">Earlier releases'+''.join(f'<a href="WaltzWork-Display-{v}.zip" download>{v}</a>' for v in older)+'<!-- older --></p>',s,flags=re.S)
+    # Releases up to 0.90 keep the file name they were published under, WaltzWork-Display.
+    older=sorted(((m.group(1),p.name) for m,p in ((re.fullmatch(r'WaltzWorks?-Display-(\d\.\d\d)\.zip',p.name),p) for p in root.glob('WaltzWork*-Display-*.zip')) if m and m.group(1)<version),reverse=True)
+    s=re.sub(r'<p class="older">.*?</p>',lambda _:'<p class="older">Earlier releases'+''.join(f'<a href="{name}" download>{v}</a>' for v,name in older)+'<!-- older --></p>',s,flags=re.S)
     # The licence the page links is the repository's own file.
     licence=root/'OFL.txt';text=(root.parent/'OFL.txt').read_text()
     if '--check' in sys.argv:require(licence.exists() and licence.read_text()==text,'dist/OFL.txt differs from OFL.txt. Run shell.py first.')
@@ -83,7 +84,7 @@ def download(s):
 def standalone():
     source=(root/'index.html').read_text()
     name='Playground'
-    description='Edit a headline, try both cuts of Waltz Work and choose your letterforms. Take the settings with you as CSS.'
+    description='Edit a headline, try both cuts of Waltz Works and choose your letterforms. Take the settings with you as CSS.'
     section=source.split('<section class="pad machine" id="playground">',1)[1].split('</section>',1)[0]
     section=section.replace('<h2 class="title-sm">', '<h1 class="title-sm">').replace('</h2>', '</h1>')
     code=source.split('<dialog id="code">',1)[1].split('</dialog>',1)[0]
@@ -95,7 +96,7 @@ def standalone():
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#141513">
 <meta name="description" content="{description}">
-<title>{name} · Waltz Work</title>
+<title>{name} · Waltz Works</title>
 <link rel="stylesheet" href="system.css">
 <link rel="stylesheet" href="site.css">
 {caret}
@@ -132,8 +133,8 @@ def shared(file):
     rows=''.join(f'<a href="{base+route}"><span>{label} <small>{detail}</small></span><i aria-hidden="true"></i></a>' for route,label,detail in directory)
 
     zip_kb=round((root/(archive+'.zip')).stat().st_size/1000)
-    web_kb=round((root/'WaltzWork-Display.woff2').stat().st_size/1000)
-    ttf_mb=(root/'WaltzWork-Display.ttf').stat().st_size/1000000
+    web_kb=round((root/'WaltzWorks-Display.woff2').stat().st_size/1000)
+    ttf_mb=(root/'WaltzWorks-Display.ttf').stat().st_size/1000000
     shell=f'''<header data-shell class="site-head pad" id="top">
  <a class="brand" href="{home}" aria-label="Waltz Works home">Waltz <i aria-hidden="true"></i>Works</a>
  <nav id="site-nav" aria-label="Main navigation">
@@ -144,16 +145,16 @@ def shared(file):
 </header>'''
     foot=f'''<footer data-shell class="site-foot pad chapter">
  <h2>Go deeper<i class="fullstop"></i></h2>
- <nav class="directory" aria-label="Explore Waltz Work">{rows}</nav>
- <a class="sign" href="#top"><img src="{base}signature.svg" alt="Waltz Work · Back to top" width="750" height="102" loading="lazy"></a>
- <div class="foot"><span>Display · v{version}</span><a class="text-link" href="{base}release/{version}/WaltzWork-Display.woff2" download>Webfont · {web_kb} KB</a><a class="text-link" href="{base}WaltzWork-Display.ttf?v={stamp}" download="{archive}.ttf">Variable TTF · {ttf_mb:.2f} MB</a><a class="text-link" href="{base}{archive}.zip" download>Full ZIP · {zip_kb} KB</a></div>
+ <nav class="directory" aria-label="Explore Waltz Works">{rows}</nav>
+ <a class="sign" href="#top"><img src="{base}signature.svg" alt="Waltz Works · Back to top" width="819" height="102" loading="lazy"></a>
+ <div class="foot"><span>Display · v{version}</span><a class="text-link" href="{base}release/{version}/WaltzWorks-Display.woff2" download>Webfont · {web_kb} KB</a><a class="text-link" href="{base}WaltzWorks-Display.ttf?v={stamp}" download="{archive}.ttf">Variable TTF · {ttf_mb:.2f} MB</a><a class="text-link" href="{base}{archive}.zip" download>Full ZIP · {zip_kb} KB</a></div>
 </footer>'''
     for tag,template in [('header',shell),('footer',foot)]:
         if file=='studio.html' and tag=='footer':continue
         s,n=re.subn(r'<'+tag+r' data-shell[^>]*>.*?</'+tag+'>',lambda _:template,s,flags=re.S)
         require(n==1,file+' needs a '+tag+' placeholder')
     assets=f'''<link rel="icon" href="{base}icon.svg" type="image/svg+xml">
-<link rel="preload" href="{base}WaltzWork-UI.woff2?v={stamp}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{base}WaltzWorks-UI.woff2?v={stamp}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{base}system.css">
 <script defer src="{base}system.js"></script>'''
     s=re.sub(r'(?:<link rel="icon" [^>]*>\s*<link rel="preload" [^>]*>\s*)?<link rel="stylesheet" href="(?:\.\./)?system.css">(?:\s*<script defer src="(?:\.\./)?system.js"></script>)?',lambda _:assets,s)
@@ -233,7 +234,7 @@ def run():
     for file in pages:
         path=(root/file).resolve()
         s=shared(file)
-        require('WaltzWork-Display.woff"' not in s,file+' does not use the current webfont')
+        require('WaltzWorks-Display.woff"' not in s,file+' does not use the current webfont')
         require(archive+'.zip' in s,file+' lacks the installable download')
         page=Page();page.feed(s);inventory[path]=page
         require(page.css and page.css[0].endswith('system.css'),file+' is missing system.css')
@@ -257,7 +258,7 @@ def run():
                 require(u.fragment in inventory[dest].ids,path.name+' bad fragment '+link)
     from zipfile import ZipFile
     with ZipFile(root/(archive+'.zip')) as z:
-        require(z.namelist()==[archive+'.ttf','OFL.txt'] and z.read(z.namelist()[0])==(root/'WaltzWork-Display.ttf').read_bytes() and z.read('OFL.txt')==(root.parent/'OFL.txt').read_bytes(),'Download out of sync with the release')
+        require(z.namelist()==[archive+'.ttf','OFL.txt'] and z.read(z.namelist()[0])==(root/'WaltzWorks-Display.ttf').read_bytes() and z.read('OFL.txt')==(root.parent/'OFL.txt').read_bytes(),'Download out of sync with the release')
     if errors:sys.exit('\n'.join(errors))
     print('Verified',len(pages),'shared page shells,',len(styles),'stylesheets and',sum(len(p.links) for p in inventory.values()),'references.')
 if __name__=='__main__':run()

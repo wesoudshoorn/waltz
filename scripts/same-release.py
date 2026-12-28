@@ -42,7 +42,7 @@ def say(name,a,b,font):
         print('DIFFERS    ',name,'in',' '.join(tables))
     else:print('DIFFERS    ',name)
     bad+=1
-names=['dist/WaltzWork-Display.ttf',*json.loads(release.generated.read_text())]
+names=['dist/WaltzWorks-Display.ttf',*json.loads(release.generated.read_text())]
 for rel in names:
     a,b=old/Path(rel).relative_to('dist'),root/rel
     if not a.is_file():print('DIFFERS    ',rel,'is not in the committed site');bad+=1;continue

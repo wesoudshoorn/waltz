@@ -21,5 +21,5 @@ if [[ $1 == --dry-run ]]; then
 fi
 
 version=$(cd development-display && python3 -c 'import release; print(release.version())')
-"${wrangler[@]}" deploy --message "Waltz Work Display $version"
+"${wrangler[@]}" deploy --message "Waltz Works Display $version"
 python3 scripts/check-host.py

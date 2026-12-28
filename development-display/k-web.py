@@ -9,7 +9,7 @@ from fontTools.ttLib import TTFont
 
 root=Path(__file__).resolve().parents[1]/'dist'
 file=root/'specimen/display-forms.js'
-font=TTFont(root/'WaltzWork-Display.ttf')
+font=TTFont(root/'WaltzWorks-Display.ttf')
 glyf=font['glyf']
 axes=('wght','wdth')
 

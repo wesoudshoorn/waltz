@@ -1,4 +1,4 @@
-"""Rebuild Waltz Work Display from the live variable glyph source.
+"""Rebuild Waltz Works Display from the live variable glyph source.
 
 Python with numpy, scipy, fontTools, Node and cc are required.
 fontTools must be 4.61.1 or older: 4.62.0 moved get_deltas_and_supports from
@@ -32,7 +32,7 @@ grid=list(itertools.product(wts,[100,80,125]))
 # The crossbar strokes are straight and independent of the bowl masters.
 loc=[(w,d,r,lift) for r,lift in [(50,0),(0,0),(60,0),(50,100)] for w,d in grid]
 source=TTFont(dist/'WaltzWork-0.71-VF.ttf')
-target=dist/'WaltzWork-Display.ttf'
+target=dist/'WaltzWorks-Display.ttf'
 subprocess.run(['cc','-fPIC','-shared','-O3',str(base/'align.c'),'-o',str(work/'align.so'),'-lm'],check=True)
 align=ctypes.CDLL(str(work/'align.so'))
 # align.c explains: the font must not depend on the machine that builds it.
@@ -40,11 +40,11 @@ assert align.exact(),'align.c: doubles are not rounded the IEEE 754 way here, so
 warp=align.warp
 # The version is written here and nowhere else. The site, the download name and the
 # ?v= tag on every font address read it back from the built font (release.py).
-revision='0.900'
+revision='0.910'
 # The build date, fixed so the same source gives the same file byte for byte on any
 # machine, with no setting to remember. Move it along with the version.
 import calendar
-os.environ.setdefault('SOURCE_DATE_EPOCH',str(calendar.timegm((2026,12,25,0,0,0))))
+os.environ.setdefault('SOURCE_DATE_EPOCH',str(calendar.timegm((2026,12,28,0,0,0))))
 warp.argtypes=[ctypes.c_void_p,ctypes.c_int,ctypes.c_void_p,ctypes.c_int,ctypes.c_void_p,ctypes.c_double]
 warp.restype=None
 def extract(a):
@@ -294,7 +294,7 @@ doc=DesignSpaceDocument()
 for tag,name,minv,defv,maxv in [('wght','Weight',100,400,1000),('wdth','Width',80,100,125),('RNDS','Roundness',0,50,60),('HAND','Hand setting',0,0,100),('XBAR','Crossbar height',-100,0,100),('slnt','Slant',-6,0,6)]:
  ax=AxisDescriptor();ax.name=name;ax.tag=tag;ax.minimum=minv;ax.default=defv;ax.maximum=maxv;doc.addAxis(ax)
 def location(w,d=100,r=50,lift=0):return {'Weight':w,'Width':d,'Roundness':r,'Hand setting':0,'Crossbar height':lift,'Slant':0}
-family='Waltz Work Display'
+family='Waltz Works Display'
 original=TTFont(dist/'specimen/assets/HutaKrolewska-V5.1-VF.ttf')
 boxsrc={}
 for i,(w,d,rnd,lift) in enumerate(loc):
@@ -322,7 +322,7 @@ for i,(w,d,rnd,lift) in enumerate(loc):
  fb.setupGlyphOrder(order);fb.setupCharacterMap(cmap);fb.setupGlyf(shapes);fb.setupHorizontalMetrics(metrics)
  fb.setupHorizontalHeader(ascent=1490,descent=-420)
  style=styles.get(w,'Heavy')
- fb.setupNameTable({'familyName':family,'styleName':style,'uniqueFontIdentifier':'WaltzWorkDisplay-'+revision+'-'+style,'fullName':family+' '+style,'psName':'WaltzWorkDisplay-'+style.replace(' ',''),'version':'Version '+revision})
+ fb.setupNameTable({'familyName':family,'styleName':style,'uniqueFontIdentifier':'WaltzWorksDisplay-'+revision+'-'+style,'fullName':family+' '+style,'psName':'WaltzWorksDisplay-'+style.replace(' ',''),'version':'Version '+revision})
  fb.setupOS2(sTypoAscender=1490,sTypoDescender=-420,usWinAscent=1840,usWinDescent=460,sxHeight=1000,sCapHeight=1000,usWeightClass=w)
  fb.setupPost(keepGlyphNames=True)
  s=SourceDescriptor();s.name=f'master-{w}-{d}-{rnd}-{lift}';s.familyName=family;s.styleName=style;s.location=location(w,d,rnd,lift);s.font=fb.font
@@ -408,12 +408,12 @@ def rounded_deltas(scalar,model_cache=None,avar=None):
 with patch.object(VariableScalar,'get_deltas_and_supports',rounded_deltas):
  addOpenTypeFeaturesFromString(vf,fea,tables={'GSUB','GPOS','GDEF','name'})
 for table in ('name',):
- for idx,label in [(3,'WaltzWorkDisplay-'+revision),(6,'WaltzWorkDisplay-Regular'),(16,family),(17,'Regular'),(10,'Display capitals drawn from steelwork markings. Variable weight, width, roundness, hand setting, crossbar height and slant.')]:
+ for idx,label in [(3,'WaltzWorksDisplay-'+revision),(6,'WaltzWorksDisplay-Regular'),(16,family),(17,'Regular'),(10,'Display capitals drawn from steelwork markings. Variable weight, width, roundness, hand setting, crossbar height and slant.')]:
   vf[table].setName(label,idx,3,1,0x409)
 # The licence travels in the binary, not only in the repository. Written to the
 # Mac record as well as the Windows one so every reader sees it. fsType 0 is
 # installable embedding, which is what the OFL expects.
-for idx,label in [(0,'Copyright (c) 2026 Wes Oudshoorn (https://github.com/wesoudshoorn), with Reserved Font Name "Waltz Work".'),(13,'This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org'),(14,'https://openfontlicense.org')]:
+for idx,label in [(0,'Copyright (c) 2026 Wes Oudshoorn (https://github.com/wesoudshoorn), with Reserved Font Name "Waltz Works".'),(13,'This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org'),(14,'https://openfontlicense.org')]:
  for pid,eid,lid in [(3,1,0x409),(1,0,0)]:
   vf['name'].setName(label,idx,pid,eid,lid)
 vf['OS/2'].usWeightClass=400;vf['head'].fontRevision=float(revision);vf['OS/2'].fsType=0

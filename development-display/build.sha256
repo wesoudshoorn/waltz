@@ -1,9 +1,9 @@
 # What build.py makes from this commit, on any machine. The build date is fixed
 # in build.py beside the version. The "Rebuild the font" workflow checks it on
 # Linux and macOS, Intel and ARM. Update it in the commit that changes the font.
-# Display 0.90 is recorded under its versioned name in published.sha256.
+# Display 0.91 is recorded under its versioned name in published.sha256.
 #
 # Glyphs in which the release may differ from this build: none. 0.88 needed two
 # (its 8 and beam 8 predate align.c). Keep the line below; CI reads it.
 # allow:
-efd0d1e4f48ccb9f3b96a28af01ea1c73b95e1c4e9f144fefbcde8a07b2a2d16  WaltzWork-Display.ttf
+f7b587e0fbf86ad82c9080109f72e18faadd52d7bea6bcbec789b033b3681428  WaltzWorks-Display.ttf

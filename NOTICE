@@ -1,4 +1,4 @@
-Licensing notice for Waltz Work
+Licensing notice for Waltz Works
 ===============================
 
 This repository carries two licences.
@@ -7,15 +7,15 @@ This repository carries two licences.
   Everything else         MIT                         LICENSE
 
 "The typefaces" means every font binary - .ttf, .woff2 and .woff - and
-every release archive, WaltzWork-Display-*.zip. They are OFL 1.1 with
-Reserved Font Name "Waltz Work", which means a modified version has to be
+every release archive, WaltzWorks-Display-*.zip (WaltzWork-Display-*.zip up to 0.90). They are OFL 1.1 with
+Reserved Font Name "Waltz Works", which means a modified version has to be
 released under a different name, and the font may not be sold on its own.
 
 "Everything else" means the website in dist/, the build and proofing
 tooling, the checks and the research add-on in lab/. Those are MIT.
 
 The Huta Krol fonts in lab/fonts/ are OFL 1.1 like the rest, but under
-their own name - "Waltz Work" is not a reserved name for them.
+their own name - "Waltz Works" is not a reserved name for them.
 
 Neither licence covers third-party material. The historical archive
 photographs, both the comparison scans on the origins pages and the ones

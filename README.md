@@ -1,11 +1,12 @@
-# Waltz Work
+# Waltz Works
 
 A display typeface of capitals, drawn from the lettering that steel mills pressed
 into their beams and rails — letters cut in reverse, by hand, into a hardened
 finishing roll. The typeface has six variable axes — weight,
 width, roundness, hand setting, crossbar height and slant.
 
-**Display 0.90** is live at [waltz.works](https://waltz.works/).
+**Display 0.91** is the current release: the same drawings as 0.90 under the
+typeface's new name, Waltz Works. [waltz.works](https://waltz.works/) shows it once this is deployed.
 The [original Cloudflare address](https://waltz-work.w-oudshoorn.workers.dev) stays
 enabled for existing links. Merging alone does not deploy the site.
 
@@ -68,11 +69,11 @@ custom 404. For local checks use `npx wrangler@4.177.0 dev --local` and
 [`dist/_headers`](dist/_headers) sets the caching policy, and it follows how the
 site versions its own assets:
 
-- **A font under its plain name is kept for a day.** `WaltzWork-Display.woff2`
+- **A font under its plain name is kept for a day.** `WaltzWorks-Display.woff2`
   always holds the newest release, so a longer cache would leave another site
   that links it on the old file. The site loads Display webfonts directly
   from the release folder. The UI font and TTF carry a version query.
-- **Release archives and the fonts under `/release/0.90/` (and every earlier
+- **Release archives and the fonts under `/release/0.91/` (and every earlier
   release folder) are immutable for a year.** The version is in the address and the file never changes.
 - **Fonts also send `Access-Control-Allow-Origin: *`**, so the webfonts can be
   used from a subdomain or an external demo page. A cross-origin font request
@@ -80,9 +81,9 @@ site versions its own assets:
 - **HTML, CSS and first-party scripts revalidate on each visit.** ETags allow
   unchanged files to be reused. Versioned font tools in `/vendor/` are cached
   for a year. Put upgrades in a new directory.
-- **[The latest ZIP](https://waltz.works/WaltzWork-Display.zip)** uses a temporary
+- **[The latest ZIP](https://waltz.works/WaltzWorks-Display.zip)** uses a temporary
   redirect to the current archive. For a permanent link use
-  [the versioned ZIP](https://waltz.works/WaltzWork-Display-0.90.zip).
+  [the versioned ZIP](https://waltz.works/WaltzWorks-Display-0.91.zip).
 
 The Worker uses automatic trailing slashes and serves `dist/404.html` for
 misses. Keep both legacy entry points. `research.html` redirects to
@@ -94,13 +95,13 @@ All font binaries live in `dist/`, so the site can serve them directly.
 
 | File | What it is |
 | --- | --- |
-| `WaltzWork-Display.woff2` · `.woff` | The 0.90 webfont, six axes |
-| `WaltzWork-Display-Latin.woff2` | The same font cut to basic Latin (105 characters, all six axes, every feature). The site loads this first; the full webfont arrives only for other characters |
-| `WaltzWork-Display.ttf` | The same face, installable |
-| `WaltzWork-Display-0.90.zip` | Full ZIP on `/download` with the TTF above and `OFL.txt` |
-| `release/0.90/WaltzWork-Display.woff2` · `release/0.90/WaltzWork-Display-Latin.woff2` | The two webfonts again, at an address that names the release. Never changed, never removed. `release/0.88/` and `release/0.89/` hold the same two files for those releases |
-| `WaltzWork-Display-0.81 … 0.89.zip` | Earlier releases, deliberately kept reachable |
-| `WaltzWork-UI.woff2` · `.woff` | The site's own interface face |
+| `WaltzWorks-Display.woff2` · `.woff` | The 0.91 webfont, six axes |
+| `WaltzWorks-Display-Latin.woff2` | The same font cut to basic Latin (105 characters, all six axes, every feature). The site loads this first; the full webfont arrives only for other characters |
+| `WaltzWorks-Display.ttf` | The same face, installable |
+| `WaltzWorks-Display-0.91.zip` | Full ZIP on `/download` with the TTF above and `OFL.txt` |
+| `release/0.91/WaltzWorks-Display.woff2` · `release/0.91/WaltzWorks-Display-Latin.woff2` | The two webfonts again, at an address that names the release. Never changed, never removed. `release/0.88/`, `release/0.89/` and `release/0.90/` hold the same two files for those releases, as `WaltzWork-Display…` |
+| `WaltzWork-Display-0.81 … 0.90.zip` | Earlier releases, from when the typeface was named Waltz Work. Deliberately kept reachable |
+| `WaltzWorks-UI.woff2` · `.woff` | The site's own interface face |
 | `WaltzWork-VF.ttf` · `WaltzWork-0.6-VF.ttf` | The 0.6 release (identical files) |
 | `WaltzWork-0.7-VF.ttf` · `WaltzWork-0.71-VF.ttf` | Four-axis development prototypes |
 | `specimen/assets/HutaKrolewska-V5.1-VF.ttf` | Used by the specimen pages |
@@ -114,8 +115,8 @@ Each webfont has two addresses relative to `https://waltz.works`.
 
 | Address | What you get | Cached |
 | --- | --- | --- |
-| `/release/0.90/WaltzWork-Display.woff2` | Display 0.90 | One year, immutable |
-| `/WaltzWork-Display.woff2` | Current deployed font | One day |
+| `/release/0.91/WaltzWorks-Display.woff2` | Display 0.91 | One year, immutable |
+| `/WaltzWorks-Display.woff2` | Current deployed font | One day |
 
 - **The versioned address never breaks and never changes under you.** It also
   never improves: a fix reaches your site only when you edit the link to the
@@ -124,7 +125,7 @@ Each webfont has two addresses relative to `https://waltz.works`.
   so does every other change: a redrawn letter or new kerning can move your
   line breaks without warning. Use it when you want the latest and can live
   with that.
-- The same holds for `WaltzWork-Display-Latin.woff2`, the basic-Latin cut. To
+- The same holds for `WaltzWorks-Display-Latin.woff2`, the basic-Latin cut. To
   load it first and the full font only when needed, copy the two `@font-face`
   rules and their `unicode-range` values from [`dist/system.css`](dist/system.css),
   and take both files from the same release folder. Mixing releases in one
@@ -138,7 +139,7 @@ Two licences, split along one clear line:
 
 | What | Licence | File |
 | --- | --- | --- |
-| **The typefaces** — every `.ttf`, `.woff2`, `.woff` and every `WaltzWork-Display-*.zip` | **SIL Open Font License 1.1** | [`OFL.txt`](OFL.txt) |
+| **The typefaces** — every `.ttf`, `.woff2`, `.woff` and every `WaltzWorks-Display-*.zip` and `WaltzWork-Display-*.zip` | **SIL Open Font License 1.1** | [`OFL.txt`](OFL.txt) |
 | **Everything else** — the website, the tooling, the checks and the `lab/` add-on | **MIT** | [`LICENSE`](LICENSE) |
 
 [`NOTICE`](NOTICE) states the same split in full, including the third-party
@@ -146,7 +147,7 @@ carve-out. `LICENSE` is kept as the verbatim MIT text so GitHub detects it.
 
 In plain words: **the fonts are OFL, everything else is MIT.**
 
-**Reserved Font Name: "Waltz Work".** You may use, study, modify and
+**Reserved Font Name: "Waltz Works".** You may use, study, modify and
 redistribute the typeface freely, including commercially, and you may bundle it
 with anything. Two conditions matter in practice: you may not sell the font on
 its own, and if you modify it you must release your version under a different
@@ -191,7 +192,7 @@ When updating, check paths in `dist/svg-export.js`, `dist/font-worker.js` and
 [`lab/`](lab/) is a **separate, earlier investigation** into the same steel-mill
 lettering, with its own parametric typeface (Huta Król), the tooling that drew
 it, the measurements, an identification write-up and a specimen page. It is
-supplementary. Waltz Work is the typeface that shipped; nothing in `lab/` was
+supplementary. Waltz Works is the typeface that shipped; nothing in `lab/` was
 merged into it.
 
 Its best read is [`lab/walzzeichen-research.md`](lab/walzzeichen-research.md) —
@@ -201,7 +202,7 @@ they do, with every claim tagged as evidence, inference or disputed.
 `lab/` sits outside `dist/`, so it adds nothing to what Cloudflare serves.
 Its code and writing are MIT; the Huta Król font binaries in `lab/fonts/` are
 OFL 1.1 like the rest, though under their own name rather than the reserved
-"Waltz Work" one.
+"Waltz Works" one.
 
 ## Checks before publishing
 
@@ -265,6 +266,18 @@ Two sets of masters are regenerable. See also [omitted proofs and caches](CONTEX
   outline at weight 820, width 100.
 - `development-display/shell.py` sets `https://waltz.works` for canonical links
   and social metadata.
+
+### Display 0.91
+
+The typeface is renamed from Waltz Work to **Waltz Works**, the name of the site and
+its address. Nothing is redrawn: every table in the font is byte for byte the one in
+0.90 except `name` and `head` (the names, the version and the date). The family is
+`Waltz Works Display`, the PostScript name `WaltzWorksDisplay-Regular`, the files
+`WaltzWorks-Display…`, the CSS family `"Waltz Works"`, and the Reserved Font Name in
+`OFL.txt` is "Waltz Works". Releases up to 0.90 stay at their addresses as
+`WaltzWork-Display-…`, with the name and licence they were published under.
+
+The film and its subtitles were made before the change and still say Waltz Work.
 
 ### Display 0.90
 
@@ -388,8 +401,8 @@ it when updating the download.
   block, WORKS: the header sets it in live type, and `python development-display/logo.py` draws
   the same mark as curves (`dist/logo.svg`) and a square of the same orange as the browser-tab icon
   (`dist/icon.svg`). `--check` fails if either file is not what it draws, or if the header's
-  markup and CSS no longer carry the same numbers. The typeface itself is still Waltz Work. After any TTF
-  change, run `node posters.cjs` to regenerate the four featured A3 prints.
+  markup and CSS no longer carry the same numbers. The typeface carries the same name, Waltz Works. After any TTF
+  change, run `node posters.cjs` to regenerate the eight featured A3 prints.
 - **The rebuild is the release, byte for byte, on every machine.** `build.py`
   writes a byte-identical TTF on Linux and macOS, Intel and ARM; the build date
   is fixed in `build.py` beside the version. The *Rebuild the font* workflow
@@ -416,8 +429,9 @@ it when updating the download.
   (8.3.0, the one Ubuntu 24.04 installs): it places the letters, and other
   versions round a position differently. The *Build the release files* job
   runs all three and keeps their output in its `release-files` artifact.
-  - `development-display/poster_press.py` prints the four live posters. It
-    needs Inkscape, ImageMagick (`convert`) and the HarfBuzz library.
+  - `development-display/poster_press.py` prints the eight live posters. It
+    needs Pillow (`requirements-art.txt`), Inkscape, ImageMagick (`convert`)
+    and the HarfBuzz library.
   - `scripts/beam-headline.py` and `scripts/beam-profile.py` set the beam
     page's headline and inscription. They need g++ and the HarfBuzz headers
     to compile the film's shaping helper, Inkscape, Pycairo and Pillow

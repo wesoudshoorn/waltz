@@ -6,7 +6,7 @@ FILM="$(cd "$D/.." && pwd)"
 ROOT="$(cd "$FILM/../.." && pwd)"
 export PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 export PYTHONPATH="$FILM${PYTHONPATH:+:$PYTHONPATH}"
-export WALTZ_FONT="$ROOT/dist/WaltzWork-Display.ttf"
+export WALTZ_FONT="$ROOT/dist/WaltzWorks-Display.ttf"
 export WALTZ_SCORES="$D/.build/foley"
 export WALTZ_080="$D/.build/archaeology/history/WaltzWork-Display-0.80.ttf"
 py="${PYTHON_CAIRO:-/usr/bin/python3}"

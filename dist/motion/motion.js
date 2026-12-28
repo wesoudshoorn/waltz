@@ -12,7 +12,7 @@ const studies=[
   ['temper','Temper',138,'The barred I lands first. Then the rest of the joke piles up in scraps of cut paper.'],
   ['relief','Relief',144,'The beam A on an imagined steel seal. A sliver of light brings the raised letter into focus.'],
   ['turbine','Turbine',120,'One W splits into a twelve-tooth wheel. Watch the spaces between the letters as it spins.'],
-  ['section','Section',144,'The web of an I-beam thickens into the stem of Waltz Work’s barred I.'],
+  ['section','Section',144,'The web of an I-beam thickens into the stem of Waltz Works’s barred I.'],
   ['timeline','Imprint',144,'Three rail marks. One beam. Follow the A from steel to screen.'],
   ['curve','Roundness',144,'Five outlines settle into one O. The corner opens from 0 to 60%.'],
   ['scale','Tonnes',144,'Each number carries its own weight. At 1000, look inside the final zero.'],
@@ -175,7 +175,7 @@ function select(n,initial=false){
   $('num').textContent=num(current);
   $('duration').textContent=(frames/30).toFixed(1)+' s';
   $('file').href=$('direct').href=id+'.mp4';
-  $('file').download='Waltz-Work-'+num(current)+'-'+id+'.mp4';
+  $('file').download='Waltz-Works-'+num(current)+'-'+id+'.mp4';
   thumbs.forEach((b,i)=>b.setAttribute('aria-pressed',i===current));
   video.setAttribute('aria-label',title+'. '+description);
   video.poster=id+'.webp';

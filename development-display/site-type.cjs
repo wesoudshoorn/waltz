@@ -24,4 +24,4 @@ function artwork(file,rows,w,wd,space,gap=10){
  fs.writeFileSync(d+'/'+file+'.svg','<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+rows.join(' ')+'" fill="#f7f6f1" fill-rule="evenodd" viewBox="-1 -1 '+(width+2)+' '+(h+2)+'">'+body+'</svg>');
 }
 artwork('forged',['FORGED FROM','1930S STEEL.'],830,94,8.8,10);
-artwork('signature',['WALTZ WORK'],935,100,9);
+artwork('signature',['WALTZ WORKS'],935,100,9);

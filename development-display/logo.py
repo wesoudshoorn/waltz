@@ -26,7 +26,7 @@ from fontTools.pens.recordingPen import DecomposingRecordingPen
 
 root = Path(__file__).resolve().parents[1]
 dist = root / 'dist'
-font = dist / 'WaltzWork-Display.ttf'
+font = dist / 'WaltzWorks-Display.ttf'
 hot = '#ff602a'
 
 # The header's own weight. Width, roundness and the rest are the font's defaults.

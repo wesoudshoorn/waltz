@@ -7,7 +7,7 @@ name: Rebuild the font
 # beyond the two listed there.
 #
 # "release-files" then makes everything the site hands out from that font: the
-# TTF, the WOFF and WOFF2 files, the UI cut, the download ZIP, the four live
+# TTF, the WOFF and WOFF2 files, the UI cut, the download ZIP, the eight live
 # posters and the beam headline. It fails if the committed files are not the
 # ones it made, and keeps its own as the "release-files" artifact. A release
 # publishes those files, not a rebuild of them.
@@ -28,8 +28,9 @@ on:
       - dist/beam/profile.js
       - dist/specimen/posters/**
       - dist/system.css
-      - dist/WaltzWork-*.woff
-      - dist/WaltzWork-*.woff2
+      - dist/WaltzWorks-*.woff
+      - dist/WaltzWorks-*.woff2
+      - dist/WaltzWorks-Display-*.zip
       - dist/WaltzWork-Display-*.zip
       - dist/geometry.js
       - dist/accents.js
@@ -37,7 +38,7 @@ on:
       - dist/clipper.js
       - dist/specimen/proportions.js
       - dist/specimen/display-forms.js
-      - dist/WaltzWork-Display.ttf
+      - dist/WaltzWorks-Display.ttf
       - dist/WaltzWork-0.71-VF.ttf
       - dist/WaltzWork-Display-0.85.zip
       - dist/specimen/assets/HutaKrolewska-V5.1-VF.ttf
@@ -53,8 +54,9 @@ on:
       - dist/beam/profile.js
       - dist/specimen/posters/**
       - dist/system.css
-      - dist/WaltzWork-*.woff
-      - dist/WaltzWork-*.woff2
+      - dist/WaltzWorks-*.woff
+      - dist/WaltzWorks-*.woff2
+      - dist/WaltzWorks-Display-*.zip
       - dist/WaltzWork-Display-*.zip
       - dist/geometry.js
       - dist/accents.js
@@ -62,7 +64,7 @@ on:
       - dist/clipper.js
       - dist/specimen/proportions.js
       - dist/specimen/display-forms.js
-      - dist/WaltzWork-Display.ttf
+      - dist/WaltzWorks-Display.ttf
       - dist/WaltzWork-0.71-VF.ttf
       - dist/WaltzWork-Display-0.85.zip
       - dist/specimen/assets/HutaKrolewska-V5.1-VF.ttf
@@ -100,9 +102,9 @@ jobs:
       - run: python -m pip install -r development-display/requirements.txt
       - name: Rebuild
         run: |
-          cp dist/WaltzWork-Display.ttf "$RUNNER_TEMP/release.ttf"
+          cp dist/WaltzWorks-Display.ttf "$RUNNER_TEMP/release.ttf"
           WW_WORK="$RUNNER_TEMP/work" python development-display/build.py > "$RUNNER_TEMP/build.log" 2>&1 || (tail -20 "$RUNNER_TEMP/build.log"; exit 1)
-          cp dist/WaltzWork-Display.ttf "$RUNNER_TEMP/rebuilt-${{ matrix.os }}.ttf"
+          cp dist/WaltzWorks-Display.ttf "$RUNNER_TEMP/rebuilt-${{ matrix.os }}.ttf"
       - name: Same file on every machine
         run: |
           python - "$RUNNER_TEMP/rebuilt-${{ matrix.os }}.ttf" <<'PY'
@@ -154,7 +156,7 @@ jobs:
           python development-display/poster_press.py
           # The beam scripts read the film's own modules from a prepared folder.
           FILM="$PWD/development-display/film"; wide="$FILM/wide"
-          export FILM PYTHONPATH="$wide:$FILM:$FILM/press:$FILM/storyboard:$FILM/demo" WALTZ_TTF="$PWD/dist/WaltzWork-Display.ttf"
+          export FILM PYTHONPATH="$wide:$FILM:$FILM/press:$FILM/storyboard:$FILM/demo" WALTZ_TTF="$PWD/dist/WaltzWorks-Display.ttf"
           mkdir -p "$wide/.build" && cd "$wide/.build"
           bash "$FILM/prepare-beam.sh" > "$RUNNER_TEMP/prepare-beam.log" 2>&1 || (tail -20 "$RUNNER_TEMP/prepare-beam.log"; exit 1)
           python "$GITHUB_WORKSPACE/scripts/beam-headline.py"
@@ -162,7 +164,7 @@ jobs:
       - name: The font is the recorded one
         run: |
           want=$(grep -v '^#' development-display/build.sha256 | awk 'NF{print $1; exit}')
-          built=$(sha256sum dist/WaltzWork-Display.ttf | cut -d' ' -f1)
+          built=$(sha256sum dist/WaltzWorks-Display.ttf | cut -d' ' -f1)
           echo "built    $built"; echo "expected $want"; test "$built" = "$want"
       - name: The committed files are the ones this build makes
         run: |
@@ -172,11 +174,11 @@ jobs:
         if: always()
         run: |
           mkdir "$RUNNER_TEMP/release-files"
-          cp dist/WaltzWork-Display.ttf dist/WaltzWork-Display.woff dist/WaltzWork-Display.woff2 dist/WaltzWork-Display-Latin.woff2 dist/WaltzWork-UI.woff dist/WaltzWork-UI.woff2 "$RUNNER_TEMP/release-files/"
+          cp dist/WaltzWorks-Display.ttf dist/WaltzWorks-Display.woff dist/WaltzWorks-Display.woff2 dist/WaltzWorks-Display-Latin.woff2 dist/WaltzWorks-UI.woff dist/WaltzWorks-UI.woff2 "$RUNNER_TEMP/release-files/"
           cp "dist/$(python -c "import sys;sys.path.insert(0,'development-display');import release;print(release.archive())").zip" development-display/generated.json "$RUNNER_TEMP/release-files/"
           mkdir -p "$RUNNER_TEMP/release-files/beam" "$RUNNER_TEMP/release-files/specimen/posters" "$RUNNER_TEMP/release-files/specimen/thumbs"
           cp dist/beam/headline.js dist/beam/profile.js "$RUNNER_TEMP/release-files/beam/"
-          for k in balls temper weld shift; do cp "dist/specimen/posters/$k.svg" "$RUNNER_TEMP/release-files/specimen/posters/"; cp "dist/specimen/thumbs/$k.webp" "$RUNNER_TEMP/release-files/specimen/thumbs/"; done
+          for k in waltz shift weld balls temper room metal mark; do cp "dist/specimen/posters/$k.svg" "$RUNNER_TEMP/release-files/specimen/posters/"; cp "dist/specimen/thumbs/$k.webp" "$RUNNER_TEMP/release-files/specimen/thumbs/"; done
           cp dist/specimen/posters/runs.js "$RUNNER_TEMP/release-files/specimen/posters/"
           (cd "$RUNNER_TEMP/release-files" && find . -type f ! -name SHA256SUMS | sort | xargs sha256sum | tee SHA256SUMS)
       - uses: actions/upload-artifact@v5

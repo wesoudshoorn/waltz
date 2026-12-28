@@ -43,7 +43,7 @@
   }
  }
  refit();window.addEventListener('resize',refit);document.fonts.ready.then(refit);
- document.fonts.load('1000 80px "Waltz Work"','HEAVY INDUSTRY').then(refit);
+ document.fonts.load('1000 80px "Waltz Works"','HEAVY INDUSTRY').then(refit);
  // Fetch the film only on demand, in the user gesture that permits audio on mobile.
  const box=$('#film'),video=box.querySelector('video'),src=video.querySelector('source');
  function openFilm(play){

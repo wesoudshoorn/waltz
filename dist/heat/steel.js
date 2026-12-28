@@ -88,7 +88,7 @@ function emboss(mask,w,h,stroke){
  const spill=smooth(broad,w,h,Math.min(band*.99,h*.14));
  return {field,spill};
 }
-function build(ctx,bed,scale,text,area,face='Waltz Work',drawing=null){
+function build(ctx,bed,scale,text,area,face='Waltz Works',drawing=null){
  const w=ctx.canvas.width,h=ctx.canvas.height;
  const get=()=>ctx.getImageData(0,0,w,h);
  const cover=(img)=>{

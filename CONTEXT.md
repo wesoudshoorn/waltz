@@ -14,9 +14,10 @@ Updated 27 December 2026. The open work is tracked as
 |---|---|
 | **Hosting** | [waltz.works](https://waltz.works/) and [workers.dev](https://waltz-work.w-oudshoorn.workers.dev) share one static Worker, `waltz-work`. Use `python3 scripts/check-host.py` to verify a deployment against this checkout. |
 | **Release** | Display **0.90** went live on 27 December 2026 with the Download page. The TTF, ZIP and webfonts are recorded in `published.sha256`. The rebuild uses smooth curves, ten redrawn signs, and a flat-cut K and X each with its own switch (`ss14`, `ss15`; `ss13` still turns on both for old CSS). Web font 587,908 bytes, 40.4% below the 986,416 of 0.89. Font sha256 `efd0d1e4…`. It still has open questions; see the issues |
+| **Next release** | Display **0.91** is built on the branch `wesoudshoorn/poster-examples-redesign` and not yet deployed. It renames the typeface from Waltz Work to **Waltz Works** (family, PostScript name, file names, CSS family, Reserved Font Name). No outline changed: only the `name` and `head` tables differ from 0.90. Releases up to 0.90 keep their `WaltzWork-Display…` file names. The film and its subtitles still say Waltz Work |
 | **Verified font** | The [27 December referee record](https://github.com/wesoudshoorn/waltz/blob/2f4b839a25d9027475d4f18e7742dd66b65ca877/harness/records/0.90-efd0d1e4.md) matches the TTF on `main` (`efd0d1e4…`). The whole-font scan and close inspection of seven changed signs found no release blocker. The other three were reviewed earlier and unchanged. Human kerning proof [#8](https://github.com/wesoudshoorn/waltz/issues/8) and designer decisions remain separate. |
 | **Preview of 0.90** | The addresses of the previews are in the pull request [#25](https://github.com/wesoudshoorn/waltz/pull/25). A commit cannot name the address of its own upload, so it is not written here. A Cloudflare preview version: it can be removed at any time and is not production. **Every build has its own address; see "Previews: one address per build" below** |
-| **Download** | The Download page (`/download`): the full ZIP and web font, or a smaller file cut in the browser, and "Download style" in the Playground. A cut file is named Steel Cut Display, because the licence reserves "Waltz Work" for the original. The older branch `download-builder` is superseded by this |
+| **Download** | The Download page (`/download`): the full ZIP and web font, or a smaller file cut in the browser, and "Download style" in the Playground. A cut file is named Steel Cut Display, because the licence reserves "Waltz Works" for the original. The older branch `download-builder` is superseded by this |
 
 ## Branches
 
@@ -76,7 +77,7 @@ Earlier issue descriptions and verdicts refer to different builds.
 | Fault list, rebuild at `fd0098a` | [`record/inspection/refit-fd0098a/`](record/inspection/refit-fd0098a) | `faults.csv` and `faults.json`: 94 faults with settings. `changed-glyphs.json`: the 159 glyphs that changed since `536477e`. **Not reviewed by eye**; see below |
 | Pictures that carry a decision | [`record/decisions/`](record/decisions/README.md) | 32 comparison pictures, each with what was decided on it |
 | Download page mockup | [`record/design/download-page-mockup-v3.html`](record/design/download-page-mockup-v3.html) | Design history |
-| Logo, round two | [`record/design/logo-round-2-square-wordmark.svg`](record/design/logo-round-2-square-wordmark.svg) | **Where the mark in use began**: WALTZ, a square as tall as the capitals, WORKS. The mark now sets a block half as wide again, with more space around it. The designer went back to it after trying the roll. This file is the original drawing. The header sets it in live type; `development-display/logo.py` draws `dist/logo.svg` and `dist/icon.svg` and checks the header against them. The typeface is still named Waltz Work |
+| Logo, round two | [`record/design/logo-round-2-square-wordmark.svg`](record/design/logo-round-2-square-wordmark.svg) | **Where the mark in use began**: WALTZ, a square as tall as the capitals, WORKS. The mark now sets a block half as wide again, with more space around it. The designer went back to it after trying the roll. This file is the original drawing. The header sets it in live type; `development-display/logo.py` draws `dist/logo.svg` and `dist/icon.svg` and checks the header against them. The typeface has the same name, Waltz Works |
 | Logo, round five | [`record/design/logo-round-5.html`](record/design/logo-round-5.html) | The stripped-back set of the W on a roll. Number 7, "Band", was refined into a header mark ([#26](https://github.com/wesoudshoorn/waltz/pull/26)) and then set aside for the square wordmark above. Kept as the record |
 | Outline audit | [`record/reports/outline-audit.html`](record/reports/outline-audit.html) | What was done to the font up to 0.89, and a verdict on the quality of the outlines |
 | Winding of the symbols | [`record/reports/symbols-winding.html`](record/reports/symbols-winding.html) | The check that the redrawn symbols hold their winding (which side is ink) in all 960 cases |
@@ -154,7 +155,7 @@ These were made by Wes Oudshoorn, the designer. Do not reopen them on the streng
    accurate".
 8. **Every path that makes a font file** writes the copyright, the licence, the licence URL
    and `fsType` 0. `scripts/check-fonts.mjs` enforces it.
-9. **The name "Waltz Work"** is a Reserved Font Name under the OFL. Whether a cut-down file
+9. **The name "Waltz Works"** is a Reserved Font Name under the OFL. Whether a cut-down file
    may keep the name is an open question with the designer.
 
 ## Left out, and how to get it back
@@ -182,7 +183,7 @@ No package install, copied workspace files, local login or production access is 
 
 ```sh
 git rev-parse --short HEAD
-python3 -ESB -c "import hashlib,pathlib; print(hashlib.sha256(pathlib.Path('dist/WaltzWork-Display.ttf').read_bytes()).hexdigest())"
+python3 -ESB -c "import hashlib,pathlib; print(hashlib.sha256(pathlib.Path('dist/WaltzWorks-Display.ttf').read_bytes()).hexdigest())"
 python3 -ESB development-display/shell.py --check
 node --no-global-search-paths development-display/check-site.cjs
 node --no-global-search-paths scripts/check-beam.cjs

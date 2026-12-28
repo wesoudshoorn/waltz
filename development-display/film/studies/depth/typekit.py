@@ -9,7 +9,7 @@ from PIL import Image
 import subprocess
 # Prefer the enclosing Waltz Work checkout. A separate build directory can
 # point to it with WALTZ_ROOT.
-ROOT=next((p for p in Path(__file__).resolve().parents if (p/'dist/WaltzWork-Display.ttf').is_file()), Path(os.getenv('WALTZ_ROOT',Path.cwd())))
+ROOT=next((p for p in Path(__file__).resolve().parents if (p/'dist/WaltzWorks-Display.ttf').is_file()), Path(os.getenv('WALTZ_ROOT',Path.cwd())))
 FILM=ROOT/'development-display/film'
 sys.path.insert(0,str(FILM))
 import faces
@@ -19,7 +19,7 @@ raw=ct.CDLL('./raw.so')
 raw.outline.argtypes=[ct.c_void_p,ct.c_uint,ct.c_void_p]
 raw.grain.argtypes=[ct.c_void_p,ct.c_int,ct.c_int,ct.c_uint,ct.c_int]
 buf=(ct.c_float*78000)()
-font=faces.Font(ROOT/'dist'/'WaltzWork-Display.ttf')
+font=faces.Font(ROOT/'dist'/'WaltzWorks-Display.ttf')
 @lru_cache(100)
 def shape(text,w=550,d=100,feat='',rnd=50,bar=0,sl=0,hand=0,tr=0):
  f=font;ft=faces.args_list(feat)

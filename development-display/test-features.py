@@ -42,7 +42,7 @@ def shape(f, font, text, on):
     return names, wide
 
 NAMES = {'ss13': 'Flat-cut K and X', 'ss14': 'Flat-cut K', 'ss15': 'Flat-cut X'}
-for file in ('WaltzWork-Display.ttf', 'WaltzWork-Display.woff', 'WaltzWork-Display.woff2', 'WaltzWork-Display-Latin.woff2'):
+for file in ('WaltzWorks-Display.ttf', 'WaltzWorks-Display.woff', 'WaltzWorks-Display.woff2', 'WaltzWorks-Display-Latin.woff2'):
     f, font, keep = load(dist / file); cmap = f.getBestCmap(); order = set(f.getGlyphOrder())
     text = ''.join(ch for ch in 'KkĶķXxARVYZ18' if ord(ch) in cmap)
     assert ('Ķ' in text) != ('Latin' in file), file
@@ -70,6 +70,6 @@ for file in ('WaltzWork-Display.ttf', 'WaltzWork-Display.woff', 'WaltzWork-Displ
                         assert seen.setdefault(tuple(names), wide) == wide, (file, on, 'spacing')
                         cases += 1
     print('Passed', cases, 'cases of', text, 'in', file)
-ui = TTFont(dist / 'WaltzWork-UI.woff2')
+ui = TTFont(dist / 'WaltzWorks-UI.woff2')
 assert not any('flat' in g for g in ui.getGlyphOrder()) and not {r.FeatureTag for r in ui['GSUB'].table.FeatureList.FeatureRecord} & set(NAMES)
 print('The small UI cut has no flat letters and offers no flat sets')

@@ -8,7 +8,7 @@ from fontTools.ttLib import TTFont
 from playwright.sync_api import sync_playwright
 
 dist = Path(__file__).resolve().parents[1] / 'dist'
-source = TTFont(dist / 'WaltzWork-Display.ttf')
+source = TTFont(dist / 'WaltzWorks-Display.ttf')
 all_chars = set(source.getBestCmap())
 axes = [axis.axisTag for axis in source['fvar'].axes]
 
@@ -96,9 +96,9 @@ with ThreadingHTTPServer(('127.0.0.1', 0), Site) as server, TemporaryDirectory()
     page.click('[data-format=ttf]')
     check(page, all_chars, [], 'ttf')
     page.click('#reset')
-    assert 'Waltz Work Display' in page.text_content('#css')
+    assert 'Waltz Works Display' in page.text_content('#css')
     page.click('[data-scope=basic]')
-    check(page, set(TTFont(dist / 'WaltzWork-Display-Latin.woff2').getBestCmap()), axes)
+    check(page, set(TTFont(dist / 'WaltzWorks-Display-Latin.woff2').getBestCmap()), axes)
     page.click('[data-scope=typed]')
     page.fill('#words', '🚂')
     page.wait_for_selector('.problem', state='attached')

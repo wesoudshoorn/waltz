@@ -19,7 +19,7 @@ BEACON = re.compile(
 def check(origin):
     def get(path, file=None, *, cache=None, mime=None, status=200):
         url = origin + '/' + path
-        request = Request(url, headers={'User-Agent': 'Waltz-Work/1.0 release verification'})
+        request = Request(url, headers={'User-Agent': 'Waltz-Works/1.0 release verification'})
         try:
             response = urlopen(request, timeout=20)
         except HTTPError as e:
@@ -54,7 +54,7 @@ def check(origin):
         get(f'release/{release.version()}/{name}', cache=immutable, mime='font/woff2')
     get(release.font.name, cache=daily, mime='font/ttf')
     pack = release.archive() + '.zip'
-    target = get('WaltzWork-Display.zip', pack, cache=immutable, mime='application/zip')
+    target = get('WaltzWorks-Display.zip', pack, cache=immutable, mime='application/zip')
     if target != origin + '/' + pack:
         raise ValueError(f'Unexpected ZIP redirect to {target}')
     print(f'{origin} verified Display {release.version()}, downloads, caching, CORS and 404.')

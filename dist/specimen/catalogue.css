@@ -1,5 +1,5 @@
 /* This page goes beyond basic Latin, so it sets the display face from the whole font in one piece. */
-:root{--display-face:"Waltz Work Complete",Work,sans-serif}
+:root{--display-face:"Waltz Works Complete",Work,sans-serif}
 .catalogue{--cat-weight:550;--cat-width:100;--cat-round:50;--beam:0;--cat-gap:var(--gutter);padding-block:var(--space) var(--section)}
 /* The inspector takes four of the twelve columns and the characters eight. The tools above
    follow the same line: the style switch over the inspector, three sliders over the characters. */

@@ -267,8 +267,8 @@ new ResizeObserver(()=>schedule()).observe(windowEl);
 function downloadBlob(filename,blob){let url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),3000)}
 function exportMarkup(){const fg=editor.inverted?'#fff':'#181917',bg=editor.inverted?'#181917':'#fff';
  return '<svg xmlns="'+NS+'" width="'+layout.width+'" height="'+layout.height+'" viewBox="0 0 '+layout.width+' '+layout.height+'" color="'+fg+'"><rect width="100%" height="100%" fill="'+bg+'"/><g fill="'+fg+'">'+layout.parts.join('')+'</g></svg>'}
-$('export-svg').onclick=()=>downloadBlob('Waltz-Work-specimen.svg',new Blob([exportMarkup()],{type:'image/svg+xml'}));
-$('export-png').onclick=()=>{const img=new Image(),url=URL.createObjectURL(new Blob([exportMarkup()],{type:'image/svg+xml'}));img.onload=()=>{let cv=document.createElement('canvas'),mult=Math.min(3,5000/img.width,7000/img.height);cv.width=img.width*mult;cv.height=img.height*mult;cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(url);cv.toBlob(blob=>downloadBlob('Waltz-Work-specimen.png',blob))};img.src=url};
+$('export-svg').onclick=()=>downloadBlob('Waltz-Works-specimen.svg',new Blob([exportMarkup()],{type:'image/svg+xml'}));
+$('export-png').onclick=()=>{const img=new Image(),url=URL.createObjectURL(new Blob([exportMarkup()],{type:'image/svg+xml'}));img.onload=()=>{let cv=document.createElement('canvas'),mult=Math.min(3,5000/img.width,7000/img.height);cv.width=img.width*mult;cv.height=img.height*mult;cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(url);cv.toBlob(blob=>downloadBlob('Waltz-Works-specimen.png',blob))};img.src=url};
 updateSidebar();renderEditor();
 
 // The only saturated colors belong to the print studies.
@@ -280,13 +280,13 @@ if(!reduce&&'IntersectionObserver' in window){
 }
 
 {
- const series=[['balls','Balls|of steel'],['temper','I lost|my temper|at the hardening shop'],['shift','Night shift'],['coil','High strung'],['roll','Hot rolled|Cold hearted'],['nerve','Nerwy|ze|stali'],['weld','Sparks fly'],['pressure','Pressure'],['beam','Load bearing'],['scrap','Scrap|me|again'],['after','After dark'],['stress','Yield under pressure']];
+ const series=[['balls','Balls|of steel'],['temper','I lost|my temper|at the hardening shop'],['shift','Night shift'],['coil','High strung'],['roll','Hot rolled|Cold hearted'],['nerve','Nerwy|ze|stali'],['weld','A spark|in the dark'],['pressure','Pressure'],['beam','Load bearing'],['scrap','Scrap|me|again'],['after','After dark'],['stress','Yield under pressure'],['waltz','We rolled steel|all night and|called it a waltz'],['room','Nothing good was ever made|at room temperature'],['metal','Heavy metal'],['mark','Waltz Works']];
  const view=$('steel-view'),image=view.querySelector('img'),file=view.querySelector('a');
  let active=0;
  function show(i){
    active=(i+series.length)%series.length;
    const [id,title]=series[active];
-   image.src=file.href='posters/'+id+'.svg';image.alt=title.replaceAll('|',' ');file.download='Waltz-Work-'+id+'.svg';
+   image.src=file.href='posters/'+id+'.svg';image.alt=title.replaceAll('|',' ');file.download='Waltz-Works-'+id+'.svg';
    if(!view.open)view.showModal()
  }
  series.forEach(([id,title],i)=>{

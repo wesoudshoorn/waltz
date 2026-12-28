@@ -43,7 +43,7 @@ def profile(gs,name):
 args=[a for a in sys.argv[1:] if not a.startswith('--')]
 floor=float(sys.argv[sys.argv.index('--floor')+1]) if '--floor' in sys.argv else 0
 if '--floor' in sys.argv:args.remove(sys.argv[sys.argv.index('--floor')+1])
-path=str(args[0] if args else root/'dist/WaltzWork-Display.ttf')
+path=str(args[0] if args else root/'dist/WaltzWorks-Display.ttf')
 # The outline masters, as build.py lists them.
 weights=[100,200,400,600,800,900,950,1000];widths=[80,100,125]
 masters=[dict(wght=w,wdth=d,RNDS=r,XBAR=lift,HAND=0,slnt=0) for r,lift in [(50,0),(0,0),(60,0),(50,100)] for w in weights for d in widths]

@@ -11,14 +11,17 @@ import {tables,names,licensed} from './font-records.mjs';
 import * as fontName from '../dist/font-name.js';
 const dist=new URL('../dist/',import.meta.url),{naming,notice}=fontName;
 // The earlier family under its earlier name: it has all three notices, and its copyright
-// rightly leaves out the reserved name "Waltz Work".
+// rightly leaves out the reserved name "Waltz Works".
 const OTHER=/^specimen\/assets\/HutaKrolewska-/;
+// Until 0.90 the typeface was Waltz Work. Those files stay as they were published,
+// reserved name included; they keep the old file stem, which is how they are told apart.
+const EARLIER=/^(?:WaltzWork-|release\/0\.(?:88|89|90)\/)/,earlier={...notice,0:notice[0].replace('"Waltz Works"','"Waltz Work"')};
 // 1. The files, whichever script wrote them.
 let shipped=0;
 for(const entry of readdirSync(dist,{recursive:true})){
  const path=String(entry).replaceAll('\\','/');
  if(path.startsWith('vendor/')||!/\.(ttf|otf|woff2?)$/.test(path))continue;
- licensed(path,tables(new Uint8Array(readFileSync(new URL(path,dist)))),OTHER.test(path)?null:notice);
+ licensed(path,tables(new Uint8Array(readFileSync(new URL(path,dist)))),OTHER.test(path)?null:EARLIER.test(path)?earlier:notice);
  shipped++;
 }
 assert(shipped>4,'the font files were not found');

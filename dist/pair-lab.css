@@ -1,5 +1,5 @@
 /* This page goes beyond basic Latin, so it sets the display face from the whole font in one piece. */
-:root{--display-face:"Waltz Work Complete",Work,sans-serif}
+:root{--display-face:"Waltz Works Complete",Work,sans-serif}
 .pair-bench{--part:var(--gap-s);--cut:0;--w:750;--d:100}
 .proof-side,.pair-side,.proof-pin,.pair-edit{display:flex;flex-direction:column;min-width:0}
 .pair-side,.proof-side{padding:var(--gutter) var(--pad)}

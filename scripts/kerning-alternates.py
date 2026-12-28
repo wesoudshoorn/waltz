@@ -15,7 +15,7 @@ from collections import defaultdict
 from pathlib import Path
 from fontTools.ttLib import TTFont
 args=[a for a in sys.argv[1:] if not a.startswith('--')]
-font=TTFont(args[0] if args else Path(__file__).resolve().parents[1]/'dist/WaltzWork-Display.ttf')
+font=TTFont(args[0] if args else Path(__file__).resolve().parents[1]/'dist/WaltzWorks-Display.ttf')
 order=font.getGlyphOrder();gsub=font['GSUB'].table;gpos=font['GPOS'].table
 def real(st):return st.ExtSubTable if hasattr(st,'ExtSubTable') else st
 alts=defaultdict(set)  # (base, alt) -> features

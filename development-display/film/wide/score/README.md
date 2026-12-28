@@ -8,7 +8,7 @@ The film uses orchestral.wav at 48 kHz. The string part starts at beat 32. The b
 
 Original electronic score for Waltz Work Display, 16:9 edit. F major, 125 BPM, 28 bars. Each quarter spans 23,040 sample frames at 48 kHz. Start the first sample on picture frame zero, preserve unity gain, and let the last high chord ring to the end at 53.76 s.
 
-To rebuild, run `OPENBLAS_NUM_THREADS=1 python cue.py` with NumPy, SciPy and Pillow with RAQM. The scripts look up the folder tree for `dist/WaltzWork-Display.ttf` or a sibling font. Set `WALTZ_TTF` to select an explicit path. Output is stereo, 48 kHz, 16-bit PCM in `master.wav`. Audio consists of synthesis and a short, procedurally generated stereo room. No samples or external tracks are required.
+To rebuild, run `OPENBLAS_NUM_THREADS=1 python cue.py` with NumPy, SciPy and Pillow with RAQM. The scripts look up the folder tree for `dist/WaltzWorks-Display.ttf` or a sibling font. Set `WALTZ_TTF` to select an explicit path. Output is stereo, 48 kHz, 16-bit PCM in `master.wav`. Audio consists of synthesis and a short, procedurally generated stereo room. No samples or external tracks are required.
 
 `cue.py` contains the composition and timed picture accents. `band.py` contains the instruments, letter-derived spectral envelopes, room, delay and mix automation. The glass mallet’s harmonics come from three projections of the actual glyph ink in the variable font at the selected weight, width and feature state.
 

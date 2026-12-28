@@ -5,7 +5,7 @@ root="$(cd "$(dirname "$0")" && pwd)"
 film="$(cd "$root/.." && pwd)"
 export PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 export PYTHONPATH="$film:$film/press${PYTHONPATH:+:$PYTHONPATH}"
-export WALTZ_FONT="$film/../../dist/WaltzWork-Display.ttf"
+export WALTZ_FONT="$film/../../dist/WaltzWorks-Display.ttf"
 export PRESS_ROOT="$film/press" PRESS_SCORE="$film/press/score"
 py="${PYTHON_CAIRO:-/usr/bin/python3}"
 mkdir -p "$root/.build"/{src,frames}

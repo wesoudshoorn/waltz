@@ -84,7 +84,7 @@ function build(){
  const top=Math.max(h*.103,$('heat-head').offsetHeight*dpr+margin);
  const bottom=Math.max(h*.115,$('heat-controls').offsetHeight*dpr+margin);
  const area={x:w*.046,y:top,width:w*.908,height:h-top-bottom};
- steel=MillSteel.build(ctx,...images,phrase,area,'Waltz Work',mask);
+ steel=MillSteel.build(ctx,...images,phrase,area,'Waltz Works',mask);
  slab.setAttribute('aria-label',phrase.replaceAll('\n',' ')+' in glowing hot steel');
  strike.disabled=false;parts=[];dirty=true;
  loading('');schedule();
@@ -173,7 +173,7 @@ function normalize(raw){
 function validation(){
  const value=normalize(field.value);
  const unsupported=[...new Set([...value].filter(c=>c!=='\n'&&!supported.has(c)))];
- const error=!value?'Enter a word or phrase.':unsupported.length?'Unavailable in Waltz Work · '+unsupported.join(' '):
+ const error=!value?'Enter a word or phrase.':unsupported.length?'Unavailable in Waltz Works · '+unsupported.join(' '):
  value.length>240?'Use up to 240 characters.':'';
  $('limit').textContent=error||'Up to 240 characters. Short lines work best.';
  field.setCustomValidity(error);
@@ -199,7 +199,7 @@ $('setting').onsubmit=async e=>{
 };
 $('change').disabled=true;
 setPause(paused);setHeat();
-Promise.all([image('heat/bed.webp'),image('heat/scale.webp'),document.fonts.load('900 300px "Waltz Work"'),importStyle()]).then(([bed,scale,fonts])=>{
+Promise.all([image('heat/bed.webp'),image('heat/scale.webp'),document.fonts.load('900 300px "Waltz Works"'),importStyle()]).then(([bed,scale,fonts])=>{
  if(!fonts.length)throw Error('Missing font');
  try{effect=window.heatAir(air,slab)}catch{air.hidden=true}
  images=[bed,scale];build();$('change').disabled=false;

@@ -1,6 +1,6 @@
 """Rebuild the Kerning page's outline samples after building the font."""
 from spacing import TTFont,dist,grid,product,profile,json
-font=TTFont(dist/'WaltzWork-Display.ttf')
+font=TTFont(dist/'WaltzWorks-Display.ttf')
 alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZĄĆĘŁŃÓŚŹŻ'
 cmap=font.getBestCmap()
 weights=sorted(set(grid[0]+[750]))  # include the opening setting of the workbench

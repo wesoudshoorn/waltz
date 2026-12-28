@@ -1,4 +1,4 @@
-/* In use: the four posters, two to a row. */
+/* In use: the eight posters, two to a row. */
 .gallery{padding-block:var(--space) var(--section)}
 .gallery #rail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible;scroll-snap-type:none;padding:0;cursor:default}
 .gallery #rail button{display:block;scroll-snap-align:none;transition:transform .2s ease,box-shadow .2s ease}

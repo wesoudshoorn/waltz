@@ -6,7 +6,7 @@ These are original CGI constructions. The maker’s seal is an imagined object, 
 
 From an empty working directory, with Python 3, NumPy, SciPy, Pillow built with RAQM, g++ with OpenMP and FFmpeg with libx264, run
 
-    bash /path/to/render.sh /path/to/dist/WaltzWork-Display.ttf both
+    bash /path/to/render.sh /path/to/dist/WaltzWorks-Display.ttf both
 
 The script outputs silent BT.709 1080 × 1080 H.264 MP4 loops at 30 fps. Use “relief” or “detent” as the second argument to render one. Set PROOF=1 for 432 px motion tests. Set THREADS for the CPU thread count. The two-pass workflow caches approximately 460 MB of linear depth and normal data in the working directory. After a completed build, render individual frames by passing a study name, width, start frame, exclusive end frame, frame step and samples per frame to draw.
 
