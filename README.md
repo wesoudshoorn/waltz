@@ -262,7 +262,7 @@ Two sets of masters are regenerable. See also [omitted proofs and caches](CONTEX
 
 - **37 MB of uncompressed audio masters** under `development-display/film/wide/score/`.
   The finished audio is already in the delivered films in `dist/`. The scripts
-  that rebuild the masters (`cue.py`, `band.py`, `remix/mix.py`) are checked in.
+  that rebuild the masters (`cue.py`, `band.py`, `effects.py`, `dance.py`, `remix/mix.py`) are checked in.
 - **46 MB of UFO font masters** under `lab/sources/`. `lab/tools/build.py`
   writes them from the parametric system and the measurements; the built fonts
   are checked in.
@@ -274,7 +274,7 @@ Two sets of masters are regenerable. See also [omitted proofs and caches](CONTEX
 - `/` keeps the original steel hero. `/beam/` is the separate scroll experiment:
   turn the beam by scrolling, dragging the ticks or pressing the step button.
   Reduced motion allows direct navigation.
-- `/motion/film/` plays the orchestral edit at 1080p and 50 fps. The colour
+- `/motion/film/` plays the film at 1080p and 50 fps, with the industrial dance score. The colour
   change lands at 38.40 seconds. The master includes chapters; the English
   captions are `dist/motion/film/film.vtt`.
 - **Download** is four steps: the whole typeface or a smaller file, then the

@@ -15,19 +15,19 @@ def fit(s,x,y,width,col=ink,w=800,d=96,tr=-20,al=.5,a=1,**kw):
  q=L(s,w,d,tr=tr,**kw)
  h=1000*width/q[1];draw(q,x,y,h,col,alpha=a,align=al)
  return h
-def setlogo(x,y,h,a=1,c=hot):
+# The site mark as logo.py draws it: WALTZ, a block, WORKS at weight 820. Lengths are in thousandths of the cap height.
+MARK_GAP,MARK_BLOCK=217.5,1500
+@lru_cache(None)
+def mark():
+ one,two=L('WALTZ',820,100),L('WORKS',820,100)
+ return one,two,one[1]+MARK_GAP,one[1]+2*MARK_GAP+MARK_BLOCK,one[1]+2*MARK_GAP+MARK_BLOCK+two[1]
+def brand(x,y,h,c=ink,a=1,al=0,block=hot):
+ # x is the left edge of the ink for al=0 and the right edge for al=1; y is the middle of the capitals.
  if h<=0 or a<=0:return
- move(x,y,h/1000)
- k=r.ctx
- k.new_path()
- for i,(mx,my) in enumerate(((377,-377),(377,377),(-377,377),(-377,-377))):
-  k.arc(mx,my,123,(i-1)*pi/2,i*pi/2)
- k.close_path()
- # Knock out both real alternate Ws so their interiors show the stock below.
- p,w,left,_,_=L('WW',940,100,tr=-42,f='cv04=1')
- k.save();k.scale(824/w,824/w);k.translate(-left-w/2,-500);k.append_path(p);k.restore()
- k.set_fill_rule(ca.FILL_RULE_EVEN_ODD);color(c,a);k.fill()
- pop()
+ one,two,at,then,width=mark();k=h*.001;x-=width*k*al
+ draw(one,x,y,h,c,alpha=a,align=0)
+ rect(x+at*k,y-h/2,MARK_BLOCK*k,h,block,a)
+ draw(two,x+then*k,y,h,c,alpha=a,align=0)
 def centers(s,w=500,d=100,tr=0,f='',hd=0,rn=50,xb=0):
  run=r.font[12].shape(s,dict(wght=w,wdth=d,RNDS=rn,XBAR=xb,slnt=0,HAND=hd),r.faces.args_list(f))
  q=L(s,w,d,tr=tr,f=f,hd=hd,rn=rn,xb=xb)

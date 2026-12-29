@@ -26,7 +26,9 @@ def shoot(args):
   b=i/24
   # Integrate the moving outlines over a short shutter interval.
   samples=3
-  if b<1 or 3<=b<4 or 6.58<b<9.7 or 45.9<b<49 or 54<b<57 or 78.2<b<80 or 82.2<b<90 or 100<b<107.83:samples=5
+  if b<1 or 3<=b<4 or 6.58<b<9.7 or 45.9<b<49 or 54<b<57 or 78.2<b<96.1 or 100<b<107.83:samples=5
+  # The slider handle crosses a standing scale: fewer samples show as separate bars.
+  if 33<b<47.1 or 69<b<70.7:samples=8
   if any(a<b<c for a,c in [(2,3),(4.8,6.5),(9.6,11.9),(28.5,29),(50.5,53.3),(64.12,65),(108.25,112)]):samples=1
   for j in range(samples):
    v=frame(max(floor(b),b+.47*((j+.5)/samples-.5)/24),n)

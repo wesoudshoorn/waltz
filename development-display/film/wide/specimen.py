@@ -6,28 +6,82 @@ def steps(t,defval,pairs,width=.73):
   n=mix(n,z,ev(t,a-width,a))
  return n
 
-def ruler(x1,x2,y,p,left,right,bg=light,fg=ink,accent=hot,a=1,n=49,replace=None,phase=0):
+# The slider of the site (dist/system.css and system.js) at twice its CSS size. The three
+# marks on each side of the handle stand taller, one step each: the first step moves with
+# the handle, the second and third are damped springs chained behind it and leave a short
+# wake. On the site the marks travel with the handle, so that one always lies under its
+# middle. Under a film shutter a travelling scale strobes, so here the scale stands still
+# and the handle comes to rest on a mark instead (see notch).
+PITCH,MARK,CLEAR,HANDLE,CONTROL=14,3.6,19,22,120
+SPRINGS=((46,.72),(30,.68))  # rad/s and damping ratio, as on the site
+STEPS=((.96,1),(.85,.7),(.74,.5),(.63,.33))  # share of the height and opacity: three steps, then the scale
+TICK=192  # spring steps per beat: 2.5 ms
+tracks={}
+def notch(x1,x2,p):return x1+HANDLE/2+round(p*(x2-x1-HANDLE)/PITCH)*PITCH
+@lru_cache(None)
+def wake(key):
+ # The film is drawn from the beat alone, so the springs run once over the whole shot.
+ at,t0,t1=tracks[key]
+ h=.48/TICK
+ x=[at(t0)]*len(SPRINGS);v=[0.]*len(SPRINGS);rows=[]
+ for n in range(int((t1-t0)*TICK)+1):
+  lead=goal=at(t0+n/TICK)
+  for i,(rate,damping) in enumerate(SPRINGS):
+   v[i]+=(rate*rate*(lead-x[i])-2*damping*rate*v[i])*h;x[i]+=v[i]*h;lead=x[i]
+  # Close and slow counts as arrived, so no mark clicks over a moment late.
+  if all(abs(goal-a)<4 and abs(b)<120 for a,b in zip(x,v)):x=[goal]*len(x);v=[0.]*len(v)
+  rows.append(tuple(x))
+ return t0,np.array(rows)
+def trail(key,t):
+ t0,rows=wake(key)
+ u=min(len(rows)-1.,max(0.,(t-t0)*TICK));i=min(len(rows)-2,int(u))
+ return rows[i]+(rows[i+1]-rows[i])*(u-i)
+def ruler(x1,x2,y,at,left,right,bg=light,fg=ink,accent=hot,a=1,replace=None,phase=0,key=None,t=0):
  if a<=0:return
  w=x2-x1
- for j in range(n):
-  x=x1+w*j/(n-1)
-  rect(x-3.2,y-26,6.4,52,fg,.35*a)
- rect(x1+p*w-11,y-55,22,110,accent,a)
+ first=x1+HANDLE/2
+ after=lambda x:first+floor((x-first)/PITCH)*PITCH+PITCH/2
+ before=lambda x:first+ceil((x-first)/PITCH)*PITCH-PITCH/2
+ # Each step ends in a gap between two marks. The marks hard against the handle are left out.
+ lo,hi=before(at-CLEAR+.02),after(at+CLEAR-.02)
+ ends=[(lo,hi)]
+ for i,x in enumerate([at,*(trail(key,t) if key else [at]*len(SPRINGS))]):
+  reach=CLEAR+(i+1)*PITCH
+  lo,hi=min(lo,before(x-reach)),max(hi,after(x+reach))
+  ends.append((lo,hi))
+ crop(x1,y-CONTROL/2,w,CONTROL)
+ for j in range(-1,floor(w/PITCH)+1):
+  x=first+j*PITCH
+  if ends[0][0]<x<ends[0][1]:continue
+  tall,tone=STEPS[next((i for i,(l,rgt) in enumerate(ends[1:]) if l<x<rgt),3)]
+  rect(x-MARK/2,y-CONTROL*tall/2,MARK,CONTROL*tall,fg,tone*a)
+ pop()
+ rect(at-HANDLE/2,y-CONTROL/2,HANDLE,CONTROL,accent,a)
  # Let the two labels roll through one baseline as the measure passes centre.
  if replace:crop(x1-4,y-138,w+8,60)
  for k,(l,rgt) in enumerate([(left,right)]+([replace] if replace else [])):
   yy=y-108+(k-phase)*63
-  text(l,x1,yy,38,fg,620,98,a,0,12)
-  text(rgt,x2,yy,38,fg,620,98,a,1,12)
+  text(l,x1,yy,38,fg,475,98,a,0,12)
+  text(rgt,x2,yy,38,fg,700,98,a,1,12)
  if replace:pop()
+widths=[(34,110),(35,125),(36,80),(37,92),(38,106),(39,125)]
+weights=[(41,220),(42,350),(43,490),(44,610),(45,750),(46,880),(47,1000)]
+def width(t):return steps(t,100,widths,.91)
+def weight(t):return steps(t,100,weights,.70)
+# A single handle makes the return stroke over the same scale.
+def measure(t):
+ on=lambda v,lo,span:notch(151,1769,(v-lo)/span)
+ d=steps(t,on(100,80,45),[(b,on(v,80,45)) for b,v in widths],.91)
+ w=steps(t,on(100,100,900),[(b,on(v,100,900)) for b,v in weights],.70)
+ return mix(d,w,ev(t,39.13,39.98))
+tracks['axes']=(measure,32,48)
 def axes(t):
  back(light)
  # Both lines share a travelling rail. The distance between them is
  # exactly the travel of the rail plus the gap between resting baselines.
  lift=ev(t,39.02,40)
  slider=865-650*lift
- d=steps(t,100,[(34,110),(35,125),(36,80),(37,92),(38,106),(39,125)],.91)
- w=steps(t,100,[(41,220),(42,350),(43,490),(44,610),(45,750),(46,880),(47,1000)],.70)
+ d,w=width(t),weight(t)
  pull=ev(t,47.25,48.0)
  baseline=slider+454
  if pull:
@@ -43,12 +97,21 @@ def axes(t):
    draw(q,x,mix(540,slider-457,st),h,ink)
  if lift>0:
   draw(L('WEIGHT',w,80,tr=-14,f='cv09=1'),960,baseline,372,ink)
- # A single handle makes the return stroke over the same ticks.
- p=mix((d-80)/45,(w-100)/900,ev(t,39.13,39.98))
- ruler(151,1769,slider,p,'WIDTH',str(round(d))+'%',a=ev(t,32.65,33.39),
-       replace=('WEIGHT',str(round(w))),phase=ev(t,39.32,39.73))
+ ruler(151,1769,slider,measure(t),'WIDTH',str(round(d))+'%',a=ev(t,32.65,33.39),
+       replace=('WEIGHT',str(round(w))),phase=ev(t,39.32,39.73),key='axes',t=t)
  if pull:pop()
 
+# The four lines of the character set are set as text, with the font's own spacing, and tracked
+# out evenly to the measure of the header rule. A fixed column per glyph leaves the narrow I, J
+# and 1 standing in holes.
+LINES=(('ABCDEFGHIJKLM',555,97),('NOPQRSTUVWXYZ',555,97),('0123456789%&?',486,100),('ĄĆĘŁŃÓŚŹŻ!@+*',486,100))
+@lru_cache(None)
+def setline(i):
+ s,w,d=LINES[i]
+ return [c for _,c in centers(s,w,d)],L(s,w,d)[1]*.001
+def places(i,size,span=1738):
+ at,width=setline(i);tr=(span/size-width)/(len(at)-1)
+ return [960+(c+(k-(len(at)-1)/2)*tr)*size for k,c in enumerate(at)]
 # Keep the W fixed as we pull back, and carry the same glyph into the word WALTZ.
 def alpha(t):
  back(ink)
@@ -58,7 +121,8 @@ def alpha(t):
  y0=420-56*figures-46*accents
  leading=257-39*figures-33*accents
  cap=137-9*figures-7*accents
- xpos=lambda j:960+(j%13-6)*136
+ caps=places(0,cap)+places(1,cap)
+ xpos=lambda j:caps[j]
  ypos=lambda j:y0+floor(j/13)*leading
  goal=lockup((0,0,0,0))[0][0]
  h=zoom(1461.96,cap,enter)*zoom(1,345/121,go)
@@ -83,20 +147,21 @@ def alpha(t):
    draw(L(c,wt,97),x,y-12*note,size,blend(light,hot,note),alpha=(1-z)*ev(t,48.4,48.84))
  for i,digits in enumerate(['0123456789%&?','ĄĆĘŁŃÓŚŹŻ!@+*']):
   if (accents if i else figures)==0:continue
+  size=101 if i else 111;row=places(2+i,size)
   for j,g in enumerate(digits):
    y=689+i*166+100*(1-accents)
    on=49.72+1.49*i+j*.066
    u=glide(t,on,on+.62)
    a=1-ev(t,55.16+j*.012,55.54+j*.012)
    if u*a:
-    crop(xpos(j)-67,y-92,134,184)
-    draw(L(g,486,100),xpos(j),y+182*(1-u),101 if i else 111,hot if not i else light,alpha=a)
+    crop(row[j]-67,y-92,134,184)
+    draw(L(g,486,100),row[j],y+182*(1-u),size,hot if not i else light,alpha=a)
     pop()
  pop()
  if enter:
   z=ev(t,48.52,48.96)-ev(t,55.22,55.59)
   if z>0:
-   text('WALTZ WORK',91,112,44,light,855,95,z,0,-8,f='cv04=1')
+   brand(91,112,40,light,z)
    text('DISPLAY',1830,112,40,light,505,100,z,1,24)
    line((90,185),(90+1740*z,185),2,light,z*.54)
 @lru_cache(None)
@@ -180,6 +245,8 @@ def keyed(s,y,h,weight,width,tr,changes,times,t,col=ink,focus=hot):
   draw(p if u<.48 else q,x1,y,h,blend(focus,col,at(t0,.09,.35)) if c==active else col)
 foxlines=['THE QUICK BROWN','FOX JUMPS OVER','THE LAZY DOG.']
 choices=[('I','cv09=1'),('W','cv04=1'),('L','cv10=2'),('A','cv01=2'),('Y','cv02=2'),('P','cv07=1')]
+def setting(t):return mix(notch(395,1525,0),notch(395,1525,.92),ev(t,69,70.6))
+tracks['hand']=(setting,68.9,72)
 def fox(t):
  back(light)
  e=ev(t,69,70.6)
@@ -202,7 +269,7 @@ def fox(t):
    rect(960+(j-3)*112+3,890,106,104,hot if j<n else 'deded9')
    draw(L(g,690,95,f=f if j<n else ''),960+(j-2.5)*112,942,55,ink)
  else:
-  ruler(395,1525,974,e*.92,'HAND SETTING',str(round(92*e))+'%',a=fast(t,68.98,69.36),n=33)
+  ruler(395,1525,974,setting(t),'HAND SETTING',str(round(92*e))+'%',a=fast(t,68.98,69.36),key='hand',t=t)
 def carry_o(t):
  # The O in OVER is also the O in OVERTIME. First isolate it in place,
  # then change just its real width, weight and hand axes on the way in.
@@ -219,7 +286,7 @@ def carry_o(t):
   for j,line0 in enumerate(foxlines):
    q=L(line0,820,97,tr=-11,f=feat,hd=92)
    draw(q,960,495+(j-1)*211,155,ink,alpha=1-clear)
-  ruler(395,1525,974,.92,'HAND SETTING','92%',a=1-clear,n=33)
+  ruler(395,1525,974,setting(t),'HAND SETTING','92%',a=1-clear,key='hand',t=t)
   draw(p,start,495,155,light,sw=2)
   draw(p,start,495,155,light)
  q=L('O',mix(820,920,travel),mix(97,81,travel),hd=92*(1-travel),f=feat)
@@ -267,8 +334,7 @@ def compose(t):
  if t<79.96:
   crop(1920*b if t>78.88 else 0,0,1920,1080)
   move(0,-265*(1-e+tail))
-  setlogo(129,104,74)
-  text('WALTZ WORK',191,105,39,ink,850,94,1,0,4,f='cv04=1')
+  brand(95,105,39)
   text('PLAYGROUND',1828,105,39,ink,540,94,1,1,22)
   line((96,188),(1826,188),2,ink,.42);pop()
   move(0,444*(1-e+tail))
