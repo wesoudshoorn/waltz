@@ -211,10 +211,13 @@ Preview uploads and production deploys need separate approval and Cloudflare acc
   for an approved deployment. The script checks the static site before upload and reads
   back the release from both hosts afterward. If a check fails after upload, inspect the
   deployment before retrying. Run `python3 scripts/check-host.py` to recheck without uploading.
-- Use `npx wrangler@4.177.0 login --device` for a cloud terminal. For automation provide
-  `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` in the environment. Allow editing Worker
-  scripts and routes for the owning account and reading the zone. Keep credentials and
-  account IDs outside the repository.
+- Deploys are manual. The account ID is in `wrangler.jsonc` (it is an identifier, not a
+  credential), so only a token is needed: provide `CLOUDFLARE_API_TOKEN` in the environment,
+  or use `npx wrangler@4.177.0 login --device` in a cloud terminal. A Conductor workspace
+  holds the token as `CLOUDFLARE_WORKER_KEY`:
+  `CLOUDFLARE_API_TOKEN="$CLOUDFLARE_WORKER_KEY" scripts/deploy.sh --production`.
+  The token must allow editing Worker scripts and routes for that account and reading the
+  `waltz.works` zone. Keep credentials outside the repository.
 - To check access without changing anything: `npx wrangler@4.177.0 whoami`, then
   `npx wrangler@4.177.0 deployments status`.
 - To show a build without publishing it: `npx wrangler@4.177.0 versions upload --tag <branch>-<commit>`.

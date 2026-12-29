@@ -1,5 +1,6 @@
 {
   "name": "waltz-work",
+  "account_id": "792972db66a211d4525169ab568a3f49",
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
   "routes": [{ "pattern": "waltz.works", "custom_domain": true }],
