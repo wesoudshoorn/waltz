@@ -112,30 +112,86 @@ def journal(t):
   circ(0,0,125*ev(t,86.88,88),PINK,0,u2)
   circ(0,0,20-13*u2,BLUE,0,u2)
   pop()
-def event(t):
- v=glide(t,88,89.51)
- n=ev(t,90.9,92.46)
- fly=ev(t,94.71,96.03)
- back(BLUE)
- size=zoom(2.33*279/463,1.965,v)*zoom(1,.531,n)
- move(960+(-405*fly),540-1250*fly,size*(1+.011*bump(t,90)))
- record(49+30*ev(t,89.3,90.46)+29*n+.79*(t-88))
+# After the record: the posters of the site, pasted up on the same blue. The record shrinks onto the
+# steel ball of the first one (clock, record and ball share one round form), five more go up on
+# sixteenths, and two are built up in layers on top: ROOM line by line, then the mark with its guides.
+# build.sh prints them into posters/ from dist/specimen/posters; plates.py makes the two plates.
+SHEET=640;SHEET_W=SHEET*700/990;HERO=1000
+# name, centre on the wall, tilt, the beat it lands on
+WALL=(('balls',958,252,-.012,88),('waltz',250,262,.02,89.25),('weld',1672,246,-.017,89.5),
+      ('temper',262,838,-.014,89.75),('metal',1664,826,.016,90),('shift',968,842,.01,90.25))
+FOCUS=1.5
+BALL=(960+(.309-.5)*SHEET_W*FOCUS,540+(.271-.5)*SHEET*FOCUS,.18*SHEET_W*FOCUS)
+ROOM_ON=90.5;ROOM_LINES=((300,91),(341,91.25),(382,91.5),(423,91.75),(464,92))
+MARK_ON=93;LEAVE=(95.1,96.03)
+@lru_cache(None)
+def sheet(name):return r.pic(str(Path('posters')/(name+'.png')))
+def paste(name,x,y,h,tilt,t,land,uncover=None,creep=0):
+ # A sheet comes down from above its place, a quarter larger and turned, and is flat on the beat.
+ q=clamp((t-land+.17)/.17)
+ if q<=0:return
+ q=1-(1-q)**3;w=h*700/990;c=r.ctx
+ # creep lets the two large sheets come slowly closer while their lettering arrives.
+ move(x,y,(1+.3*(1-q))*(1-.012*bump(t,land+.02,.02,.3))*(1+creep*clamp((t-land)/2.5)),tilt+.09*(1-q)*(1 if tilt>0 else -1))
+ for j in range(6):
+  v=2.4*j*h/884;rect(-w/2-v+3,-h/2-v+9,w+2*v,h+2*v,ink,.036*q)
+ def lay(img):
+  c.save();c.translate(-w/2,-h/2);c.scale(w/img.get_width(),h/img.get_height())
+  c.set_source_surface(img,0,0);c.get_source().set_filter(ca.FILTER_GOOD)
+  c.paint_with_alpha(min(1,q*2.5));c.restore()
+ c.save();c.rectangle(-w/2,-h/2,w,h);c.clip()
+ lay(sheet(name+'-plate' if uncover is not None else name))
+ if uncover:
+  # The lettering is the finished poster, seen through windows given in its own 700 x 990 units.
+  c.save();c.translate(-w/2,-h/2);c.scale(w/700,w/700)
+  for box in uncover:c.rectangle(*box)
+  c.restore();c.clip();lay(sheet(name))
+ c.restore()
  pop()
- if v<1:
-  move(960,540,size)
-  circ(0,0,463,DARK,0,1-v)
-  circ(0,0,228,PINK,0,1-v)
-  circ(0,0,12,BLUE,0,1-v)
+def room_windows(t):
+ out=[(0,base-37.5,700,41) for base,on in ROOM_LINES if t>=on-.02]
+ if t>=ROOM_LINES[-1][1]-.02:out.append((0,934,700,20))
+ return out
+def mark_windows(t):
+ # Two rules are drawn across and two down, then the mark is wiped in between them from the left.
+ a,b=ev(t,MARK_ON+.08,MARK_ON+.62),ev(t,MARK_ON+.2,MARK_ON+.74)
+ down,up=ev(t,MARK_ON+.14,MARK_ON+.8),ev(t,MARK_ON+.26,MARK_ON+.92)
+ word=ev(t,MARK_ON+.42,MARK_ON+1)
+ out=[(0,564.4,700*a,2.3),(700*(1-b),610.85,700*b,2.3),(94.85,0,2.3,990*down),(602.85,990*(1-up),2.3,990*up),
+      (97.2,566.9,(602.8-97.2)*word,43.8)]
+ if t>=MARK_ON+.5:out.append((606,30,94,80))
+ return [box for box in out if box[2]>0 and box[3]>0]
+def night(t):
+ back(BLUE)
+ fly=ev(t,*LEAVE)
+ if t>=88:
+  # The camera starts on the first poster and pulls back to the whole wall.
+  wide=glide(t,88.9,89.6)
+  scale=mix(FOCUS,1,wide)
+  move(960,540-1330*fly,scale,0,mix(WALL[0][1],960,wide),mix(WALL[0][2],540,wide))
+  for name,x,y,tilt,land in WALL:
+   if name=='balls':paste(name,x,y,SHEET,tilt*wide,t,80)
+   else:paste(name,x,y,SHEET,tilt,t,land)
+  paste('room',948,538,HERO,.013,t,ROOM_ON,room_windows(t),.035)
+  paste('mark',974,543,HERO,-.011,t,MARK_ON,mark_windows(t),.035)
   pop()
- for j,s in enumerate([-1,1]):
-  a=glide(t,91.4+j*.25,92.06+j*.25)
-  x=960+s*(1590*(1-a)+274+65*bump(t,92.44+j*.64))
-  y=540+s*128
-  y-=fly*(1190+390*j)
-  move(x,y,1,(-.137+.056*bump(t,93.2+j*.8)))
-  nt.ticket(j,0,0,-1.2*s,274,960,(80,91)[j]);pop()
- for k,(x,y,label) in enumerate([(76,76,'WALCOWNIA'),(1844,76,'KRAKÓW'),(76,1004,'SAT 17.08'),(1844,1004,'23:00—06:00')]):
-  text(label,x,y+(-150 if k<2 else 150)*(1-n+fly),43,PINK,670,94,1,k%2)
+ if t<88.95:
+  # The record of the clock scene, two beats on, then down onto the steel ball.
+  f=t+2
+  v=glide(f,88,89.51);k=ev(t,88,88.82)
+  size=zoom(zoom(2.33*279/463,1.965,v),BALL[2]/463,k)
+  x,y=mix(960,BALL[0],k),mix(540,BALL[1],k)
+  r.ctx.push_group()
+  move(x,y,size*(1+.011*bump(f,90)))
+  record(49+30*ev(f,89.3,90.46)+.79*(f-88))
+  pop()
+  if v<1:
+   move(x,y,size)
+   circ(0,0,463,DARK,0,1-v)
+   circ(0,0,228,PINK,0,1-v)
+   circ(0,0,12,BLUE,0,1-v)
+   pop()
+  r.ctx.pop_group_to_source();r.ctx.paint_with_alpha(1-ev(t,88.7,88.95))
 def stamp_w(x,y,h,c):
  draw(L('W',940,100,f='cv04=1'),x,y,h,c)
 
@@ -168,7 +224,7 @@ def row(layout,paper=False):
  r.ctx=old
  return x
 def passprint(t):
- a=ev(t,94.71,96.03)
+ a=ev(t,*LEAVE)
  scroll=sum(glide(t,95.35+j,96+j) for j in (1,2,3))
  hit=bump(t,100,.085,.35)
  dive=ev(t,102,104)
@@ -194,10 +250,12 @@ def passprint(t):
   pop()
  pop()
 def finish(t):
- if t<88:journal(t)
- elif t<96.04:event(t)
+ # Magazine, clock and the turn into the record run at four thirds of their first speed, which leaves
+ # the eight beats before the tickets to the posters.
+ if t<86:journal(80+(t-80)*4/3)
+ elif t<96.04:night(t)
  elif t<104:back(BLUE)
- if 94.71<t<104:passprint(t)
+ if LEAVE[0]<t<104:passprint(t)
  if t>=104:
   from turn import finishmark
   finishmark(t)

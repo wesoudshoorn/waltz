@@ -1,6 +1,14 @@
 # Current mix
 
-The film uses orchestral.wav at 48 kHz. The string part starts at beat 32. The brass accents arrive at beat 80. The previous mix and the new orchestral part are stored in remix. Run python mix.py inside remix to recreate the master as final.wav.
+The film uses dance.wav at 48 kHz. Run `python effects.py`, then `python dance.py`, with NumPy, SciPy, Pillow with RAQM and FFmpeg; build.sh does both.
+
+The music is dance/take.flac: late 1980s industrial dance in F major at 125 BPM, 28 bars, with a section for every cut of the picture. It is one take from Google's Lyria 4 music model, written to the brief in dance/brief.txt, so it is AI-generated and carries Google's SynthID watermark. Its beats run 12 ms ahead of the picture, and dance.py starts it that much late.
+
+effects.py renders the picture sounds on their own: the timed accents of cue.py (shutters, slider clicks, the mill, page, clock, record, tickets, stamp, fold) and a landing for each poster and each of its lines, played by the instruments of band.py, without the music of cue.py. dance.py puts them 6.5 dB under the music, lets the last hit ring in a short room and limits the sum to -1 dBFS.
+
+# Published mix of Display 0.90
+
+orchestral.wav was the master of the film as first published. The string part starts at beat 32. The brass accents arrive at beat 80. The previous mix and the orchestral part were stored in remix as base.wav and orchestra.wav, which are not in the repository. With them, python mix.py inside remix recreates that master as final.wav. mix.py moves the last orchestral accents onto the picture cuts by resampling, which also moves their pitch: up to a semitone from 42 seconds on. To use those recordings again, stretch them without changing the pitch.
 
 # Earlier music studies
 

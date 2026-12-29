@@ -173,17 +173,8 @@ def work(d=200):
  stroke([(992,585),(992,646)],ink,1.4)
  circ(992,585,5,ink)
  text('RAISED LETTERS',683,839,21,light,490,al=0,tr=30)
- # Reproduce the final frame: Classic W, 60-unit WA tuck and the
- # square countermark flush with the Z and the baseline of WORK.
- left,h=681,112
- def classic(word):return L(word,940,100,tr=-12,f='cv04=1')
- waltz,work=classic('WALTZ'),classic('WORK')
- right=left+(waltz[1]-60)*h/1000
- edge=(right-left-work[1]*h/1000)*.83
- draw(classic('W'),left,176,h,light,align=0)
- draw(classic('ALTZ'),right,176,h,light,align=1)
- draw(work,left,300,h,light,align=0)
- setlogo(right-edge/2,300+h/2-edge/2,edge,1,hot)
+ # The closing mark of the film: WALTZ, the block, WORKS, from the label's left edge to the gauge lines.
+ brand(681,238,52,light)
  text('CHORZÓW',681,981,23,light,485,al=0,tr=48)
  text('HUTA KRÓLEWSKA',681,922,40,light,816,al=0,tr=5)
  text('NORMALPROFIL 28',1498,981,23,light,485,al=.5,tr=48)
@@ -196,7 +187,7 @@ def optimise(svg):
   d=re.sub(r'-?\d+\.\d+',norm,m[1])
   return ' d="'+re.sub(r' *([MLCZ]) *',r'\1',d)+'"'
  p=re.sub(' d="([^"]+)"',shortened,p)
- p=p.replace('<defs>','<title>Waltz Work · Normalprofil 28</title>\n<desc>A rolling mill prints Huta Król. NP 28 on steel. A drawing of the cross-section fits inside the barred I from Waltz Work Display.</desc>\n<defs>')
+ p=p.replace('<defs>','<title>Waltz Works · Normalprofil 28</title>\n<desc>A rolling mill prints Huta Król. NP 28 on steel. A drawing of the cross-section fits inside the barred I from Waltz Works Display.</desc>\n<defs>')
  p=re.sub(r'rgb\(([\d.]+)%, ([\d.]+)%, ([\d.]+)%\)',lambda m:'#'+''.join('%02x'%round(float(k)*2.55) for k in m.groups()),p)
  svg.write_text(p)
 def render(fn):
