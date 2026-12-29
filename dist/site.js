@@ -23,7 +23,7 @@ for(const modal of document.querySelectorAll('dialog')){
 const gallery=!!rail?.closest('.gallery');
 if(rail){
 let shown=0;
-rail.innerHTML=series.map(([id,name],i)=>'<button aria-label="Enlarge '+name+'"><img width="580" height="820" '+(i?'loading="lazy" ':'')+'decoding="async" alt="'+name+'" data-file="specimen/thumbs/'+id+'.webp?v=091"></button>').join('');
+rail.innerHTML=series.map(([id,name],i)=>'<button aria-label="Enlarge '+name+'"><img width="580" height="820" '+(i?'loading="lazy" ':'')+'decoding="async" alt="'+name+'" data-file="specimen/thumbs/'+id+'.webp?v=092"></button>').join('');
 const loadThumb=img=>{if(!img.src)img.src=img.dataset.file};
 if('IntersectionObserver' in window){
  const visible=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){loadThumb(e.target);visible.unobserve(e.target)}}),{root:gallery?null:rail,rootMargin:gallery?'400px 0px':'0px 14%'});
@@ -35,7 +35,7 @@ if(!gallery)rail.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.p
 function openPoster(n){
  shown=(n+series.length)%series.length;
  const [id,label]=series[shown];
- $('print').src=$('save-print').href='specimen/posters/'+id+'.svg?v=091';$('print').alt=label;
+ $('print').src=$('save-print').href='specimen/posters/'+id+'.svg?v=092';$('print').alt=label;
  $('save-print').download='Waltz-Works-'+id+'.svg';
  if(!poster.open)poster.showModal();
 }

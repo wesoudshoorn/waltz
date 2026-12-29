@@ -5,8 +5,8 @@ into their beams and rails — letters cut in reverse, by hand, into a hardened
 finishing roll. The typeface has six variable axes — weight,
 width, roundness, hand setting, crossbar height and slant.
 
-**Display 0.91** is the current release: the same drawings as 0.90 under the
-typeface's new name, Waltz Works. [waltz.works](https://waltz.works/) shows it once this is deployed.
+**Display 0.92** is the current release: 0.91 with a new ampersand, and a second
+form of it behind `cv13`. [waltz.works](https://waltz.works/) shows it once this is deployed.
 The [original Cloudflare address](https://waltz-work.w-oudshoorn.workers.dev) stays
 enabled for existing links. Merging alone does not deploy the site.
 
@@ -73,7 +73,7 @@ site versions its own assets:
   always holds the newest release, so a longer cache would leave another site
   that links it on the old file. The site loads Display webfonts directly
   from the release folder. The UI font and TTF carry a version query.
-- **Release archives and the fonts under `/release/0.91/` (and every earlier
+- **Release archives and the fonts under `/release/0.92/` (and every earlier
   release folder) are immutable for a year.** The version is in the address and the file never changes.
 - **Fonts also send `Access-Control-Allow-Origin: *`**, so the webfonts can be
   used from a subdomain or an external demo page. A cross-origin font request
@@ -83,7 +83,7 @@ site versions its own assets:
   for a year. Put upgrades in a new directory.
 - **[The latest ZIP](https://waltz.works/WaltzWorks-Display.zip)** uses a temporary
   redirect to the current archive. For a permanent link use
-  [the versioned ZIP](https://waltz.works/WaltzWorks-Display-0.91.zip).
+  [the versioned ZIP](https://waltz.works/WaltzWorks-Display-0.92.zip).
 
 ### Link previews and search
 
@@ -120,11 +120,11 @@ All font binaries live in `dist/`, so the site can serve them directly.
 
 | File | What it is |
 | --- | --- |
-| `WaltzWorks-Display.woff2` · `.woff` | The 0.91 webfont, six axes |
+| `WaltzWorks-Display.woff2` · `.woff` | The 0.92 webfont, six axes |
 | `WaltzWorks-Display-Latin.woff2` | The same font cut to basic Latin (105 characters, all six axes, every feature). The site loads this first; the full webfont arrives only for other characters |
 | `WaltzWorks-Display.ttf` | The same face, installable |
-| `WaltzWorks-Display-0.91.zip` | Full ZIP on `/download` with the TTF above and `OFL.txt` |
-| `release/0.91/WaltzWorks-Display.woff2` · `release/0.91/WaltzWorks-Display-Latin.woff2` | The two webfonts again, at an address that names the release. Never changed, never removed. `release/0.88/`, `release/0.89/` and `release/0.90/` hold the same two files for those releases, as `WaltzWork-Display…` |
+| `WaltzWorks-Display-0.92.zip` | Full ZIP on `/download` with the TTF above and `OFL.txt` |
+| `release/0.92/WaltzWorks-Display.woff2` · `release/0.92/WaltzWorks-Display-Latin.woff2` | The two webfonts again, at an address that names the release. Never changed, never removed. `release/0.91/` holds the same two files for 0.91. `release/0.88/`, `release/0.89/` and `release/0.90/` hold the same two files for those releases, as `WaltzWork-Display…` |
 | `WaltzWork-Display-0.81 … 0.90.zip` | Earlier releases, from when the typeface was named Waltz Work. Deliberately kept reachable |
 | `WaltzWorks-UI.woff2` · `.woff` | The site's own interface face |
 | `WaltzWork-VF.ttf` · `WaltzWork-0.6-VF.ttf` | The 0.6 release (identical files) |
@@ -140,7 +140,7 @@ Each webfont has two addresses relative to `https://waltz.works`.
 
 | Address | What you get | Cached |
 | --- | --- | --- |
-| `/release/0.91/WaltzWorks-Display.woff2` | Display 0.91 | One year, immutable |
+| `/release/0.92/WaltzWorks-Display.woff2` | Display 0.92 | One year, immutable |
 | `/WaltzWorks-Display.woff2` | Current deployed font | One day |
 
 - **The versioned address never breaks and never changes under you.** It also
@@ -296,6 +296,23 @@ Two sets of masters are regenerable. See also [omitted proofs and caches](CONTEX
 - `development-display/shell.py` sets `https://waltz.works` for canonical links,
   link previews, the sitemap and `robots.txt`. See
   [Link previews and search](#link-previews-and-search).
+
+### Display 0.92
+
+A new ampersand. The old one was drawn with free curves at a thinner stroke than the
+letters, capped at 15.5 units where the letters reach 23. The new one is an Et built
+like the capitals: level and upright strokes at the weight of the other signs, quarter
+turns, and a bar at the height of the arm of E that runs out to the right. The bar is
+open in the middle, so the two bowls stay one space up to the heaviest weight. It is
+74 units wide where the old one was 75, and grows where the stroke needs the room
+(80 at weight 1000, 77 at weight 1000 and width 80).
+
+`cv13` gives a second form: the bar is whole, the top bowl stops short of the right
+side, and that side runs up past the bar as a tick. Both have a monospaced form.
+Neither is kerned. The Glyphs page lists the alternate; the Playground's letter
+picker does not offer it yet.
+
+Nothing else is redrawn. The posters do not use the sign.
 
 ### Display 0.91
 

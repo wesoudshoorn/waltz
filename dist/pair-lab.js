@@ -167,7 +167,7 @@
   for(const x of saved.values())csv.push([x.pair,x.cut,x.w,x.d,50,x.old,x.kern,x.delta,x.kern+x.delta].join(','));
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob(['\ufeff'+csv.join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'}));
-  a.download='WaltzWorks-kerning-0.91.csv';document.body.append(a);a.click();a.remove();
+  a.download='WaltzWorks-kerning-0.92.csv';document.body.append(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),2000);
  };
  $('prev-page').onclick=()=>movePage(-1);$('next-page').onclick=()=>movePage(1);
