@@ -19,7 +19,7 @@ function punctuationGlyph(c,o,alt=0,f=1){
  let t=typeof effectiveStroke==='function'?effectiveStroke(o,f):Math.min(o.weight*Math.max(.1,f)*(1+.085*(o.wear||0)/100),25,o.width*.255);
  if(!Number.isFinite(t)||t<.3)t=.3;
  const widthScale=(o.width||100)/100;
- let w=({ '!':24,'"':36,'#':74,'$':65,'&':75,"'":20,'(':31,')':31,'*':48,'+':62,',':24,'-':40,'.':24,'/':49,':':24,';':24,'<':56,'=':61,'>':56,'?':60,'@':95,'[':31,'\\':49,']':31,'^':57,'_':58,'`':26,'{':39,'|':23,'}':39,'~':66,'¡':24,'¿':60,'«':57,'»':57,'‹':31,'›':31,'‘':20,'’':20,'“':40,'”':40,'‚':20,'„':40,'‛':20,'′':23,'″':41,'…':68,'‐':40,'‑':40,'–':65,'—':99,'−':66,'×':62,'÷':63,'±':64,'≠':65,'≤':63,'≥':63,'≈':65,'∞':100,'·':24,'•':33,'°':36,'§':64,'¶':64,'©':103,'®':103,'™':106,'€':71,'£':65,'¥':67,'¢':56,'ƒ':48,'₽':70,'₴':68,'₩':112,'₺':69,'₹':70,'₿':68,'†':48,'‡':48,'№':120,'℅':112,'¼':86,'½':86,'¾':86,'⅓':86,'⅔':86,'¹':36,'²':41,'³':41,'←':83,'↑':64,'↓':64,'↔':100,'↗':79,'↘':79,'↙':79,'↖':79})[c]||105;
+ let w=({ '!':24,'"':36,'#':74,'$':65,'&':74,"'":20,'(':31,')':31,'*':48,'+':62,',':24,'-':40,'.':24,'/':49,':':24,';':24,'<':56,'=':61,'>':56,'?':60,'@':95,'[':31,'\\':49,']':31,'^':57,'_':58,'`':26,'{':39,'|':23,'}':39,'~':66,'¡':24,'¿':60,'«':57,'»':57,'‹':31,'›':31,'‘':20,'’':20,'“':40,'”':40,'‚':20,'„':40,'‛':20,'′':23,'″':41,'…':68,'‐':40,'‑':40,'–':65,'—':99,'−':66,'×':62,'÷':63,'±':64,'≠':65,'≤':63,'≥':63,'≈':65,'∞':100,'·':24,'•':33,'°':36,'§':64,'¶':64,'©':103,'®':103,'™':106,'€':71,'£':65,'¥':67,'¢':56,'ƒ':48,'₽':70,'₴':68,'₩':112,'₺':69,'₹':70,'₿':68,'†':48,'‡':48,'№':120,'℅':112,'¼':86,'½':86,'¾':86,'⅓':86,'⅔':86,'¹':36,'²':41,'³':41,'←':83,'↑':64,'↓':64,'↔':100,'↗':79,'↘':79,'↙':79,'↖':79})[c]||105;
  w*=widthScale;
  // Prevent counter closure in the heaviest designs without shrinking to an
  // inappropriate hairline. The small punctuation uses size-specific optics.
@@ -46,6 +46,18 @@ function punctuationGlyph(c,o,alt=0,f=1){
  function line(x,y,z,k,th=sh){add([[x,y],[z,k]],th)}
  function ellipse(x,y,rx,ry,th=sh){if(rx>0&&ry>0)add(arc(x,y,rx,0,360,ry,40).slice(0,-1),th,true)}
  function rect(l,top,r,bot,radius,th=sh){let k=Math.min((r-l)/2,(bot-top)/2,radius);if(k<0||r<=l||bot<=top)return;add([...arc(r-k,top+k,k,-90,0),...arc(r-k,bot-k,k,0,90),...arc(l+k,bot-k,k,90,180),...arc(l+k,top+k,k,180,270)],th,true)}
+ // Level and upright runs with a quarter turn at each corner. A turn takes half of a run it shares, all of one at an end.
+ function turns(P,R){
+   const out=[P[0]],last=P.length-2,deg=180/Math.PI;
+   for(let i=1;i<=last;i++){
+     const [x,y]=P[i],[p,q]=P[i-1],[m,n]=P[i+1],l=Math.hypot(p-x,q-y),r=Math.hypot(m-x,n-y);
+     const k=Math.min(R[i],l*(i===1?1:.5),r*(i===last?1:.5));
+     if(k<.01){out.push([x,y]);continue}
+     const ux=(p-x)/l,uy=(q-y)/l,vx=(m-x)/r,vy=(n-y)/r,from=Math.atan2(-vy,-vx)*deg;
+     out.push(...arc(x+(ux+vx)*k,y+(uy+vy)*k,k,from,from+(ux*vy-uy*vx>0?-90:90)));
+   }
+   out.push(P.at(-1));return out;
+ }
  function dot(x,y,d=Math.max(2,sh*.94)){paths.push(coords(arc(x,y,d/2,0,360,d/2,24).slice(0,-1)));skeleton.push({points:[[x,y]],thickness:d,closed:false})}
  // Interpolate the narrow master corrections in stroke space. Display
  // weights 200, 400, 600, 800, 900, 950 and 1000 have these strokes.
@@ -194,9 +206,32 @@ function punctuationGlyph(c,o,alt=0,f=1){
     let st=Math.min(sh,w*.14);add([...curve([h,50],[w*.32,17],[u,15],[u,50]),...curve([u,50],[u,85],[w*.32,83],[h,50]).slice(1),...curve([h,50],[w*.68,17],[w-u,15],[w-u,50]).slice(1),...curve([w-u,50],[w-u,85],[w*.68,83],[h,50]).slice(1)],st,true);break
   }
   case '&':{
-   const st=Math.min(sh*.89,w*.18,15.5),v=st/2,l=v,r=w-v,mid=w*.39,rx=w*.204,ry=22-v*.6;
-   add([...arc(mid,v+ry,rx,175,360,ry),...curve([mid+rx,v+ry],[mid+rx,43],[l,47],[l,72]).slice(1),...curve([l,72],[l,100-v],[w*.72,110-v],[r,49]).slice(1)],st);
-   add([...curve([mid-rx,v+ry],[mid-rx,39],[w*.53,66],[w-v,100-v*.8])],st);break}
+   // Et: an E whose arms close into two bowls, and a bar that runs on to the right as the top of the T. Level and upright
+   // strokes of full weight with quarter turns, the bar at the height of the arm of E. The top bowl stands in from the lower.
+   const st=sh,v=st/2,ws=clamp(widthScale,.8,1.25),z=100-v,mid=48;
+   const k=Math.min(10+6.5*Math.min(ws,1),(z-mid)/2),kt=Math.min(k,(mid-v)/2),inset=Math.max(2.5,3.6*ws),ear=Math.max(9*ws,st*.55);
+   if(o.tickAmpersand){
+    // The alternate. The top bowl stops short of the right side, which runs up past the bar as a tick.
+    // The least it can be: side, corner, a run of top stroke, the channel, the side with its tick, the bar beyond it.
+    const run=Math.max(3,st*.3),chan=Math.max(5,st*.5),least=v+inset+kt+run+chan+v+v+ear;
+    w=Math.max(74*widthScale,least);
+    const slack=w-least,R=w-ear-slack*.25-v,xl=v+inset,xe=R-v-chan-Math.min(slack*.12,4);
+    const tick=Math.max(9,Math.min(st*.8,mid-v-st-Math.max(3,st*.2)));
+    add(turns([[xe,v],[xl,v],[xl,mid],[xl+kt+2,mid]],[0,kt,kt,0]),st);
+    add(turns([[R,mid-v-tick],[R,z],[v,z],[v,mid],[w,mid]],[0,k,k,k,0]),st);
+   }else{
+    // The bar is open in the middle, so the two bowls are one space at every weight.
+    // The least it can be: side, corner, gap, corner, side, the bar beyond it.
+    const gap0=Math.max(6,st*.5),least=v+inset+kt+1+gap0+k+1+v+ear;
+    w=Math.max(74*widthScale,least);
+    // Spare width goes to the bowls and the bar beyond them, three parts to one; the gap takes a little of it.
+    const slack=w-least,gap=gap0+Math.min(slack*.08,2),R=w-ear-slack*.25-v,xl=v+inset,xr=R-inset;
+    const from=xl+kt+1,to=R-k-1,xc=from+(to-from-gap)*.5,xg=xc+gap,hook=Math.max(v+kt+1,Math.min(v+kt+6,mid-v-st*.5-5));
+    add(turns([[xr,hook],[xr,v],[xl,v],[xl,mid],[xc,mid]],[0,kt,kt,kt,0]),st);
+    add(turns([[xc,mid],[v,mid],[v,z],[R,z],[R,mid],[xg,mid]],[0,k,k,k,k,0]),st);
+    line(xg,mid,w,mid,st);
+   }
+   break}
   case '@':{
    const st=Math.min(sh*.8,w*.105,11.5),v=st/2,r=w-v,rx=w*.184,cx=w*.48,stem=cx+rx;
    add([...arc(h,50,h-v,66,360,50-v,50),...curve([r,50],[r,76],[stem,78],[stem,60]).slice(1),[stem,28]],st);

@@ -41,7 +41,7 @@ names['\xa0']='NON-BREAKING SPACE'
 variantLabels={
 'A':['Wide','Extra'], 'Y':['Wide','Extra'], 'M':['Wide','Extra','Classic'], 'W':['Classic','Wide','Extra'],
 'V':['Wide','Extra'], 'N':['Projecting','Extra'], 'P':['Open'], 'H':['Extra'], 'I':['Barred'],
-'L':['Plain','Returns'], 'T':['Wide'], 'E':['Extra']}
+'L':['Plain','Returns'], 'T':['Wide'], 'E':['Extra'], '&':['Tick']}
 gsub=font['GSUB'].table
 variants={}
 flat={'ss14':'K','ss15':'X'}
