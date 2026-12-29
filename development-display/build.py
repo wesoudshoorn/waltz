@@ -25,7 +25,7 @@ dist=base.parent/'dist'
 tmp=tempfile.TemporaryDirectory()
 work=Path(os.getenv('WW_WORK',tmp.name))
 work.mkdir(parents=True,exist_ok=True)
-tags=dict(zip('AYMWVNPHILTE', [f'cv{i:02}' for i in range(1,13)]))
+tags=dict(zip('AYMWVNPHILTE&', [f'cv{i:02}' for i in range(1,14)]))
 wts=[400,100,200,600,800,900,950,1000]
 # Default first. Each cut retains its own bowl construction at RNDS=50.
 grid=list(itertools.product(wts,[100,80,125]))
@@ -40,11 +40,11 @@ assert align.exact(),'align.c: doubles are not rounded the IEEE 754 way here, so
 warp=align.warp
 # The version is written here and nowhere else. The site, the download name and the
 # ?v= tag on every font address read it back from the built font (release.py).
-revision='0.910'
+revision='0.920'
 # The build date, fixed so the same source gives the same file byte for byte on any
 # machine, with no setting to remember. Move it along with the version.
 import calendar
-os.environ.setdefault('SOURCE_DATE_EPOCH',str(calendar.timegm((2026,12,28,0,0,0))))
+os.environ.setdefault('SOURCE_DATE_EPOCH',str(calendar.timegm((2026,12,29,0,0,0))))
 warp.argtypes=[ctypes.c_void_p,ctypes.c_int,ctypes.c_void_p,ctypes.c_int,ctypes.c_void_p,ctypes.c_double]
 warp.restype=None
 def extract(a):
@@ -365,7 +365,7 @@ feature('dlig',['sub O slash S by OSFraction;'])
 feature('ss11',['featureNames { name "Beam"; };']+
  [f'sub {name} by {name}.beam;' for name,(c,cut,v) in specs.items() if not v and name+'.beam' in specs])
 labels=['Wide','Extra wide']
-alternates={'A':labels,'Y':labels,'M':[*labels,'Classic'],'W':['Classic',*labels],'V':labels,'N':['Projecting','Extra wide'],'P':['Open bowl'],'H':['Extra wide'],'I':['Barred'],'L':['Plain','Returns'],'T':['Wide'],'E':['Extra wide']}
+alternates={'A':labels,'Y':labels,'M':[*labels,'Classic'],'W':['Classic',*labels],'V':labels,'N':['Projecting','Extra wide'],'P':['Open bowl'],'H':['Extra wide'],'I':['Barred'],'L':['Plain','Returns'],'T':['Wide'],'E':['Extra wide'],'&':['Tick']}
 for letter,tag in tags.items():
  names=alternates[letter]
  params=['cvParameters {',f'FeatUILabelNameID {{ name "{letter} forms"; }};',*['ParamUILabelNameID { name "' + label + '"; };' for label in names],f'Character 0x{ord(letter):04X};','};']
