@@ -13,7 +13,7 @@ const series=[
  ['temper','I lost my temper at the hardening shop','I LOST MY|TEMPER'],
  ['room','Nothing good was ever made at room temperature','NOTHING GOOD|WAS EVER MADE|AT ROOM|TEMPERATURE.'],
  ['metal','Heavy metal','HEAVY|METAL'],
- ['mark','Waltz Works','WALTZ|WORKS®']
+ ['mark','Waltz Works','WALTZ|WORKS']
 ];
 const rail=$('rail'), poster=$('poster');
 for(const modal of document.querySelectorAll('dialog')){
