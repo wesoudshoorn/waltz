@@ -1,4 +1,4 @@
-"""The soundtrack of the 16:9 film: a generated piece of music under the film's own picture sounds.
+"""The previous soundtrack of the 16:9 film, replaced by breaks.py: a generated piece of music under the film's own picture sounds.
 
 dance/take.flac is one take from Google's Lyria 4 music model, written to dance/brief.txt (late 1980s
 industrial dance, F major, 125 BPM, 28 bars, each section timed to a cut). It is AI-generated and carries

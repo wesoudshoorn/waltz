@@ -13,9 +13,9 @@ with open('chapters.meta','a') as f:
  for (a,title),(b,_) in zip(k,k[1:]):
   f.write('[CHAPTER]\nTIMEBASE=1/1000\nSTART=%s\nEND=%s\ntitle=%s\n'%(a*480,b*480,title))
 PY
-ffmpeg -loglevel error -nostdin -y -f concat -safe 0 -i cuts.txt -i "${SCORE:-../score/dance.wav}" -f ffmetadata -i chapters.meta -map 0:v -map 1:a -map_metadata 2 -map_chapters 2 -c:v libx264 -preset medium -threads 7 -tune animation -g 96 -pix_fmt yuv420p -color_primaries bt709 -colorspace bt709 -color_trc bt709 -profile:v high -level:v 4.2 -crf "${CRF:-18}" -maxrate 8100k -bufsize 9350k -c:a aac -b:a 212k -ar 48000 -movflags +faststart -video_track_timescale 48000 release/Waltz-Work-16x9.mp4
+ffmpeg -loglevel error -nostdin -y -f concat -safe 0 -i cuts.txt -i "${SCORE:-../score/breaks.wav}" -f ffmetadata -i chapters.meta -map 0:v -map 1:a -map_metadata 2 -map_chapters 2 -c:v libx264 -preset medium -threads 7 -tune animation -g 96 -pix_fmt yuv420p -color_primaries bt709 -colorspace bt709 -color_trc bt709 -profile:v high -level:v 4.2 -crf "${CRF:-18}" -maxrate 8100k -bufsize 9350k -c:a aac -b:a 212k -ar 48000 -movflags +faststart -video_track_timescale 48000 release/Waltz-Work-16x9.mp4
 # Separate 5.76 s review clip, starting with the impression on the ticket.
 tail -3 cuts.txt > last.txt
 enc=(-c:v libx264 -preset medium -threads 5 -tune animation -g 96 -pix_fmt yuv420p -color_primaries bt709 -colorspace bt709 -color_trc bt709 -profile:v high -level:v 4.2 -crf 16 -maxrate 8100k -bufsize 9350k -movflags +faststart -video_track_timescale 48000)
-ffmpeg -loglevel error -y -f concat -safe 0 -i last.txt -ss 48 -i "${SCORE:-../score/dance.wav}" -map 0:v:0 -map 1:a:0 "${enc[@]}" -metadata title='Waltz Works — The fold' -c:a aac -b:a 212k -ar 48000 release/Waltz-Work-Fold.mp4
+ffmpeg -loglevel error -y -f concat -safe 0 -i last.txt -ss 48 -i "${SCORE:-../score/breaks.wav}" -map 0:v:0 -map 1:a:0 "${enc[@]}" -metadata title='Waltz Works — The fold' -c:a aac -b:a 212k -ar 48000 release/Waltz-Work-Fold.mp4
 du -h release/*
