@@ -1,7 +1,7 @@
 """The picture sounds of the film on their own: shutters, slider clicks, mill, page, clock, record, posters, tickets, stamp, fold.
 
 These are the timed accents of cue.py without its music, voiced by band.py from the letters of the font.
-Run `OPENBLAS_NUM_THREADS=1 python effects.py` to write effects.wav; dance.py lays it over the music."""
+Run `OPENBLAS_NUM_THREADS=1 python effects.py` to write effects.wav; breaks.py lays it over the music."""
 from cue import *
 def press(b):
     # The stamp of cue.py with half the body, so that it does not sit on the bass of the music.

@@ -23,7 +23,7 @@ for k in room-plate mark-plate; do
 done
 /usr/bin/python3 "$wide/shoot_wide.py" 0 112
 # The soundtrack: the picture sounds over the generated music.
-(cd score && /usr/bin/python3 effects.py && /usr/bin/python3 dance.py)
-SCORE=score/dance.wav bash "$wide/package.sh"
+(cd score && /usr/bin/python3 effects.py && /usr/bin/python3 breaks.py)
+SCORE=score/breaks.wav bash "$wide/package.sh"
 cp plate/Waltz-Work-NP28.* release/
 ffmpeg -v error -y -i release/Waltz-Work-NP28.jpg -frames:v 1 -vf scale=1680:-2 -quality 94 release/plate.webp

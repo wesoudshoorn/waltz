@@ -318,7 +318,7 @@ assert(!/drawn in tokens|proof-stack|film\/cuts\.js|from the film/i.test(html));
 for(const key of ['industry','sliced','loose'])assert(html.includes('href="#playground" data-example="'+key+'"'));
 assert(!catalog.includes('cat-filter') && !logic.includes('filter.onchange'));
 assert.deepEqual([...pick('const series=','const rail=').matchAll(/\['(\w+)',/g)].map(x=>x[1]),['waltz','shift','weld','balls','temper','room','metal','mark']);
-assert(html.includes('data-src="motion/film/Waltz-Work-16x9.mp4?v=dance"') && html.includes('preload="none"'));
+assert(html.includes('data-src="motion/film/Waltz-Work-16x9.mp4?v=breaks"') && html.includes('preload="none"'));
 assert(fs.statSync(path.resolve(__dirname,'../dist/motion/film/Waltz-Work-16x9.mp4')).size>10000);
 const archive={window:{}};
 vm.runInNewContext(get('film/cuts.js'),archive);
