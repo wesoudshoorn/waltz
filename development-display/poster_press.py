@@ -186,10 +186,10 @@ poster('metal','Heavy metal',B,art+grain(.2,13,dust=36))
 
 # The site's own mark on the maker, squared up with hairlines.
 art=photo('figure',at=(.5,.5),stops=('#050505','#2b2b2b','#9a9a9a','#f2f2f2'))
-long=float((root/'logo.svg').read_text().split('viewBox="0 0 ')[1].split()[0])/1000;sign=fit('®',0,820,100,size=1)[1]
-l,r,base=96,604,612;size=(r-l)/(long+.16+sign)
+long=float((root/'logo.svg').read_text().split('viewBox="0 0 ')[1].split()[0])/1000
+l,r,base=96,604,612;size=(r-l)/long
 art+=''.join(rule(x,0,x,990,W) for x in (l,r))+''.join(rule(0,y,700,y,W) for y in (base-size,base))
-art+=logo(l,base,size,W)+line('®',r,base,0,W,820,100,size=size,align='r')
+art+=logo(l,base,size,W)
 for i,t in enumerate(('VARIABLE','DISPLAY','TYPEFACE','','WALTZ.WORKS')):
  if t:art+=line(t,r+8,48+13*i,0,W,800,100,size=8.4,align='l')
 poster('mark','Waltz Works',B,art+grain(.22,9,dust=30))
