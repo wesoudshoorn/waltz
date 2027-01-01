@@ -83,7 +83,8 @@
     if(drawing)Object.assign(o,drawing);
     // Packed mill marks, small fractions and composite symbols have their
     // own optical sizes. Only full-size letter and digit bowls use RNDS.
-    if(!/^[\p{L}0-9]$/u.test(c))delete o.bowlBlend;
+    // The same goes for overshoot: a digit in a ring or a fraction keeps its place.
+    if(!/^[\p{L}0-9]$/u.test(c)){delete o.bowlBlend;o.overshoot=0}else o.overshoot??=1;
     const k=P.root(c);
     if(k==='K'&&forms.K&&(variant===1||cut==='poster'))return kGlyph(c,weight,width,variant===1,{weight:o.weight,...drawing});
     const {g,s}=P.letter(c,cut,o);

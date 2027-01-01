@@ -230,6 +230,59 @@ thinner than in 0.89 at width 80, `~ ₺ ƒ` stood still above 800, `ƒ` had los
 mono `✕` its room (10 units at 800/80). So a redrawn sign is measured at 400, 800 and 1000, at widths 80, 100 and 125, beside
 the `L`, and its mono form against the edge of the cell.
 
+## Overshoot, 31 December 2026 (Display 0.93)
+
+Round tops and feet run past the cap line and the baseline. `reach()` in `dist/geometry.js` gives the amount from the
+shape: the share of the width the outer edge still covers two units inside the line, 0 at 55% and the full 1.5 units
+of the engine (15 of the font) at 30%. `display-forms.js` asks for it for letters and digits only (`o.overshoot`);
+signs, ring digits and fractions do not get it. `glyph()` returns `rise` and `fall` so that marks can allow for it.
+
+What it cost to learn:
+
+- **Whole font units.** The amount is rounded to a tenth of an engine unit. With halves, two arcs that meet at the
+  foot were rounded in different directions and left a step of one unit in `U` and `Ų`. A tenth is also a whole step
+  of the grid the strokes are merged on, so marks stay where they were to the last digit.
+- **Arcs keep their radius.** The straight beside the arc takes up the overshoot. A changed radius changes the stroke
+  where it turns, and the counter with it.
+- **A terminal moves with its arc.** The top of `2` and the hook of `J` start a straight later; their cut keeps its
+  angle only when the start moves by the same amount.
+- **Marks stay level, tails follow.** Accents are placed from the top of the letter less `rise`. The ogonek and the
+  cedilla start from the foot plus `fall`, and the ogonek looks for the foot at that height: at a fixed height it
+  slid some 30 units sideways.
+- **`Ø` and `Ǿ` are exempt.** With a ring 1 unit taller the rounding at the tips of their counters switches between
+  two cases, by up to 83 units at 600/80/50. The slash runs past both lines anyway. `Oslash*` are byte for byte 0.92.
+- **A change at one roundness moves the others a little.** `Q` and `Œ` are drawn the same as before at roundness 0
+  and still came out a unit different there, with a jag each. The masters were the same. The movements were not:
+  each is what a master lacks after the ones before it, and those had changed.
+- **Half a unit goes where the arithmetic falls.** The font library rounds each movement as it is solved, in
+  floating point, so an exact half lands on 2.4999 or 2.5001 and two neighbours part by a whole unit. Where a handle
+  is two or three units long that is a corner of up to 45 degrees. `level()` in `outline.py` solves the outside of
+  `Q` and `Œ` again: a half goes the way its nearest neighbour went, and up when there is none (the rule of `settle()`
+  without its exception for roundness). Also tried: always up, always down, towards zero, away from zero,
+  towards the middle of the letter. None was better on both letters. The counters are left alone, so the two letters still share one.
+- **A handle under two units has no direction of its own.** At the 900 masters, roundness 0, the last handle of the
+  bowl of `Q` is 1.7 units long and was rounded 45 degrees off the curve into the tail. 0.92 has that corner too. For
+  `Q` alone (`RULES`, `joins`) such a handle follows the long one across the join: six master points moved by one
+  unit. As a rule for every letter it would move over a thousand places in more than forty glyphs, nearly all of them
+  cedillas and ogoneks. Not done.
+- **A notch cannot close through odd numbers.** Where the O of `Œ` meets the E, roundness 0, the notch is 20 units deep
+  at weight 100, 10 at 200, 2 at 400, 1 at 600 and gone at 800. A master between two others also moves the ones
+  beyond it, by half its movement at the next. So a point one unit off the line at 400 and on it at 600 needs half
+  a unit at 800, and no rounding rule holds the line level: every one left it half a unit high or low somewhere, and
+  between 600 and 800 the cap line carried a tick. For `Œ` alone (`RULES`, `level`) a dip of two units or less in a
+  level line is level: 36 master points, at weights 400 and 600. The notch now closes at 400 and both lines are exactly
+  level from there up. The drawing in `accents.js` still has the two units; the font does not.
+- **The scan passing is not the measure.** With the masters corrected and the rounding left alone, `nicks.py` was clean
+  and the join of `Q` turned 45 degrees at weight 950, worse than 0.92. Measure the turn at the join against the
+  outline solved without rounding, over every weight.
+
+Checked against 0.92 with `compare-fonts.py` (31 glyph records differ), `refit/crossbar.py` (none), `refit/nicks.py`
+at 264 settings (only the `Aogonek…mono` entries that 0.92 lists against itself) and `refit/measure.py` at 300 random
+places and the masters (nothing further than the overshoot itself, worst 14.2 units in `Œ`; run before the two fixes
+above, which move points by one or two units). `Q` and `Œ` were scanned again at 9,990 settings, crossbar included:
+none for either. Where the bowl of `Q` meets its tail the outline turns at most 20 degrees at
+roundness 0, against 38 in 0.92. Fixed, unverified: the referee has not seen 0.93.
+
 ## What may be claimed
 
 About 40% smaller, with several faults fixed. Not "more accurate". Not "same fidelity" either while the
@@ -272,3 +325,7 @@ Turn the ten symbols into curves too. They are the last polygons. They hold abou
 - `Ç Ģ Ş` have a small stub inside the bowl at the thinnest weight. The drawing has it, and so has 0.88: the
   mark starts higher than the thin bar is thick. Removing it changes the drawing, so it is a choice.
 - `2` and `₿` stray between masters in both fonts, by up to 43 and 34 units.
+- `Œ` at roundness 0, between weights 200 and 400: the notch is up to one unit shallower than in 0.92, because it now
+  closes at 400. Whether it should close there, or the joint be drawn without it, is the designer's call (issue #5).
+- `Q` at roundness 0, weight 950: a bump of about a unit where the tail leaves the bowl, the same in 0.92 and 0.93.
+- `nicks.py` lists `Aogonek…mono` at 850/100 and 925/90 for 0.93. It lists the same when 0.92 is compared with itself.

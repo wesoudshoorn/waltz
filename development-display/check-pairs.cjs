@@ -4,14 +4,14 @@ const source=file=>fs.readFileSync(path.resolve(__dirname,'../dist',file),'utf8'
 const scope={};scope.window=scope;
 for(const id of ['spacing-data','spacing','pair-profiles','pair-model'])vm.runInNewContext(source(id+'.js'),scope);
 const {WWPairModel:model,WWSpacing:spacing}=scope;
-const expected={LT:-263,ST:-55,EA:-28,AA:-24,AT:-168,TH:-23,PA:-120,IL:12,LI:0,FO:-55,OV:-67};
+const expected={LT:-263,ST:-54,EA:-28,AA:-24,AT:-168,TH:-23,PA:-120,IL:12,LI:0,FO:-53,OV:-66};
 const data=model.measure('poster',750,100);
 for(const [k,n] of Object.entries(expected))assert.equal(data.pairs[k].kern,n,k);
 assert.equal(data.pairs.LT.old,-75);
 assert.equal(data.pairs.ST.old,0);
 assert.equal(data.pairs.HH.air,114);
-assert.equal(data.pairs.FO.min,111);
-assert.equal(data.pairs.OV.min,142);
+assert.equal(data.pairs.FO.min,107);
+assert.equal(data.pairs.OV.min,140);
 assert.equal(spacing.lookup('L','T',100),-293);
 assert.equal(spacing.lookup('K','I',900,80),-45);
 assert.equal(spacing.lookup('L','N'),-30);
