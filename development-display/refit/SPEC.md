@@ -245,7 +245,9 @@ What it cost to learn:
 - **Arcs keep their radius.** The straight beside the arc takes up the overshoot. A changed radius changes the stroke
   where it turns, and the counter with it.
 - **A terminal moves with its arc.** The top of `2` and the hook of `J` start a straight later; their cut keeps its
-  angle only when the start moves by the same amount.
+  angle only when the start moves by the same amount. Add the overshoot after any limit on the start, not inside it: `J` caps
+  its start at 74, and with the overshoot inside the cap the hook ended level and square at width 100, roundness 10
+  to 50. The referee's `jags` found it; no scan here did, because the end had moved less than the overshoot.
 - **Marks stay level, tails follow.** Accents are placed from the top of the letter less `rise`. The ogonek and the
   cedilla start from the foot plus `fall`, and the ogonek looks for the foot at that height: at a fixed height it
   slid some 30 units sideways.
@@ -281,7 +283,15 @@ at 264 settings (only the `Aogonek…mono` entries that 0.92 lists against itsel
 places and the masters (nothing further than the overshoot itself, worst 14.2 units in `Œ`; run before the two fixes
 above, which move points by one or two units). `Q` and `Œ` were scanned again at 9,990 settings, crossbar included:
 none for either. Where the bowl of `Q` meets its tail the outline turns at most 20 degrees at
-roundness 0, against 38 in 0.92. Fixed, unverified: the referee has not seen 0.93.
+roundness 0, against 38 in 0.92.
+
+The referee ran on 1 January 2027, on Linux, with its self-test not finished (the cases done behaved as expected).
+`jags` against 0.92, all glyphs: `J` (the hook end above, fixed: the cut now has 0.92's slope within half a degree at
+147 settings, and only `J` differs from the build before), the notch of `Œ` (in 0.92 too, shallower now) and the
+corner where the ogonek leaves `Ų` (moved down with the bowl). `release-check` passed. `check` fails the same rows
+for 0.92 and 0.93. Left open, low: at weights 850 to 950 and roundness 50 to 60 the outlines of `S 3 8 9` step back
+0.25 to 0.5 units along their own line, with no sideways movement, as `O` and `0` do in 0.92; `Œ`, `Q`, `6` and the
+beam `2` and `8` have fewer of these than before.
 
 ## What may be claimed
 

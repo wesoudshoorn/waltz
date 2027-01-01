@@ -171,7 +171,7 @@ function glyph(ch,o,alt,factor=1){
  case 'J':case 'U':{
   const ry=taller(rr,(z-u)*.5),v=fall=reach(t,b-a,[rr,ry],[rr,ry]);
   // Let the short return follow the lifted arc, avoiding a reversed segment.
-  const start=c==='J'?Math.min(74,z+v-ry):0;
+  const start=c==='J'?Math.min(74,z-ry)+v:0;
   add([[a,start],...arc(a+rr,z+v-ry,rr,180,90,ry),...arc(b-rr,z+v-ry,rr,90,0,ry),[b,0]]);break}
  case 'K':stem();
  if(o.studyK){

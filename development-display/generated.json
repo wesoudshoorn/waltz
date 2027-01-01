@@ -1,28 +1,28 @@
 {
  "dist/WaltzWorks-Display-Latin.woff2": {
   "by": "development-display/web-release.py",
-  "font": "cfabefa21d1607fdd182490ddb3a6ddf6bdc22d30d5009c9eafcb45f8d109830",
-  "sha256": "d84209580e98304e9a0b2f93d5bf3c4ba10e87fce9dcca72fbbab34f1441789d"
+  "font": "dbdc946b210c1ccf06aee3768f5f47ec67e95b24f7902a017de92cb674c58cff",
+  "sha256": "9bc92a617660f59bf83f33736ebfd09d7e1b87e8dcb0a0d3e9d46caa9426e3a8"
  },
  "dist/WaltzWorks-Display.woff": {
   "by": "development-display/build.py",
-  "font": "cfabefa21d1607fdd182490ddb3a6ddf6bdc22d30d5009c9eafcb45f8d109830",
-  "sha256": "4586e7a866c35082513d6814e5315a3ca284c5ce70edc3e5bd519b5e04a1466d"
+  "font": "dbdc946b210c1ccf06aee3768f5f47ec67e95b24f7902a017de92cb674c58cff",
+  "sha256": "44a3fd8ce185b9cd451a34b6887827a9e25326e52fb70b4f02377fcf5794649b"
  },
  "dist/WaltzWorks-Display.woff2": {
   "by": "development-display/web-release.py",
-  "font": "cfabefa21d1607fdd182490ddb3a6ddf6bdc22d30d5009c9eafcb45f8d109830",
-  "sha256": "a8555fcf45b6e989c2dc562cdfa4617dd9b835e26e943d65d6e63f603842982a"
+  "font": "dbdc946b210c1ccf06aee3768f5f47ec67e95b24f7902a017de92cb674c58cff",
+  "sha256": "908da5b26f179923f0df5fc70e0101c4d79562afdec47c721694bbe6daed9340"
  },
  "dist/WaltzWorks-UI.woff": {
   "by": "development-display/ui-font.py",
-  "font": "cfabefa21d1607fdd182490ddb3a6ddf6bdc22d30d5009c9eafcb45f8d109830",
-  "sha256": "f1679ece31dd293c21204a0c5909f93b0951766095bd3f47a727b11c4b66e4ec"
+  "font": "dbdc946b210c1ccf06aee3768f5f47ec67e95b24f7902a017de92cb674c58cff",
+  "sha256": "ff5555142ea2ccaeac8bd6517df2d909fdd3b6d889dcb8172c5fec8cf57c64bb"
  },
  "dist/WaltzWorks-UI.woff2": {
   "by": "development-display/web-release.py",
-  "font": "cfabefa21d1607fdd182490ddb3a6ddf6bdc22d30d5009c9eafcb45f8d109830",
-  "sha256": "5d3345041bd461e8d799794390012221e0b7679834c47318a4039c3bfbb8bcca"
+  "font": "dbdc946b210c1ccf06aee3768f5f47ec67e95b24f7902a017de92cb674c58cff",
+  "sha256": "2d6d3ad96e1b1777af439b5c4d539dcd397a48172088e18346510d07541ab760"
  },
  "dist/beam/headline.js": {
   "by": "scripts/beam-headline.py",
@@ -36,62 +36,62 @@
  },
  "dist/pair-profiles.js": {
   "by": "development-display/pair_profiles.py",
-  "font": "cfabefa21d1607fdd182490ddb3a6ddf6bdc22d30d5009c9eafcb45f8d109830",
-  "sha256": "1a53721de0bc0c46582ee05a8e7e50321965df9dbe6f4988a5cd977075b329be"
+  "font": "dbdc946b210c1ccf06aee3768f5f47ec67e95b24f7902a017de92cb674c58cff",
+  "sha256": "713b05adb1a061af44fb0e626ae20383ba30367f0a9b7b7a60c0335be0ddc7c8"
  },
  "dist/share/download.png": {
   "by": "development-display/share.py",
-  "font": "cfabefa21d1607fdd182490ddb3a6ddf6bdc22d30d5009c9eafcb45f8d109830",
+  "font": "dbdc946b210c1ccf06aee3768f5f47ec67e95b24f7902a017de92cb674c58cff",
   "sha256": "f3c873ccd2765152d4e270bac25f9220e296c74a0d6f1218f08b7d27c76e0891"
  },
  "dist/share/glyphs.png": {
   "by": "development-display/share.py",
-  "font": "cfabefa21d1607fdd182490ddb3a6ddf6bdc22d30d5009c9eafcb45f8d109830",
-  "sha256": "fde9ba8852e987c0d9ee9d420d0a2f97eee42ec937af05dd90f98318e694a0c7"
+  "font": "dbdc946b210c1ccf06aee3768f5f47ec67e95b24f7902a017de92cb674c58cff",
+  "sha256": "8c504d509c7b978ea484c39f8c49fd820872b24b8acd8059f84cf1bf2809a8aa"
  },
  "dist/share/heat.jpg": {
   "by": "development-display/share.py",
-  "font": "cfabefa21d1607fdd182490ddb3a6ddf6bdc22d30d5009c9eafcb45f8d109830",
-  "sha256": "c8c453c3a0b097192c1f04ced86052489be34874f95a69803424fd269558a302"
+  "font": "dbdc946b210c1ccf06aee3768f5f47ec67e95b24f7902a017de92cb674c58cff",
+  "sha256": "75929222b84a4ad123234644c48c692614bffdee10ad18dd2aee57aaac022325"
  },
  "dist/share/home.png": {
   "by": "development-display/share.py",
-  "font": "cfabefa21d1607fdd182490ddb3a6ddf6bdc22d30d5009c9eafcb45f8d109830",
+  "font": "dbdc946b210c1ccf06aee3768f5f47ec67e95b24f7902a017de92cb674c58cff",
   "sha256": "635a0b80d562cf6983b326d552b8b2d74cb01748aaf55658e67ed94cfa81f5bc"
  },
  "dist/share/in-use.jpg": {
   "by": "development-display/share.py",
-  "font": "cfabefa21d1607fdd182490ddb3a6ddf6bdc22d30d5009c9eafcb45f8d109830",
+  "font": "dbdc946b210c1ccf06aee3768f5f47ec67e95b24f7902a017de92cb674c58cff",
   "sha256": "fe84ed749d4d4d136f6308cb7fc8e71367c350b2bdb176c11c9b2dd64416208f"
  },
  "dist/share/kerning.png": {
   "by": "development-display/share.py",
-  "font": "cfabefa21d1607fdd182490ddb3a6ddf6bdc22d30d5009c9eafcb45f8d109830",
+  "font": "dbdc946b210c1ccf06aee3768f5f47ec67e95b24f7902a017de92cb674c58cff",
   "sha256": "1dcf9f2362327a93f64ccb31da73ac4f3f298d6fe61e078a08a380d59071c2ef"
  },
  "dist/share/origins.jpg": {
   "by": "development-display/share.py",
-  "font": "cfabefa21d1607fdd182490ddb3a6ddf6bdc22d30d5009c9eafcb45f8d109830",
+  "font": "dbdc946b210c1ccf06aee3768f5f47ec67e95b24f7902a017de92cb674c58cff",
   "sha256": "53ac34d3715e63284e55b86ba14f649426f29b86b8e804ef066c5c3280415499"
  },
  "dist/share/playground.png": {
   "by": "development-display/share.py",
-  "font": "cfabefa21d1607fdd182490ddb3a6ddf6bdc22d30d5009c9eafcb45f8d109830",
+  "font": "dbdc946b210c1ccf06aee3768f5f47ec67e95b24f7902a017de92cb674c58cff",
   "sha256": "caf765b601a44727cde97b9f4bee402b67954310cf4e9cf2865be29c974962fb"
  },
  "dist/share/studio.png": {
   "by": "development-display/share.py",
-  "font": "cfabefa21d1607fdd182490ddb3a6ddf6bdc22d30d5009c9eafcb45f8d109830",
+  "font": "dbdc946b210c1ccf06aee3768f5f47ec67e95b24f7902a017de92cb674c58cff",
   "sha256": "afa55e5ee1018fd6da47ee411e2ac6a5a97ed62ccd99b9113e5da5feb81d6c01"
  },
  "dist/specimen/catalogue-data.js": {
   "by": "development-display/catalogue_data.py",
-  "font": "cfabefa21d1607fdd182490ddb3a6ddf6bdc22d30d5009c9eafcb45f8d109830",
+  "font": "dbdc946b210c1ccf06aee3768f5f47ec67e95b24f7902a017de92cb674c58cff",
   "sha256": "ccff5b7a71c0d54fa904d06a3b6b35e4088b46f7423b95353deddf2223af506e"
  },
  "dist/specimen/display-forms.js": {
   "by": "development-display/k-web.py",
-  "font": "cfabefa21d1607fdd182490ddb3a6ddf6bdc22d30d5009c9eafcb45f8d109830",
+  "font": "dbdc946b210c1ccf06aee3768f5f47ec67e95b24f7902a017de92cb674c58cff",
   "sha256": "3b4132cabb8e9b1fbcecd966956441ddaf862bfde28a5b6bc765e7e3407baeca"
  },
  "dist/specimen/posters/balls.svg": {

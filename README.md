@@ -328,10 +328,12 @@ ring or a fraction, and every other sign, are as in 0.92.
 
 The arcs keep their radius. The straight parts beside them take up the difference,
 so stroke weight and counters are unchanged apart from the few units of height.
+The cut end of the hook of `J` moves down with its bowl, and keeps its slant and its
+corners.
 
 Kerning was measured again, as on every build. A round letter that reaches higher
-comes slightly closer to an arm beside it, so 912 of about 12,100 kerning values
-moved, 867 of them looser, nearly all by 1 to 3 units; the largest is `QJ`, 6 units
+comes slightly closer to an arm beside it, so 929 of about 12,100 kerning values
+moved, 860 of them looser, nearly all by 1 to 3 units; the largest is `QJ`, 6 units
 looser at weight 1000, width 80. Advance widths are as in 0.92, except that `Ś Ŝ Š Ş
 Ș` differ by up to two units at some settings.
 
