@@ -1,7 +1,7 @@
 # What build.py makes from this commit, on any machine. The build date is fixed
 # in build.py beside the version. The "Rebuild the font" workflow checks it on
 # Linux and macOS, Intel and ARM. Update it in the commit that changes the font.
-# Display 0.93 is not out yet; published.sha256 takes it when it is published.
+# Display 0.93 is recorded under its versioned name in published.sha256.
 #
 # Glyphs in which the release may differ from this build: none. 0.88 needed two
 # (its 8 and beam 8 predate align.c). Keep the line below; CI reads it.
