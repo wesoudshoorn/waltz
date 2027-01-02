@@ -63,7 +63,8 @@ function accentSpecialGlyph(c,o,alt,f=1){
   tips.push(...(g.tips||[]).map(([x,y])=>[x+dx,y+dy]));
  };
  if(c==='Ł'||c==='Đ'||c==='Ð'||c==='Ø'){
-  const b=c==='Ł'?'L':c==='Ø'?'O':'D',g=glyph(b,o,defaultAlt(b),f);w=g.w;use(g);
+  // The slash already runs past both lines, and where it meets the bowl is set to the unit: Ø keeps the O that stops on them.
+  const b=c==='Ł'?'L':c==='Ø'?'O':'D',g=glyph(b,c==='Ø'?{...o,overshoot:0}:o,defaultAlt(b),f);w=g.w;use(g);
   if(c==='Ł'){
    // Cross the L at the height of E's crossbar, rising ~30°, with right arm longer.
    let left=-Math.max(5,t*.38),right=w*.67,pivot=t/2,k=.55;
@@ -104,7 +105,8 @@ function accentedGlyph(c,o=base,alt=defaultAlt(c),f=1){
  if(!g?.contours?.length)return null;
  const t=effectiveStroke(o,f), ac=Math.max(1.15,Math.min(t*.75,14.4)), th=Math.max(1,Math.min(t*.69,13.0));
  let parts=[],skeleton=[],tips=[],w=g.w,merge=false;
- let bb=getBounds(g.contours),cx=w/2,top=bb.yMin-7-ac*.5;
+ // Marks stand at one height. A round letter reaches past the cap line; its mark does not follow.
+ let bb=getBounds(g.contours),cx=w/2,top=Math.round((bb.yMin+(g.rise||0))*100)/100-7-ac*.5;
  const add=(pts,weight=ac,closed=false)=>{
   parts.push(...accentContourStroke(pts,weight,closed));
   skeleton.push({points:pts,thickness:weight,closed});
@@ -151,7 +153,8 @@ function accentedGlyph(c,o=base,alt=defaultAlt(c),f=1){
    // Ę from the right end of the lower arm. A geometric hook ends inside the letter's width.
    // Obtain the actual ink interval inside the baseline, not a hardcoded anchor
    // on the advance width. Increase the start overlap as stroke expands.
-   let baseline=100-Math.max(.65,Math.min(6,th*.42)),
+   // Under a round foot that reaches past the baseline the tail starts as deep in the stroke as it did.
+   let baseline=100+(g.fall||0)-Math.max(.65,Math.min(6,th*.42)),
        spans=accentSpan(g.contours,baseline),last=spans.at(-1)||[w*.70,w];
    let pad=Math.min((last[1]-last[0])*.43,th*.56),
        x=b==='E'?last[1]-pad:b==='A'?(last[0]+last[1])/2:
@@ -164,7 +167,7 @@ function accentedGlyph(c,o=base,alt=defaultAlt(c),f=1){
    let start=[x,baseline-th*.30],low=[bend,100+depth*.58],
        foot=[bend+Math.max(5.5,th*.51),100+depth*.91],
        finish=[endX,100+depth*.73];
-   let pts=[...accentQ(start,[x+.4,106],low,12),
+   let pts=[...accentQ(start,[x+.4,106+(g.fall||0)],low,12),
       ...accentQ(low,[bend-1.8,100+depth*.94],foot,12).slice(1),
       ...accentQ(foot,[endX-1,100+depth*.91],finish,12).slice(1)];
    add(pts,th)
@@ -183,8 +186,8 @@ function accentedGlyph(c,o=base,alt=defaultAlt(c),f=1){
    }
   }else if(name==='cedilla'){
    merge=true;
-   let x=cx,depth=21+th*.68,start=[x,96],k=Math.max(6,th*.6);
-   add([...accentQ(start,[x+1,108],[x-k,112]),...accentQ([x-k,112],[x+k+1,111],[x+k,100+depth*.70]).slice(1),...accentQ([x+k,100+depth*.70],[x+1,100+depth],[x-k,100+depth*.88]).slice(1)],th*.82)
+   let x=cx,depth=21+th*.68,start=[x,96+(g.fall||0)],k=Math.max(6,th*.6);
+   add([...accentQ(start,[x+1,108+(g.fall||0)],[x-k,112]),...accentQ([x-k,112],[x+k+1,111],[x+k,100+depth*.70]).slice(1),...accentQ([x+k,100+depth*.70],[x+1,100+depth],[x-k,100+depth*.88]).slice(1)],th*.82)
   }else if(name==='commabelow'){
    let x=cx,y=109,d=Math.max(4.8,th*.85);
    add([[x+2,y],[x+1,y+d],[x-4,y+d+7]],d)
