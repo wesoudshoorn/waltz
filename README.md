@@ -5,8 +5,8 @@ into their beams and rails — letters cut in reverse, by hand, into a hardened
 finishing roll. The typeface has six variable axes — weight,
 width, roundness, hand setting, crossbar height and slant.
 
-**Display 0.92** is the current release: 0.91 with a new ampersand, and a second
-form of it behind `cv13`. [waltz.works](https://waltz.works/) shows it once this is deployed.
+**Display 0.93** is the current release: 0.92 with overshoot on the round letters
+and digits. [waltz.works](https://waltz.works/) shows it once this is deployed.
 The [original Cloudflare address](https://waltz-work.w-oudshoorn.workers.dev) stays
 enabled for existing links. Merging alone does not deploy the site.
 
@@ -73,7 +73,7 @@ site versions its own assets:
   always holds the newest release, so a longer cache would leave another site
   that links it on the old file. The site loads Display webfonts directly
   from the release folder. The UI font and TTF carry a version query.
-- **Release archives and the fonts under `/release/0.92/` (and every earlier
+- **Release archives and the fonts under `/release/0.93/` (and every earlier
   release folder) are immutable for a year.** The version is in the address and the file never changes.
 - **Fonts also send `Access-Control-Allow-Origin: *`**, so the webfonts can be
   used from a subdomain or an external demo page. A cross-origin font request
@@ -83,7 +83,7 @@ site versions its own assets:
   for a year. Put upgrades in a new directory.
 - **[The latest ZIP](https://waltz.works/WaltzWorks-Display.zip)** uses a temporary
   redirect to the current archive. For a permanent link use
-  [the versioned ZIP](https://waltz.works/WaltzWorks-Display-0.92.zip).
+  [the versioned ZIP](https://waltz.works/WaltzWorks-Display-0.93.zip).
 
 ### Link previews and search
 
@@ -120,11 +120,11 @@ All font binaries live in `dist/`, so the site can serve them directly.
 
 | File | What it is |
 | --- | --- |
-| `WaltzWorks-Display.woff2` · `.woff` | The 0.92 webfont, six axes |
+| `WaltzWorks-Display.woff2` · `.woff` | The 0.93 webfont, six axes |
 | `WaltzWorks-Display-Latin.woff2` | The same font cut to basic Latin (105 characters, all six axes, every feature). The site loads this first; the full webfont arrives only for other characters |
 | `WaltzWorks-Display.ttf` | The same face, installable |
-| `WaltzWorks-Display-0.92.zip` | Full ZIP on `/download` with the TTF above and `OFL.txt` |
-| `release/0.92/WaltzWorks-Display.woff2` · `release/0.92/WaltzWorks-Display-Latin.woff2` | The two webfonts again, at an address that names the release. Never changed, never removed. `release/0.91/` holds the same two files for 0.91. `release/0.88/`, `release/0.89/` and `release/0.90/` hold the same two files for those releases, as `WaltzWork-Display…` |
+| `WaltzWorks-Display-0.93.zip` | Full ZIP on `/download` with the TTF above and `OFL.txt` |
+| `release/0.93/WaltzWorks-Display.woff2` · `release/0.93/WaltzWorks-Display-Latin.woff2` | The two webfonts again, at an address that names the release. Never changed, never removed. `release/0.91/` and `release/0.92/` hold the same two files for those releases. `release/0.88/`, `release/0.89/` and `release/0.90/` hold the same two files for those releases, as `WaltzWork-Display…` |
 | `WaltzWork-Display-0.81 … 0.90.zip` | Earlier releases, from when the typeface was named Waltz Work. Deliberately kept reachable |
 | `WaltzWorks-UI.woff2` · `.woff` | The site's own interface face |
 | `WaltzWork-VF.ttf` · `WaltzWork-0.6-VF.ttf` | The 0.6 release (identical files) |
@@ -140,7 +140,7 @@ Each webfont has two addresses relative to `https://waltz.works`.
 
 | Address | What you get | Cached |
 | --- | --- | --- |
-| `/release/0.92/WaltzWorks-Display.woff2` | Display 0.92 | One year, immutable |
+| `/release/0.93/WaltzWorks-Display.woff2` | Display 0.93 | One year, immutable |
 | `/WaltzWorks-Display.woff2` | Current deployed font | One day |
 
 - **The versioned address never breaks and never changes under you.** It also
@@ -296,6 +296,61 @@ Two sets of masters are regenerable. See also [omitted proofs and caches](CONTEX
 - `development-display/shell.py` sets `https://waltz.works` for canonical links,
   link previews, the sitemap and `robots.txt`. See
   [Link previews and search](#link-previews-and-search).
+
+### Display 0.93
+
+Overshoot. A round top or foot that stops exactly on the line looks shorter than a
+flat one beside it. The round letters and digits now run a little past the cap line
+and the baseline, and how far depends on the shape: the less of the edge lies along
+the line, the further it goes. The amount is measured, not set per letter. Two units
+inside the line, the share of the width the outline still covers is taken; at 55% or
+more there is no overshoot, at 30% or less the full 15 units (1.5% of the cap
+height), and in between it grows evenly. It is always a whole number of font units.
+
+So it follows the axes by itself. At Roundness 0 the corners are tight and nothing
+moves (a heavy 6 and 9 get up to 3 units). At the original roundness the O
+overshoots 6 units at weight 400, 10 at 800 and 13 at 1000; at weight 1000, width 80
+and Roundness 60 it reaches 14, the most anywhere. A wide, light O has long flat
+sides along the lines and gets none.
+
+| | Top | Foot |
+|---|---|---|
+| `O Q 0 C G S 3 6 8 9` | yes | yes |
+| `2` | yes | flat |
+| `U J 5` | flat | yes |
+
+Both cuts, Poster and Beam, and the accented forms of these letters get it. The
+marks do not move: an accent sits where it sat in 0.92, so `Ó Ö Ś` line up with
+`É` as before. The cedilla and the ogonek hang from the lowered foot. `Œ` takes it
+on its O half only. `Ø` and `Ǿ` are exempt: the slash already runs past both lines,
+and their counters did not keep their shape when the ring moved. Digits inside a
+ring or a fraction, and every other sign, are as in 0.92.
+
+The arcs keep their radius. The straight parts beside them take up the difference,
+so stroke weight and counters are unchanged apart from the few units of height.
+The cut end of the hook of `J` moves down with its bowl, and keeps its slant and its
+corners.
+
+Kerning was measured again, as on every build. A round letter that reaches higher
+comes slightly closer to an arm beside it, so 929 of about 12,100 kerning values
+moved, 860 of them looser, nearly all by 1 to 3 units; the largest is `QJ`, 6 units
+looser at weight 1000, width 80. Advance widths are as in 0.92, except that `Ś Ŝ Š Ş
+Ș` differ by up to two units at some settings.
+
+31 of the 1,154 glyph records differ from 0.92, and the accented letters built on
+them follow; every other outline is the same. The full webfont is 601 KB (588 KB
+before), the Latin cut 244 KB (234 KB), the TTF 2.80 MB (2.76 MB).
+
+Two places are now smoother than in 0.92. Where the tail of `Q` leaves the bowl, at
+Roundness 0, a handle a unit and a half long took its direction from rounding to
+whole units; it now follows the curve it belongs to. The outline turns at most 20
+degrees there, where 0.92 turns up to 38.
+
+`Œ` has a notch in the cap line and the baseline where the O meets the E. At
+Roundness 0 it is 20 units deep at weight 100 and closes as the stroke grows. In 0.92
+it lingered two units deep at weight 400 and one at 600, and from there to 800 it was
+a tick of a fraction of a unit. It now closes at weight 400, and from there up both
+lines are level. Weights 100 and 200 are as they were.
 
 ### Display 0.92
 

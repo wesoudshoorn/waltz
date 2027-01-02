@@ -402,6 +402,40 @@ def schedule(ms,reach):
    d=[v for v in (X[j,q+1]-X[j,q] for q in range(i,e)) if size2(v)>1e-6] if flags[i] else []
    if d and dot(d[0],d[-1])>.97*size2(d[0])*size2(d[-1]):R[j,i:e+1]=np.rint((X[j,i]+X[j,e])/2).astype(int);i=e
    i+=1
+ # A handle of under two units gets its direction from the rounding, not from the drawing. At weight 900 the bowl of Q
+ # ran into the curve of its tail at 45 degrees, and the corner showed from weight 850 on. Where the drawing passes
+ # straight through a point, such a handle follows the long one beyond it. Only for the letters marked in RULES: the marks are
+ # full of short handles, and a rule for all of them moves over a thousand places.
+ if 'joins' in rules:
+  N=len(flags)
+  for j in range(len(X)):
+   for i in range(N):
+    if not flags[i]:continue
+    a,b=(i-1)%N,(i+1)%N
+    while a!=i and size2(X[j,i]-X[j,a])<1e-6:a=(a-1)%N
+    while b!=i and size2(X[j,b]-X[j,i])<1e-6:b=(b+1)%N
+    if a==i or flags[a] or flags[b]:continue
+    u,v=X[j,i]-X[j,a],X[j,b]-X[j,i];lu,lv=size2(u),size2(v)
+    if min(lu,lv)>=2.1 or max(lu,lv)<4 or dot(u,v)<.996*lu*lv:continue
+    short,far,length,way=(a,b,lu,-1) if lu<lv else (b,a,lv,1)
+    along=(R[j,far]-R[j,i])*-way;size=size2(along)
+    if size:R[j,short]=R[j,i]+[way*int(math.floor(along[0]*length/size+.5)),way*int(math.floor(along[1]*length/size+.5))]
+ # Where the O of Œ meets the E, the corner of the O leaves a notch in the cap line and the baseline: 20 units deep at
+ # weight 100, roundness 0, and closing as the stroke grows. It lingered two units deep at weight 400 and one at 600,
+ # and a point that leaves the line by an odd number of units at one master cannot return to it at the next: the
+ # movements come out in halves. So from 600 to 800 the line carried a tick of a third of a unit. A dip of two units
+ # or less in a level line is level, and the notch closes at weight 400.
+ if 'level' in rules:
+  N=len(flags)
+  for j in range(len(R)):
+   for i in range(N):
+    Y=R[j,i,1]
+    if R[j,i-1,1]!=Y or R[j,(i+1)%N,1]==Y:continue
+    e=(i+1)%N;side=0
+    while e!=i and R[j,e,1]!=Y and abs(R[j,e,1]-Y)<=2 and side*(R[j,e,1]-Y)>=0 and abs(R[j,e,0]-R[j,i,0])<=16:side=1 if R[j,e,1]>Y else -1;e=(e+1)%N
+    if e!=i and R[j,e,1]==Y and R[j,(e+1)%N,1]==Y and abs(R[j,e,0]-R[j,i,0])<=16:
+     k=(i+1)%N
+     while k!=e:R[j,k,1]=Y;k=(k+1)%N
  X=R
  # Two on-curve points that share a place at every master are one point. So is a corner never rounded.
  changed=True
@@ -419,7 +453,11 @@ def schedule(ms,reach):
  # Start at the lowest, then leftmost on-curve point of the default, so repeated shapes stay identical.
  on=[i for i in range(N) if flags[i]];s=min(on,key=lambda i:(X[0,i,1],X[0,i,0]))
  return np.roll(X,-s,1),np.roll(flags,-s),same
-def attempt(ms):
+RULES={'Q':'joins','OE':'level'} # what the rounding does for one letter beyond the rules for all: see the two notes there
+rules=frozenset()
+def attempt(job):
+ global rules
+ ms,rules=job
  try:return contour(ms)
  except Misfit as e:return str(e)
 def stamp(ms):return hash(tuple(tuple((q[0],q[2].tobytes()) for q in m) for m in ms))
@@ -438,7 +476,7 @@ def redraw(names,data,at,polygons):
  """{glyph: key} to {glyph: (points at every master, flags, contour ends, widths)}, for the letters with arcs.
  Only the contours with arcs are redrawn. A straight one, such as the A in Å, stays as the polygon build has it,
  so it is still the same shape as in the plain letter and can be shared with it."""
- loc[:]=at;ready=[];todo={};out={}
+ loc[:]=at;ready=[];todo={};out={};extra={}
  for name,key in names.items():
   if name in SPECIAL:continue
   entry=[d[key]['c'] for d in data]
@@ -456,9 +494,10 @@ def redraw(names,data,at,polygons):
   for ms in zip(*rings):
    if not any(q[0]=='a' for r in ms for q in r):marks.append(None);continue
    h=stamp(ms);todo.setdefault(h,list(ms));marks.append(h)
+   if name.split('.')[0] in RULES:extra.setdefault(h,set()).add(RULES[name.split('.')[0]])
   ready.append((name,key,marks,rings[0]))
  # Accented letters repeat their base letter's contours: solve each distinct one once, on all cores.
- with multiprocessing.get_context('fork').Pool() as pool:solved=dict(zip(todo,pool.map(attempt,todo.values(),chunksize=2)))
+ with multiprocessing.get_context('fork').Pool() as pool:solved=dict(zip(todo,pool.map(attempt,[(ms,frozenset(extra.get(h,()))) for h,ms in todo.items()],chunksize=2)))
  for name,key,marks,default in ready:
   if None in marks:
    pos,fl,ends,_=polygons[name];starts=[0,*(e+1 for e in ends)]
@@ -506,6 +545,39 @@ def settle(vf,model,masters,name):
      # Along roundness and crossbar it does not move. A half there is only what the weights left over.
      if 'RNDS' in box or 'XBAR' in box:up=d[k]<0
      D[ring[k]][z]=math.floor(d[k])+(1 if up else 0)
+  out.append(D);move=[tuple(int(v) for v in p) for p in D]+list(had[N:])
+  if i and any(x or y for x,y in move):new.append(TupleVariation(dict(box),move))
+ vf['gvar'].variations[name]=new
+def level(vf,model,masters,name):
+ """The outside of Q and Œ. A movement of exactly half a unit went up or down as the last digit of the arithmetic fell, so
+ two points side by side could part by a whole unit. Where a handle is two or three units long that is a corner: 39
+ degrees where the bowl of Q meets its tail at weight 800, and a tick on the cap line of Œ where the O meets the E. Here a
+ half goes the way its nearest neighbour went, and up when there is none, and each master is solved from the movements as
+ they are stored. It is the rule of settle() without its exception for roundness. The counter keeps what it has, so it is
+ still the one both letters use."""
+ from fontTools.ttLib.tables.TupleVariation import TupleVariation
+ key=lambda box:tuple(sorted(box.items()))
+ P=[[(float(x),float(y)) for x,y in m['glyf'][name].coordinates] for m in masters];n=masters[0]['glyf'][name].endPtsOfContours[0]+1
+ old={key(t.axes):list(t.coordinates) for t in vf['gvar'].variations[name]};N=len(P[0]);out=[];new=[]
+ for i,weights in enumerate(model.deltaWeights):
+  at=P[model.reverseMapping[i]];box=model.supports[i];had=old.get(key(box),[(0,0)]*(N+4))
+  D=[list(p) for p in (had[:N] if i else at)]
+  if i:
+   gap=[size2((at[(k+1)%n][0]-at[k][0],at[(k+1)%n][1]-at[k][1])) for k in range(n)]
+   for z in (0,1):
+    d=[at[k][z]-math.fsum(out[j][k][z]*w for j,w in weights.items()) for k in range(n)]
+    half=[abs(v-math.floor(v)-.5)<1e-6 for v in d];off=[math.floor(v+.5)-v for v in d]
+    for k in range(n):
+     if not half[k]:D[k][z]=math.floor(d[k]+.5);continue
+     best=None
+     for way in (1,-1):
+      far=0.;j=k
+      for _ in range(n-1):
+       far+=gap[j] if way>0 else gap[j-1];j=(j+way)%n
+       if not half[j] and abs(off[j])>1e-6:
+        if best is None or far<best[0]:best=far,off[j]
+        break
+     D[k][z]=math.floor(d[k])+(1 if best is None or best[1]>0 else 0)
   out.append(D);move=[tuple(int(v) for v in p) for p in D]+list(had[N:])
   if i and any(x or y for x,y in move):new.append(TupleVariation(dict(box),move))
  vf['gvar'].variations[name]=new

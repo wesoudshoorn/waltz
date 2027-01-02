@@ -7,7 +7,7 @@
  'use strict';
  const button=document.getElementById('copy-svg'),field=document.getElementById('editable'),status=document.getElementById('svg-status');
  if(!button||!field)return;
- const engine='./vendor/harfbuzzjs-1.6.4/index.mjs',release='WaltzWorks-Display.ttf?v=092';
+ const engine='./vendor/harfbuzzjs-1.6.4/index.mjs',release='WaltzWorks-Display.ttf?v=093';
  let ready;
  function load(){
   if(!ready)ready=Promise.all([

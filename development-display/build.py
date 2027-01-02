@@ -40,11 +40,11 @@ assert align.exact(),'align.c: doubles are not rounded the IEEE 754 way here, so
 warp=align.warp
 # The version is written here and nowhere else. The site, the download name and the
 # ?v= tag on every font address read it back from the built font (release.py).
-revision='0.920'
+revision='0.930'
 # The build date, fixed so the same source gives the same file byte for byte on any
 # machine, with no setting to remember. Move it along with the version.
 import calendar
-os.environ.setdefault('SOURCE_DATE_EPOCH',str(calendar.timegm((2026,12,29,0,0,0))))
+os.environ.setdefault('SOURCE_DATE_EPOCH',str(calendar.timegm((2026,12,31,0,0,0))))
 warp.argtypes=[ctypes.c_void_p,ctypes.c_int,ctypes.c_void_p,ctypes.c_int,ctypes.c_void_p,ctypes.c_double]
 warp.restype=None
 def extract(a):
@@ -164,7 +164,7 @@ for key in data[0]:
  gname=keyname(c,cut,v); specs[gname]=(c,cut,int(v))
  glyphs[gname]=build_paths(key)
 # Every contour with an arc now comes from the drawing's own curves. Straight ones stay.
-from refit.outline import export as export_curves, redraw, settle
+from refit.outline import export as export_curves, redraw, settle, level
 curved=redraw({name:'|'.join(map(str,spec)) for name,spec in specs.items()},export_curves(work,loc,os.cpu_count()),loc,glyphs)
 glyphs.update(curved)
 print('Curved letters',len(curved),flush=True)
@@ -334,6 +334,7 @@ for w,style in styles.items():
 print('Building variable outlines',flush=True)
 vf,model,_=build(doc,optimize=False)
 settle(vf,model,[s.font for s in doc.sources],'uni20BF')
+for name in ('Q','OE'):level(vf,model,[s.font for s in doc.sources],name)
 print('Built axes',flush=True)
 # The horizontal bars travel on straight stems and diagonal rails.
 # Mirror the rise to get the same travel below the native position.

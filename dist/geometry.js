@@ -97,6 +97,21 @@ function glyph(ch,o,alt,factor=1){
  const lift=clamp((o.barLift||0)/100,-1,1)*(7-3.5*clamp((t-15)/8));
  if(blend)rr+=((blend<0?Math.min(rr,6):(b-a)*.5)-rr)*Math.abs(blend);
  const taller=(r,limit)=>r+Math.max(0,Math.min(limit,r*r/u)-r)*Math.max(0,blend);
+ // Overshoot. A round top or foot that stops on the line looks short beside a flat one, and shorter
+ // the less of it lies along the line. So measure the outer edge two units inside the line: span is
+ // the distance between the two sides of the centreline there, and each corner is its radius across
+ // and its radius up. A square bowl keeps most of its width at that depth and stays on the line. A
+ // full round keeps a third and reaches a unit and a half past it. The arcs keep their radii; the
+ // straights between them take up the difference. Only the Display letters and digits ask for it.
+ let rise=0,fall=0;
+ const reach=(th,span,...corners)=>{
+  if(!o.overshoot)return 0;
+  let kept=span+th;
+  for(const [k,ry=k] of corners)kept-=(k+th/2)*(1-Math.sqrt(1-(1-Math.min(1,2/(ry+th/2)))**2));
+  // In whole tenths: one unit of the font. A half would be rounded up at one point and down at the next,
+  // and leave a step where two arcs meet. It is also a whole step of the grid the strokes are merged on.
+  return Math.round(15*o.overshoot*clamp((.55-kept/(span+th))/.25))/10;
+ };
  function add(points,th=t,closed=false,trim=false){
  if(th<.15)return;
  points=points.filter((p,i)=>!i||Math.hypot(p[0]-points[i-1][0],p[1]-points[i-1][1])>.01);
@@ -109,7 +124,7 @@ function glyph(ch,o,alt,factor=1){
  paths.push(...result)}
  function line(...v){let p=[];for(let i=0;i<v.length;i+=2)p.push([v[i],v[i+1]]);add(p)}
  function arc(x,y,r,start,end,ry=r){return Array.from({length:11},(_,i)=>{let q=(start+(end-start)*i/10)*Math.PI/180;return [x+r*Math.cos(q),y+ry*Math.sin(q)]})}
- function rect(l,top,r,bot,rad,th=t){let k=Math.max(.2,Math.min((r-l)/2,(bot-top)/2,rad)),ry='OQ0'.includes(c)?taller(k,(bot-top)/2):k;add([...arc(r-k,top+ry,k,-90,0,ry),...arc(r-k,bot-ry,k,0,90,ry),...arc(l+k,bot-ry,k,90,180,ry),...arc(l+k,top+ry,k,180,270,ry)],th,true)}
+ function rect(l,top,r,bot,rad,th=t,ends=''){let k=Math.max(.2,Math.min((r-l)/2,(bot-top)/2,rad)),ry='OQ0'.includes(c)?taller(k,(bot-top)/2):k,v=ends?reach(th,r-l,[k,ry],[k,ry]):0;if(ends.includes('t'))top-=rise=v;if(ends.includes('b'))bot+=fall=v;add([...arc(r-k,top+ry,k,-90,0,ry),...arc(r-k,bot-ry,k,0,90,ry),...arc(l+k,bot-ry,k,90,180,ry),...arc(l+k,top+ry,k,180,270,ry)],th,true);return v}
  function dot(x,y,d=t){if(d>.2){let pts=arc(x,y,d/2,0,360);paths.push(coords(pts));skeleton.push({points:[[x,y]],thickness:d,closed:false})}}
  function bowl(y1,y2,right=b,open=0){let k=Math.min(rr,(y2-y1)/2,(right-a)*.7),ry=c==='D'?taller(k,(y2-y1)/2):k;add([[a,y1],...arc(right-k,y1+ry,k,-90,0,ry),...arc(right-k,y2-ry,k,0,90,ry),[a+open,y2]])}
  let stem=()=>line(a,100,a,0),top=()=>line(0,u,w,u),bottom=()=>line(0,z,w,z);
@@ -138,26 +153,26 @@ function glyph(ch,o,alt,factor=1){
  let pts=[[a-dx,112],[p,u],[p+k,u],[h-k,y],[h+k,y],[w-p-k,u],[w-p,u],[b+dx,112]];add(c=='M'?pts:pts.map(([x,y])=>[x,100-y]),t,false,true);break}
  case 'B':{let mid=clamp(48+e*8,u+t+6,z-t-6);stem();bowl(u,mid,b-1.7);bowl(mid,z);break}
  case 'S':case '5':{
- const split=49+e*4,r=Math.min((b-a)/2,(split-u)/2,(z-split)/2,Math.max(u+3,rr)),end=Math.max(u+r+1,Math.min(29,split-u-7));
- add([...(c==='S'?[[b,end],...arc(b-r,u+r,r,0,-90),...arc(a+r,u+r,r,-90,-180),...arc(a+r,split-r,r,180,90)]:[[w,u],[a,u],[a,split]]),...arc(b-r,split+r,r,-90,0),...arc(b-r,z-r,r,0,90),...arc(a+r,z-r,r,90,180),[a,100-end]]);break}
- case 'C':case 'G':{let k=Math.min(rr,(49-u)/2,21),v=[...arc(b-k,u+k,k,-90,0).reverse(),...arc(a+k,u+k,k,-90,-180)];
+ const split=49+e*4,r=Math.min((b-a)/2,(split-u)/2,(z-split)/2,Math.max(u+3,rr)),end=Math.max(u+r+1,Math.min(29,split-u-7)),v=fall=reach(t,b-a,[r],[r]);if(c==='S')rise=v;
+ add([...(c==='S'?[[b,end],...arc(b-r,u-v+r,r,0,-90),...arc(a+r,u-v+r,r,-90,-180),...arc(a+r,split-r,r,180,90)]:[[w,u],[a,u],[a,split]]),...arc(b-r,split+r,r,-90,0),...arc(b-r,z+v-r,r,0,90),...arc(a+r,z+v-r,r,90,180),[a,100-end]]);break}
+ case 'C':case 'G':{let k=Math.min(rr,(49-u)/2,21),over=rise=fall=reach(t,b-a,[k],[k]),v=[...arc(b-k,u-over+k,k,-90,0).reverse(),...arc(a+k,u-over+k,k,-90,-180)];
  {
    // A full butt end stops at upper, not another half-stroke beyond it.
    // Keep G's bar at 54% of the cap. A short tangent after the upper arc
    // prevents the stem from doubling back as the stroke grows.
    const upper=c==='G'?Math.max(u+k+1.5,Math.min(28+e*8,54-u-8)):Math.max(u+k+1.5,Math.min(28+e*8,70-t-8));
    const lower=c==='G'?54:Math.min(z-k-1.5,Math.max(72,Math.min(28+e*8,70-t-8)+t+7));
-   add([[b,upper],...v,...arc(a+k,z-k,k,180,90),...arc(b-k,z-k,k,90,0),...(c==='G'?[[b,lower],[Math.max(a+t*.6,h),lower]]:[[b,lower]])]);
+   add([[b,upper],...v,...arc(a+k,z+over-k,k,180,90),...arc(b-k,z+over-k,k,90,0),...(c==='G'?[[b,lower],[Math.max(a+t*.6,h),lower]]:[[b,lower]])]);
  }break}
  case 'D':stem();bowl(u,z);break
  case 'E':case 'F':{const bar=(o.shortE?44:48+e*10)-lift;stem();top();line(a,bar,w*(o.shortE?.60:.77),bar);if(c=='E')bottom();break}
  case 'H':{const bar=(o.highH?39:m+e*10)-lift;stem();line(a,bar,b,bar);line(b,0,b,100);break}
  case 'I':line(h,0,h,100);if(o.barredI){top();bottom()}break
  case 'J':case 'U':{
-  const ry=taller(rr,(z-u)*.5);
+  const ry=taller(rr,(z-u)*.5),v=fall=reach(t,b-a,[rr,ry],[rr,ry]);
   // Let the short return follow the lifted arc, avoiding a reversed segment.
-  const start=c==='J'?Math.min(74,z-ry):0;
-  add([[a,start],...arc(a+rr,z-ry,rr,180,90,ry),...arc(b-rr,z-ry,rr,90,0,ry),[b,0]]);break}
+  const start=c==='J'?Math.min(74,z-ry)+v:0;
+  add([[a,start],...arc(a+rr,z+v-ry,rr,180,90,ry),...arc(b-rr,z+v-ry,rr,90,0,ry),[b,0]]);break}
  case 'K':stem();
  if(o.studyK){
   const junction=100-o.node;
@@ -183,7 +198,7 @@ function glyph(ch,o,alt,factor=1){
  }else{stem();bottom()}
  break}
  case 'N':stem();if(alt){const inset=o.longN?7+t*.35:clamp(t+e*4,0,26);line(a,inset,b,100-inset)}else{let d=t*Math.hypot(1,(w-t)/100);let off=clamp(e*4,-4,4);let pts=coords([[0,Math.max(0,off)],[d,0],[w,100-Math.max(0,off)],[w-d,100]]);paths.push(pts);skeleton.push({points:[[a,0],[b,100]],thickness:t,closed:false})}line(b,0,b,100);break
- case 'O':case 'Q':case '0':rect(a,u,b,z,rr);if(c=='Q'){let inset=1-Math.SQRT1_2;line(b-rr*inset,z-taller(rr,(z-u)*.5)*inset,w+5,105)};break
+ case 'O':case 'Q':case '0':{const v=rect(a,u,b,z,rr,t,'tb');if(c=='Q'){let inset=1-Math.SQRT1_2;line(b-rr*inset,z+v-taller(rr,(z-u)*.5)*inset,w+5,105)};break}
  case 'P':case 'R':{let split=clamp(48+e*10,u+t+7,z-10);stem();bowl(u,split,b,c=='P'&&alt?Math.min(t*1.26,(b-a)*.44):0);if(c=='R')add([[h,split],[b+6,112]],t,false,true);break}
  case 'T':top();line(h,u,h,100);
  if(o.returnT){const end=Math.max(18,t+8);line(a,0,a,end);line(b,0,b,end)}
@@ -229,24 +244,24 @@ function glyph(ch,o,alt,factor=1){
   break
  }
  add([[a,24],[b,u],[b,100]],t,false,true);break
- case '2':{let y=clamp(28+e*8,u+4,38),k=Math.max(.5,Math.min(rr,y-u));add([[a,y],...arc(a+k,u+k,k,180,270),...arc(b-k,u+k,k,-90,0),...arc(b-k,29,k,0,50),[a,85],[a,z],[w,z]]);break}
+ case '2':{let y=clamp(28+e*8,u+4,38),k=Math.max(.5,Math.min(rr,y-u)),v=rise=reach(t,b-a,[k],[k]);add([[a,y-v],...arc(a+k,u-v+k,k,180,270),...arc(b-k,u-v+k,k,-90,0),...arc(b-k,29,k,0,50),[a,85],[a,z],[w,z]]);break}
  case '3':{
- const split=48+e*3,r=Math.min((b-a)/2,(split-u)/2,Math.max(u+4,rr)),end=Math.max(u+r+1,27),waist=w*.36;
- add([[a,end],...arc(a+r,u+r,r,180,270),...arc(b-r,u+r,r,-90,0),...arc(b-r,split-r,r,0,90),[waist,split]]);
- add([[waist,split],...arc(b-r,split+r,r,-90,0),...arc(b-r,z-r,r,0,90),...arc(a+r,z-r,r,90,180),[a,100-end]]);break}
+ const split=48+e*3,r=Math.min((b-a)/2,(split-u)/2,Math.max(u+4,rr)),end=Math.max(u+r+1,27),waist=w*.36,v=rise=fall=reach(t,b-a,[r],[r]);
+ add([[a,end],...arc(a+r,u-v+r,r,180,270),...arc(b-r,u-v+r,r,-90,0),...arc(b-r,split-r,r,0,90),[waist,split]]);
+ add([[waist,split],...arc(b-r,split+r,r,-90,0),...arc(b-r,z+v-r,r,0,90),...arc(a+r,z+v-r,r,90,180),[a,100-end]]);break}
  case '4':{
  const d=w*.714,bar=66;
  add([[a+w*.45,-10],[a,bar-6],[a,bar],[w,bar]],t,false,true);
  line(d,21,d,100);break}
  case '6':case '9':{
- const entry=46+e*3, k=Math.min((b-a)/2,(z-entry)/2,Math.max(u+4,rr)),r=Math.min(k,Math.max(10,entry-u-18)),end=Math.max(u+r+1,Math.min(24,entry-u-8));
- const pts=[[b,end],...arc(b-r,u+r,r,0,-90),...arc(a+k,u+k,k,-90,-180),[a,entry+k]];
- add(c==='6'?pts:pts.map(([x,y])=>[w-x,100-y]));rect(a,c==='6'?entry:u,b,c==='6'?z:100-entry,k);break}
+ const entry=46+e*3, k=Math.min((b-a)/2,(z-entry)/2,Math.max(u+4,rr)),r=Math.min(k,Math.max(10,entry-u-18)),end=Math.max(u+r+1,Math.min(24,entry-u-8)),v=reach(t,b-a,[r],[k]);
+ const pts=[[b,end],...arc(b-r,u-v+r,r,0,-90),...arc(a+k,u-v+k,k,-90,-180),[a,entry+k]];
+ add(c==='6'?pts:pts.map(([x,y])=>[w-x,100-y]));rect(a,c==='6'?entry:u,b,c==='6'?z:100-entry,k,t,c==='6'?'b':'t');if(c==='6')rise=v;else fall=v;break}
  case '7':add([[0,u],[b,u],[w*.31-(b-w*.31)*12/z,112]],t,false,true);break
  case '8':{
  // Lower bowl remains slightly more generous, but cap/baseline strokes are equal.
  const split=clamp(48.5+e*9,u+t+5,z-t-5), inset=Math.min(1.5,t*.13);
- rect(a+inset,u,b-inset,split,rr,t);rect(a,split,b,z,rr,t);break
+ rect(a+inset,u,b-inset,split,rr,t,'t');rect(a,split,b,z,rr,t,'b');break
  }
  case '.':case ',':case ':':dot(h,z,t*(.55+.45*fade(.6,1)));if(c==',')line(h,z,0,112);if(c==':')dot(h,33);break
  case '-':line(0,m,w,m);break
@@ -286,7 +301,7 @@ function glyph(ch,o,alt,factor=1){
   band[0]=Math.min(band[0],p.X/100);band[1]=Math.min(band[1],w-p.X/100)
  }
  let contours=shape.map(p=>p.map(q=>[q.X/100,q.Y/100])),bounds=getBounds(contours);
- return {w,profile,path:shape.map(p=>rounded(p,t,opt,tips)).join(' '),contours,skeleton,bounds,tips,stroke:t,cornerData:shape.map(p=>p.map((_,i)=>cornerInfo(p,i,t,opt,tips)))};
+ return {w,rise,fall,profile,path:shape.map(p=>rounded(p,t,opt,tips)).join(' '),contours,skeleton,bounds,tips,stroke:t,cornerData:shape.map(p=>p.map((_,i)=>cornerInfo(p,i,t,opt,tips)))};
 
 }
 let cache=new Map(),pending=0,timer,prev,altPending;
